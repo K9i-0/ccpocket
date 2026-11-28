@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://k9i-0.github.io/ccpocket/sitemap.xml
+Sitemap: https://ccpocket.k9i.app/sitemap.xml

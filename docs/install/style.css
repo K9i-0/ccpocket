@@ -364,6 +364,50 @@ h1 {
   margin-top: 18px;
   font-size: 13px;
   color: var(--muted);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.hero-quickstart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.hero-quickstart-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb) / 0.25);
+}
+
+.primary .version-pill {
+  background: rgba(10, 32, 25, 0.16);
+  color: var(--accent-ink);
+  border-color: rgba(10, 32, 25, 0.22);
+}
+
+.button-compact {
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 10px;
+  font-size: 13px;
 }
 
 .agent-pills {
@@ -825,9 +869,21 @@ h3 {
   color: var(--muted);
 }
 
+.desktop-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 10px;
+}
+
 .desktop-description .text-link {
   color: var(--text);
-  margin-top: 10px;
+  margin-top: 0;
+}
+
+.desktop-description .muted-link {
+  color: var(--muted);
 }
 
 .workspace-figure {
@@ -974,10 +1030,95 @@ h3 {
   padding-top: 80px;
 }
 
+.setup-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+}
+
+.setup-heading {
+  max-width: 600px;
+}
+
 .setup-heading > p:last-child {
   font-size: 15px;
   color: var(--muted);
   margin-top: 14px;
+}
+
+.setup-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  gap: 4px;
+}
+
+.setup-tab {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+
+.setup-tab:hover {
+  color: var(--text);
+}
+
+.setup-tab.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.setup-panel[hidden] {
+  display: none;
+}
+
+.setup-mac-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 18px;
+}
+
+.setup-mac-actions .text-link {
+  margin-top: 0;
+}
+
+.setup-brew-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setup-brew-note code {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0a0c0d;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.step-prereq {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.9;
 }
 
 .setup-grid {
@@ -1179,10 +1320,42 @@ h3 {
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 16px 24px;
   font-size: 13px;
   font-weight: 500;
   margin-top: 28px;
+}
+
+.macos-download-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb) / 0.35);
+  background: rgba(var(--accent-rgb) / 0.1);
+  color: var(--text);
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.macos-download-pill:hover {
+  background: rgba(var(--accent-rgb) / 0.18);
+  border-color: var(--accent);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.macos-arch {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.macos-page-link {
+  color: var(--muted);
 }
 
 .desktop-other {
@@ -1389,6 +1562,7 @@ html[lang="ko"] h2 {
   }
   .hero-copy .eyebrow,
   .hero-actions,
+  .hero-note,
   .agent-pills {
     justify-content: center;
   }

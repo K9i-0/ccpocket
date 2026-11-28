@@ -6,7 +6,7 @@
   <title>How to run Codex from iPhone or Android | CC Pocket</title>
   <meta name="description" content="Use CC Pocket to run OpenAI Codex from your phone with a self-hosted Bridge Server on your Mac or Linux machine.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://k9i-0.github.io/ccpocket/how-to-run-codex-from-iphone-android/">
+  <link rel="canonical" href="https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://k9i-0.github.io/ccpocket/how-to-run-codex-from-iphone-android/">
   <meta property="og:title" content="How to run Codex from iPhone or Android">
@@ -211,9 +211,10 @@
     <section>
       <h2>Setup</h2>
       <h3>1. Start the Bridge Server</h3>
-      <p>On the machine where Codex is installed, run:</p>
+      <p>On Apple Silicon Macs, you can install <a href="../mac/">CC Pocket for Mac</a> and click <strong>Start Bridge</strong> without using a terminal.</p>
+      <p>On Intel Macs, Linux, or Windows (or if you prefer the CLI), run:</p>
       <p><code>npx @ccpocket/bridge@latest</code></p>
-      <p>The Bridge Server runs locally and prints a QR code for pairing the mobile app.</p>
+      <p>The Bridge Server runs locally and shows a QR code for pairing the mobile app.</p>
 
       <h3>2. Connect from your phone</h3>
       <p>Open CC Pocket and scan the QR code. On the same network, this is usually enough. For remote access from outside your home or office, use Tailscale and connect to your machine's Tailscale address.</p>

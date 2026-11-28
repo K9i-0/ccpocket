@@ -1,7 +1,7 @@
 # CC Pocket Technical Stack
 
 This document is the agent-readable version of the CC Pocket architecture page.
-Human-readable HTML is available at `https://k9i-0.github.io/ccpocket/architecture/`.
+Human-readable HTML is available at `https://ccpocket.k9i.app/architecture/`.
 
 ## Product Shape
 
@@ -29,7 +29,8 @@ operations.
 ccpocket/
 ├── apps/mobile/             # Flutter app for iOS, iPadOS, Android, macOS, Linux, Windows
 ├── packages/bridge/         # TypeScript Bridge Server published as @ccpocket/bridge
-├── docs/                    # GitHub Pages site and design notes
+├── site/                    # Cloudflare Workers site (ccpocket.k9i.app) and /download/macos redirect
+├── docs/                    # Site source files, legacy GitHub Pages, and design notes
 ├── scripts/                 # Release, development, and asset automation
 ├── functions/               # Firebase Cloud Functions for push relay support
 └── package.json             # npm workspace root

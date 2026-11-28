@@ -14,6 +14,7 @@ Object.assign(english, {
   copy: "Copy command",
   copied: "Copied to clipboard",
   copyFailed: "Select and copy the command above.",
+  setupTabsLabel: "Choose setup method",
   close: "Close screenshot",
   zoomChat: "Enlarge chat screenshot",
   zoomApprovals: "Enlarge approval list screenshot",
@@ -80,6 +81,7 @@ const translations = {
     desktopDesc:
       "MacやCLIで始めて、iPhone・iPhone Duo・Androidで確認。iPadやデスクトップでは、セッション一覧・チャット・Explorer・Git差分を並べて作業できます。",
     macDownload: "macOS版をダウンロード",
+    macGuideLink: "Macセットアップページ",
     workspaceCaption: "3ペインのダークワークスペース（画面はiPad版）。",
     desktopExperimental: "Linux・Windows（試験提供）",
     mediaKicker: "04 — コードの、その先まで",
@@ -91,11 +93,27 @@ const translations = {
     videoCaption: "シーク、再生速度、全画面再生まで。",
     audioCaption: "アプリの中で、そのまま試聴。",
     setupKicker: "05 — はじめよう",
-    setupTitle: "コマンドひとつで、すぐモバイルへ。",
+    setupTitle: "数分で、すぐモバイルへ。",
     setupDesc:
-      "PCにNode.js 22.19.0以上と、Codex・Claude・Antigravity（agy）のいずれかをご用意ください。",
+      "Macならアプリを入れるだけ（ターミナル操作不要）。Linux・Windows・CLI環境ではコマンドひとつで起動できます。",
+    setupTabsLabel: "セットアップ方法を選択",
+    setupTabMac: "Mac（おすすめ）",
+    setupTabCli: "Linux / Windows / CLI",
+    macStep1: "Mac版アプリをダウンロード。",
+    macStep1Desc:
+      "Apple Silicon（macOS 13以上）対応。Bridge Server内蔵の署名・公証済みアプリなので、コマンド入力は不要です。",
+    macBrewPrefix: "または",
+    macStep2: "アプリを開いてBridgeを起動。",
+    macStep2Desc:
+      "CC Pocketをアプリケーションフォルダに入れて起動し、「Bridgeを起動」をクリック。ペアリング用QRコードが表示されます。",
+    macPrereq:
+      "Node.js 22.19以上と、Codex・Claude・Antigravity（agy）のいずれかが必要です。",
+    macStep3: "スマホでQRをスキャン。",
+    macStep3Desc:
+      "iPhone・AndroidにCC Pocketを入れてQRコードを読み取るだけで、どこからでもコーディングを始められます。",
     step1: "Bridgeを起動。",
-    step1Desc: "エージェントを使うMac・Linux・Windowsマシンで実行します。",
+    step1Desc:
+      "エージェントを使うMac・Linux・Windowsマシンで実行します（Node.js 22.19.0以上が必要）。",
     step2: "QRをスキャン。",
     step2Desc: "CC Pocketを入れて、ターミナルに表示されたQRコードを読み取ります。",
     step3: "あとは、話しかけるだけ。",
@@ -122,6 +140,7 @@ const translations = {
       "はい。CC PocketはMITライセンスの無料アプリで、任意のアプリ内Supporter購入を用意しています。Codex・Claude・Antigravityの利用環境は別途必要です。",
     footerNote:
       "個人開発のオープンソースツールです。OpenAI・Anthropic・Googleの公式アプリではありません。",
+    footerMacLink: "macOS版",
     privacyLink: "プライバシーポリシー ↗",
     copy: "コマンドをコピー",
     copied: "クリップボードにコピーしました",
@@ -189,6 +208,7 @@ const translations = {
     desktopDesc:
       "在 Mac 或 CLI 开始，在 iPhone、iPhone Duo 或 Android 上跟进。在 iPad 与桌面端，可并排打开会话列表、聊天、文件浏览器与 Git 差异。",
     macDownload: "下载 macOS 版",
+    macGuideLink: "Mac 安装页面",
     workspaceCaption: "三栏深色工作区，图为 iPad 版。",
     desktopExperimental: "Linux 和 Windows（实验版）",
     mediaKicker: "04 — 不止代码",
@@ -200,11 +220,27 @@ const translations = {
     videoCaption: "预览、拖动进度、全屏播放。",
     audioCaption: "无需切换应用即可收听。",
     setupKicker: "05 — 快速开始",
-    setupTitle: "一条命令，连接手机。",
+    setupTitle: "几分钟即可上手。",
     setupDesc:
-      "电脑需安装 Node.js 22.19.0+，以及 Codex、Claude 或 Antigravity（agy）。",
+      "在 Mac 上可直接安装应用（无需终端命令），也可在 Linux、Windows 或任意 Mac 上运行 Bridge CLI。",
+    setupTabsLabel: "选择设置方式",
+    setupTabMac: "Mac（推荐）",
+    setupTabCli: "Linux / Windows / CLI",
+    macStep1: "下载 CC Pocket for Mac。",
+    macStep1Desc:
+      "支持 Apple Silicon（macOS 13+）。已签名并公证，内置 Bridge Server，无需终端操作。",
+    macBrewPrefix: "或使用",
+    macStep2: "打开应用并启动 Bridge。",
+    macStep2Desc:
+      "将 CC Pocket 拖入应用程序文件夹并打开，点击启动 Bridge，应用内会直接显示配对二维码。",
+    macPrereq:
+      "需要 Node.js 22.19+，以及 Codex、Claude 或 Antigravity（agy）。",
+    macStep3: "用手机扫码连接。",
+    macStep3Desc:
+      "在 iPhone 或 Android 上安装 CC Pocket，扫描二维码即可随时随地开始编程。",
     step1: "启动 Bridge。",
-    step1Desc: "在运行代理的 Mac、Linux 或 Windows 电脑上执行此命令。",
+    step1Desc:
+      "在运行代理的 Mac、Linux 或 Windows 电脑上执行此命令（需要 Node.js 22.19.0+）。",
     step2: "扫码连接。",
     step2Desc: "安装 CC Pocket，扫描终端中显示的二维码。",
     step3: "开始对话。",
@@ -228,6 +264,7 @@ const translations = {
     faq3A:
       "是的。CC Pocket 基于 MIT 协议免费开源，提供可选的应用内 Supporter 内购支持。你需要自行准备 Codex、Claude 或 Antigravity 的使用权限。",
     footerNote: "独立开源工具，与 OpenAI、Anthropic 或 Google 无官方关联。",
+    footerMacLink: "macOS 版",
     privacyLink: "隐私政策 ↗",
     copy: "复制命令",
     copied: "已复制到剪贴板",
@@ -295,6 +332,7 @@ const translations = {
     desktopDesc:
       "Mac이나 CLI에서 시작하고 iPhone, iPhone Duo, Android에서 확인하세요. iPad와 데스크톱에서는 세션 목록, 채팅, 파일 탐색기, Git diff를 나란히 열어둘 수 있습니다.",
     macDownload: "macOS용 다운로드",
+    macGuideLink: "Mac 설정 페이지",
     workspaceCaption: "다크 모드의 3패널 워크스페이스(iPad 화면).",
     desktopExperimental: "Linux 및 Windows (실험 버전)",
     mediaKicker: "04 — 코드 그 너머",
@@ -306,11 +344,27 @@ const translations = {
     videoCaption: "미리보기, 탐색, 전체 화면 재생까지.",
     audioCaption: "앱을 바꾸지 않고 바로 듣기.",
     setupKicker: "05 — 시작해 보세요",
-    setupTitle: "명령어 하나로 바로 모바일 연결.",
+    setupTitle: "몇 분 만에 바로 시작하세요.",
     setupDesc:
-      "컴퓨터에 Node.js 22.19.0 이상과 Codex, Claude 또는 Antigravity(agy)가 필요합니다.",
+      "Mac에서는 터미널 없이 앱으로 바로 시작하거나, Linux·Windows·Mac에서 Bridge CLI를 실행할 수 있습니다.",
+    setupTabsLabel: "설정 방법 선택",
+    setupTabMac: "Mac (추천)",
+    setupTabCli: "Linux / Windows / CLI",
+    macStep1: "CC Pocket for Mac 다운로드.",
+    macStep1Desc:
+      "Apple Silicon(macOS 13+) 지원. Bridge Server가 내장된 서명·공증 앱으로 터미널 명령이 필요 없습니다.",
+    macBrewPrefix: "또는",
+    macStep2: "앱을 열고 Bridge 시작.",
+    macStep2Desc:
+      "CC Pocket을 응용 프로그램 폴더로 옮겨 실행한 뒤 Bridge 시작을 클릭하세요. 페어링 QR 코드가 앱 안에 바로 표시됩니다.",
+    macPrereq:
+      "Node.js 22.19 이상과 Codex, Claude 또는 Antigravity(agy)가 필요합니다.",
+    macStep3: "휴대폰에서 QR 스캔.",
+    macStep3Desc:
+      "iPhone이나 Android에 CC Pocket을 설치하고 QR 코드를 스캔하면 어디서든 바로 코딩을 시작할 수 있습니다.",
     step1: "Bridge 실행.",
-    step1Desc: "에이전트가 설치된 Mac, Linux, Windows 컴퓨터에서 실행하세요.",
+    step1Desc:
+      "에이전트가 설치된 Mac, Linux, Windows 컴퓨터에서 실행하세요(Node.js 22.19.0 이상 필요).",
     step2: "QR로 연결.",
     step2Desc: "CC Pocket을 설치하고 터미널의 QR 코드를 스캔하세요.",
     step3: "대화를 시작하세요.",
@@ -337,6 +391,7 @@ const translations = {
       "네. CC Pocket은 MIT 라이선스의 무료 앱이며 선택적인 앱 내 Supporter 구매가 있습니다. Codex, Claude 또는 Antigravity 이용 권한은 별도로 필요합니다.",
     footerNote:
       "독립 오픈 소스 도구입니다. OpenAI, Anthropic 또는 Google의 공식 앱이 아닙니다.",
+    footerMacLink: "macOS",
     privacyLink: "개인정보 처리방침 ↗",
     copy: "명령어 복사",
     copied: "클립보드에 복사되었습니다",
@@ -406,6 +461,44 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("lang", language);
   history.replaceState(null, "", url);
+});
+
+const setupTabs = [...document.querySelectorAll("[data-setup-tab]")];
+const setupPanels = new Map(
+  setupTabs.map((tab) => [
+    tab.dataset.setupTab,
+    document.getElementById(tab.getAttribute("aria-controls")),
+  ]),
+);
+
+function activateSetupTab(name, { focus = false } = {}) {
+  for (const tab of setupTabs) {
+    const selected = tab.dataset.setupTab === name;
+    tab.classList.toggle("is-active", selected);
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    const panel = setupPanels.get(tab.dataset.setupTab);
+    if (panel) panel.hidden = !selected;
+    if (selected && focus) tab.focus();
+  }
+}
+
+setupTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => activateSetupTab(tab.dataset.setupTab));
+  tab.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const delta = event.key === "ArrowRight" ? 1 : -1;
+      const next = setupTabs[(index + delta + setupTabs.length) % setupTabs.length];
+      activateSetupTab(next.dataset.setupTab, { focus: true });
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      activateSetupTab(setupTabs[0].dataset.setupTab, { focus: true });
+    } else if (event.key === "End") {
+      event.preventDefault();
+      activateSetupTab(setupTabs[setupTabs.length - 1].dataset.setupTab, { focus: true });
+    }
+  });
 });
 
 document.getElementById("copy-command").addEventListener("click", async () => {

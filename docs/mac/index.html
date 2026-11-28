@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CC Pocket for Mac — Download & Setup</title>
+    <meta
+      name="description"
+      content="Download CC Pocket for macOS (Apple Silicon). Launch the built-in Bridge Server and connect your phone in minutes—no terminal commands required."
+    />
+    <meta name="theme-color" content="#0b0d0e" />
+    <link rel="icon" type="image/png" href="../images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ccpocket.k9i.app/mac" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ccpocket.k9i.app/mac" />
+    <meta property="og:title" content="CC Pocket for Mac — Download & Setup" />
+    <meta
+      property="og:description"
+      content="Download CC Pocket for macOS (Apple Silicon). Launch the built-in Bridge Server and scan the QR code from your phone."
+    />
+    <meta
+      property="og:image"
+      content="https://ccpocket.k9i.app/images/install-social.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CC Pocket for Mac — Download & Setup" />
+    <meta
+      name="twitter:description"
+      content="Download CC Pocket for macOS (Apple Silicon). Launch the built-in Bridge Server and scan the QR code from your phone."
+    />
+    <meta
+      name="twitter:image"
+      content="https://ccpocket.k9i.app/images/install-social.png"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+    <div class="header-shell">
+      <header class="header wrap">
+        <a class="brand" href="../install/" aria-label="CC Pocket home">
+          <img
+            src="../images/cc-pocket-icon.png"
+            width="34"
+            height="34"
+            alt=""
+          />
+          <span>CC Pocket<span class="brand-period">.</span></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a class="nav-detail" href="../install/" data-i18n="navAllPlatforms"
+            >All platforms</a
+          >
+          <a href="https://github.com/K9i-0/ccpocket" class="github-link"
+            >GitHub <span aria-hidden="true">↗</span></a
+          >
+          <select id="lang-selector" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="ja">日本語</option>
+            <option value="zh">简体中文</option>
+            <option value="ko">한국어</option>
+          </select>
+        </nav>
+      </header>
+    </div>
+
+    <main id="main" class="wrap mac-main">
+      <section class="mac-hero" aria-labelledby="mac-title">
+        <p class="eyebrow mono">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="eyebrow">CC POCKET FOR MAC</span>
+        </p>
+        <h1 id="mac-title">
+          <span data-i18n="hero1">Set up your Mac</span>
+          <span class="accent" data-i18n="hero2">in 2 minutes.</span>
+        </h1>
+        <p class="hero-lead" data-i18n="heroLead">
+          Install the signed macOS app to run the built-in Bridge Server and
+          connect your phone—no terminal commands required.
+        </p>
+
+        <div class="download-panel">
+          <a
+            class="button primary download-cta"
+            href="https://github.com/K9i-0/ccpocket/releases/download/macos/v1.145.4%2B276/CC-Pocket-macos-v1.145.4.dmg"
+            data-macos-download
+          >
+            <svg
+              class="cta-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="cta-label" data-i18n="downloadCta"
+              >Download for macOS</span
+            >
+            <span class="cta-badge mono">
+              <span data-macos-version>v1.145.4</span>
+              <span aria-hidden="true">·</span>
+              <span data-i18n="appleSiliconBadge">Apple Silicon · macOS 13+</span>
+            </span>
+          </a>
+
+          <p class="trust-note" data-i18n="trustNote">
+            Signed & notarized .dmg · Free & open source (MIT)
+          </p>
+
+          <div class="brew-box">
+            <span class="brew-label" data-i18n="brewLabel"
+              >Or install with Homebrew</span
+            >
+            <div class="command">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code id="brew-command" class="mono"
+                >brew install --cask cc-pocket</code
+              >
+              <button
+                type="button"
+                data-copy-target="brew-command"
+                data-copy-status="brew-copy-status"
+                data-i18n-label="copyBrew"
+                aria-label="Copy Homebrew command"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V4H4v12h4" />
+                </svg>
+              </button>
+            </div>
+            <span
+              id="brew-copy-status"
+              role="status"
+              class="copy-status"
+            ></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps-section" aria-labelledby="steps-title">
+        <div class="steps-header">
+          <h2 id="steps-title" data-i18n="stepsTitle">
+            Three steps to connect your phone
+          </h2>
+          <p class="steps-prereq" data-i18n="prereq">
+            Requires Node.js 22.19+ and Codex, Claude, or Antigravity (agy) on
+            your Mac.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <div class="step-top">
+              <span class="step-number mono">01</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="M9 12h6" />
+                  <path d="M12 9l3 3-3 3" />
+                </svg>
+              </div>
+            </div>
+            <h3 data-i18n="step1Title">Open the DMG</h3>
+            <p data-i18n="step1Desc">
+              Open the downloaded .dmg file, drag CC Pocket into Applications,
+              and launch it.
+            </p>
+          </li>
+
+          <li class="step-card">
+            <div class="step-top">
+              <span class="step-number mono">02</span>
+              <div class="step-icon orange" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <polygon points="10 8 16 12 10 16 10 8" />
+                </svg>
+              </div>
+            </div>
+            <h3 data-i18n="step2Title">Start the Bridge</h3>
+            <p data-i18n="step2Desc">
+              Click Start Bridge inside CC Pocket. The built-in Bridge Server
+              starts automatically and displays a pairing QR code.
+            </p>
+          </li>
+
+          <li class="step-card">
+            <div class="step-top">
+              <span class="step-number mono">03</span>
+              <div class="step-icon blue" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <path d="M14 14h3v3h-3z" />
+                  <path d="M20 14v3h-3" />
+                  <path d="M14 20h7" />
+                </svg>
+              </div>
+            </div>
+            <h3 data-i18n="step3Title">Scan the QR code</h3>
+            <p data-i18n="step3Desc">
+              Open CC Pocket on your iPhone or Android and scan the QR code—or
+              copy the pairing link via Universal Clipboard.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="alt-section" aria-labelledby="alt-title">
+        <div class="alt-card">
+          <div class="alt-copy">
+            <h2 id="alt-title" data-i18n="altTitle">
+              Intel Mac or CLI-only setup?
+            </h2>
+            <p data-i18n="altDesc">
+              The Mac app requires Apple Silicon (macOS 13+). On Intel Macs
+              (v1.179.0 is the last supported Mac app), Linux, Windows, or
+              headless servers, run the Bridge Server directly with Node.js:
+            </p>
+            <div class="alt-links">
+              <a
+                class="text-link"
+                href="https://github.com/K9i-0/ccpocket/releases?q=macos"
+              >
+                <span data-i18n="allReleases">View all macOS releases</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a class="text-link" href="../install/">
+                <span data-i18n="fullOverview">Explore all platforms</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          <div class="alt-command-wrap">
+            <div class="command">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code id="cli-command" class="mono"
+                >npx @ccpocket/bridge@latest</code
+              >
+              <button
+                type="button"
+                data-copy-target="cli-command"
+                data-copy-status="cli-copy-status"
+                data-i18n-label="copyCli"
+                aria-label="Copy Bridge CLI command"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V4H4v12h4" />
+                </svg>
+              </button>
+            </div>
+            <span
+              id="cli-copy-status"
+              role="status"
+              class="copy-status"
+            ></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <div>
+        <a class="brand" href="../install/"
+          >CC Pocket<span class="brand-period">.</span></a
+        >
+        <p data-i18n="footerNote">
+          An independent open-source tool. Not affiliated with OpenAI,
+          Anthropic, or Google.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="../install/" data-i18n="navAllPlatforms">All platforms</a>
+        <a href="https://github.com/K9i-0/ccpocket">GitHub ↗</a>
+        <a
+          href="https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md"
+          data-i18n="privacyLink"
+          >Privacy Policy ↗</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

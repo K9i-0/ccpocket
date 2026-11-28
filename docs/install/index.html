@@ -12,7 +12,7 @@
     <meta name="apple-itunes-app" content="app-id=6759188790" />
     <link rel="icon" type="image/png" href="../images/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
-    <link rel="canonical" href="https://k9i-0.github.io/ccpocket/install/" />
+    <link rel="canonical" href="https://ccpocket.k9i.app/" />
     <meta property="og:type" content="website" />
     <meta
       property="og:url"
@@ -118,14 +118,25 @@
               <span data-i18n="getApp">Get CC Pocket</span>
               <span class="arrow" aria-hidden="true">↗</span>
             </a>
-            <a class="button ghost" href="#setup">
-              <span data-i18n="quickStart">Quick start</span>
+            <a
+              class="button ghost"
+              href="https://github.com/K9i-0/ccpocket/releases/download/macos/v1.145.4%2B276/CC-Pocket-macos-v1.145.4.dmg"
+              data-macos-download
+            >
+              <span data-i18n="macDownload">Download for macOS</span>
+              <span class="version-pill mono" data-macos-version>v1.145.4</span>
               <span class="arrow" aria-hidden="true">↓</span>
             </a>
           </div>
-          <p class="hero-note" data-i18n="freeNote">
-            Free & open source (MIT). Runs on your own machine via Bridge
-            Server.
+          <p class="hero-note">
+            <span data-i18n="freeNote"
+              >Free & open source (MIT). Runs on your own machine via Bridge
+              Server.</span
+            >
+            <a class="hero-quickstart-link" href="#setup">
+              <span data-i18n="quickStart">Quick start</span>
+              <span aria-hidden="true">↓</span>
+            </a>
           </p>
           <div class="agent-pills" aria-label="Supported agents">
             <span class="agent-pill codex">
@@ -430,13 +441,21 @@
               Android. On iPad and desktop, keep sessions, chat, Explorer, and
               Git diffs open side by side.
             </p>
-            <a
-              class="text-link"
-              href="https://github.com/K9i-0/ccpocket/releases?q=macos"
-            >
-              <span data-i18n="macDownload">Download for macOS</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <div class="desktop-links">
+              <a
+                class="text-link"
+                href="https://github.com/K9i-0/ccpocket/releases/download/macos/v1.145.4%2B276/CC-Pocket-macos-v1.145.4.dmg"
+                data-macos-download
+              >
+                <span data-i18n="macDownload">Download for macOS</span>
+                <span class="version-pill mono" data-macos-version>v1.145.4</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a class="text-link muted-link" href="../mac/">
+                <span data-i18n="macGuideLink">Mac setup page</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
         <figure class="workspace-figure">
@@ -569,77 +588,184 @@
         id="setup"
         aria-labelledby="setup-title"
       >
-        <div class="setup-heading">
-          <p class="eyebrow mono" data-i18n="setupKicker">
-            05 — UP AND RUNNING
-          </p>
-          <h2 id="setup-title" data-i18n="setupTitle">
-            One command. Then you’re mobile.
-          </h2>
-          <p data-i18n="setupDesc">
-            You’ll need Node.js 22.19.0+ and Codex, Claude, or Antigravity
-            (agy) on your computer.
-          </p>
-        </div>
-        <div class="setup-grid">
-          <div class="setup-step">
-            <span class="step-number mono">01</span>
-            <h3 data-i18n="step1">Start the Bridge.</h3>
-            <p data-i18n="step1Desc">
-              Run this on the Mac, Linux, or Windows machine where your agents
-              live.
+        <div class="setup-header">
+          <div class="setup-heading">
+            <p class="eyebrow mono" data-i18n="setupKicker">
+              05 — UP AND RUNNING
             </p>
-            <div class="command">
-              <span class="prompt" aria-hidden="true">$</span>
-              <code id="bridge-command" class="mono"
-                >npx @ccpocket/bridge@latest</code
-              >
-              <button
-                id="copy-command"
-                type="button"
-                data-i18n-label="copy"
-                aria-label="Copy command"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  aria-hidden="true"
+            <h2 id="setup-title" data-i18n="setupTitle">
+              Up and running in minutes.
+            </h2>
+            <p data-i18n="setupDesc">
+              Start with the Mac app (no terminal commands needed), or run the
+              Bridge CLI on Linux, Windows, or any Mac.
+            </p>
+          </div>
+          <div
+            class="setup-tabs"
+            role="tablist"
+            data-i18n-label="setupTabsLabel"
+            aria-label="Choose setup method"
+          >
+            <button
+              id="tab-mac"
+              class="setup-tab is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-mac"
+              data-setup-tab="mac"
+            >
+              <span data-i18n="setupTabMac">Mac (Recommended)</span>
+            </button>
+            <button
+              id="tab-cli"
+              class="setup-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-cli"
+              tabindex="-1"
+              data-setup-tab="cli"
+            >
+              <span data-i18n="setupTabCli">Linux / Windows / CLI</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="panel-mac"
+          class="setup-panel"
+          role="tabpanel"
+          aria-labelledby="tab-mac"
+        >
+          <div class="setup-grid">
+            <div class="setup-step">
+              <span class="step-number mono">01</span>
+              <h3 data-i18n="macStep1">Download CC Pocket for Mac.</h3>
+              <p data-i18n="macStep1Desc">
+                Apple Silicon (macOS 13+). Signed and notarized app with the
+                Bridge Server built in—no terminal needed.
+              </p>
+              <div class="setup-mac-actions">
+                <a
+                  class="button primary button-compact"
+                  href="https://github.com/K9i-0/ccpocket/releases/download/macos/v1.145.4%2B276/CC-Pocket-macos-v1.145.4.dmg"
+                  data-macos-download
                 >
-                  <rect x="8" y="8" width="12" height="12" rx="2" />
-                  <path d="M16 8V4H4v12h4" />
-                </svg>
-              </button>
+                  <span data-i18n="macDownload">Download for macOS</span>
+                  <span class="version-pill mono" data-macos-version
+                    >v1.145.4</span
+                  >
+                  <span class="arrow" aria-hidden="true">↓</span>
+                </a>
+                <a class="text-link" href="../mac/">
+                  <span data-i18n="macGuideLink">Mac setup page</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <p class="setup-brew-note mono">
+                <span data-i18n="macBrewPrefix">or</span>
+                <code>brew install --cask cc-pocket</code>
+              </p>
             </div>
-            <span id="copy-status" role="status" class="copy-status"></span>
-          </div>
-          <div class="setup-step">
-            <span class="step-number mono">02</span>
-            <h3 data-i18n="step2">Scan. Connect.</h3>
-            <p data-i18n="step2Desc">
-              Install CC Pocket and scan the QR code shown in your terminal.
-            </p>
-            <a class="text-link" href="#download">
-              <span data-i18n="getApp">Get CC Pocket</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-          <div class="setup-step">
-            <span class="step-number mono">03</span>
-            <h3 data-i18n="step3">Take it from here.</h3>
-            <p data-i18n="step3Desc">
-              Pick a project and an agent—or open a GitHub Issue or PR—and start
-              building.
-            </p>
-            <a class="text-link" href="../how-to-run-codex-from-iphone-android/">
-              <span data-i18n="setupGuide">Read the setup guide</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <div class="setup-step">
+              <span class="step-number mono">02</span>
+              <h3 data-i18n="macStep2">Open & start the Bridge.</h3>
+              <p data-i18n="macStep2Desc">
+                Drag CC Pocket to Applications, launch it, and click Start
+                Bridge. A pairing QR code appears right inside the app.
+              </p>
+              <p class="step-prereq" data-i18n="macPrereq">
+                Requires Node.js 22.19+ and Codex, Claude, or Antigravity (agy).
+              </p>
+            </div>
+            <div class="setup-step">
+              <span class="step-number mono">03</span>
+              <h3 data-i18n="macStep3">Scan QR from your phone.</h3>
+              <p data-i18n="macStep3Desc">
+                Install CC Pocket on iPhone or Android and scan the QR code to
+                start coding from anywhere.
+              </p>
+              <a class="text-link" href="#download">
+                <span data-i18n="getApp">Get CC Pocket</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
           </div>
         </div>
+
+        <div
+          id="panel-cli"
+          class="setup-panel"
+          role="tabpanel"
+          aria-labelledby="tab-cli"
+          hidden
+        >
+          <div class="setup-grid">
+            <div class="setup-step">
+              <span class="step-number mono">01</span>
+              <h3 data-i18n="step1">Start the Bridge.</h3>
+              <p data-i18n="step1Desc">
+                Run this on the Mac, Linux, or Windows machine where your agents
+                live (Node.js 22.19.0+ required).
+              </p>
+              <div class="command">
+                <span class="prompt" aria-hidden="true">$</span>
+                <code id="bridge-command" class="mono"
+                  >npx @ccpocket/bridge@latest</code
+                >
+                <button
+                  id="copy-command"
+                  type="button"
+                  data-i18n-label="copy"
+                  aria-label="Copy command"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8V4H4v12h4" />
+                  </svg>
+                </button>
+              </div>
+              <span id="copy-status" role="status" class="copy-status"></span>
+            </div>
+            <div class="setup-step">
+              <span class="step-number mono">02</span>
+              <h3 data-i18n="step2">Scan. Connect.</h3>
+              <p data-i18n="step2Desc">
+                Install CC Pocket and scan the QR code shown in your terminal.
+              </p>
+              <a class="text-link" href="#download">
+                <span data-i18n="getApp">Get CC Pocket</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <div class="setup-step">
+              <span class="step-number mono">03</span>
+              <h3 data-i18n="step3">Take it from here.</h3>
+              <p data-i18n="step3Desc">
+                Pick a project and an agent—or open a GitHub Issue or PR—and
+                start building.
+              </p>
+              <a
+                class="text-link"
+                href="../how-to-run-codex-from-iphone-android/"
+              >
+                <span data-i18n="setupGuide">Read the setup guide</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
         <p class="remote-note">
           <span aria-hidden="true">↳</span>
           <span data-i18n="remoteNote"
@@ -720,9 +846,20 @@
           </a>
         </div>
         <div class="desktop-downloads">
-          <a href="https://github.com/K9i-0/ccpocket/releases?q=macos"
-            >macOS ↗</a
+          <a
+            class="macos-download-pill"
+            href="https://github.com/K9i-0/ccpocket/releases/download/macos/v1.145.4%2B276/CC-Pocket-macos-v1.145.4.dmg"
+            data-macos-download
           >
+            <span data-i18n="macDownload">Download for macOS</span>
+            <span class="version-pill mono" data-macos-version>v1.145.4</span>
+            <span class="macos-arch mono">Apple Silicon</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="macos-page-link" href="../mac/">
+            <span data-i18n="macGuideLink">Mac setup page</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           <span class="desktop-other">
             <a href="https://github.com/K9i-0/ccpocket/releases?q=linux"
               >Linux ↗</a
@@ -789,6 +926,7 @@
         </p>
       </div>
       <div class="footer-links">
+        <a href="../mac/" data-i18n="footerMacLink">macOS</a>
         <a href="https://github.com/K9i-0/ccpocket">GitHub ↗</a>
         <a
           href="https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md"
