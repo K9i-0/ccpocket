@@ -4,7 +4,7 @@
 
 Codex, Claude ve Antigravity — telefonunuz için tasarlanmış bir sohbet arayüzüyle. Bir görev başlatın, bir sonraki adımı onaylayın ve sonucu inceleyin. Aynı çalışmaya tabletinizde veya Mac'inizde devam edin.
 
-[CC Pocket'ı keşfedin](https://k9i-0.github.io/ccpocket/install/) · Ücretsiz · Açık kaynak
+[CC Pocket'ı keşfedin](https://ccpocket.k9i.app/) · [Mac için indir](https://ccpocket.k9i.app/mac) · Ücretsiz · Açık kaynak
 
 [English README](README.md) | [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md)
 
@@ -19,19 +19,21 @@ Codex, Claude ve Antigravity — telefonunuz için tasarlanmış bir sohbet aray
    [Antigravity](https://antigravity.google/product/antigravity-cli).
 2. Aynı makineye [Node.js](https://nodejs.org/) 22.19.0 veya daha yeni bir sürümünü kurun.
 3. CC Pocket Bridge Server'ı başlatın:
+   - **Apple Silicon Mac (önerilen):** [CC Pocket for Mac](https://ccpocket.k9i.app/mac) uygulamasını indirin ve terminal kullanmadan **Start Bridge**'e tıklayın.
+   - **Linux, Windows veya CLI:**
 
 ```bash
 npx @ccpocket/bridge@latest
 ```
 
-4. CC Pocket'ı kurun ve Bridge Server'ın yazdırdığı QR kodunu tarayın.
+4. Telefonunuza CC Pocket'ı kurun ve Bridge Server'ın gösterdiği QR kodunu tarayın.
 5. Bir proje seçin; Codex, Claude veya Antigravity'yi seçin ve uygulamadan kodlamaya başlayın.
 
 | Platform | Kurulum |
 |----------|---------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store'dan indirin" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play'den edinin" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | En son `.dmg` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) üzerinden indirin (`macos/v*` etiketli sürümlere bakın). Ayrıca Homebrew Cask ile `brew install --cask cc-pocket` komutuyla kurabilirsiniz. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
+| **macOS** | En son `.dmg` dosyasını doğrudan [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
 | **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Alternatif olarak topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/cc-pocket-bin) `yay -S cc-pocket-bin` ile kurabilirsiniz. |
 | **Windows (deneysel)** | En son `.zip` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) üzerinden indirin (`windows/v*` etiketli sürümlere bakın). |
 
@@ -39,7 +41,7 @@ npx @ccpocket/bridge@latest
 
 CC Pocket ücretsizdir. İş akışınıza yardımcı oluyorsa uygulamada Destekçi (Supporter) olmayı düşünebilirsiniz. Destekçi satın alımları geliştirme ve yapay zekâ araç maliyetlerini karşılamaya yardımcı olur.
 
-Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nasıl çalıştırılır](https://k9i-0.github.io/ccpocket/how-to-run-codex-from-iphone-android/).
+Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nasıl çalıştırılır](https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/).
 
 ## Neler Yapabilirsiniz?
 
@@ -60,7 +62,7 @@ CC Pocket MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak
 - Yerel ajan araçları ve oturum geçmişleriyle uyumluluğu korurken istemlerden veya MCP'den daha kolay kullanılan iş akışına özel grafik arayüz özellikleri ekleyin.
 - Masaüstü desteğini genişletin. macOS, Linux ve Windows derlemeleri bugün mevcuttur; Linux ve Windows, proje bu ortamlar için aynı sürekli doğrulama kapsamına sahip olmadığı için deneysel kalmaktadır.
 
-Daha derin bir uygulama özeti için [teknik yığın sayfasına](https://k9i-0.github.io/ccpocket/architecture/) veya [ajanların okuyabileceği Markdown belgesine](https://k9i-0.github.io/ccpocket/architecture/stack.md) bakın.
+Daha derin bir uygulama özeti için [teknik yığın sayfasına](https://ccpocket.k9i.app/architecture/) veya [ajanların okuyabileceği Markdown belgesine](https://ccpocket.k9i.app/architecture/stack.md) bakın.
 
 ## Nasıl Çalışır?
 

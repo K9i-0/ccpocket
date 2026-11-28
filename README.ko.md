@@ -5,7 +5,7 @@
 휴대폰 채팅처럼 Codex, Claude, Antigravity를 사용하세요. 작업을 요청하고, 다음 단계를 승인하고,
 결과를 확인하세요. 태블릿이나 Mac에서도 같은 작업을 이어갈 수 있습니다.
 
-[CC Pocket 둘러보기](https://k9i-0.github.io/ccpocket/install/?lang=ko) · 무료 사용 · 오픈 소스
+[CC Pocket 둘러보기](https://ccpocket.k9i.app/?lang=ko) · [Mac용 다운로드](https://ccpocket.k9i.app/mac?lang=ko) · 무료 사용 · 오픈 소스
 
 [English README](README.md) | [日本語 README](README.ja.md) | [简体中文 README](README.zh-CN.md) | [Türkçe README](README.tr.md)
 
@@ -20,19 +20,21 @@
    [Antigravity](https://antigravity.google/product/antigravity-cli).
 2. 같은 머신에 [Node.js](https://nodejs.org/) 22.19.0 이상을 설치합니다.
 3. CC Pocket Bridge Server를 시작합니다.
+   - **Apple Silicon Mac(추천):** [CC Pocket for Mac](https://ccpocket.k9i.app/mac?lang=ko)을 다운로드해 **Bridge 시작**을 클릭하세요(터미널 불필요).
+   - **Linux / Windows / CLI:**
 
 ```bash
 npx @ccpocket/bridge@latest
 ```
 
-4. CC Pocket을 설치하고 Bridge Server가 출력한 QR 코드를 스캔합니다.
+4. 휴대폰에 CC Pocket을 설치하고 Bridge Server가 표시하는 QR 코드를 스캔합니다.
 5. 프로젝트를 선택하고 Codex, Claude 또는 Antigravity를 고른 뒤 앱에서 세션을 시작합니다.
 
 | 플랫폼 | 설치 |
 |--------|------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store에서 다운로드" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play에서 받기" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | 최신 `.dmg`는 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos)에서 다운로드할 수 있습니다. `macos/v*` 태그가 붙은 릴리스를 찾으세요. Homebrew Cask를 사용해 `brew install --cask cc-pocket` 명령으로 설치할 수도 있습니다. Apple Silicon 전용입니다(Intel Mac은 1.179.0이 마지막 지원 버전입니다). |
+| **macOS** | [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac?lang=ko)에서 최신 `.dmg`를 바로 다운로드할 수 있습니다(Homebrew Cask: `brew install --cask cc-pocket` 지원). 전체 릴리스는 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos)에서도 확인할 수 있습니다. Apple Silicon 전용입니다(Intel Mac은 1.179.0이 마지막 지원 버전입니다). |
 | **Linux(실험적)** | 최신 `.tar.gz`는 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux)에서 다운로드할 수 있습니다. `linux/v*` 태그가 붙은 릴리스를 찾으세요. 커뮤니티에서 관리하는 [AUR 패키지](https://aur.archlinux.org/packages/cc-pocket-bin)를 `yay -S cc-pocket-bin`으로 설치할 수도 있습니다. |
 | **Windows(실험적)** | 최신 `.zip`은 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows)에서 다운로드할 수 있습니다. `windows/v*` 태그가 붙은 릴리스를 찾으세요. |
 

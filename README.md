@@ -5,7 +5,7 @@
 Codex, Claude and Antigravity, with a chat UI made for your phone. Start a task, approve the next
 step, and review the result. Pick up the same work on your tablet or Mac.
 
-[Explore CC Pocket](https://k9i-0.github.io/ccpocket/install/) · Free to use · Open source
+[Explore CC Pocket](https://ccpocket.k9i.app/) · [Download for Mac](https://ccpocket.k9i.app/mac) · Free to use · Open source
 
 [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
@@ -20,19 +20,21 @@ step, and review the result. Pick up the same work on your tablet or Mac.
    [Antigravity](https://antigravity.google/product/antigravity-cli).
 2. Install [Node.js](https://nodejs.org/) 22.19.0 or newer on that same machine.
 3. Start the CC Pocket Bridge Server:
+   - **On Apple Silicon Mac (recommended):** Download [CC Pocket for Mac](https://ccpocket.k9i.app/mac) and click **Start Bridge**—no terminal commands needed.
+   - **On Linux, Windows, or CLI:**
 
 ```bash
 npx @ccpocket/bridge@latest
 ```
 
-4. Install CC Pocket and scan the QR code printed by the Bridge Server.
+4. Install CC Pocket on your phone and scan the QR code shown by the Bridge Server.
 5. Pick a project, choose Codex, Claude or Antigravity, and start coding from the app.
 
 | Platform | Install |
 |----------|---------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | Download the latest `.dmg` from [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos). Look for releases tagged `macos/v*`. You can also install using Homebrew Cask with `brew install --cask cc-pocket`. Apple silicon only (Intel Macs: 1.179.0 is the last supported version). |
+| **macOS** | Download directly from [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac) (or install via Homebrew Cask: `brew install --cask cc-pocket`). All releases are also on [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos). Apple silicon only (Intel Macs: 1.179.0 is the last supported version). |
 | **Linux (experimental)** | Download the latest `.tar.gz` from [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux). Look for releases tagged `linux/v*`. Alternatively, install the community-maintained [AUR package](https://aur.archlinux.org/packages/cc-pocket-bin) with `yay -S cc-pocket-bin`. |
 | **Windows (experimental)** | Download the latest `.zip` from [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows). Look for releases tagged `windows/v*`. |
 
@@ -40,7 +42,7 @@ npx @ccpocket/bridge@latest
 
 CC Pocket is free to use. If it helps your workflow, please consider becoming a Supporter in the app. Supporter purchases help cover development and AI tooling costs.
 
-New to mobile coding agents? See [How to run Codex from iPhone or Android](https://k9i-0.github.io/ccpocket/how-to-run-codex-from-iphone-android/).
+New to mobile coding agents? See [How to run Codex from iPhone or Android](https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/).
 
 ## What You Can Do
 
@@ -68,8 +70,8 @@ agent workflow, not only as a finished app.
   same continuous verification coverage for those environments.
 
 For a deeper implementation overview, see the
-[technical stack page](https://k9i-0.github.io/ccpocket/architecture/) or the
-[agent-readable Markdown](https://k9i-0.github.io/ccpocket/architecture/stack.md).
+[technical stack page](https://ccpocket.k9i.app/architecture/) or the
+[agent-readable Markdown](https://ccpocket.k9i.app/architecture/stack.md).
 
 ## How It Works
 

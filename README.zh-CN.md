@@ -5,7 +5,7 @@
 用手机聊天的方式操作 Codex、Claude 和 Antigravity：发出指令、批准下一步、查看结果。
 换到平板或 Mac，也能继续同一项工作。
 
-[了解 CC Pocket](https://k9i-0.github.io/ccpocket/install/?lang=zh) · 免费使用 · 开源
+[了解 CC Pocket](https://ccpocket.k9i.app/?lang=zh) · [下载 Mac 版](https://ccpocket.k9i.app/mac?lang=zh) · 免费使用 · 开源
 
 [English README](README.md) | [日本語 README](README.ja.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
@@ -20,19 +20,21 @@
    [Antigravity](https://antigravity.google/product/antigravity-cli)。
 2. 在同一台主机上安装 [Node.js](https://nodejs.org/) 22.19.0 或更高版本。
 3. 启动 CC Pocket Bridge Server：
+   - **Apple 芯片 Mac（推荐）：** 下载 [CC Pocket for Mac](https://ccpocket.k9i.app/mac?lang=zh) 并点击启动 Bridge（无需终端命令）。
+   - **Linux / Windows / CLI：**
 
 ```bash
 npx @ccpocket/bridge@latest
 ```
 
-4. 安装 CC Pocket，并扫描 Bridge Server 打印出的二维码。
+4. 在手机上安装 CC Pocket，并扫描 Bridge Server 显示的二维码。
 5. 选择项目，再选择 Codex、Claude 或 Antigravity，然后从 App 启动会话。
 
 | 平台 | 安装 |
 |------|------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | 从 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) 下载最新 `.dmg`。请查找带有 `macos/v*` 标签的发行版。也可以使用 Homebrew Cask 通过 `brew install --cask cc-pocket` 安装。 仅支持 Apple 芯片（Intel Mac 最后支持的版本为 1.179.0）。 |
+| **macOS** | 直接从 [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac?lang=zh) 下载最新 `.dmg`（也支持 Homebrew Cask：`brew install --cask cc-pocket`）。历史版本也可在 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) 查看。仅支持 Apple 芯片（Intel Mac 最后支持的版本为 1.179.0）。 |
 | **Linux（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) 下载最新 `.tar.gz`。请查找带有 `linux/v*` 标签的发行版。也可以使用 `yay -S cc-pocket-bin` 安装由社区维护的 [AUR 软件包](https://aur.archlinux.org/packages/cc-pocket-bin)。 |
 | **Windows（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) 下载最新 `.zip`。请查找带有 `windows/v*` 标签的发行版。 |
 
