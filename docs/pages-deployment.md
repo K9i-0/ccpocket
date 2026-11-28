@@ -30,3 +30,22 @@ runs, stale public content, and network failures.
 
 For 1.145.4+276, the signed feed was recovered from the original macOS workflow
 artifact and published unchanged. No app rebuild or re-signing was needed.
+
+## Cloudflare Workers primary site (`ccpocket.k9i.app`)
+
+`ccpocket.k9i.app` is served by the Cloudflare Worker in `site/` and deployed via
+`.github/workflows/site-deploy.yml`:
+
+- `pages.yml` and `https://k9i-0.github.io/ccpocket/sparkle/appcast.xml` remain
+  intact so already-installed older macOS builds keep receiving Sparkle updates.
+- `site-deploy.yml` applies the same strict highest-build GitHub Release asset
+  selection to sync `docs/sparkle/appcast.xml` before building `site/dist` and
+  running `wrangler deploy`.
+- `macos-release.yml` continues to publish through `pages.yml` and additionally
+  dispatches `site-deploy.yml` (via `scripts/release/dispatch-site.cjs`) when
+  `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are configured in the
+  `ccpocket-site-production` environment or repository secrets.
+- The Worker serves `/` (landing page), `/mac` (dedicated Mac download & setup
+  page), `/download/macos` (302 redirect to the validated latest `.dmg` URL with
+  `Cache-Control: no-store`), `/install` -> `/` (301 preserving query string),
+  and `/sparkle/appcast.xml` (`application/xml; charset=utf-8`, `max-age=60`).

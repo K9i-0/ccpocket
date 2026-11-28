@@ -639,3 +639,36 @@ jobs:
 
           echo "::error::Published Sparkle appcast did not update to ${EXPECTED_SEMVER}+${EXPECTED_BUILD_NUMBER}"
           exit 1
+
+  deploy-cloudflare-site:
+    if: startsWith(github.ref, 'refs/tags/macos/v')
+    needs:
+      - release
+      - deploy-sparkle-appcast
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    environment:
+      name: ccpocket-site-production
+      url: https://ccpocket.k9i.app
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Dispatch Cloudflare site deployment
+        if: env.CLOUDFLARE_ACCOUNT_ID != '' && env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const dispatchSite = require(`${process.env.GITHUB_WORKSPACE}/scripts/release/dispatch-site.cjs`);
+            await dispatchSite({ github, context, core });
+
+      - name: Skip notice when Cloudflare secrets are not configured
+        if: env.CLOUDFLARE_ACCOUNT_ID == '' || env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::notice::Skipping site-deploy.yml dispatch because CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN are not configured yet."

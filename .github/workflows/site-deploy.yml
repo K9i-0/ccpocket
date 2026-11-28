@@ -1,0 +1,208 @@
+name: Deploy Cloudflare Site
+run-name: Site Deploy ${{ inputs.request_id || github.sha }}
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/site-deploy.yml'
+      - 'docs/**'
+      - 'site/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-deploy.yml'
+      - 'docs/**'
+      - 'site/**'
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Optional correlation ID for macOS release dispatch
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: site
+
+jobs:
+  verify:
+    name: Verify site Worker and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build, typecheck, test, and dry-run deploy
+        run: npm run verify
+
+  deploy:
+    name: Deploy ccpocket.k9i.app
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ccpocket-site-production
+      url: https://ccpocket.k9i.app
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Validate deployment credentials
+        working-directory: .
+        shell: bash
+        run: |
+          missing=0
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Set ${name} in the ccpocket-site-production environment secrets (or repository secrets)."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sync authoritative Sparkle appcast from latest macOS release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          APPCAST_PATH="docs/sparkle/appcast.xml"
+          APPCAST_DIR="$(mktemp -d)"
+          TMP_APPCAST="$APPCAST_DIR/appcast.xml"
+
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+            > "$APPCAST_DIR/tags"
+          RELEASE_TAG=$(python3 - "$APPCAST_DIR/tags" <<'PY'
+          import re
+          import sys
+          tags = []
+          for line in open(sys.argv[1]):
+              tag = line.strip()
+              match = re.fullmatch(r"macos/v\d+\.\d+\.\d+\+(\d+)", tag)
+              if match:
+                  tags.append((int(match.group(1)), tag))
+          if not tags:
+              raise SystemExit("No published macOS release found")
+          print(max(tags)[1])
+          PY
+          )
+          gh release download "$RELEASE_TAG" --pattern appcast.xml --dir "$APPCAST_DIR"
+
+          python3 - "$TMP_APPCAST" "$APPCAST_PATH" <<'PY'
+          import shutil
+          import sys
+          import xml.etree.ElementTree as ET
+
+          sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+
+          def read_version(path):
+              root = ET.parse(path).getroot()
+              channel = root.find("channel")
+              item = channel.find("item") if channel is not None else None
+              enclosure = item.find("enclosure") if item is not None else None
+              version = item.find(f"{sparkle}version") if item is not None else None
+              short_version = (
+                  item.find(f"{sparkle}shortVersionString")
+                  if item is not None
+                  else None
+              )
+              missing = []
+              if root.tag != "rss":
+                  missing.append("rss root")
+              if channel is None:
+                  missing.append("channel")
+              if item is None:
+                  missing.append("item")
+              if version is None or not (version.text or "").strip():
+                  missing.append("sparkle:version")
+              if short_version is None or not (short_version.text or "").strip():
+                  missing.append("sparkle:shortVersionString")
+              if enclosure is None:
+                  missing.append("enclosure")
+              elif not enclosure.attrib.get(f"{sparkle}edSignature"):
+                  missing.append("enclosure/@sparkle:edSignature")
+              if missing:
+                  raise SystemExit(
+                      f"Invalid Sparkle appcast at {path}; missing "
+                      + ", ".join(missing)
+                  )
+              return int(version.text.strip()), short_version.text.strip()
+
+          published_path, repository_path = sys.argv[1:]
+          published_build, published_semver = read_version(published_path)
+          repository_build, repository_semver = read_version(repository_path)
+
+          if published_build >= repository_build:
+              shutil.copyfile(published_path, repository_path)
+              print(
+                  "Preserving authoritative release Sparkle appcast "
+                  f"{published_semver}+{published_build}"
+              )
+          else:
+              print(
+                  "Keeping repository Sparkle appcast "
+                  f"{repository_semver}+{repository_build}"
+              )
+          PY
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test with synced appcast
+        run: npm run build && npm test
+
+      - name: Deploy Worker
+        run: npm run deploy
+
+      - name: Verify production endpoints
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for path in / /mac /sparkle/appcast.xml; do
+            curl --fail --silent --show-error \
+              --retry 5 --retry-delay 5 --retry-all-errors \
+              "https://ccpocket.k9i.app${path}" > /dev/null
+          done
+
+          download_headers="$(curl --silent --show-error --head \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://ccpocket.k9i.app/download/macos")"
+          echo "$download_headers" | grep -qiE '^HTTP/[0-9.]+ 302'
+          echo "$download_headers" | grep -qiE '^location: https://github\.com/K9i-0/ccpocket/releases/download/.*\.dmg'
+
+          install_headers="$(curl --silent --show-error --head \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://ccpocket.k9i.app/install?lang=ja")"
+          echo "$install_headers" | grep -qiE '^HTTP/[0-9.]+ 301'
+          echo "$install_headers" | grep -qiE '^location: /\?lang=ja'
