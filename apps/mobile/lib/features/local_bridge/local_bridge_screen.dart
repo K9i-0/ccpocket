@@ -12,6 +12,7 @@ import 'data/local_bridge_client.dart';
 import 'data/local_bridge_launcher.dart';
 import 'state/local_bridge_cubit.dart';
 import 'state/local_bridge_state.dart';
+import 'widgets/local_bridge_first_run_ready_card.dart';
 import 'widgets/local_bridge_logs_screen.dart';
 import 'widgets/local_bridge_pairing_card.dart';
 import 'widgets/local_bridge_permissions_card.dart';
@@ -23,18 +24,23 @@ import 'widgets/local_bridge_unavailable_view.dart';
 import '../../widgets/app_toast.dart';
 
 /// Opens [LocalBridgeScreen] on top of the current route.
-Future<void> openLocalBridgeScreen(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const LocalBridgeScreen()));
+Future<void> openLocalBridgeScreen(
+  BuildContext context, {
+  bool? firstRunFlow,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => LocalBridgeScreen(firstRunFlow: firstRunFlow),
+  ),
+);
 
 /// Opens [LocalBridgeScreen] from the session list pane: beside the list in
 /// the multi-pane workspace, as a route otherwise.
-void openLocalBridgeFromList(BuildContext context) {
+void openLocalBridgeFromList(BuildContext context, {bool? firstRunFlow}) {
   final shell = WorkspaceShellScreen.maybeOf(context);
   if (shell != null && !shell.isSinglePane) {
     shell.openLocalBridgeCenter();
   } else {
-    openLocalBridgeScreen(context);
+    openLocalBridgeScreen(context, firstRunFlow: firstRunFlow);
   }
 }
 
@@ -47,6 +53,8 @@ class LocalBridgeScreen extends StatelessWidget {
     this.embedded = false,
     this.showAppBar = true,
     this.onClose,
+    this.firstRunFlow,
+    this.launchExternalUrl,
   });
 
   /// Shown in the workspace's center pane rather than as a route.
@@ -59,8 +67,17 @@ class LocalBridgeScreen extends StatelessWidget {
   /// Closes the screen; defaults to popping the route.
   final VoidCallback? onClose;
 
+  /// Overrides first-run UX (prominent ready card + expanded pairing QR).
+  /// When null, auto-detects first-run when [MachineManagerCubit] is present
+  /// and has no saved machines yet.
+  final bool? firstRunFlow;
+
   /// Overrides the cubit (tests).
   final LocalBridgeCubit Function()? createCubit;
+
+  /// Overrides launching external URLs such as the Node.js installer page
+  /// (tests).
+  final ExternalUrlLauncher? launchExternalUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -70,22 +87,35 @@ class LocalBridgeScreen extends StatelessWidget {
         embedded: embedded,
         showAppBar: showAppBar,
         onClose: onClose,
+        firstRunFlow: firstRunFlow,
+        launchExternalUrl: launchExternalUrl,
       ),
     );
   }
 }
 
-class LocalBridgeView extends StatelessWidget {
+class LocalBridgeView extends StatefulWidget {
   const LocalBridgeView({
     super.key,
     this.embedded = false,
     this.showAppBar = true,
     this.onClose,
+    this.firstRunFlow,
+    this.launchExternalUrl,
   });
 
   final bool embedded;
   final bool showAppBar;
   final VoidCallback? onClose;
+  final bool? firstRunFlow;
+  final ExternalUrlLauncher? launchExternalUrl;
+
+  @override
+  State<LocalBridgeView> createState() => _LocalBridgeViewState();
+}
+
+class _LocalBridgeViewState extends State<LocalBridgeView> {
+  bool _startedInSession = false;
 
   Future<void> _changePort(BuildContext context) async {
     final cubit = context.read<LocalBridgeCubit>();
@@ -121,15 +151,19 @@ class LocalBridgeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final shell = WorkspaceShellScreen.maybeOf(context);
+    final machineCubit = context.watch<MachineManagerCubit?>();
+    final isFirstRun =
+        widget.firstRunFlow ?? (machineCubit?.state.machines.isEmpty ?? false);
     final chrome = resolveWorkspacePaneChrome(
       platform: Theme.of(context).platform,
       isAdaptiveWorkspace: shell != null && !shell.isSinglePane,
       isLeftPaneVisible: shell?.isLeftPaneVisible ?? false,
       slot: WorkspacePaneSlot.center,
     );
-    void close() =>
-        onClose != null ? onClose!() : Navigator.of(context).maybePop();
-    final leading = embedded
+    void close() => widget.onClose != null
+        ? widget.onClose!()
+        : Navigator.of(context).maybePop();
+    final leading = widget.embedded
         ? IconButton(
             key: const ValueKey('embedded_local_bridge_back_button'),
             onPressed: close,
@@ -154,6 +188,8 @@ class LocalBridgeView extends StatelessWidget {
           LocalBridgePhase.ready => LocalBridgeReadyBody(
             state: state,
             onClose: close,
+            firstRunFlow: isFirstRun,
+            initiallyShowQr: isFirstRun || _startedInSession,
           ),
           _ => LocalBridgeUnavailableView(
             phase: state.phase,
@@ -162,12 +198,13 @@ class LocalBridgeView extends StatelessWidget {
             onRetry: cubit.load,
             onStart: state.canStart
                 ? () async {
-                    // First start from the app: the moment to grant the
-                    // macOS permissions.
-                    if (await cubit.start() &&
-                        cubit.state.permissionsNeedAttention &&
-                        context.mounted) {
-                      await showLocalBridgePermissionsDialog(context);
+                    // First start from the app: expand pairing QR right away
+                    // and prompt for the essential macOS permissions if needed.
+                    if (await cubit.start() && mounted) {
+                      setState(() => _startedInSession = true);
+                      if (cubit.state.permissionsNeedAttention) {
+                        await showLocalBridgePermissionsDialog(this.context);
+                      }
                     }
                   }
                 : null,
@@ -179,6 +216,7 @@ class LocalBridgeView extends StatelessWidget {
             problem: state.launcherProblem,
             problemNodeVersion: state.launcherStatus?.nodeVersion,
             startFailed: state.startFailed,
+            launchExternalUrl: widget.launchExternalUrl,
           ),
         };
         final unsavedBar = state.hasEdits
@@ -188,7 +226,7 @@ class LocalBridgeView extends StatelessWidget {
                 onDiscard: cubit.discardEdits,
               )
             : null;
-        if (!showAppBar) {
+        if (!widget.showAppBar) {
           return Column(
             key: const ValueKey('local_bridge_inline_view'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,10 +266,10 @@ class LocalBridgeView extends StatelessWidget {
           appBar: AppBar(
             // In the center pane the chrome leaves room for the macOS window
             // controls; a pushed route keeps the default back button.
-            toolbarHeight: embedded ? chrome.toolbarHeight : null,
-            automaticallyImplyLeading: !embedded,
-            leading: embedded ? chrome.wrapLeading(leading) : null,
-            leadingWidth: embedded
+            toolbarHeight: widget.embedded ? chrome.toolbarHeight : null,
+            automaticallyImplyLeading: !widget.embedded,
+            leading: widget.embedded ? chrome.wrapLeading(leading) : null,
+            leadingWidth: widget.embedded
                 ? chrome.resolveLeadingWidth(
                     hasLeading: true,
                     baseWidth: chrome.useMacOSAdaptiveChrome
@@ -239,10 +277,10 @@ class LocalBridgeView extends StatelessWidget {
                         : kToolbarHeight,
                   )
                 : null,
-            titleSpacing: embedded
+            titleSpacing: widget.embedded
                 ? chrome.resolveTitleSpacing(hasLeading: true)
                 : null,
-            title: embedded
+            title: widget.embedded
                 ? chrome.wrapTitle(Text(l.localBridgeTitle))
                 : Text(l.localBridgeTitle),
             actions: [
@@ -279,11 +317,14 @@ class LocalBridgeReadyBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onClose,
+    this.firstRunFlow = false,
+    this.initiallyShowQr = false,
   });
 
   final VoidCallback onClose;
-
   final LocalBridgeState state;
+  final bool firstRunFlow;
+  final bool initiallyShowQr;
 
   Future<void> _confirmRestart(BuildContext context) async {
     final l = AppLocalizations.of(context);
@@ -391,6 +432,30 @@ class LocalBridgeReadyBody extends StatelessWidget {
     if (status == null) return const SizedBox.shrink();
     // Handled by the session list exactly like a scanned pairing QR code.
     final connectLinks = ConnectDeepLinkScope.maybeOf(context);
+    final VoidCallback? onConnectHere = connectLinks == null || pairing == null
+        ? null
+        : () {
+            connectLinks.value = ConnectionParams(
+              serverUrl:
+                  'ws://${_loopbackHost(context, status.port)}:${status.port}',
+              token: pairing.token,
+            );
+            // The session list takes over from here.
+            onClose();
+          };
+    final pairingSection = pairing == null
+        ? const <Widget>[]
+        : <Widget>[
+            SettingsSectionHeader(title: l.localBridgePairingTitle),
+            LocalBridgePairingCard(
+              pairing: pairing,
+              canRotateApiKey: status.canRotateApiKey,
+              initiallyShowQr: initiallyShowQr,
+              onRotateApiKey: state.busy == LocalBridgeBusy.none
+                  ? () => _confirmRotateKey(context)
+                  : null,
+            ),
+          ];
 
     return Center(
       child: ConstrainedBox(
@@ -399,39 +464,27 @@ class LocalBridgeReadyBody extends StatelessWidget {
           key: const ValueKey('local_bridge_list'),
           padding: const EdgeInsets.only(top: 12, bottom: 32),
           children: [
+            if (firstRunFlow) ...[
+              LocalBridgeFirstRunReadyCard(
+                busy: state.busy,
+                onConnectHere: onConnectHere,
+              ),
+              ...pairingSection,
+              const SizedBox(height: 16),
+            ],
             LocalBridgeStatusCard(
               status: status,
               restartRequired: state.restartRequired,
               busy: state.busy,
               onRestart: () => _confirmRestart(context),
               onStop: state.managedByApp ? () => _confirmStop(context) : null,
-              onConnectHere: connectLinks == null || pairing == null
-                  ? null
-                  : () {
-                      connectLinks.value = ConnectionParams(
-                        serverUrl:
-                            'ws://${_loopbackHost(context, status.port)}'
-                            ':${status.port}',
-                        token: pairing.token,
-                      );
-                      // The session list takes over from here.
-                      onClose();
-                    },
+              onConnectHere: firstRunFlow ? null : onConnectHere,
             ),
             // Missing permissions come first; otherwise they sit with the
             // settings below.
             if (state.showsPermissions && state.permissionsNeedAttention)
               const LocalBridgePermissionsCard(),
-            if (pairing != null) ...[
-              SettingsSectionHeader(title: l.localBridgePairingTitle),
-              LocalBridgePairingCard(
-                pairing: pairing,
-                canRotateApiKey: status.canRotateApiKey,
-                onRotateApiKey: state.busy == LocalBridgeBusy.none
-                    ? () => _confirmRotateKey(context)
-                    : null,
-              ),
-            ],
+            if (!firstRunFlow) ...pairingSection,
             SettingsSectionHeader(title: l.localBridgeToolsTitle),
             LocalBridgeToolsCard(
               tools: state.tools,

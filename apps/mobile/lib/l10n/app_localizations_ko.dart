@@ -4340,7 +4340,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'Bridge를 시작했습니다. 에이전트가 중간에 멈추지 않도록 부족한 권한을 시스템 설정에서 켜 주세요. 나중에 이 화면에서도 변경할 수 있습니다.';
+      'Bridge를 시작했습니다. CC Pocket이 백그라운드에서 계속 실행되고 에이전트가 프로젝트 폴더와 세션에 막힘없이 접근할 수 있도록 시스템 설정에서 아래 권한을 허용해 주세요. 나중에 언제든 변경할 수 있습니다.';
 
   @override
   String get localBridgePermissionLoginItem => '백그라운드 실행';
@@ -4390,6 +4390,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgePermissionOpenSettings => '설정 열기';
+
+  @override
+  String get localBridgePermissionsDialogLater => '나중에';
+
+  @override
+  String get localBridgePermissionsDialogFooter =>
+      '전체 디스크 접근 권한 목록에는 \'CC Pocket\'으로 표시됩니다. 변경 사항은 Bridge를 재시작하면 적용됩니다.';
+
+  @override
+  String get localBridgeOptionalPermissionsToggle => '선택 권한';
+
+  @override
+  String get localBridgeOptionalPermissionsSubtitle => '화면 기록, 로컬 네트워크';
+
+  @override
+  String get localBridgeFirstRunReadyTitle => '이 Mac의 Bridge가 준비되었습니다';
+
+  @override
+  String get localBridgeFirstRunReadyBody =>
+      '지금 바로 이 Mac에 연결해 세션을 시작하거나, 아래 QR 코드를 휴대폰의 CC Pocket으로 스캔해 연결하세요.';
+
+  @override
+  String get localBridgeFirstRunConnectHere => '이 Mac에서 시작하기';
+
+  @override
+  String get localBridgeDownloadNodeInstaller => 'Node.js 설치 프로그램(.pkg) 다운로드';
+
+  @override
+  String get localBridgeDownloadNodeInstallerHint =>
+      'Homebrew나 터미널 없이 공식 macOS 설치 프로그램으로 Node.js를 설치할 수 있습니다.';
 
   @override
   String get guideLocalBridgeStepPermissions => 'macOS 권한 허용하기';

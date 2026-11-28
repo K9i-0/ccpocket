@@ -4255,7 +4255,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'Bridge 已启动。为避免代理中途停下，请在系统设置中开启缺少的权限。之后也可以在此页面更改。';
+      'Bridge 已启动。为了让 CC Pocket 在后台持续运行，并让代理顺畅访问你的项目文件夹和会话记录，请在系统设置中允许以下权限。之后也可以随时更改。';
 
   @override
   String get localBridgePermissionLoginItem => '后台运行';
@@ -4303,6 +4303,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgePermissionOpenSettings => '打开设置';
+
+  @override
+  String get localBridgePermissionsDialogLater => '稍后设置';
+
+  @override
+  String get localBridgePermissionsDialogFooter =>
+      '在“完全磁盘访问权限”列表中显示为“CC Pocket”。更改在重新启动 Bridge 后生效。';
+
+  @override
+  String get localBridgeOptionalPermissionsToggle => '可选权限';
+
+  @override
+  String get localBridgeOptionalPermissionsSubtitle => '屏幕录制、本地网络';
+
+  @override
+  String get localBridgeFirstRunReadyTitle => '这台 Mac 的 Bridge 已就绪';
+
+  @override
+  String get localBridgeFirstRunReadyBody =>
+      '立即连接这台 Mac 开始会话，或用手机上的 CC Pocket 扫描下方二维码。';
+
+  @override
+  String get localBridgeFirstRunConnectHere => '在这台 Mac 上使用';
+
+  @override
+  String get localBridgeDownloadNodeInstaller => '下载 Node.js 安装包 (.pkg)';
+
+  @override
+  String get localBridgeDownloadNodeInstallerHint =>
+      '无需 Homebrew 或终端，直接使用官方 macOS 安装包即可安装 Node.js。';
 
   @override
   String get guideLocalBridgeStepPermissions => '允许 macOS 权限';

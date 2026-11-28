@@ -4476,7 +4476,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'The Bridge is running. So agents are not stopped midway, turn on the missing permissions in System Settings. You can change them later on this screen.';
+      'The Bridge is running. To keep CC Pocket running in the background and let agents access your project folders without repeated prompts, allow the permissions below in System Settings. You can also change them later.';
 
   @override
   String get localBridgePermissionLoginItem => 'Run in the background';
@@ -4527,6 +4527,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgePermissionOpenSettings => 'Open Settings';
+
+  @override
+  String get localBridgePermissionsDialogLater => 'Later';
+
+  @override
+  String get localBridgePermissionsDialogFooter =>
+      'In Full Disk Access, the Bridge is listed as \"CC Pocket\". Changes apply after restarting the Bridge.';
+
+  @override
+  String get localBridgeOptionalPermissionsToggle => 'Optional permissions';
+
+  @override
+  String get localBridgeOptionalPermissionsSubtitle =>
+      'Screen Recording, Local Network';
+
+  @override
+  String get localBridgeFirstRunReadyTitle => 'Your Mac Bridge is ready';
+
+  @override
+  String get localBridgeFirstRunReadyBody =>
+      'Connect this Mac to start a session now, or scan the QR code below with CC Pocket on your phone.';
+
+  @override
+  String get localBridgeFirstRunConnectHere => 'Connect on this Mac';
+
+  @override
+  String get localBridgeDownloadNodeInstaller =>
+      'Download Node.js installer (.pkg)';
+
+  @override
+  String get localBridgeDownloadNodeInstallerHint =>
+      'You can install Node.js with the official macOS installer without Homebrew or Terminal.';
 
   @override
   String get guideLocalBridgeStepPermissions => 'Allow the macOS permissions';

@@ -15,9 +15,18 @@ enum _Importance { required, recommended, optional }
 /// macOS lists the Bridge under the app's own name, because the helper that
 /// runs it lives inside the app. See docs/design/local-bridge-management.md.
 class LocalBridgePermissionsCard extends StatefulWidget {
-  const LocalBridgePermissionsCard({super.key, this.showTitle = true});
+  const LocalBridgePermissionsCard({
+    super.key,
+    this.showTitle = true,
+    this.includeOptional = true,
+  });
 
   final bool showTitle;
+
+  /// Whether to include the expandable optional permissions section
+  /// (Screen Recording and Local Network). Set to false in the first-run
+  /// dialog so users only see essential and recommended permissions.
+  final bool includeOptional;
 
   @override
   State<LocalBridgePermissionsCard> createState() =>
@@ -27,6 +36,7 @@ class LocalBridgePermissionsCard extends StatefulWidget {
 class _LocalBridgePermissionsCardState
     extends State<LocalBridgePermissionsCard> {
   late final AppLifecycleListener _lifecycle;
+  bool _showOptional = false;
 
   @override
   void initState() {
@@ -57,7 +67,9 @@ class _LocalBridgePermissionsCardState
         };
         return SettingsGroup(
           title: widget.showTitle ? l.localBridgePermissionsTitle : null,
-          footer: l.localBridgePermissionsFooter,
+          footer: widget.includeOptional
+              ? l.localBridgePermissionsFooter
+              : l.localBridgePermissionsDialogFooter,
           cardKey: const ValueKey('local_bridge_permissions_card'),
           children: [
             _PermissionTile(
@@ -78,28 +90,66 @@ class _LocalBridgePermissionsCardState
               granted: permissions?.fullDiskAccess,
               onOpen: cubit.openPermissionSettings,
             ),
-            _PermissionTile(
-              permission: BridgePermission.screenCapture,
-              icon: Icons.screenshot_monitor_outlined,
-              title: l.localBridgePermissionScreenCapture,
-              description: l.localBridgePermissionScreenCaptureDesc,
-              importance: _Importance.optional,
-              granted: permissions?.screenCapture,
-              onOpen: cubit.openPermissionSettings,
-            ),
-            _PermissionTile(
-              permission: BridgePermission.localNetwork,
-              icon: Icons.lan_outlined,
-              title: l.localBridgePermissionLocalNetwork,
-              description: l.localBridgePermissionLocalNetworkDesc,
-              importance: _Importance.optional,
-              // macOS offers no way to ask.
-              granted: null,
-              onOpen: cubit.openPermissionSettings,
-            ),
+            if (widget.includeOptional)
+              _OptionalPermissionsToggleTile(
+                expanded: _showOptional,
+                onToggle: () => setState(() => _showOptional = !_showOptional),
+              ),
+            if (widget.includeOptional && _showOptional) ...[
+              _PermissionTile(
+                permission: BridgePermission.screenCapture,
+                icon: Icons.screenshot_monitor_outlined,
+                title: l.localBridgePermissionScreenCapture,
+                description: l.localBridgePermissionScreenCaptureDesc,
+                importance: _Importance.optional,
+                granted: permissions?.screenCapture,
+                onOpen: cubit.openPermissionSettings,
+              ),
+              _PermissionTile(
+                permission: BridgePermission.localNetwork,
+                icon: Icons.lan_outlined,
+                title: l.localBridgePermissionLocalNetwork,
+                description: l.localBridgePermissionLocalNetworkDesc,
+                importance: _Importance.optional,
+                // macOS offers no way to ask.
+                granted: null,
+                onOpen: cubit.openPermissionSettings,
+              ),
+            ],
           ],
         );
       },
+    );
+  }
+}
+
+class _OptionalPermissionsToggleTile extends StatelessWidget {
+  const _OptionalPermissionsToggleTile({
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return ListTile(
+      key: const ValueKey('local_bridge_optional_permissions_toggle'),
+      leading: const SettingsLeadingIcon(Icons.tune_rounded),
+      title: Text(l.localBridgeOptionalPermissionsToggle),
+      subtitle: Text(
+        l.localBridgeOptionalPermissionsSubtitle,
+        style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      trailing: Icon(
+        expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+        color: cs.onSurfaceVariant,
+      ),
+      onTap: onToggle,
     );
   }
 }
@@ -238,12 +288,20 @@ Future<void> showLocalBridgePermissionsDialog(BuildContext context) {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(l.localBridgePermissionsDialogBody),
                   ),
-                  const LocalBridgePermissionsCard(showTitle: false),
+                  const LocalBridgePermissionsCard(
+                    showTitle: false,
+                    includeOptional: false,
+                  ),
                 ],
               ),
             ),
           ),
           actions: [
+            TextButton(
+              key: const ValueKey('local_bridge_permissions_dialog_later'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l.localBridgePermissionsDialogLater),
+            ),
             FilledButton(
               key: const ValueKey('local_bridge_permissions_dialog_done'),
               onPressed: () => Navigator.of(dialogContext).pop(),

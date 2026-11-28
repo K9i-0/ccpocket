@@ -8036,7 +8036,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgePermissionsDialogBody.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeを起動しました。エージェントが途中で止まらないよう、足りない権限をシステム設定で有効にしてください。あとからこの画面でも変更できます。'**
+  /// **'Bridgeを起動しました。バックグラウンドでの継続実行や、プロジェクトフォルダ・エージェントのセッションへのスムーズなアクセスのため、以下の権限をシステム設定で許可してください。あとからいつでも変更できます。'**
   String get localBridgePermissionsDialogBody;
 
   /// No description provided for @localBridgePermissionLoginItem.
@@ -8128,6 +8128,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'設定を開く'**
   String get localBridgePermissionOpenSettings;
+
+  /// No description provided for @localBridgePermissionsDialogLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで設定'**
+  String get localBridgePermissionsDialogLater;
+
+  /// No description provided for @localBridgePermissionsDialogFooter.
+  ///
+  /// In ja, this message translates to:
+  /// **'フルディスクアクセスの一覧では「CC Pocket」として表示されます。変更はBridgeを再起動すると反映されます。'**
+  String get localBridgePermissionsDialogFooter;
+
+  /// No description provided for @localBridgeOptionalPermissionsToggle.
+  ///
+  /// In ja, this message translates to:
+  /// **'オプションの権限'**
+  String get localBridgeOptionalPermissionsToggle;
+
+  /// No description provided for @localBridgeOptionalPermissionsSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面収録・ローカルネットワーク'**
+  String get localBridgeOptionalPermissionsSubtitle;
+
+  /// No description provided for @localBridgeFirstRunReadyTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'このMacのBridgeの準備ができました'**
+  String get localBridgeFirstRunReadyTitle;
+
+  /// No description provided for @localBridgeFirstRunReadyBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このままこのMacで使い始めるか、下のQRコードをスマホのCC Pocketで読み取って接続できます。'**
+  String get localBridgeFirstRunReadyBody;
+
+  /// No description provided for @localBridgeFirstRunConnectHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'このMacで使い始める'**
+  String get localBridgeFirstRunConnectHere;
+
+  /// No description provided for @localBridgeDownloadNodeInstaller.
+  ///
+  /// In ja, this message translates to:
+  /// **'Node.js インストーラー (.pkg) をダウンロード'**
+  String get localBridgeDownloadNodeInstaller;
+
+  /// No description provided for @localBridgeDownloadNodeInstallerHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Homebrew やターミナルを使わずに、公式の macOS インストーラーからインストールできます。'**
+  String get localBridgeDownloadNodeInstallerHint;
 
   /// No description provided for @guideLocalBridgeStepPermissions.
   ///

@@ -16,11 +16,16 @@ class LocalBridgePairingCard extends StatefulWidget {
     required this.pairing,
     required this.canRotateApiKey,
     required this.onRotateApiKey,
+    this.initiallyShowQr = false,
   });
 
   final LocalBridgePairing pairing;
   final bool canRotateApiKey;
   final VoidCallback? onRotateApiKey;
+
+  /// When true, the pairing QR code is expanded right away (for example during
+  /// first-run setup or immediately after starting the Bridge from the app).
+  final bool initiallyShowQr;
 
   @override
   State<LocalBridgePairingCard> createState() => _LocalBridgePairingCardState();
@@ -28,7 +33,21 @@ class LocalBridgePairingCard extends StatefulWidget {
 
 class _LocalBridgePairingCardState extends State<LocalBridgePairingCard> {
   int _selected = 0;
-  bool _showQr = false;
+  late bool _showQr;
+
+  @override
+  void initState() {
+    super.initState();
+    _showQr = widget.initiallyShowQr;
+  }
+
+  @override
+  void didUpdateWidget(covariant LocalBridgePairingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initiallyShowQr && !oldWidget.initiallyShowQr) {
+      _showQr = true;
+    }
+  }
 
   Future<void> _copy(String link) async {
     final messenger = AppToast.maybeOf(context);

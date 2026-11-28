@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../data/local_bridge_launcher.dart';
@@ -7,6 +10,15 @@ import 'copyable_command.dart';
 
 /// Command that starts the stable Bridge with the user's Node.
 const localBridgeStartCommand = 'npx --yes @ccpocket/bridge@1';
+
+/// Official Node.js download page for the macOS `.pkg` installer.
+final localBridgeNodeDownloadUri = Uri.parse('https://nodejs.org/');
+
+/// Launches an external URI (injectable for widget tests).
+typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _defaultLaunchExternalUrl(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
 
 /// Shown instead of the management sections when no Bridge can be managed.
 class LocalBridgeUnavailableView extends StatelessWidget {
@@ -24,6 +36,7 @@ class LocalBridgeUnavailableView extends StatelessWidget {
     this.problem,
     this.problemNodeVersion,
     this.startFailed = false,
+    this.launchExternalUrl,
   });
 
   /// Starts the Bridge from the app; null when this build cannot.
@@ -44,6 +57,9 @@ class LocalBridgeUnavailableView extends StatelessWidget {
   final LauncherProblem? problem;
   final String? problemNodeVersion;
   final bool startFailed;
+
+  /// Overrides launching external URLs (tests).
+  final ExternalUrlLauncher? launchExternalUrl;
 
   final LocalBridgePhase phase;
   final int port;
@@ -120,6 +136,7 @@ class LocalBridgeUnavailableView extends StatelessWidget {
                 startFailed: startFailed,
                 onStart: onStart!,
                 onOpenLoginItems: onOpenLoginItems,
+                launchExternalUrl: launchExternalUrl,
               ),
               const SizedBox(height: 20),
               Text(
@@ -172,6 +189,7 @@ class LocalBridgeStartPanel extends StatelessWidget {
     this.problem,
     this.problemNodeVersion,
     this.startFailed = false,
+    this.launchExternalUrl,
   });
 
   final VoidCallback? onOpenLoginItems;
@@ -182,6 +200,7 @@ class LocalBridgeStartPanel extends StatelessWidget {
   final LauncherProblem? problem;
   final String? problemNodeVersion;
   final bool startFailed;
+  final ExternalUrlLauncher? launchExternalUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -233,9 +252,8 @@ class LocalBridgeStartPanel extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (needsNode) ...[
-          const CopyableCommand(
-            command: 'brew install node',
-            label: 'Homebrew',
+          LocalBridgeNodeInstallGuide(
+            launchExternalUrl: launchExternalUrl ?? _defaultLaunchExternalUrl,
           ),
           const SizedBox(height: 12),
         ],
@@ -256,6 +274,50 @@ class LocalBridgeStartPanel extends StatelessWidget {
               label: Text(l.localBridgeStart),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Guidance to install Node.js either with the official macOS `.pkg` installer
+/// (no Homebrew or Terminal required) or via Homebrew.
+class LocalBridgeNodeInstallGuide extends StatelessWidget {
+  const LocalBridgeNodeInstallGuide({
+    super.key,
+    required this.launchExternalUrl,
+  });
+
+  final ExternalUrlLauncher launchExternalUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: FilledButton.icon(
+            key: const ValueKey('local_bridge_download_node_button'),
+            onPressed: () =>
+                unawaited(launchExternalUrl(localBridgeNodeDownloadUri)),
+            icon: const Icon(Icons.download_rounded, size: 18),
+            label: Text(l.localBridgeDownloadNodeInstaller),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l.localBridgeDownloadNodeInstallerHint,
+          key: const ValueKey('local_bridge_download_node_hint'),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const CopyableCommand(command: 'brew install node', label: 'Homebrew'),
       ],
     );
   }
