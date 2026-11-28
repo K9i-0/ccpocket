@@ -917,7 +917,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      '在 Mac 上，CC Pocket 原生桌面版针对 macOS 做了优化。可从 GitHub Releases 安装。';
+      '在 Mac 上，CC Pocket 原生桌面版针对 macOS 做了优化。可前往 ccpocket.k9i.app/mac 下载。';
 
   @override
   String get openGitHubReleases => '打开 GitHub Releases';
@@ -5003,4 +5003,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsCategoryGallerySummary => '已保存的图片和截图';
+
+  @override
+  String get addMachine => '添加设备';
+
+  @override
+  String get openMacDownloadPage => '打开 Mac 下载页面';
+
+  @override
+  String get onboardingWelcomeTitle => '欢迎使用 CC Pocket';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      '在手机上随时操控运行在 Mac 或 PC 上的 Codex、Claude 和 Antigravity。';
+
+  @override
+  String get onboardingMacRecommendedBadge => '推荐使用 Mac 版';
+
+  @override
+  String get onboardingSetupHostTitle => '准备你的 Mac / PC';
+
+  @override
+  String get onboardingSetupHostSubtitle =>
+      '第一次使用？在 Mac 上安装应用即可（无需终端），Linux / Windows 可通过 CLI 启动。';
+
+  @override
+  String get onboardingOpenSetupGuide => '查看设置指南';
+
+  @override
+  String get onboardingAlreadyReadyLabel => '已经启动 Bridge 了吗？';
+
+  @override
+  String get onboardingAddMachineManually => '手动添加主机（IP / SSH）';
+
+  @override
+  String get onboardingMacWelcomeSubtitle =>
+      '在这台 Mac 上启动 Bridge，即可在本地或手机上操控 Codex、Claude 和 Antigravity。';
+
+  @override
+  String get onboardingMacHeroTitle => '在这台 Mac 上快速开始';
+
+  @override
+  String get onboardingMacHeroSubtitle => '一键启动内置 Bridge，并显示用于配对手机的二维码。';
+
+  @override
+  String get clipboardConnectButton => '从已复制的链接连接';
+
+  @override
+  String get clipboardConnectEmpty =>
+      '剪贴板为空。请先在 Mac 版 CC Pocket（或 Bridge 终端）中复制配对链接，然后再试。';
+
+  @override
+  String get clipboardConnectInvalid =>
+      '剪贴板中未找到 CC Pocket 连接链接。请从 Mac 版 CC Pocket 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。';
 }

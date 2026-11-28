@@ -348,7 +348,7 @@
     }
   },
   "macosNativeAppBannerTitle": "Use the native macOS app",
-  "macosNativeAppBannerSubtitle": "CC Pocket is optimized for macOS in the native desktop app. Install it from GitHub Releases.",
+  "macosNativeAppBannerSubtitle": "CC Pocket is optimized for macOS in the native desktop app. Download it from ccpocket.k9i.app/mac.",
   "openGitHubReleases": "Open GitHub Releases",
   "macosNativeAppSettingsTitle": "macOS native app",
   "macosNativeAppSettingsSubtitle": "Recommended on Mac because it is optimized for macOS.",
@@ -1944,5 +1944,21 @@
   "stopSessionConfirmActive": "This session is currently active. Are you sure you want to stop it?",
   "stopSessionConfirmBackground": "This session still has running background tasks. Are you sure you want to stop it?",
   "stopSessionConfirmActiveAndBackground": "This session is currently active and has running background tasks. Are you sure you want to stop it?",
-  "settingsCategoryGallerySummary": "Saved images and screenshots"
+  "settingsCategoryGallerySummary": "Saved images and screenshots",
+  "addMachine": "Add Machine",
+  "openMacDownloadPage": "Open Mac Download Page",
+  "onboardingWelcomeTitle": "Welcome to CC Pocket",
+  "onboardingWelcomeSubtitle": "Control Codex, Claude, and Antigravity running on your Mac or PC right from your phone.",
+  "onboardingMacRecommendedBadge": "Mac recommended",
+  "onboardingSetupHostTitle": "Set up your Mac / PC",
+  "onboardingSetupHostSubtitle": "First time? Install the Mac app (no terminal needed) or start the CLI Bridge on Linux / Windows.",
+  "onboardingOpenSetupGuide": "Open Setup Guide",
+  "onboardingAlreadyReadyLabel": "Already running Bridge?",
+  "onboardingAddMachineManually": "Add machine manually (IP / SSH)",
+  "onboardingMacWelcomeSubtitle": "Start the Bridge on this Mac to steer Codex, Claude, and Antigravity here or from your phone.",
+  "onboardingMacHeroTitle": "Get started on this Mac",
+  "onboardingMacHeroSubtitle": "Start the built-in Bridge in one click and display a QR code to pair your phone.",
+  "clipboardConnectButton": "Connect from copied link",
+  "clipboardConnectEmpty": "Clipboard is empty. Copy the pairing link in CC Pocket on Mac (or from your Bridge terminal) and try again.",
+  "clipboardConnectInvalid": "No CC Pocket connection link found in clipboard. Copy the pairing link from CC Pocket on Mac (ccpocket://connect?...) or your Bridge terminal."
 }

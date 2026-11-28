@@ -355,7 +355,7 @@
     }
   },
   "macosNativeAppBannerTitle": "macOS ネイティブ版をおすすめします",
-  "macosNativeAppBannerSubtitle": "Mac では、macOS に最適化された CC Pocket ネイティブ版を GitHub Releases からインストールできます。",
+  "macosNativeAppBannerSubtitle": "Mac では、macOS に最適化された CC Pocket ネイティブ版を ccpocket.k9i.app/mac からダウンロードできます。",
   "openGitHubReleases": "GitHub Releases を開く",
   "macosNativeAppSettingsTitle": "macOS ネイティブ版",
   "macosNativeAppSettingsSubtitle": "macOS に最適化されているため、Mac ではネイティブ版がおすすめです。",
@@ -2082,5 +2082,21 @@
   "stopSessionConfirmActive": "このセッションは現在稼働中です。停止してもよろしいですか？",
   "stopSessionConfirmBackground": "このセッションには実行中のバックグラウンドタスクが残っています。停止してもよろしいですか？",
   "stopSessionConfirmActiveAndBackground": "このセッションは稼働中で、実行中のバックグラウンドタスクも残っています。停止してもよろしいですか？",
-  "settingsCategoryGallerySummary": "保存された画像とスクリーンショット"
+  "settingsCategoryGallerySummary": "保存された画像とスクリーンショット",
+  "addMachine": "マシンを追加",
+  "openMacDownloadPage": "Mac ダウンロードページを開く",
+  "onboardingWelcomeTitle": "CC Pocket へようこそ",
+  "onboardingWelcomeSubtitle": "Mac や PC で動く Codex・Claude・Antigravity を、スマホから快適に操作できます。",
+  "onboardingMacRecommendedBadge": "Mac ならアプリで簡単",
+  "onboardingSetupHostTitle": "Mac / PC を準備する",
+  "onboardingSetupHostSubtitle": "初めての方はこちら。Mac ならアプリを入れるだけ（コマンド不要）、Linux / Windows は CLI で起動できます。",
+  "onboardingOpenSetupGuide": "セットアップガイドを見る",
+  "onboardingAlreadyReadyLabel": "すでに Bridge が起動していますか？",
+  "onboardingAddMachineManually": "手動でマシンを追加（IP / SSH）",
+  "onboardingMacWelcomeSubtitle": "この Mac で Bridge を起動すると、Mac 本体からもスマホからも Codex・Claude・Antigravity を操作できます。",
+  "onboardingMacHeroTitle": "この Mac ですぐに始める",
+  "onboardingMacHeroSubtitle": "内蔵 Bridge をワンクリックで起動し、スマホと連携するための QR コードを表示します。",
+  "clipboardConnectButton": "コピーしたリンクから接続",
+  "clipboardConnectEmpty": "クリップボードが空です。Mac 版 CC Pocket（または Bridge のターミナル）で接続リンクをコピーしてからもう一度お試しください。",
+  "clipboardConnectInvalid": "クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。"
 }

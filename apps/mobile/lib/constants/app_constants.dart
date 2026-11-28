@@ -16,15 +16,18 @@ class AppConstants {
   // ── External links ──
 
   /// Install landing page (redirects to App Store / Play Store on mobile)
-  static const String installUrl = 'https://k9i-0.github.io/ccpocket/install';
+  static const String installUrl = 'https://ccpocket.k9i.app';
 
   /// Primary share URL — uses install page for better mobile conversion
   static const String shareUrl = installUrl;
 
+  /// Dedicated macOS download landing page (1-click DMG download)
+  static const String macOSDownloadUrl = 'https://ccpocket.k9i.app/mac';
+
   /// GitHub repository URL
   static const String githubUrl = 'https://github.com/K9i-0/ccpocket';
 
-  /// GitHub Releases filtered to macOS desktop builds
+  /// GitHub Releases filtered to macOS desktop builds (legacy fallback)
   static const String macOSReleasesUrl =
       'https://github.com/K9i-0/ccpocket/releases?q=macos';
 

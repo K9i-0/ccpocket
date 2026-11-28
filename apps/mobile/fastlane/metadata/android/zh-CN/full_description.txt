@@ -27,9 +27,13 @@ CC Pocket 将 Codex、Claude 和 Antigravity 汇聚到一个为移动设备打�
 在 Mac、Linux 或 Windows 上运行 Bridge Server。通过二维码或已保存主机快速连接，外出时使用 Tailscale 安全访问，也可通过 SSH 远程管理 Bridge。
 
 开始使用
-1. 在电脑上安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity
-2. 运行：npx @ccpocket/bridge@latest
-3. 在 CC Pocket 中扫描二维码并选择项目
+Mac 用户（推荐，无需终端命令）：
+1. 前往 https://ccpocket.k9i.app/mac 下载 macOS 版 CC Pocket
+2. 在 Mac 上打开应用并启动内置 Bridge
+3. 用手机上的 CC Pocket 扫描二维码（或复制配对链接）即可开始
+
+Linux、Windows 或 CLI 用户：
+安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity 后，运行：npx @ccpocket/bridge@latest
 
 需要可连接的 Bridge Server 和已配置的代理账号。CC Pocket 免费使用，提供可选的 Supporter 内购以支持开发。代理服务费用另计。
 

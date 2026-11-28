@@ -67,6 +67,7 @@ void main() {
 
     // Step 3: Mobile companion & ready (3 steps total -> 2 remaining from step 2)
     expect(await countRemainingPages(tester), 2);
+    expect(find.text('ccpocket.k9i.app'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guide_mobile_install_copy_button')),
       findsOneWidget,
@@ -113,11 +114,12 @@ void main() {
       );
 
       // Copy macOS download link
+      expect(find.text('ccpocket.k9i.app/mac'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('guide_mac_copy_link_button')),
       );
       await tester.pump();
-      expect(copiedText, AppConstants.macOSReleasesUrl);
+      expect(copiedText, AppConstants.macOSDownloadUrl);
 
       // Copy Homebrew command
       await tester.tap(

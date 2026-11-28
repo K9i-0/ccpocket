@@ -928,7 +928,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      'Mac では、macOS に最適化された CC Pocket ネイティブ版を GitHub Releases からインストールできます。';
+      'Mac では、macOS に最適化された CC Pocket ネイティブ版を ccpocket.k9i.app/mac からダウンロードできます。';
 
   @override
   String get openGitHubReleases => 'GitHub Releases を開く';
@@ -5063,4 +5063,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCategoryGallerySummary => '保存された画像とスクリーンショット';
+
+  @override
+  String get addMachine => 'マシンを追加';
+
+  @override
+  String get openMacDownloadPage => 'Mac ダウンロードページを開く';
+
+  @override
+  String get onboardingWelcomeTitle => 'CC Pocket へようこそ';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Mac や PC で動く Codex・Claude・Antigravity を、スマホから快適に操作できます。';
+
+  @override
+  String get onboardingMacRecommendedBadge => 'Mac ならアプリで簡単';
+
+  @override
+  String get onboardingSetupHostTitle => 'Mac / PC を準備する';
+
+  @override
+  String get onboardingSetupHostSubtitle =>
+      '初めての方はこちら。Mac ならアプリを入れるだけ（コマンド不要）、Linux / Windows は CLI で起動できます。';
+
+  @override
+  String get onboardingOpenSetupGuide => 'セットアップガイドを見る';
+
+  @override
+  String get onboardingAlreadyReadyLabel => 'すでに Bridge が起動していますか？';
+
+  @override
+  String get onboardingAddMachineManually => '手動でマシンを追加（IP / SSH）';
+
+  @override
+  String get onboardingMacWelcomeSubtitle =>
+      'この Mac で Bridge を起動すると、Mac 本体からもスマホからも Codex・Claude・Antigravity を操作できます。';
+
+  @override
+  String get onboardingMacHeroTitle => 'この Mac ですぐに始める';
+
+  @override
+  String get onboardingMacHeroSubtitle =>
+      '内蔵 Bridge をワンクリックで起動し、スマホと連携するための QR コードを表示します。';
+
+  @override
+  String get clipboardConnectButton => 'コピーしたリンクから接続';
+
+  @override
+  String get clipboardConnectEmpty =>
+      'クリップボードが空です。Mac 版 CC Pocket（または Bridge のターミナル）で接続リンクをコピーしてからもう一度お試しください。';
+
+  @override
+  String get clipboardConnectInvalid =>
+      'クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。';
 }

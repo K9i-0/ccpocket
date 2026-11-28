@@ -37,6 +37,7 @@ import '../../widgets/soft_keyboard_dismissal.dart';
 import '../settings/state/settings_cubit.dart';
 import '../settings/state/settings_state.dart';
 import '../../widgets/duo/duo_control_strip.dart';
+import 'services/clipboard_connect_helper.dart';
 import 'services/codex_project_profile_store.dart';
 import 'state/archive_request_tracker.dart';
 import 'state/session_list_cubit.dart';
@@ -481,6 +482,9 @@ class SessionListScreen extends StatefulWidget {
   /// keep running regardless.
   final bool obscured;
 
+  /// Optional clipboard reader override for testing Universal Clipboard connect.
+  final ClipboardTextReader? clipboardReader;
+
   const SessionListScreen({
     super.key,
     this.deepLinkNotifier,
@@ -488,6 +492,7 @@ class SessionListScreen extends StatefulWidget {
     this.embedded = false,
     this.onSelectWorkspaceSession,
     this.obscured = false,
+    this.clipboardReader,
   });
 
   @override
@@ -1006,6 +1011,14 @@ class _SessionListScreenState extends State<SessionListScreen>
     if (result != null && mounted) {
       _connectWithParams(result.serverUrl, result.token);
     }
+  }
+
+  Future<void> _connectFromClipboard() async {
+    await handleClipboardConnect(
+      context,
+      readClipboard: widget.clipboardReader ?? defaultClipboardTextReader,
+      onConnect: (params) => _connectWithParams(params.serverUrl, params.token),
+    );
   }
 
   @override
@@ -2726,6 +2739,7 @@ class _SessionListScreenState extends State<SessionListScreen>
       updatingMachineId: machineState?.updatingMachineId,
       latestBridgeVersion: machineState?.latestBridgeVersion,
       onScanQrCode: _scanQrCode,
+      onConnectFromClipboard: _connectFromClipboard,
       onViewSetupGuide: () {
         final shell = WorkspaceShellScreen.maybeOf(context);
         if (shell != null) {
@@ -3198,6 +3212,7 @@ class _ConnectFormWidget extends StatelessWidget {
   final String? updatingMachineId;
   final String? latestBridgeVersion;
   final VoidCallback onScanQrCode;
+  final VoidCallback onConnectFromClipboard;
   final VoidCallback onViewSetupGuide;
   final ValueChanged<MachineWithStatus> onConnectToMachine;
   final ValueChanged<MachineWithStatus> onStartMachine;
@@ -3217,6 +3232,7 @@ class _ConnectFormWidget extends StatelessWidget {
     this.updatingMachineId,
     this.latestBridgeVersion,
     required this.onScanQrCode,
+    required this.onConnectFromClipboard,
     required this.onViewSetupGuide,
     required this.onConnectToMachine,
     required this.onStartMachine,
@@ -3235,6 +3251,7 @@ class _ConnectFormWidget extends StatelessWidget {
       protocolCompatibility: protocolCompatibility,
       authRejection: authRejection,
       onScanQrCode: onScanQrCode,
+      onConnectFromClipboard: onConnectFromClipboard,
       onViewSetupGuide: onViewSetupGuide,
       // Machine management
       machines: machines,

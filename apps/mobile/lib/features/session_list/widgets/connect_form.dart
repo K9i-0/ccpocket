@@ -14,6 +14,7 @@ import 'protocol_incompatibility_card.dart';
 
 class ConnectForm extends StatelessWidget {
   final VoidCallback onScanQrCode;
+  final VoidCallback? onConnectFromClipboard;
   final VoidCallback? onViewSetupGuide;
 
   // Machine management
@@ -42,6 +43,7 @@ class ConnectForm extends StatelessWidget {
   const ConnectForm({
     super.key,
     required this.onScanQrCode,
+    this.onConnectFromClipboard,
     this.onViewSetupGuide,
     // Machine management
     this.machines = const [],
@@ -80,47 +82,541 @@ class ConnectForm extends StatelessWidget {
       onDeleteMachine != null &&
       onAddMachine != null;
 
+  bool get _isMobile => !kIsWeb && !isDesktopPlatform;
+
+  bool get _showLocalBridge => showLocalBridge ?? isMacOSPlatform;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusCards = _ConnectStatusCards(
+      authRejection: authRejection,
+      rejectedMachine: authRejection == null
+          ? null
+          : _machineFor(authRejection!),
+      protocolCompatibility: protocolCompatibility,
+      isMobile: _isMobile,
+      showLocalBridge: _showLocalBridge,
+      onScanQrCode: onScanQrCode,
+      onEditMachine: onEditMachine,
+    );
+
+    if (machines.isEmpty && _isMobile) {
+      return _MobileFirstRunConnectView(
+        statusCards: statusCards,
+        onScanQrCode: onScanQrCode,
+        onConnectFromClipboard: onConnectFromClipboard,
+        onViewSetupGuide: onViewSetupGuide,
+        onAddMachine: onAddMachine,
+      );
+    }
+
+    if (machines.isEmpty && _showLocalBridge) {
+      return _MacFirstRunConnectView(
+        statusCards: statusCards,
+        onViewSetupGuide: onViewSetupGuide,
+        onAddMachine: onAddMachine,
+      );
+    }
+
+    return _ReturningConnectView(
+      statusCards: statusCards,
+      isMobile: _isMobile,
+      showLocalBridge: _showLocalBridge,
+      hasMachineHandlers: _hasMachineHandlers,
+      machines: machines,
+      startingMachineId: startingMachineId,
+      updatingMachineId: updatingMachineId,
+      latestBridgeVersion: latestBridgeVersion,
+      onConnectToMachine: onConnectToMachine,
+      onStartMachine: onStartMachine,
+      onEditMachine: onEditMachine,
+      onDeleteMachine: onDeleteMachine,
+      onToggleFavorite: onToggleFavorite,
+      onUpdateMachine: onUpdateMachine,
+      onStopMachine: onStopMachine,
+      onAddMachine: onAddMachine,
+      onRefreshMachines: onRefreshMachines,
+      onScanQrCode: onScanQrCode,
+      onConnectFromClipboard: onConnectFromClipboard,
+      onViewSetupGuide: onViewSetupGuide,
+    );
+  }
+}
+
+class _ConnectHeroHeader extends StatelessWidget {
+  const _ConnectHeroHeader({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                cs.primary.withValues(alpha: 0.16),
+                cs.primary.withValues(alpha: 0.05),
+              ],
+            ),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: cs.primary.withValues(alpha: 0.10),
+                blurRadius: 20,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: Icon(Icons.terminal, size: 42, color: cs.primary),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            subtitle!,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ConnectStatusCards extends StatelessWidget {
+  const _ConnectStatusCards({
+    required this.authRejection,
+    required this.rejectedMachine,
+    required this.protocolCompatibility,
+    required this.isMobile,
+    required this.showLocalBridge,
+    required this.onScanQrCode,
+    required this.onEditMachine,
+  });
+
+  final BridgeAuthRejection? authRejection;
+  final MachineWithStatus? rejectedMachine;
+  final ProtocolCompatibility? protocolCompatibility;
+  final bool isMobile;
+  final bool showLocalBridge;
+  final VoidCallback onScanQrCode;
+  final ValueChanged<MachineWithStatus>? onEditMachine;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasRejection = authRejection != null;
+    final hasIncompatibility =
+        protocolCompatibility != null && !protocolCompatibility!.isCompatible;
+    if (!hasRejection && !hasIncompatibility) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (authRejection case final rejection?) ...[
+          BridgeAuthRequiredCard(
+            rejection: rejection,
+            onScanQrCode: isMobile ? onScanQrCode : null,
+            // A Bridge on this Mac can be paired from its management
+            // screen, without the terminal command.
+            onOpenLocalBridge:
+                showLocalBridge &&
+                    const {
+                      'localhost',
+                      '127.0.0.1',
+                      '::1',
+                      '[::1]',
+                    }.contains(rejection.host.toLowerCase())
+                ? () => openLocalBridgeFromList(context)
+                : null,
+            onEnterApiKey: switch ((rejectedMachine, onEditMachine)) {
+              (final machine?, final onEdit?) => () => onEdit(machine),
+              _ => null,
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (protocolCompatibility case final compatibility?
+            when !compatibility.isCompatible) ...[
+          ProtocolIncompatibilityCard(compatibility: compatibility),
+          const SizedBox(height: 16),
+        ],
+      ],
+    );
+  }
+}
+
+class _MobileFirstRunConnectView extends StatelessWidget {
+  const _MobileFirstRunConnectView({
+    required this.statusCards,
+    required this.onScanQrCode,
+    required this.onConnectFromClipboard,
+    required this.onViewSetupGuide,
+    required this.onAddMachine,
+  });
+
+  final Widget statusCards;
+  final VoidCallback onScanQrCode;
+  final VoidCallback? onConnectFromClipboard;
+  final VoidCallback? onViewSetupGuide;
+  final VoidCallback? onAddMachine;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ConnectHeroHeader(
+                title: l.onboardingWelcomeTitle,
+                subtitle: l.onboardingWelcomeSubtitle,
+              ),
+              const SizedBox(height: 24),
+              statusCards,
+              if (onViewSetupGuide != null) ...[
+                _MobileSetupHostCard(onViewSetupGuide: onViewSetupGuide!),
+                const SizedBox(height: 20),
+                Text(
+                  l.onboardingAlreadyReadyLabel,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              _PrimaryScanQrButton(onPressed: onScanQrCode, emphasized: true),
+              if (onConnectFromClipboard != null) ...[
+                const SizedBox(height: 10),
+                _ClipboardConnectButton(onPressed: onConnectFromClipboard!),
+              ],
+              const SizedBox(height: 10),
+              const _DemoTryButton(fullWidth: true),
+              if (onAddMachine != null) ...[
+                const SizedBox(height: 12),
+                _ManualAddMachineButton(onPressed: onAddMachine!),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileSetupHostCard extends StatelessWidget {
+  const _MobileSetupHostCard({required this.onViewSetupGuide});
+
+  final VoidCallback onViewSetupGuide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      key: const ValueKey('onboarding_setup_host_card'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark
+            ? cs.primary.withValues(alpha: 0.14)
+            : cs.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark
+              ? cs.primary.withValues(alpha: 0.48)
+              : cs.primary.withValues(alpha: 0.32),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.laptop_mac_rounded, size: 13, color: cs.onPrimary),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    l.onboardingMacRecommendedBadge,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: cs.onPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l.onboardingSetupHostTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.onboardingSetupHostSubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const ValueKey('setup_guide_button'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: onViewSetupGuide,
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: Text(
+                l.onboardingOpenSetupGuide,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacFirstRunConnectView extends StatelessWidget {
+  const _MacFirstRunConnectView({
+    required this.statusCards,
+    required this.onViewSetupGuide,
+    required this.onAddMachine,
+  });
+
+  final Widget statusCards;
+  final VoidCallback? onViewSetupGuide;
+  final VoidCallback? onAddMachine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ConnectHeroHeader(
+                title: l.onboardingWelcomeTitle,
+                subtitle: l.onboardingMacWelcomeSubtitle,
+              ),
+              const SizedBox(height: 24),
+              const _MacFirstRunHeroCard(),
+              const SizedBox(height: 16),
+              statusCards,
+              const _DemoTryButton(fullWidth: true),
+              if (onViewSetupGuide != null) ...[
+                const SizedBox(height: 10),
+                _SetupGuideTextButton(onPressed: onViewSetupGuide!),
+              ],
+              if (onAddMachine != null) ...[
+                const SizedBox(height: 4),
+                _ManualAddMachineButton(onPressed: onAddMachine!),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MacFirstRunHeroCard extends StatelessWidget {
+  const _MacFirstRunHeroCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      key: const ValueKey('onboarding_mac_hero_card'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark
+            ? cs.primary.withValues(alpha: 0.14)
+            : cs.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark
+              ? cs.primary.withValues(alpha: 0.48)
+              : cs.primary.withValues(alpha: 0.32),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.laptop_mac_rounded, size: 20, color: cs.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.onboardingMacHeroTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l.onboardingMacHeroSubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const ValueKey('connect_local_bridge_button'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: () => openLocalBridgeFromList(context),
+              icon: const Icon(Icons.dns_rounded),
+              label: Text(
+                l.localBridgeTitle,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReturningConnectView extends StatelessWidget {
+  const _ReturningConnectView({
+    required this.statusCards,
+    required this.isMobile,
+    required this.showLocalBridge,
+    required this.hasMachineHandlers,
+    required this.machines,
+    required this.startingMachineId,
+    required this.updatingMachineId,
+    required this.latestBridgeVersion,
+    required this.onConnectToMachine,
+    required this.onStartMachine,
+    required this.onEditMachine,
+    required this.onDeleteMachine,
+    required this.onToggleFavorite,
+    required this.onUpdateMachine,
+    required this.onStopMachine,
+    required this.onAddMachine,
+    required this.onRefreshMachines,
+    required this.onScanQrCode,
+    required this.onConnectFromClipboard,
+    required this.onViewSetupGuide,
+  });
+
+  final Widget statusCards;
+  final bool isMobile;
+  final bool showLocalBridge;
+  final bool hasMachineHandlers;
+  final List<MachineWithStatus> machines;
+  final String? startingMachineId;
+  final String? updatingMachineId;
+  final String? latestBridgeVersion;
+  final ValueChanged<MachineWithStatus>? onConnectToMachine;
+  final ValueChanged<MachineWithStatus>? onStartMachine;
+  final ValueChanged<MachineWithStatus>? onEditMachine;
+  final ValueChanged<MachineWithStatus>? onDeleteMachine;
+  final ValueChanged<MachineWithStatus>? onToggleFavorite;
+  final ValueChanged<MachineWithStatus>? onUpdateMachine;
+  final ValueChanged<MachineWithStatus>? onStopMachine;
+  final VoidCallback? onAddMachine;
+  final VoidCallback? onRefreshMachines;
+  final VoidCallback onScanQrCode;
+  final VoidCallback? onConnectFromClipboard;
+  final VoidCallback? onViewSetupGuide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
-                ],
-              ),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.primary
-                      .withValues(alpha: 0.1),
-                  blurRadius: 20,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.terminal,
-              size: 48,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l.connectToBridgeServer,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          ),
-          if (showLocalBridge ?? isMacOSPlatform) ...[
+          _ConnectHeroHeader(title: l.connectToBridgeServer),
+          if (showLocalBridge) ...[
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const ValueKey('connect_local_bridge_button'),
@@ -130,48 +626,11 @@ class ConnectForm extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            key: const ValueKey('demo_try_button'),
-            onPressed: () => Navigator.of(
-              context,
-            ).push<void>(MaterialPageRoute(builder: (_) => const DemoScreen())),
-            icon: const Icon(Icons.play_circle_outline),
-            label: Text(l.demoTry),
-          ),
+          const _DemoTryButton(fullWidth: false),
           const SizedBox(height: 24),
-
-          if (authRejection case final rejection?) ...[
-            BridgeAuthRequiredCard(
-              rejection: rejection,
-              onScanQrCode: !kIsWeb && !isDesktopPlatform ? onScanQrCode : null,
-              // A Bridge on this Mac can be paired from its management
-              // screen, without the terminal command.
-              onOpenLocalBridge:
-                  (showLocalBridge ?? isMacOSPlatform) &&
-                      const {
-                        'localhost',
-                        '127.0.0.1',
-                        '::1',
-                        '[::1]',
-                      }.contains(rejection.host.toLowerCase())
-                  ? () => openLocalBridgeFromList(context)
-                  : null,
-              onEnterApiKey: switch ((_machineFor(rejection), onEditMachine)) {
-                (final machine?, final onEdit?) => () => onEdit(machine),
-                _ => null,
-              },
-            ),
-            const SizedBox(height: 16),
-          ],
-
-          if (protocolCompatibility case final compatibility?
-              when !compatibility.isCompatible) ...[
-            ProtocolIncompatibilityCard(compatibility: compatibility),
-            const SizedBox(height: 16),
-          ],
-
+          statusCards,
           // Machines section (favorites + recent)
-          if (_hasMachineHandlers) ...[
+          if (hasMachineHandlers) ...[
             MachineList(
               machines: machines,
               startingMachineId: startingMachineId,
@@ -188,67 +647,179 @@ class ConnectForm extends StatelessWidget {
               onRefresh: onRefreshMachines,
             ),
           ],
-
           const SizedBox(height: 24),
-
-          // Action buttons
-          if (!kIsWeb && !isDesktopPlatform) ...[
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                key: const ValueKey('scan_qr_button'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHigh,
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  elevation: 0,
-                ),
-                onPressed: onScanQrCode,
-                icon: Icon(
-                  Icons.qr_code_scanner,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                label: Text(
-                  l.scanQrCode,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+          if (isMobile) ...[
+            _PrimaryScanQrButton(onPressed: onScanQrCode, emphasized: false),
+            if (onConnectFromClipboard != null) ...[
+              const SizedBox(height: 10),
+              _ClipboardConnectButton(onPressed: onConnectFromClipboard!),
+            ],
             const SizedBox(height: 16),
           ],
-          if (onViewSetupGuide != null) ...[
-            TextButton.icon(
-              key: const ValueKey('setup_guide_button'),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: onViewSetupGuide,
-              icon: Icon(
-                Icons.lightbulb_outline,
-                size: 20,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              label: Text(
-                l.setupGuide,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
+          if (onViewSetupGuide != null)
+            _SetupGuideTextButton(onPressed: onViewSetupGuide!),
         ],
+      ),
+    );
+  }
+}
+
+class _PrimaryScanQrButton extends StatelessWidget {
+  const _PrimaryScanQrButton({
+    required this.onPressed,
+    required this.emphasized,
+  });
+
+  final VoidCallback onPressed;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        key: const ValueKey('scan_qr_button'),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(double.infinity, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          backgroundColor: cs.surfaceContainerHigh,
+          foregroundColor: cs.onSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: emphasized
+                  ? cs.primary.withValues(alpha: 0.45)
+                  : cs.outlineVariant,
+            ),
+          ),
+          elevation: 0,
+        ),
+        onPressed: onPressed,
+        icon: Icon(Icons.qr_code_scanner, color: cs.primary),
+        label: Text(
+          l.scanQrCode,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClipboardConnectButton extends StatelessWidget {
+  const _ClipboardConnectButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        key: const ValueKey('clipboard_connect_button'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(double.infinity, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          side: BorderSide(color: cs.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(Icons.content_paste_go_rounded, size: 19),
+        label: Text(
+          l.clipboardConnectButton,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoTryButton extends StatelessWidget {
+  const _DemoTryButton({required this.fullWidth});
+
+  final bool fullWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final button = OutlinedButton.icon(
+      key: const ValueKey('demo_try_button'),
+      style: fullWidth
+          ? OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            )
+          : null,
+      onPressed: () => Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen())),
+      icon: const Icon(Icons.play_circle_outline),
+      label: Text(l.demoTry),
+    );
+
+    if (!fullWidth) return button;
+    return SizedBox(width: double.infinity, child: button);
+  }
+}
+
+class _SetupGuideTextButton extends StatelessWidget {
+  const _SetupGuideTextButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+
+    return TextButton.icon(
+      key: const ValueKey('setup_guide_button'),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: onPressed,
+      icon: Icon(Icons.lightbulb_outline, size: 20, color: cs.primary),
+      label: Text(
+        l.setupGuide,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+class _ManualAddMachineButton extends StatelessWidget {
+  const _ManualAddMachineButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+
+    return TextButton.icon(
+      key: const ValueKey('onboarding_manual_add_machine_button'),
+      style: TextButton.styleFrom(
+        foregroundColor: cs.onSurfaceVariant,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: onPressed,
+      icon: const Icon(Icons.tune_rounded, size: 17),
+      label: Text(
+        l.onboardingAddMachineManually,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 13),
       ),
     );
   }

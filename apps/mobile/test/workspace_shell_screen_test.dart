@@ -6,6 +6,7 @@ import 'package:ccpocket/features/codex_session/codex_session_screen.dart';
 import 'package:ccpocket/features/chat_session/state/chat_session_cubit.dart';
 import 'package:ccpocket/features/chat_session/widgets/chat_message_list.dart';
 import 'package:ccpocket/features/session_list/session_list_screen.dart';
+import 'package:ccpocket/features/session_list/widgets/connect_form.dart';
 import 'package:ccpocket/features/session_list/widgets/home_content.dart';
 import 'package:ccpocket/features/session_list/workspace_shell_screen.dart';
 import 'package:ccpocket/features/settings/state/settings_cubit.dart';
@@ -1372,7 +1373,7 @@ void main() {
 
       expect(bridge.disconnectCalled, isTrue);
       expect(find.byKey(const ValueKey('session_list_loading')), findsNothing);
-      expect(find.text('Machines'), findsOneWidget);
+      expect(find.byType(ConnectForm), findsOneWidget);
     },
   );
 

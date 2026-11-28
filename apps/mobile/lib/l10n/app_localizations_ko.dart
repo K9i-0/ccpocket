@@ -926,7 +926,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      'CC Pocket은 네이티브 데스크톱 앱에서 macOS에 최적화되어 있습니다. GitHub Releases에서 설치하세요.';
+      'CC Pocket은 네이티브 데스크톱 앱에서 macOS에 최적화되어 있습니다. ccpocket.k9i.app/mac에서 다운로드하세요.';
 
   @override
   String get openGitHubReleases => 'GitHub Releases 열기';
@@ -5100,4 +5100,58 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsCategoryGallerySummary => '저장된 이미지 및 스크린샷';
+
+  @override
+  String get addMachine => '컴퓨터 추가';
+
+  @override
+  String get openMacDownloadPage => 'Mac 다운로드 페이지 열기';
+
+  @override
+  String get onboardingWelcomeTitle => 'CC Pocket에 오신 것을 환영합니다';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Mac이나 PC에서 실행되는 Codex, Claude, Antigravity를 스마트폰에서 바로 조작하세요.';
+
+  @override
+  String get onboardingMacRecommendedBadge => 'Mac 앱 추천';
+
+  @override
+  String get onboardingSetupHostTitle => 'Mac / PC 준비하기';
+
+  @override
+  String get onboardingSetupHostSubtitle =>
+      '처음이신가요? Mac은 앱만 설치하면 되고(터미널 불필요), Linux / Windows에서는 CLI로 시작할 수 있습니다.';
+
+  @override
+  String get onboardingOpenSetupGuide => '설정 가이드 열기';
+
+  @override
+  String get onboardingAlreadyReadyLabel => '이미 Bridge가 실행 중인가요?';
+
+  @override
+  String get onboardingAddMachineManually => '수동으로 컴퓨터 추가 (IP / SSH)';
+
+  @override
+  String get onboardingMacWelcomeSubtitle =>
+      '이 Mac에서 Bridge를 시작하면 Mac 본체는 물론 스마트폰에서도 Codex, Claude, Antigravity를 조작할 수 있습니다.';
+
+  @override
+  String get onboardingMacHeroTitle => '이 Mac에서 바로 시작하기';
+
+  @override
+  String get onboardingMacHeroSubtitle =>
+      '내장 Bridge를 한 번의 클릭으로 시작하고 스마트폰과 연결할 QR 코드를 표시합니다.';
+
+  @override
+  String get clipboardConnectButton => '복사한 링크로 연결';
+
+  @override
+  String get clipboardConnectEmpty =>
+      '클립보드가 비어 있습니다. Mac용 CC Pocket(또는 Bridge 터미널)에서 연결 링크를 복사한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get clipboardConnectInvalid =>
+      '클립보드에서 CC Pocket 연결 링크를 찾지 못했습니다. Mac용 CC Pocket의 링크 복사(ccpocket://connect?...) 또는 Bridge 연결 URL을 복사해 주세요.';
 }

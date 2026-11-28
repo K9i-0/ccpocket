@@ -27,9 +27,13 @@ SELF-HOSTED ON YOUR MACHINES
 Run the Bridge Server on Mac, Linux, or Windows. Connect by QR code or saved host, access securely away from home over Tailscale, and manage your Bridge remotely via SSH.
 
 GET STARTED
-1. Install Node.js 22.19.0+ and Codex, Claude, or Antigravity on your computer.
-2. Run: npx @ccpocket/bridge@latest
-3. Scan the QR code in CC Pocket and pick a project.
+On Mac (recommended — no terminal needed):
+1. Download CC Pocket for macOS at https://ccpocket.k9i.app/mac
+2. Open CC Pocket on your Mac and start the built-in Bridge.
+3. Scan the QR code (or copy the pairing link) in CC Pocket on your phone.
+
+On Linux, Windows, or CLI:
+Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx @ccpocket/bridge@latest
 
 A reachable Bridge Server and a configured agent account are required. CC Pocket is free to use, with optional Supporter purchases. Agent service fees are separate.
 

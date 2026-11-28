@@ -1808,7 +1808,7 @@ abstract class AppLocalizations {
   /// No description provided for @macosNativeAppBannerSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'Mac では、macOS に最適化された CC Pocket ネイティブ版を GitHub Releases からインストールできます。'**
+  /// **'Mac では、macOS に最適化された CC Pocket ネイティブ版を ccpocket.k9i.app/mac からダウンロードできます。'**
   String get macosNativeAppBannerSubtitle;
 
   /// No description provided for @openGitHubReleases.
@@ -9436,6 +9436,102 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'保存された画像とスクリーンショット'**
   String get settingsCategoryGallerySummary;
+
+  /// No description provided for @addMachine.
+  ///
+  /// In ja, this message translates to:
+  /// **'マシンを追加'**
+  String get addMachine;
+
+  /// No description provided for @openMacDownloadPage.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac ダウンロードページを開く'**
+  String get openMacDownloadPage;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'CC Pocket へようこそ'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac や PC で動く Codex・Claude・Antigravity を、スマホから快適に操作できます。'**
+  String get onboardingWelcomeSubtitle;
+
+  /// No description provided for @onboardingMacRecommendedBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac ならアプリで簡単'**
+  String get onboardingMacRecommendedBadge;
+
+  /// No description provided for @onboardingSetupHostTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac / PC を準備する'**
+  String get onboardingSetupHostTitle;
+
+  /// No description provided for @onboardingSetupHostSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'初めての方はこちら。Mac ならアプリを入れるだけ（コマンド不要）、Linux / Windows は CLI で起動できます。'**
+  String get onboardingSetupHostSubtitle;
+
+  /// No description provided for @onboardingOpenSetupGuide.
+  ///
+  /// In ja, this message translates to:
+  /// **'セットアップガイドを見る'**
+  String get onboardingOpenSetupGuide;
+
+  /// No description provided for @onboardingAlreadyReadyLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'すでに Bridge が起動していますか？'**
+  String get onboardingAlreadyReadyLabel;
+
+  /// No description provided for @onboardingAddMachineManually.
+  ///
+  /// In ja, this message translates to:
+  /// **'手動でマシンを追加（IP / SSH）'**
+  String get onboardingAddMachineManually;
+
+  /// No description provided for @onboardingMacWelcomeSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この Mac で Bridge を起動すると、Mac 本体からもスマホからも Codex・Claude・Antigravity を操作できます。'**
+  String get onboardingMacWelcomeSubtitle;
+
+  /// No description provided for @onboardingMacHeroTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この Mac ですぐに始める'**
+  String get onboardingMacHeroTitle;
+
+  /// No description provided for @onboardingMacHeroSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'内蔵 Bridge をワンクリックで起動し、スマホと連携するための QR コードを表示します。'**
+  String get onboardingMacHeroSubtitle;
+
+  /// No description provided for @clipboardConnectButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーしたリンクから接続'**
+  String get clipboardConnectButton;
+
+  /// No description provided for @clipboardConnectEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'クリップボードが空です。Mac 版 CC Pocket（または Bridge のターミナル）で接続リンクをコピーしてからもう一度お試しください。'**
+  String get clipboardConnectEmpty;
+
+  /// No description provided for @clipboardConnectInvalid.
+  ///
+  /// In ja, this message translates to:
+  /// **'クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。'**
+  String get clipboardConnectInvalid;
 }
 
 class _AppLocalizationsDelegate

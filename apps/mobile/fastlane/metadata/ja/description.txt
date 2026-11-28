@@ -27,9 +27,13 @@ Codex ImagegenやAntigravityで生成した画像をチャットやギャラリ�
 Mac・Linux・Windows上でBridge Serverを実行。QRコードや保存済みホストで接続し、外出先からはTailscaleで安全にアクセス。SSHからBridgeを管理することもできます。
 
 はじめかた
-1. PCにNode.js 22.19.0以上と、Codex・Claude・Antigravityのいずれかを用意
-2. npx @ccpocket/bridge@latest を実行
-3. CC PocketでQRコードを読み取り、プロジェクトを選択
+Mac の場合（おすすめ・コマンド不要）：
+1. https://ccpocket.k9i.app/mac から macOS 版 CC Pocket をダウンロード
+2. Mac でアプリを開いて内蔵 Bridge を起動
+3. スマホの CC Pocket で QR コードを読み取る（または接続リンクをコピー）だけで開始
+
+Linux・Windows・CLI の場合：
+Node.js 22.19.0 以上と Codex・Claude・Antigravity のいずれかを用意し、npx @ccpocket/bridge@latest を実行
 
 接続可能なBridge Serverと、設定済みのエージェントアカウントが必要です。CC Pocketは無料で利用でき、任意のSupporter購入で開発を支援できます。エージェントの利用料金は別途必要です。
 

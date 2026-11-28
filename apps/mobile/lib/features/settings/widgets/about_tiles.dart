@@ -86,7 +86,7 @@ class MacOSNativeAppTile extends StatelessWidget {
       subtitle: Text(l.macosNativeAppSettingsSubtitle),
       trailing: const Icon(Icons.open_in_new, size: 18),
       onTap: () => launchUrl(
-        Uri.parse(AppConstants.macOSReleasesUrl),
+        Uri.parse(AppConstants.macOSDownloadUrl),
         mode: LaunchMode.externalApplication,
       ),
     );

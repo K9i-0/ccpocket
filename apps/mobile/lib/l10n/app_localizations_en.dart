@@ -955,7 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      'CC Pocket is optimized for macOS in the native desktop app. Install it from GitHub Releases.';
+      'CC Pocket is optimized for macOS in the native desktop app. Download it from ccpocket.k9i.app/mac.';
 
   @override
   String get openGitHubReleases => 'Open GitHub Releases';
@@ -5265,4 +5265,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCategoryGallerySummary => 'Saved images and screenshots';
+
+  @override
+  String get addMachine => 'Add Machine';
+
+  @override
+  String get openMacDownloadPage => 'Open Mac Download Page';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to CC Pocket';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Control Codex, Claude, and Antigravity running on your Mac or PC right from your phone.';
+
+  @override
+  String get onboardingMacRecommendedBadge => 'Mac recommended';
+
+  @override
+  String get onboardingSetupHostTitle => 'Set up your Mac / PC';
+
+  @override
+  String get onboardingSetupHostSubtitle =>
+      'First time? Install the Mac app (no terminal needed) or start the CLI Bridge on Linux / Windows.';
+
+  @override
+  String get onboardingOpenSetupGuide => 'Open Setup Guide';
+
+  @override
+  String get onboardingAlreadyReadyLabel => 'Already running Bridge?';
+
+  @override
+  String get onboardingAddMachineManually => 'Add machine manually (IP / SSH)';
+
+  @override
+  String get onboardingMacWelcomeSubtitle =>
+      'Start the Bridge on this Mac to steer Codex, Claude, and Antigravity here or from your phone.';
+
+  @override
+  String get onboardingMacHeroTitle => 'Get started on this Mac';
+
+  @override
+  String get onboardingMacHeroSubtitle =>
+      'Start the built-in Bridge in one click and display a QR code to pair your phone.';
+
+  @override
+  String get clipboardConnectButton => 'Connect from copied link';
+
+  @override
+  String get clipboardConnectEmpty =>
+      'Clipboard is empty. Copy the pairing link in CC Pocket on Mac (or from your Bridge terminal) and try again.';
+
+  @override
+  String get clipboardConnectInvalid =>
+      'No CC Pocket connection link found in clipboard. Copy the pairing link from CC Pocket on Mac (ccpocket://connect?...) or your Bridge terminal.';
 }

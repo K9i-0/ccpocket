@@ -173,7 +173,7 @@ class _DesktopReadyPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 GuideCopyableBox(
                   value: AppConstants.installUrl,
-                  displayValue: 'k9i-0.github.io/ccpocket/install',
+                  displayValue: 'ccpocket.k9i.app',
                   copyLabel: l.guideCopyLink,
                   copyButtonKey: const ValueKey(
                     'guide_mobile_install_copy_button',
