@@ -3,6 +3,9 @@ node_modules/
 
 # Build output
 dist/
+site/dist/
+site/.wrangler/
+site/.dev.vars
 
 # Environment
 .env

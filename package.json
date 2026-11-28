@@ -23,6 +23,11 @@
     "functions:typecheck": "npm --prefix functions run typecheck",
     "functions:build": "npm --prefix functions run build",
     "functions:deploy": "firebase deploy --only functions --project ccpocket-ca33b",
+    "site:build": "npm --prefix site run build",
+    "site:dev": "npm --prefix site run dev",
+    "site:test": "npm --prefix site test",
+    "site:typecheck": "npm --prefix site run typecheck",
+    "site:verify": "npm --prefix site run verify",
     "release-card": "node scripts/release-card/generate.mjs"
   }
 }
