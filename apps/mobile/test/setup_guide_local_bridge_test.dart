@@ -2,6 +2,8 @@ import 'package:ccpocket/constants/app_constants.dart';
 import 'package:ccpocket/features/setup_guide/setup_guide_screen.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
+import 'package:ccpocket/services/connect_deep_link_scope.dart';
+import 'package:ccpocket/services/connection_url_parser.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,20 +15,30 @@ Future<void> pumpGuide(
   SetupGuidePlatform? platform,
   ThemeData? theme,
   Locale locale = const Locale('en'),
+  Size surfaceSize = const Size(900, 1600),
+  ValueNotifier<ConnectionParams?>? connectLinks,
+  VoidCallback? onClose,
 }) async {
-  tester.view.physicalSize = const Size(900, 1600);
+  tester.view.physicalSize = surfaceSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+
+  Widget home = SetupGuideScreen(
+    localBridgeOverride: localBridge,
+    platformOverride: platform,
+    onClose: onClose,
+  );
+  if (connectLinks != null) {
+    home = ConnectDeepLinkScope(notifier: connectLinks, child: home);
+  }
+
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
       theme: theme,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: SetupGuideScreen(
-        localBridgeOverride: localBridge,
-        platformOverride: platform,
-      ),
+      home: home,
     ),
   );
   await tester.pumpAndSettle();
@@ -46,6 +58,29 @@ Future<int> countRemainingPages(WidgetTester tester) async {
 }
 
 void main() {
+  test('AppConstants resolves locale-aware official docs URLs', () {
+    expect(
+      AppConstants.docsUrlForLocale('ja'),
+      'https://ccpocket.k9i.app/ja/docs/getting-started/',
+    );
+    expect(
+      AppConstants.docsUrlForLocale('en'),
+      'https://ccpocket.k9i.app/docs/getting-started/',
+    );
+    expect(
+      AppConstants.docsUrlForLocale('ko'),
+      'https://ccpocket.k9i.app/docs/getting-started/',
+    );
+    expect(
+      AppConstants.troubleshootingUrlForLocale('ja'),
+      'https://ccpocket.k9i.app/ja/docs/troubleshooting/',
+    );
+    expect(
+      AppConstants.troubleshootingUrlForLocale('en'),
+      'https://ccpocket.k9i.app/docs/troubleshooting/',
+    );
+  });
+
   testWidgets('on macOS the guide runs the 3-step local Bridge flow', (
     tester,
   ) async {
@@ -72,11 +107,15 @@ void main() {
       find.byKey(const ValueKey('guide_mobile_install_copy_button')),
       findsOneWidget,
     );
+    expect(
+      find.byKey(const ValueKey('guide_open_docs_button')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('guide_done_button')), findsOneWidget);
   });
 
   testWidgets(
-    'on mobile the guide recommends macOS app with copyable links and CLI tab',
+    'on mobile the guide runs 3 streamlined steps with Mac recommendation, Homebrew accordion, and CLI tab',
     (tester) async {
       String? copiedText;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -121,7 +160,13 @@ void main() {
       await tester.pump();
       expect(copiedText, AppConstants.macOSDownloadUrl);
 
-      // Copy Homebrew command
+      // Homebrew command is tucked into an expandable section
+      expect(
+        find.byKey(const ValueKey('guide_mac_copy_brew_button')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('guide_mac_homebrew_toggle')));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('guide_mac_copy_brew_button')),
       );
@@ -149,9 +194,83 @@ void main() {
         findsOneWidget,
       );
 
-      // Step 2 -> Step 3 (Connect + expandable Tailscale) -> Step 4 (Ready)
-      expect(await countRemainingPages(tester), 3);
+      // Step 2 -> Step 3 (final step: Connect + expandable Tailscale & Manual)
+      expect(await countRemainingPages(tester), 2);
+      expect(
+        find.byKey(const ValueKey('guide_tailscale_toggle')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('guide_manual_connect_toggle')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('guide_open_docs_button')),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('guide_done_button')), findsOneWidget);
+
+      // Expand manual/SSH instructions
+      await tester.tap(
+        find.byKey(const ValueKey('guide_manual_connect_toggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ws://<host>:8765'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'mobile guide Step 3 connects directly from copied link via ConnectDeepLinkScope',
+    (tester) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method == 'Clipboard.getData') {
+              return <String, dynamic>{
+                'text': 'ccpocket://connect?url=ws%3A%2F%2F192.168.1.50%3A8765&token=secret-token',
+              };
+            }
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      final connectLinks = ValueNotifier<ConnectionParams?>(null);
+      addTearDown(connectLinks.dispose);
+      var closed = false;
+
+      await pumpGuide(
+        tester,
+        platform: SetupGuidePlatform.mobile,
+        connectLinks: connectLinks,
+        onClose: () => closed = true,
+      );
+
+      // Advance to Step 3 (final step)
+      expect(await countRemainingPages(tester), 3);
+      expect(
+        find.byKey(const ValueKey('guide_scan_qr_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('guide_clipboard_connect_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('guide_ready_later_button')),
+        findsOneWidget,
+      );
+
+      // Tap "Connect from copied link"
+      await tester.tap(
+        find.byKey(const ValueKey('guide_clipboard_connect_button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(connectLinks.value?.serverUrl, 'ws://192.168.1.50:8765');
+      expect(connectLinks.value?.token, 'secret-token');
+      expect(closed, isTrue);
     },
   );
 
@@ -176,20 +295,30 @@ void main() {
       find.byKey(const ValueKey('guide_mobile_install_copy_button')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('guide_done_button')), findsOneWidget);
-  });
-
-  testWidgets('mobile guide renders cleanly in dark theme across all pages', (
-    tester,
-  ) async {
-    await pumpGuide(
-      tester,
-      platform: SetupGuidePlatform.mobile,
-      theme: AppTheme.darkTheme,
-      locale: const Locale('ja'),
+    expect(
+      find.byKey(const ValueKey('guide_open_docs_button')),
+      findsOneWidget,
     );
-
-    expect(await countRemainingPages(tester), 4);
     expect(find.byKey(const ValueKey('guide_done_button')), findsOneWidget);
   });
+
+  testWidgets(
+    'mobile guide renders cleanly in dark theme and narrow Japanese viewport across all 3 pages',
+    (tester) async {
+      await pumpGuide(
+        tester,
+        platform: SetupGuidePlatform.mobile,
+        theme: AppTheme.darkTheme,
+        locale: const Locale('ja'),
+        surfaceSize: const Size(320, 640),
+      );
+
+      expect(await countRemainingPages(tester), 3);
+      expect(
+        find.byKey(const ValueKey('guide_open_docs_button')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('guide_done_button')), findsOneWidget);
+    },
+  );
 }

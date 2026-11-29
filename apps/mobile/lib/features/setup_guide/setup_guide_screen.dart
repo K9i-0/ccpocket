@@ -8,6 +8,7 @@ import '../../router/app_router.dart';
 import '../../services/connect_deep_link_scope.dart';
 import '../../services/connection_url_parser.dart';
 import '../../widgets/workspace_pane_chrome.dart';
+import '../session_list/services/clipboard_connect_helper.dart';
 import '../session_list/workspace_shell_screen.dart';
 import 'setup_guide_platform.dart';
 export 'setup_guide_platform.dart';
@@ -77,24 +78,39 @@ class SetupGuideScreen extends HookWidget {
       close();
     }
 
+    Future<void> connectFromClipboard() async {
+      final connected = await handleClipboardConnect(
+        context,
+        onConnect: (params) {
+          connectLinks?.value = params;
+        },
+      );
+      if (connected && context.mounted) {
+        close();
+      }
+    }
+
     final canScanQr =
         platform == SetupGuidePlatform.mobile &&
         !kIsWeb &&
         connectLinks != null;
+    final canConnectFromClipboard =
+        platform == SetupGuidePlatform.mobile && connectLinks != null;
 
     final pages = switch (platform) {
       SetupGuidePlatform.mobile => [
         const GuidePageAbout(
           platform: SetupGuidePlatform.mobile,
-          totalSteps: 4,
+          totalSteps: 3,
         ),
-        const GuidePageMobileHostSetup(totalSteps: 4),
-        const GuidePageMobileConnect(totalSteps: 4),
-        GuidePageReady(
-          platform: SetupGuidePlatform.mobile,
-          totalSteps: 4,
+        const GuidePageMobileHostSetup(totalSteps: 3),
+        GuidePageMobileConnect(
+          totalSteps: 3,
           onGetStarted: close,
           onScanQrCode: canScanQr ? scanQrAndConnect : null,
+          onConnectFromClipboard: canConnectFromClipboard
+              ? connectFromClipboard
+              : null,
         ),
       ],
       SetupGuidePlatform.macOS => [

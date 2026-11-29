@@ -78,6 +78,23 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
               ),
             ),
             SettingsItem(
+              id: SettingsEntryIds.officialDocs,
+              child: SettingsNavTile(
+                icon: Icons.menu_book_rounded,
+                title: Text(l.guideOpenDocs),
+                subtitle: l.guideOpenDocsSubtitle,
+                external: true,
+                onTap: () => launchUrl(
+                  Uri.parse(
+                    AppConstants.docsUrlForLocale(
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+            ),
+            SettingsItem(
               id: SettingsEntryIds.githubRepository,
               child: SettingsNavTile(
                 icon: Icons.code_rounded,

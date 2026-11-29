@@ -5154,4 +5154,30 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get clipboardConnectInvalid =>
       '클립보드에서 CC Pocket 연결 링크를 찾지 못했습니다. Mac용 CC Pocket의 링크 복사(ccpocket://connect?...) 또는 Bridge 연결 URL을 복사해 주세요.';
+
+  @override
+  String get guideMacHomebrewToggle => 'Homebrew로 설치하려면';
+
+  @override
+  String get guideClipboardHint =>
+      'Mac에서 연결 링크를 복사했다면 유니버설 클립보드로 한 번에 연결할 수 있습니다.';
+
+  @override
+  String get guideManualConnectToggle => '수동 입력 또는 SSH로 연결하려면';
+
+  @override
+  String get guideOpenDocs => '공식 문서 열기';
+
+  @override
+  String get guideOpenDocsSubtitle => '설치 가이드, 에이전트 설정, 원격 접속 및 문제 해결';
+
+  @override
+  String get serverUnreachableMacStepTitle => 'macOS용 CC Pocket을 사용 중이라면';
+
+  @override
+  String get serverUnreachableMacStepBody =>
+      'Mac 앱에서 \'이 Mac의 Bridge\'를 열어 Bridge가 실행 중인지 확인하세요.';
+
+  @override
+  String get openTroubleshootingDocs => '문제 해결 가이드';
 }

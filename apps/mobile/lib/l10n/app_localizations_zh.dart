@@ -5056,4 +5056,29 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get clipboardConnectInvalid =>
       '剪贴板中未找到 CC Pocket 连接链接。请从 Mac 版 CC Pocket 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。';
+
+  @override
+  String get guideMacHomebrewToggle => '使用 Homebrew 安装';
+
+  @override
+  String get guideClipboardHint => '在 Mac 上复制配对链接后，可通过通用剪贴板一键连接。';
+
+  @override
+  String get guideManualConnectToggle => '手动输入或 SSH 连接';
+
+  @override
+  String get guideOpenDocs => '打开官方文档';
+
+  @override
+  String get guideOpenDocsSubtitle => '安装指南、代理配置、远程访问与故障排查';
+
+  @override
+  String get serverUnreachableMacStepTitle => '使用 macOS 版 CC Pocket？';
+
+  @override
+  String get serverUnreachableMacStepBody =>
+      '在 Mac 应用中打开“此 Mac 上的 Bridge”，确认 Bridge 正在运行。';
+
+  @override
+  String get openTroubleshootingDocs => '故障排查';
 }

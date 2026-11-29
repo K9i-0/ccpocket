@@ -7,111 +7,10 @@ import 'guide_components.dart';
 import 'guide_page.dart';
 import 'guide_page_mobile_connect.dart';
 
-/// Final step for both mobile and desktop flows.
+/// Final step for desktop flows (macOS / Linux / Windows).
 class GuidePageReady extends StatelessWidget {
   const GuidePageReady({
     super.key,
-    required this.platform,
-    required this.totalSteps,
-    required this.onGetStarted,
-    this.onScanQrCode,
-  });
-
-  final SetupGuidePlatform platform;
-  final int totalSteps;
-  final VoidCallback onGetStarted;
-  final VoidCallback? onScanQrCode;
-
-  @override
-  Widget build(BuildContext context) {
-    return switch (platform) {
-      SetupGuidePlatform.mobile => _MobileReadyPage(
-        totalSteps: totalSteps,
-        onGetStarted: onGetStarted,
-        onScanQrCode: onScanQrCode,
-      ),
-      SetupGuidePlatform.macOS ||
-      SetupGuidePlatform.desktopOther => _DesktopReadyPage(
-        platform: platform,
-        totalSteps: totalSteps,
-        onGetStarted: onGetStarted,
-      ),
-    };
-  }
-}
-
-class _MobileReadyPage extends StatelessWidget {
-  const _MobileReadyPage({
-    required this.totalSteps,
-    required this.onGetStarted,
-    this.onScanQrCode,
-  });
-
-  final int totalSteps;
-  final VoidCallback onGetStarted;
-  final VoidCallback? onScanQrCode;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final l = AppLocalizations.of(context);
-
-    return GuidePage(
-      icon: Icons.rocket_launch_rounded,
-      title: l.guideReadyTitle,
-      subtitle: l.guideReadyDescription,
-      stepIndex: totalSteps,
-      totalSteps: totalSteps,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (onScanQrCode != null) ...[
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const ValueKey('guide_scan_qr_button'),
-                onPressed: onScanQrCode,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: Text(l.guideReadyScanQr),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                key: const ValueKey('guide_ready_later_button'),
-                onPressed: onGetStarted,
-                child: Text(l.guideReadyLater),
-              ),
-            ),
-          ] else ...[
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const ValueKey('guide_ready_start_button'),
-                onPressed: onGetStarted,
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: Text(l.guideReadyStart),
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Text(
-            l.guideReadyHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DesktopReadyPage extends StatelessWidget {
-  const _DesktopReadyPage({
     required this.platform,
     required this.totalSteps,
     required this.onGetStarted,
@@ -204,7 +103,9 @@ class _DesktopReadyPage extends StatelessWidget {
               label: Text(l.guideReadyStart),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          const GuideDocsLinkButton(),
+          const SizedBox(height: 4),
           Text(
             l.guideReadyHint,
             style: theme.textTheme.bodySmall?.copyWith(

@@ -149,6 +149,7 @@ abstract final class SettingsEntryIds {
   static const macosNativeApp = 'macos_native_app';
   static const changelog = 'changelog';
   static const setupGuide = 'setup_guide';
+  static const officialDocs = 'official_docs';
   static const githubRepository = 'github_repository';
   static const licenses = 'licenses';
 }
@@ -515,6 +516,12 @@ final List<SettingsEntry> settingsEntries = [
     category: SettingsCategory.about,
     title: (l) => l.setupGuide,
     keywords: 'setup guide help ガイド ヘルプ',
+  ),
+  SettingsEntry(
+    id: SettingsEntryIds.officialDocs,
+    category: SettingsCategory.about,
+    title: (l) => l.guideOpenDocs,
+    keywords: 'docs documentation troubleshooting guide ドキュメント トラブルシューティング 公式',
   ),
   SettingsEntry(
     id: SettingsEntryIds.githubRepository,

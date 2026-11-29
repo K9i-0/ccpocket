@@ -5,36 +5,110 @@ import '../../../l10n/app_localizations.dart';
 import 'guide_components.dart';
 import 'guide_page.dart';
 
-/// Mobile Step 3: Connect via QR code (LAN) or remotely via Tailscale.
+/// Mobile Step 3 (final step): Connect directly via QR code or copied link,
+/// with optional expandable Tailscale and manual/SSH instructions.
 class GuidePageMobileConnect extends StatelessWidget {
-  const GuidePageMobileConnect({super.key, required this.totalSteps});
+  const GuidePageMobileConnect({
+    super.key,
+    required this.totalSteps,
+    required this.onGetStarted,
+    this.onScanQrCode,
+    this.onConnectFromClipboard,
+  });
 
   final int totalSteps;
+  final VoidCallback onGetStarted;
+  final VoidCallback? onScanQrCode;
+  final VoidCallback? onConnectFromClipboard;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final l = AppLocalizations.of(context);
 
     return GuidePage(
       icon: Icons.qr_code_scanner_rounded,
       title: l.guideConnectionTitle,
       subtitle: l.guideConnectionDescription,
-      stepIndex: 3,
+      stepIndex: totalSteps,
       totalSteps: totalSteps,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ConnectionMethodCard(
-            icon: Icons.qr_code_scanner_rounded,
-            title: l.guideConnectionQr,
-            description: l.guideConnectionQrDescription,
-            recommendedLabel: l.guideConnectionRecommended,
-          ),
-          const SizedBox(height: 12),
-          _ConnectionMethodCard(
-            icon: Icons.tune_rounded,
-            title: l.guideConnectionManual,
-            description: l.guideConnectionManualDescription,
+          GuideCard(
+            highlighted: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (onScanQrCode != null) ...[
+                  FilledButton.icon(
+                    key: const ValueKey('guide_scan_qr_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                    ),
+                    onPressed: onScanQrCode,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                    label: Text(l.guideReadyScanQr),
+                  ),
+                  if (onConnectFromClipboard != null) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      key: const ValueKey('guide_clipboard_connect_button'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
+                      onPressed: onConnectFromClipboard,
+                      icon: const Icon(
+                        Icons.content_paste_go_rounded,
+                        size: 18,
+                      ),
+                      label: Text(l.clipboardConnectButton),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.guideClipboardHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  TextButton(
+                    key: const ValueKey('guide_ready_later_button'),
+                    onPressed: onGetStarted,
+                    child: Text(l.guideReadyLater),
+                  ),
+                ] else ...[
+                  if (onConnectFromClipboard != null) ...[
+                    OutlinedButton.icon(
+                      key: const ValueKey('guide_clipboard_connect_button'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
+                      onPressed: onConnectFromClipboard,
+                      icon: const Icon(
+                        Icons.content_paste_go_rounded,
+                        size: 18,
+                      ),
+                      label: Text(l.clipboardConnectButton),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  FilledButton.icon(
+                    key: const ValueKey('guide_ready_start_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                    ),
+                    onPressed: onGetStarted,
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: Text(l.guideReadyStart),
+                  ),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           GuideExpandableSection(
@@ -43,83 +117,28 @@ class GuidePageMobileConnect extends StatelessWidget {
             title: l.guideTailscaleSectionTitle,
             child: const GuideTailscaleSteps(),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConnectionMethodCard extends StatelessWidget {
-  const _ConnectionMethodCard({
-    required this.icon,
-    required this.title,
-    required this.description,
-    this.recommendedLabel,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final String? recommendedLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final palette = GuidePalette.of(context);
-    final recommended = recommendedLabel != null;
-
-    return GuideCard(
-      highlighted: recommended,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: recommended ? palette.accentSurface : palette.mutedSurface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: recommended ? palette.accentBorder : palette.cardBorder,
+          const SizedBox(height: 10),
+          GuideExpandableSection(
+            toggleKey: const ValueKey('guide_manual_connect_toggle'),
+            icon: Icons.tune_rounded,
+            title: l.guideManualConnectToggle,
+            child: Text(
+              l.guideConnectionManualDescription,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.45,
               ),
             ),
-            child: Icon(
-              icon,
-              size: 22,
-              color: recommended ? cs.primary : cs.onSurface,
-            ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (recommendedLabel != null)
-                      GuideBadge(label: recommendedLabel!),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.45,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 14),
+          const GuideDocsLinkButton(),
+          const SizedBox(height: 6),
+          Text(
+            l.guideReadyHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),

@@ -5117,4 +5117,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get clipboardConnectInvalid =>
       'クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。';
+
+  @override
+  String get guideMacHomebrewToggle => 'Homebrew で入れたい場合';
+
+  @override
+  String get guideClipboardHint =>
+      'Mac で接続リンクをコピーすれば、ユニバーサルクリップボード経由でそのまま接続できます。';
+
+  @override
+  String get guideManualConnectToggle => '手動入力・SSH で接続したい場合';
+
+  @override
+  String get guideOpenDocs => '公式ドキュメントを開く';
+
+  @override
+  String get guideOpenDocsSubtitle => 'セットアップ・エージェント設定・外出先からの接続・トラブル対処';
+
+  @override
+  String get serverUnreachableMacStepTitle => 'macOS 版 CC Pocket をお使いの場合';
+
+  @override
+  String get serverUnreachableMacStepBody =>
+      'Mac 版アプリの「この Mac の Bridge」を開き、Bridge が起動中か確認してください。';
+
+  @override
+  String get openTroubleshootingDocs => 'トラブルシューティング';
 }

@@ -1960,5 +1960,13 @@
   "onboardingMacHeroSubtitle": "Start the built-in Bridge in one click and display a QR code to pair your phone.",
   "clipboardConnectButton": "Connect from copied link",
   "clipboardConnectEmpty": "Clipboard is empty. Copy the pairing link in CC Pocket on Mac (or from your Bridge terminal) and try again.",
-  "clipboardConnectInvalid": "No CC Pocket connection link found in clipboard. Copy the pairing link from CC Pocket on Mac (ccpocket://connect?...) or your Bridge terminal."
+  "clipboardConnectInvalid": "No CC Pocket connection link found in clipboard. Copy the pairing link from CC Pocket on Mac (ccpocket://connect?...) or your Bridge terminal.",
+  "guideMacHomebrewToggle": "Prefer Homebrew?",
+  "guideClipboardHint": "Copied the pairing link on your Mac? Universal Clipboard lets you connect in one tap.",
+  "guideManualConnectToggle": "Manual entry or SSH connection",
+  "guideOpenDocs": "Open Official Docs",
+  "guideOpenDocsSubtitle": "Setup guides, agents, remote access, and troubleshooting",
+  "serverUnreachableMacStepTitle": "Using CC Pocket for macOS?",
+  "serverUnreachableMacStepBody": "Open \"Bridge on this Mac\" in the Mac app and make sure the Bridge is running.",
+  "openTroubleshootingDocs": "Troubleshooting"
 }

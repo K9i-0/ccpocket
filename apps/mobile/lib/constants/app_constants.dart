@@ -24,6 +24,32 @@ class AppConstants {
   /// Dedicated macOS download landing page (1-click DMG download)
   static const String macOSDownloadUrl = 'https://ccpocket.k9i.app/mac';
 
+  /// Official quick-start documentation (English)
+  static const String docsGettingStartedEnUrl =
+      'https://ccpocket.k9i.app/docs/getting-started/';
+
+  /// Official quick-start documentation (Japanese)
+  static const String docsGettingStartedJaUrl =
+      'https://ccpocket.k9i.app/ja/docs/getting-started/';
+
+  /// Official troubleshooting guide (English)
+  static const String docsTroubleshootingEnUrl =
+      'https://ccpocket.k9i.app/docs/troubleshooting/';
+
+  /// Official troubleshooting guide (Japanese)
+  static const String docsTroubleshootingJaUrl =
+      'https://ccpocket.k9i.app/ja/docs/troubleshooting/';
+
+  /// Returns the locale-appropriate official quick-start docs URL.
+  static String docsUrlForLocale(String languageCode) =>
+      languageCode == 'ja' ? docsGettingStartedJaUrl : docsGettingStartedEnUrl;
+
+  /// Returns the locale-appropriate official troubleshooting docs URL.
+  static String troubleshootingUrlForLocale(String languageCode) =>
+      languageCode == 'ja'
+      ? docsTroubleshootingJaUrl
+      : docsTroubleshootingEnUrl;
+
   /// GitHub repository URL
   static const String githubUrl = 'https://github.com/K9i-0/ccpocket';
 

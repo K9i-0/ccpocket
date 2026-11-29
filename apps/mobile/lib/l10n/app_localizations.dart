@@ -9532,6 +9532,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。'**
   String get clipboardConnectInvalid;
+
+  /// No description provided for @guideMacHomebrewToggle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Homebrew で入れたい場合'**
+  String get guideMacHomebrewToggle;
+
+  /// No description provided for @guideClipboardHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac で接続リンクをコピーすれば、ユニバーサルクリップボード経由でそのまま接続できます。'**
+  String get guideClipboardHint;
+
+  /// No description provided for @guideManualConnectToggle.
+  ///
+  /// In ja, this message translates to:
+  /// **'手動入力・SSH で接続したい場合'**
+  String get guideManualConnectToggle;
+
+  /// No description provided for @guideOpenDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式ドキュメントを開く'**
+  String get guideOpenDocs;
+
+  /// No description provided for @guideOpenDocsSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'セットアップ・エージェント設定・外出先からの接続・トラブル対処'**
+  String get guideOpenDocsSubtitle;
+
+  /// No description provided for @serverUnreachableMacStepTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'macOS 版 CC Pocket をお使いの場合'**
+  String get serverUnreachableMacStepTitle;
+
+  /// No description provided for @serverUnreachableMacStepBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'Mac 版アプリの「この Mac の Bridge」を開き、Bridge が起動中か確認してください。'**
+  String get serverUnreachableMacStepBody;
+
+  /// No description provided for @openTroubleshootingDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'トラブルシューティング'**
+  String get openTroubleshootingDocs;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/network_endpoint.dart';
 import '../../utils/platform_helper.dart';
@@ -927,14 +929,15 @@ class _SessionListScreenState extends State<SessionListScreen>
       context: context,
       builder: (ctx) {
         final l = AppLocalizations.of(ctx);
+        final cs = Theme.of(ctx).colorScheme;
+        final troubleshootingUrl = AppConstants.troubleshootingUrlForLocale(
+          Localizations.localeOf(ctx).languageCode,
+        );
         return AlertDialog(
           title: Row(
             children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                color: Theme.of(ctx).colorScheme.primary,
-              ),
-              SizedBox(width: 8),
+              Icon(Icons.warning_amber_rounded, color: cs.primary),
+              const SizedBox(width: 8),
               Expanded(child: Text(l.serverUnreachable)),
             ],
           ),
@@ -945,9 +948,7 @@ class _SessionListScreenState extends State<SessionListScreen>
               children: [
                 Text(
                   l.serverUnreachableBody,
-                  style: TextStyle(
-                    color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 SelectableText(
@@ -956,7 +957,7 @@ class _SessionListScreenState extends State<SessionListScreen>
                     fontFamily: 'monospace',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Theme.of(ctx).colorScheme.primary,
+                    color: cs.primary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -964,27 +965,59 @@ class _SessionListScreenState extends State<SessionListScreen>
                   l.setupSteps,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(ctx).colorScheme.onSurface,
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
                 _SetupStep(
                   number: '1',
-                  title: l.setupStep1Title,
-                  command: l.setupStep1Command,
+                  title: l.serverUnreachableMacStepTitle,
+                  detail: l.serverUnreachableMacStepBody,
                 ),
                 _SetupStep(
                   number: '2',
-                  title: l.setupStep2Title,
-                  command: l.setupStep2Command,
+                  title: l.setupStep1Title,
+                  command: l.setupStep1Command,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Text(
                   l.setupNetworkHint,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const ValueKey(
+                        'unreachable_open_setup_guide_button',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(ctx, false);
+                        context.router.push(SetupGuideRoute());
+                      },
+                      icon: const Icon(Icons.lightbulb_outline, size: 16),
+                      label: Text(l.setupGuide),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey(
+                        'unreachable_open_troubleshooting_button',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => launchUrl(
+                        Uri.parse(troubleshootingUrl),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.menu_book_rounded, size: 16),
+                      label: Text(l.openTroubleshootingDocs),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -3142,19 +3175,21 @@ class _SessionListScreenState extends State<SessionListScreen>
 class _SetupStep extends StatelessWidget {
   final String number;
   final String title;
-  final String command;
+  final String? detail;
+  final String? command;
 
   const _SetupStep({
     required this.number,
     required this.title,
-    required this.command,
+    this.detail,
+    this.command,
   });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -3175,26 +3210,45 @@ class _SetupStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 13)),
-                const SizedBox(height: 2),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    command,
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 11,
-                      color: cs.onSurfaceVariant,
-                    ),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detail!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                if (command != null) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cs.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: SelectableText(
+                      command!,
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

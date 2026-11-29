@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../constants/app_constants.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
 import '../../../theme/app_theme.dart';
@@ -383,6 +384,7 @@ class GuideCopyableBox extends StatefulWidget {
     this.shareText,
     this.shareLabel,
     this.shareButtonKey,
+    this.emphasizeShare = false,
     this.openUrl,
     this.openLabel,
     this.openButtonKey,
@@ -404,6 +406,10 @@ class GuideCopyableBox extends StatefulWidget {
   final String? shareText;
   final String? shareLabel;
   final Key? shareButtonKey;
+
+  /// When true (and [shareText] is provided), renders Share as the primary
+  /// filled CTA and Copy as the secondary outlined CTA.
+  final bool emphasizeShare;
 
   /// When non-null, renders a button that opens [openUrl] externally.
   final String? openUrl;
@@ -525,42 +531,15 @@ class _GuideCopyableBoxState extends State<GuideCopyableBox> {
         ),
         if (hasActionRow) ...[
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilledButton.icon(
-                key:
-                    widget.copyButtonKey ??
-                    ValueKey('guide_copy_button:${widget.value}'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _copied
-                      ? palette.successColor.withValues(alpha: 0.16)
-                      : palette.accentSurface,
-                  foregroundColor: _copied ? palette.successColor : cs.primary,
-                  side: BorderSide(
-                    color: _copied
-                        ? palette.successColor.withValues(alpha: 0.5)
-                        : palette.accentBorder,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: _handleCopy,
-                icon: Icon(
-                  _copied ? Icons.check_rounded : Icons.copy_rounded,
-                  size: 16,
-                ),
-                label: Text(_copied ? l.copied : (widget.copyLabel ?? l.copy)),
-              ),
-              if (widget.shareText != null)
+          if (widget.emphasizeShare && widget.shareText != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 Builder(
-                  builder: (buttonContext) => OutlinedButton.icon(
+                  builder: (buttonContext) => FilledButton.icon(
                     key: widget.shareButtonKey,
-                    style: OutlinedButton.styleFrom(
+                    style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
@@ -572,22 +551,116 @@ class _GuideCopyableBoxState extends State<GuideCopyableBox> {
                     label: Text(widget.shareLabel ?? l.share),
                   ),
                 ),
-              if (widget.openUrl != null)
                 OutlinedButton.icon(
-                  key: widget.openButtonKey,
+                  key:
+                      widget.copyButtonKey ??
+                      ValueKey('guide_copy_button:${widget.value}'),
                   style: OutlinedButton.styleFrom(
+                    foregroundColor: _copied ? palette.successColor : null,
+                    side: _copied
+                        ? BorderSide(
+                            color: palette.successColor.withValues(alpha: 0.6),
+                          )
+                        : null,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 10,
                     ),
                     visualDensity: VisualDensity.compact,
                   ),
-                  onPressed: _handleOpen,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: Text(widget.openLabel ?? l.guideOpenWebsite),
+                  onPressed: _handleCopy,
+                  icon: Icon(
+                    _copied ? Icons.check_rounded : Icons.copy_rounded,
+                    size: 16,
+                  ),
+                  label: Text(
+                    _copied ? l.copied : (widget.copyLabel ?? l.copy),
+                  ),
                 ),
-            ],
-          ),
+                if (widget.openUrl != null)
+                  OutlinedButton.icon(
+                    key: widget.openButtonKey,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: _handleOpen,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text(widget.openLabel ?? l.guideOpenWebsite),
+                  ),
+              ],
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  key:
+                      widget.copyButtonKey ??
+                      ValueKey('guide_copy_button:${widget.value}'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _copied
+                        ? palette.successColor.withValues(alpha: 0.16)
+                        : palette.accentSurface,
+                    foregroundColor: _copied
+                        ? palette.successColor
+                        : cs.primary,
+                    side: BorderSide(
+                      color: _copied
+                          ? palette.successColor.withValues(alpha: 0.5)
+                          : palette.accentBorder,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: _handleCopy,
+                  icon: Icon(
+                    _copied ? Icons.check_rounded : Icons.copy_rounded,
+                    size: 16,
+                  ),
+                  label: Text(
+                    _copied ? l.copied : (widget.copyLabel ?? l.copy),
+                  ),
+                ),
+                if (widget.shareText != null)
+                  Builder(
+                    builder: (buttonContext) => OutlinedButton.icon(
+                      key: widget.shareButtonKey,
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => _handleShare(buttonContext),
+                      icon: const Icon(Icons.ios_share_rounded, size: 16),
+                      label: Text(widget.shareLabel ?? l.share),
+                    ),
+                  ),
+                if (widget.openUrl != null)
+                  OutlinedButton.icon(
+                    key: widget.openButtonKey,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: _handleOpen,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text(widget.openLabel ?? l.guideOpenWebsite),
+                  ),
+              ],
+            ),
         ],
       ],
     );
@@ -671,6 +744,30 @@ class _GuideExpandableSectionState extends State<GuideExpandableSection> {
             Padding(padding: const EdgeInsets.all(14), child: widget.child),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Compact external link button to open the locale-matched official docs.
+class GuideDocsLinkButton extends StatelessWidget {
+  const GuideDocsLinkButton({super.key, this.buttonKey});
+
+  final Key? buttonKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final url = AppConstants.docsUrlForLocale(languageCode);
+
+    return Center(
+      child: TextButton.icon(
+        key: buttonKey ?? const ValueKey('guide_open_docs_button'),
+        onPressed: () =>
+            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        icon: const Icon(Icons.menu_book_rounded, size: 17),
+        label: Text(l.guideOpenDocs),
       ),
     );
   }

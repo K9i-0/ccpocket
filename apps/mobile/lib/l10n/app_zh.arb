@@ -2013,5 +2013,13 @@
   "onboardingMacHeroSubtitle": "一键启动内置 Bridge，并显示用于配对手机的二维码。",
   "clipboardConnectButton": "从已复制的链接连接",
   "clipboardConnectEmpty": "剪贴板为空。请先在 Mac 版 CC Pocket（或 Bridge 终端）中复制配对链接，然后再试。",
-  "clipboardConnectInvalid": "剪贴板中未找到 CC Pocket 连接链接。请从 Mac 版 CC Pocket 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。"
+  "clipboardConnectInvalid": "剪贴板中未找到 CC Pocket 连接链接。请从 Mac 版 CC Pocket 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。",
+  "guideMacHomebrewToggle": "使用 Homebrew 安装",
+  "guideClipboardHint": "在 Mac 上复制配对链接后，可通过通用剪贴板一键连接。",
+  "guideManualConnectToggle": "手动输入或 SSH 连接",
+  "guideOpenDocs": "打开官方文档",
+  "guideOpenDocsSubtitle": "安装指南、代理配置、远程访问与故障排查",
+  "serverUnreachableMacStepTitle": "使用 macOS 版 CC Pocket？",
+  "serverUnreachableMacStepBody": "在 Mac 应用中打开“此 Mac 上的 Bridge”，确认 Bridge 正在运行。",
+  "openTroubleshootingDocs": "故障排查"
 }
