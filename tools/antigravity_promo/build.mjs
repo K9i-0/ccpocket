@@ -154,15 +154,15 @@ const manifest = {
       scene: 'bg',
       opaque: true,
     },
-    // 2. S0 Hero: Light Desktop 3-pane workspace preview (back-center-right so left Session List + Swarm are fully visible)
+    // 2. S0 Hero: Light Desktop 3-pane workspace (native fullSizeContentView, no extra titlebar)
     {
       type: 'video',
-      x: 816,
-      y: 170,
-      width: 940,
-      height: 558,
+      x: 804,
+      y: 162,
+      width: 960,
+      height: 570,
       fit: 'cover',
-      radius: 10,
+      radius: 14,
       clips: [
         {
           src: 'raw/desktop_hero_light.mp4',
@@ -173,7 +173,7 @@ const manifest = {
         },
       ],
     },
-    // 3. S0 Hero: iPhone 16 Pro chassis layered ABOVE desktop window (bottom-right)
+    // 3. S0 Hero: Desktop traffic lights overlay + iPhone 16 Pro chassis layered ABOVE desktop (bottom-right)
     {
       type: 'scene',
       id: 'heroPhone',
@@ -197,15 +197,15 @@ const manifest = {
         },
       ],
     },
-    // 5. S1: Official agy acp mobile session (Light) — large UI closeup (top bleeds slightly, Allow Once fully visible)
+    // 5. S1: Official agy acp mobile session (Light) — crisp 520px closeup inside slim bezel (top AppBar bleeds cleanly, bottom frame visible)
     {
       type: 'video',
-      x: 108,
-      y: -176,
-      width: 580,
-      height: 1262,
+      x: 132,
+      y: -88,
+      width: 520,
+      height: 1130,
       fit: 'cover',
-      radius: 28,
+      radius: 38,
       clips: [
         {
           src: 'raw/mobile_acp.mp4',
@@ -217,15 +217,15 @@ const manifest = {
         },
       ],
     },
-    // 6. S2: Dedicated Swarm UI mobile session (Dark) — large UI closeup (Swarm cards + all 3 workers in Swarm (3) sheet fully visible)
+    // 6. S2: Dedicated Swarm UI mobile session (Dark) — identical closeup geometry so light->dark transition is seamless
     {
       type: 'video',
-      x: 108,
-      y: -182,
-      width: 580,
-      height: 1262,
+      x: 132,
+      y: -88,
+      width: 520,
+      height: 1130,
       fit: 'cover',
-      radius: 28,
+      radius: 38,
       clips: [
         {
           src: 'raw/mobile_swarm.mp4',
@@ -237,15 +237,15 @@ const manifest = {
         },
       ],
     },
-    // 7. S3: Centered large Desktop 3-pane workspace (Dark)
+    // 7. S3: Centered large Desktop 3-pane workspace (Dark, native fullSizeContentView macOS window)
     {
       type: 'video',
-      x: 272,
-      y: 138,
-      width: 1376,
-      height: 818,
+      x: 248,
+      y: 118,
+      width: 1424,
+      height: 846,
       fit: 'cover',
-      radius: 10,
+      radius: 16,
       clips: [
         {
           src: 'raw/desktop_workspace.mp4',
@@ -257,15 +257,15 @@ const manifest = {
         },
       ],
     },
-    // 8. S4: Self-hosted connected session list — large UI closeup (top header + running sessions sharp, bottom bleeds out)
+    // 8. S4: Self-hosted connected session list — crisp 520px closeup (top bezel + local bridge header sharp, bottom bleeds cleanly)
     {
       type: 'video',
-      x: 108,
-      y: 24,
-      width: 580,
-      height: 1262,
+      x: 132,
+      y: 44,
+      width: 520,
+      height: 1130,
       fit: 'cover',
-      radius: 28,
+      radius: 38,
       clips: [
         {
           src: 'raw/mobile_home.mp4',

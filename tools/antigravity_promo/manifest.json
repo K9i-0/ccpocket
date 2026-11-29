@@ -18,12 +18,12 @@
     },
     {
       "type": "video",
-      "x": 816,
-      "y": 170,
-      "width": 940,
-      "height": 558,
+      "x": 804,
+      "y": 162,
+      "width": 960,
+      "height": 570,
       "fit": "cover",
-      "radius": 10,
+      "radius": 14,
       "clips": [
         {
           "src": "raw/desktop_hero_light.mp4",
@@ -58,12 +58,12 @@
     },
     {
       "type": "video",
-      "x": 108,
-      "y": -176,
-      "width": 580,
-      "height": 1262,
+      "x": 132,
+      "y": -88,
+      "width": 520,
+      "height": 1130,
       "fit": "cover",
-      "radius": 28,
+      "radius": 38,
       "clips": [
         {
           "src": "raw/mobile_acp.mp4",
@@ -77,12 +77,12 @@
     },
     {
       "type": "video",
-      "x": 108,
-      "y": -182,
-      "width": 580,
-      "height": 1262,
+      "x": 132,
+      "y": -88,
+      "width": 520,
+      "height": 1130,
       "fit": "cover",
-      "radius": 28,
+      "radius": 38,
       "clips": [
         {
           "src": "raw/mobile_swarm.mp4",
@@ -96,12 +96,12 @@
     },
     {
       "type": "video",
-      "x": 272,
-      "y": 138,
-      "width": 1376,
-      "height": 818,
+      "x": 248,
+      "y": 118,
+      "width": 1424,
+      "height": 846,
       "fit": "cover",
-      "radius": 10,
+      "radius": 16,
       "clips": [
         {
           "src": "raw/desktop_workspace.mp4",
@@ -115,12 +115,12 @@
     },
     {
       "type": "video",
-      "x": 108,
-      "y": 24,
-      "width": 580,
-      "height": 1262,
+      "x": 132,
+      "y": 44,
+      "width": 520,
+      "height": 1130,
       "fit": "cover",
-      "radius": 28,
+      "radius": 38,
       "clips": [
         {
           "src": "raw/mobile_home.mp4",
