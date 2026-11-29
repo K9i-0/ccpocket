@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Builds manifest.json for the CC Pocket Antigravity X promo video (1920x1080, 30fps, 60.0s).
- * Probes raw video and generated audio with kasaneru/media so every frame boundary is exact.
+ * Kinetic Bento & Bold Type layout: Ember Hero, Bento ACP, Center-Stage Swarm, Oversized Desktop, Big-Metric Self-Host.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,26 +39,24 @@ function assertClip(name, mediaInfo, trimBefore, durationInFrames) {
   }
 }
 
-// Section boundaries (integer frames @ 30fps — single source of truth passed via props)
 const timeline = {
   fps: FPS,
   durationInFrames: DURATION,
   heroEnd: 120,        // 0.0s - 4.0s
-  acpStart: 120,       // 4.0s - 15.0s (Official agy acp streaming + edit + approval)
-  swarmStart: 450,     // 15.0s - 29.5s (Dedicated Swarm UI in Dark mode)
-  desktopStart: 885,   // 29.5s - 46.0s (Desktop 3-pane workspace)
-  selfHostStart: 1380, // 46.0s - 54.2s (Self-hosted local Bridge + connected Home)
-  outroStart: 1626,    // 54.2s - 60.0s (Outro CTA card)
+  acpStart: 120,       // 4.0s - 15.0s
+  swarmStart: 450,     // 15.0s - 29.5s
+  desktopStart: 885,   // 29.5s - 46.0s
+  selfHostStart: 1380, // 46.0s - 54.2s
+  outroStart: 1626,    // 54.2s - 60.0s
 };
 
-// Pick clean trimBefore offsets based on probed durations & contact-sheet inspection
 const heroDesktopDur = 124;
-const heroMobileTrim = 90;  // 3.0s..7.1s of mobile_acp (Edit diff + Command Approval + tests pass)
-const acpDur = 334;         // 118..452 (0.0s..11.1s of mobile_acp)
-const swarmDur = 442;       // 448..890 (0.0s..14.7s of mobile_swarm)
-const desktopTrim = 300;    // 10.0s..26.7s of desktop_workspace (Swarm expand + Git Diff glide)
-const desktopDur = 502;     // 883..1385
-const homeDur = 250;        // 1378..1628 (0.0s..8.3s of mobile_home)
+const heroMobileTrim = 90;
+const acpDur = 334;
+const swarmDur = 442;
+const desktopTrim = 300;
+const desktopDur = 502;
+const homeDur = 250;
 
 assertClip('hero_desktop', info.heroDesktop, 0, heroDesktopDur);
 assertClip('hero_mobile', info.acp, heroMobileTrim, 124);
@@ -142,19 +140,18 @@ const manifest = {
     fps: FPS,
     durationInFrames: DURATION,
   },
-  background: '#f5f8fc',
+  background: '#fff3e8',
   scenes: {
     browser: 'scene.tsx',
   },
   layers: [
-    // 1. Dynamic studio background + device frames behind video
     {
       type: 'scene',
       id: 'bg',
       scene: 'bg',
       opaque: true,
     },
-    // 2. S0 Hero: Light Desktop 3-pane workspace (native fullSizeContentView, no extra titlebar)
+    // S0 Hero: frameless macOS desktop (Session List + Swarm fully visible)
     {
       type: 'video',
       x: 804,
@@ -173,13 +170,12 @@ const manifest = {
         },
       ],
     },
-    // 3. S0 Hero: Desktop traffic lights overlay + iPhone 16 Pro chassis layered ABOVE desktop (bottom-right)
     {
       type: 'scene',
       id: 'heroPhone',
       scene: 'heroPhone',
     },
-    // 4. S0 Hero: Mobile Antigravity ACP live preview inside front-right iPhone
+    // S0 Hero: front-right iPhone 16 Pro
     {
       type: 'video',
       x: 1536,
@@ -197,10 +193,10 @@ const manifest = {
         },
       ],
     },
-    // 5. S1: Official agy acp mobile session (Light) — crisp 520px closeup inside slim bezel (top AppBar bleeds cleanly, bottom frame visible)
+    // S1 ACP: Phone LEFT (x=96) + Right Bento Grid
     {
       type: 'video',
-      x: 132,
+      x: 96,
       y: -88,
       width: 520,
       height: 1130,
@@ -217,10 +213,10 @@ const manifest = {
         },
       ],
     },
-    // 6. S2: Dedicated Swarm UI mobile session (Dark) — identical closeup geometry so light->dark transition is seamless
+    // S2 Swarm: Phone CENTER-STAGE (x=700) flanked by Headline LEFT + Live Worker Cards RIGHT
     {
       type: 'video',
-      x: 132,
+      x: 700,
       y: -88,
       width: 520,
       height: 1130,
@@ -237,13 +233,13 @@ const manifest = {
         },
       ],
     },
-    // 7. S3: Centered large Desktop 3-pane workspace (Dark, native fullSizeContentView macOS window)
+    // S3 Desktop: Oversized 1540px native frameless macOS window
     {
       type: 'video',
-      x: 248,
-      y: 118,
-      width: 1424,
-      height: 846,
+      x: 190,
+      y: 108,
+      width: 1540,
+      height: 914,
       fit: 'cover',
       radius: 16,
       clips: [
@@ -257,10 +253,10 @@ const manifest = {
         },
       ],
     },
-    // 8. S4: Self-hosted connected session list — crisp 520px closeup (top bezel + local bridge header sharp, bottom bleeds cleanly)
+    // S4 Self-Hosted: Phone LEFT (x=96) + Right Ember & Metric Bento Grid
     {
       type: 'video',
-      x: 132,
+      x: 96,
       y: 44,
       width: 520,
       height: 1130,
@@ -277,7 +273,6 @@ const manifest = {
         },
       ],
     },
-    // 9. Top overlay: iPhone status bar/Dynamic Island/home bar, minimal typography, architecture diagram, outro, subtitles
     {
       type: 'scene',
       id: 'overlay',

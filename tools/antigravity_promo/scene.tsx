@@ -24,12 +24,12 @@ code, .mono {
 interface Timeline {
   fps: number;
   durationInFrames: number;
-  heroEnd: number;       // 120  (0.0s - 4.0s)
-  acpStart: number;      // 120  (4.0s - 15.0s)
-  swarmStart: number;    // 450  (15.0s - 29.5s)
-  desktopStart: number;  // 885  (29.5s - 46.0s)
-  selfHostStart: number; // 1380 (46.0s - 54.2s)
-  outroStart: number;    // 1626 (54.2s - 60.0s)
+  heroEnd: number;
+  acpStart: number;
+  swarmStart: number;
+  desktopStart: number;
+  selfHostStart: number;
+  outroStart: number;
 }
 
 interface Props {
@@ -44,7 +44,6 @@ interface SubtitleCue {
   text: string;
 }
 
-// Short, mobile-readable 1-line subtitle cues synced to measured WAV pauses @ 30fps
 const SUBTITLES: SubtitleCue[] = [
   {from: 8, to: 111, text: 'Flutter dev using Antigravity? Meet CC Pocket.'},
   {from: 132, to: 210, text: 'Why not use an open-source client built in Flutter?'},
@@ -62,38 +61,10 @@ const SUBTITLES: SubtitleCue[] = [
   {from: 1718, to: 1778, text: 'Try CC Pocket today.'},
 ];
 
-function mixHex(a: string, b: string, t: number): string {
-  const k = clamp(t, 0, 1);
-  const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
-  const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
-  const r = Math.round(pa[0] + (pb[0] - pa[0]) * k);
-  const g = Math.round(pa[1] + (pb[1] - pa[1]) * k);
-  const bl = Math.round(pa[2] + (pb[2] - pa[2]) * k);
-  return `rgb(${r}, ${g}, ${bl})`;
-}
-
-function darkAmount(f: number, tl: Timeline): number {
-  if (f < tl.swarmStart - 8) return 0;
-  return interpolate(f, [tl.swarmStart - 8, tl.swarmStart + 10], [0, 1], 'outCubic');
-}
-
 function sectionFade(f: number, start: number, end: number, fadeIn = 8, fadeOut = 8): number {
   const i = fadeIn > 0 ? interpolate(f, [start, start + fadeIn], [0, 1], 'outCubic') : 1;
   const o = fadeOut > 0 ? interpolate(f, [end - fadeOut, end], [1, 0], 'outCubic') : 1;
   return clamp(Math.min(i, o), 0, 1);
-}
-
-// Neutral studio palette harmonized with CC Pocket's real #F7F7F8 light and #0A0A0A dark surfaces
-function themeColors(dark: number) {
-  return {
-    bgTop: mixHex('#f9fafc', '#06070a', dark),
-    bgMid: mixHex('#f2f4f8', '#0a0c12', dark),
-    bgBottom: mixHex('#e9edf5', '#0e1118', dark),
-    text: mixHex('#0c0f14', '#f8fafc', dark),
-    sub: mixHex('#4b5563', '#a1a1aa', dark),
-    muted: mixHex('#6b7280', '#71717a', dark),
-    accent: mixHex('#2563eb', '#60a5fa', dark),
-  };
 }
 
 interface IPhoneSpec {
@@ -111,18 +82,13 @@ const HERO_IPHONE: IPhoneSpec = {
   screenX: 1536,
   screenY: 224,
   screenW: 294,
-  screenH: 696, // 34 (status) + 640 (video) + 22 (home) -> bottom edge 931, positioned bottom-right over desktop
+  screenH: 696,
   statusH: 34,
   homeH: 22,
   bezel: 11,
   screenRadius: 34,
 };
 
-/**
- * Native macOS fullSizeContentView window shadow & frame (NO extra titlebar bar —
- * matches CC Pocket's real MainFlutterWindow.swift: titleVisibility = .hidden,
- * titlebarAppearsTransparent = true, fullSizeContentView).
- */
 const MacFramelessWindowBackdrop: React.FC<{
   x: number;
   y: number;
@@ -141,19 +107,15 @@ const MacFramelessWindowBackdrop: React.FC<{
       height: height + 2,
       borderRadius: radius + 1,
       background: dark ? '#0a0a0a' : '#f7f7f8',
-      border: dark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(15, 23, 42, 0.12)',
+      border: dark ? '1.5px solid rgba(255, 255, 255, 0.16)' : '1.5px solid rgba(15, 23, 42, 0.14)',
       boxShadow: dark
-        ? '0 40px 100px rgba(0, 0, 0, 0.78), 0 14px 36px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.05)'
-        : '0 32px 84px rgba(15, 23, 42, 0.16), 0 8px 24px rgba(15, 23, 42, 0.08)',
+        ? '0 40px 110px rgba(0, 0, 0, 0.85)'
+        : '0 30px 80px rgba(124, 45, 18, 0.16), 0 8px 22px rgba(15, 23, 42, 0.08)',
       opacity,
     }}
   />
 );
 
-/**
- * Native macOS traffic lights + subtle top inner highlight rendered directly in the
- * left-pane 88x52pt inset space of CC Pocket's frameless desktop window.
- */
 const MacFramelessWindowOverlay: React.FC<{
   x: number;
   y: number;
@@ -179,62 +141,21 @@ const MacFramelessWindowOverlay: React.FC<{
         height,
         borderRadius: radius,
         boxShadow: dark
-          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08)'
-          : 'inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
+          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08)'
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
         opacity,
         pointerEvents: 'none',
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: padLeft,
-          top: padTop,
-          display: 'flex',
-          alignItems: 'center',
-          gap,
-        }}
-      >
-        <span
-          style={{
-            width: dot,
-            height: dot,
-            borderRadius: '50%',
-            background: '#ff5f57',
-            boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.18)',
-            display: 'inline-block',
-          }}
-        />
-        <span
-          style={{
-            width: dot,
-            height: dot,
-            borderRadius: '50%',
-            background: '#febc2e',
-            boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.18)',
-            display: 'inline-block',
-          }}
-        />
-        <span
-          style={{
-            width: dot,
-            height: dot,
-            borderRadius: '50%',
-            background: '#28c840',
-            boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.18)',
-            display: 'inline-block',
-          }}
-        />
+      <div style={{position: 'absolute', left: padLeft, top: padTop, display: 'flex', alignItems: 'center', gap}}>
+        <span style={{width: dot, height: dot, borderRadius: '50%', background: '#ff5f57', display: 'inline-block'}} />
+        <span style={{width: dot, height: dot, borderRadius: '50%', background: '#febc2e', display: 'inline-block'}} />
+        <span style={{width: dot, height: dot, borderRadius: '50%', background: '#28c840', display: 'inline-block'}} />
       </div>
     </div>
   );
 };
 
-/**
- * Sleek close-up titanium phone bezel for S1 / S2 / S4 (520x1130 UI closeup):
- * keeps realistic hardware depth & rounded corners where visible while letting
- * the opposite edge bleed cleanly off-screen without chunky full-phone waste.
- */
 const SlimDeviceCloseupBackdrop: React.FC<{
   x: number;
   y: number;
@@ -243,9 +164,8 @@ const SlimDeviceCloseupBackdrop: React.FC<{
   bezel?: number;
   radius?: number;
   dark: boolean;
-  studioDark: number;
   opacity?: number;
-}> = ({x, y, width, height, bezel = 11, radius = 38, dark, studioDark, opacity = 1}) => {
+}> = ({x, y, width, height, bezel = 11, radius = 38, dark, opacity = 1}) => {
   const outerR = radius + bezel - 1;
   return (
     <div
@@ -256,15 +176,11 @@ const SlimDeviceCloseupBackdrop: React.FC<{
         width: width + bezel * 2,
         height: height + bezel * 2,
         borderRadius: outerR,
-        background:
-          studioDark > 0.5
-            ? 'linear-gradient(155deg, #3a3f4a 0%, #1c1f26 26%, #111318 72%, #2c313b 100%)'
-            : 'linear-gradient(155deg, #4b5260 0%, #232832 28%, #151820 74%, #353b47 100%)',
+        background: 'linear-gradient(155deg, #3f4552 0%, #181a20 30%, #0d0e12 72%, #2c313b 100%)',
         padding: 2,
-        boxShadow:
-          studioDark > 0.5
-            ? '0 44px 110px rgba(0, 0, 0, 0.80), 0 14px 36px rgba(0, 0, 0, 0.56)'
-            : '0 38px 92px rgba(15, 23, 42, 0.26), 0 12px 30px rgba(15, 23, 42, 0.14)',
+        boxShadow: dark
+          ? '0 40px 100px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.08)'
+          : '0 32px 84px rgba(15, 23, 42, 0.22)',
         opacity,
       }}
     >
@@ -316,7 +232,6 @@ const SlimDeviceCloseupRim: React.FC<{
       pointerEvents: 'none',
     }}
   >
-    {/* Crisp black inner bezel mask covering video corners seamlessly */}
     <div
       style={{
         position: 'absolute',
@@ -325,7 +240,6 @@ const SlimDeviceCloseupRim: React.FC<{
         border: `${bezel - 2.5}px solid #08090c`,
       }}
     />
-    {/* Subtle glass edge specular highlight */}
     <div
       style={{
         position: 'absolute',
@@ -334,27 +248,23 @@ const SlimDeviceCloseupRim: React.FC<{
         width,
         height,
         borderRadius: radius,
-        boxShadow: dark
-          ? 'inset 0 0 0 1px rgba(255, 255, 255, 0.10)'
-          : 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
+        boxShadow: dark ? 'inset 0 0 0 1px rgba(255, 255, 255, 0.12)' : 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
       }}
     />
   </div>
 );
 
-const IPhoneChassis: React.FC<{
-  spec: IPhoneSpec;
-  appDark: boolean;
-  studioDark: number;
-  opacity?: number;
-}> = ({spec, appDark, studioDark, opacity = 1}) => {
+const IPhoneChassis: React.FC<{spec: IPhoneSpec; appDark: boolean; opacity?: number}> = ({
+  spec,
+  appDark,
+  opacity = 1,
+}) => {
   const {screenX, screenY, screenW, screenH, statusH, homeH, bezel, screenRadius} = spec;
   const outerW = screenW + bezel * 2;
   const outerH = screenH + bezel * 2;
   const outerR = screenRadius + bezel - 1;
   const scale = screenW / 386;
-  const chromeBg = appDark ? '#0a0a0a' : '#f7f7f8';
-  const bodyBg = appDark ? '#0a0a0a' : '#f7f7f8';
+  const bg = appDark ? '#0a0a0a' : '#f7f7f8';
 
   return (
     <div
@@ -367,10 +277,7 @@ const IPhoneChassis: React.FC<{
         borderRadius: outerR,
         background: 'linear-gradient(155deg, #3c424d 0%, #1d2129 22%, #13161c 68%, #2e3440 100%)',
         padding: 2.5,
-        boxShadow:
-          studioDark > 0.5
-            ? '0 36px 88px rgba(0, 0, 0, 0.74), 0 12px 28px rgba(0, 0, 0, 0.52)'
-            : '0 34px 80px rgba(15, 23, 42, 0.30), 0 10px 24px rgba(15, 23, 42, 0.14)',
+        boxShadow: '0 36px 86px rgba(124, 45, 18, 0.24), 0 10px 24px rgba(15, 23, 42, 0.16)',
         opacity,
       }}
     >
@@ -393,25 +300,14 @@ const IPhoneChassis: React.FC<{
             width: screenW,
             height: screenH,
             borderRadius: screenRadius,
-            background: bodyBg,
+            background: bg,
             overflow: 'hidden',
           }}
         >
-          <div style={{width: '100%', height: statusH + 2, background: chromeBg}} />
-          <div
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: homeH + 2,
-              background: bodyBg,
-            }}
-          />
+          <div style={{width: '100%', height: statusH + 2, background: bg}} />
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: homeH + 2, background: bg}} />
         </div>
       </div>
-
-      {/* Hardware side buttons */}
       <div
         style={{
           position: 'absolute',
@@ -423,48 +319,15 @@ const IPhoneChassis: React.FC<{
           background: 'linear-gradient(180deg, #4b5260 0%, #242933 50%, #3d4350 100%)',
         }}
       />
-      <div
-        style={{
-          position: 'absolute',
-          left: -3.5,
-          top: Math.round(138 * scale),
-          width: 3.5,
-          height: Math.round(28 * scale),
-          borderRadius: '2.5px 0 0 2.5px',
-          background: 'linear-gradient(180deg, #4b5260 0%, #242933 50%, #3d4350 100%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: -3.5,
-          top: Math.round(188 * scale),
-          width: 3.5,
-          height: Math.round(54 * scale),
-          borderRadius: '2.5px 0 0 2.5px',
-          background: 'linear-gradient(180deg, #4b5260 0%, #242933 50%, #3d4350 100%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: -3.5,
-          top: Math.round(254 * scale),
-          width: 3.5,
-          height: Math.round(54 * scale),
-          borderRadius: '2.5px 0 0 2.5px',
-          background: 'linear-gradient(180deg, #4b5260 0%, #242933 50%, #3d4350 100%)',
-        }}
-      />
     </div>
   );
 };
 
-const IPhoneScreenOverlay: React.FC<{
-  spec: IPhoneSpec;
-  appDark: boolean;
-  opacity?: number;
-}> = ({spec, appDark, opacity = 1}) => {
+const IPhoneScreenOverlay: React.FC<{spec: IPhoneSpec; appDark: boolean; opacity?: number}> = ({
+  spec,
+  appDark,
+  opacity = 1,
+}) => {
   const {screenX, screenY, screenW, screenH, statusH, homeH, bezel, screenRadius} = spec;
   const s = screenW / 386;
   const fg = appDark ? '#f8fafc' : '#0f172a';
@@ -501,19 +364,6 @@ const IPhoneScreenOverlay: React.FC<{
           left: bezel,
           top: bezel,
           width: screenW,
-          height: screenH,
-          borderRadius: screenRadius,
-          boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
-        }}
-      />
-
-      {/* iOS Status Bar (9:41 + Dynamic Island + Cellular / Wi-Fi / Battery) */}
-      <div
-        style={{
-          position: 'absolute',
-          left: bezel,
-          top: bezel,
-          width: screenW,
           height: statusH,
           display: 'flex',
           alignItems: 'center',
@@ -521,20 +371,9 @@ const IPhoneScreenOverlay: React.FC<{
           padding: `0 ${Math.round(24 * s)}px`,
         }}
       >
-        <div
-          style={{
-            width: Math.round(64 * s),
-            fontSize: Number((14.5 * s).toFixed(1)),
-            fontWeight: 700,
-            color: fg,
-            letterSpacing: '-0.02em',
-            fontVariantNumeric: 'tabular-nums',
-            textAlign: 'left',
-          }}
-        >
+        <div style={{width: Math.round(64 * s), fontSize: Number((14.5 * s).toFixed(1)), fontWeight: 700, color: fg}}>
           9:41
         </div>
-
         <div
           style={{
             position: 'absolute',
@@ -545,7 +384,6 @@ const IPhoneScreenOverlay: React.FC<{
             height: islandH,
             borderRadius: 999,
             background: '#050608',
-            boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.07)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
@@ -558,11 +396,9 @@ const IPhoneScreenOverlay: React.FC<{
               height: lensD,
               borderRadius: '50%',
               background: 'radial-gradient(circle at 35% 35%, #2c4a7c 0%, #0d1526 55%, #04060a 100%)',
-              border: '1px solid rgba(148, 163, 184, 0.16)',
             }}
           />
         </div>
-
         <div style={{display: 'flex', alignItems: 'center', gap: Math.round(6 * s)}}>
           <svg width={Math.round(17 * s)} height={Math.round(12 * s)} viewBox="0 0 17 12" fill="none">
             <rect x="0.5" y="8" width="2.8" height="3.5" rx="0.8" fill={fg} />
@@ -570,33 +406,12 @@ const IPhoneScreenOverlay: React.FC<{
             <rect x="9.1" y="3.3" width="2.8" height="8.2" rx="0.8" fill={fg} />
             <rect x="13.4" y="0.8" width="2.8" height="10.7" rx="0.8" fill={fg} />
           </svg>
-          <svg width={Math.round(16 * s)} height={Math.round(12 * s)} viewBox="0 0 16 12" fill="none">
-            <path d="M1.2 3.8C4.9 0.5 11.1 0.5 14.8 3.8" stroke={fg} strokeWidth="1.65" strokeLinecap="round" />
-            <path d="M3.7 6.5C6.1 4.4 9.9 4.4 12.3 6.5" stroke={fg} strokeWidth="1.65" strokeLinecap="round" />
-            <circle cx="8" cy="10" r="1.45" fill={fg} />
-          </svg>
           <svg width={Math.round(25 * s)} height={Math.round(12 * s)} viewBox="0 0 25 12" fill="none">
-            <rect
-              x="0.75"
-              y="0.75"
-              width="20.5"
-              height="10.5"
-              rx="3"
-              stroke={fg}
-              strokeOpacity="0.45"
-              strokeWidth="1.2"
-            />
+            <rect x="0.75" y="0.75" width="20.5" height="10.5" rx="3" stroke={fg} strokeOpacity="0.45" strokeWidth="1.2" />
             <rect x="2.4" y="2.4" width="17.2" height="7.2" rx="1.6" fill={fg} />
-            <path
-              d="M22.8 4.2C23.5 4.4 24 5.1 24 6C24 6.9 23.5 7.6 22.8 7.8V4.2Z"
-              fill={fg}
-              fillOpacity="0.5"
-            />
           </svg>
         </div>
       </div>
-
-      {/* Bottom iOS Home Indicator */}
       <div
         style={{
           position: 'absolute',
@@ -609,24 +424,13 @@ const IPhoneScreenOverlay: React.FC<{
           justifyContent: 'center',
         }}
       >
-        <div
-          style={{
-            width: homeBarW,
-            height: homeBarH,
-            borderRadius: 999,
-            background: fg,
-            opacity: appDark ? 0.85 : 0.82,
-          }}
-        />
+        <div style={{width: homeBarW, height: homeBarH, borderRadius: 999, background: fg, opacity: 0.82}} />
       </div>
     </div>
   );
 };
 
-/**
- * Refined cinematic subtitle — understated translucent caption without a clunky button look.
- */
-const SubtleSubtitle: React.FC<{frame: number; dark: number; align?: 'center' | 'rightColumn'}> = ({
+const SubtleSubtitle: React.FC<{frame: number; dark: boolean; align?: 'center' | 'rightColumn'}> = ({
   frame,
   dark,
   align = 'center',
@@ -638,23 +442,13 @@ const SubtleSubtitle: React.FC<{frame: number; dark: number; align?: 'center' | 
     interpolate(frame, [cue.to - 5, cue.to], [1, 0], 'outCubic')
   );
   const isRightCol = align === 'rightColumn';
-  const textColor = dark > 0.5 ? 'rgba(244, 244, 245, 0.90)' : 'rgba(15, 23, 42, 0.84)';
-  const bg =
-    dark > 0.5
-      ? 'rgba(18, 20, 26, 0.62)'
-      : 'rgba(255, 255, 255, 0.72)';
-  const border =
-    dark > 0.5
-      ? '1px solid rgba(255, 255, 255, 0.09)'
-      : '1px solid rgba(15, 23, 42, 0.08)';
-
   return (
     <div
       style={{
         position: 'absolute',
-        left: isRightCol ? 744 : 64,
+        left: isRightCol ? 684 : 64,
         right: 64,
-        bottom: isRightCol ? 38 : 22,
+        bottom: isRightCol ? 32 : 20,
         display: 'flex',
         justifyContent: isRightCol ? 'flex-start' : 'center',
         opacity: op,
@@ -663,17 +457,17 @@ const SubtleSubtitle: React.FC<{frame: number; dark: number; align?: 'center' | 
     >
       <div
         style={{
-          padding: isRightCol ? '10px 22px' : '10px 26px',
+          padding: '10px 24px',
           borderRadius: 12,
-          background: bg,
-          border,
-          color: textColor,
-          fontSize: isRightCol ? 32 : 34,
-          fontWeight: 500,
+          background: dark ? 'rgba(9, 9, 11, 0.82)' : 'rgba(15, 23, 42, 0.88)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          color: '#f8fafc',
+          fontSize: isRightCol ? 31 : 34,
+          fontWeight: 600,
           letterSpacing: '-0.008em',
           lineHeight: 1.25,
           whiteSpace: 'nowrap',
-          boxShadow: dark > 0.5 ? '0 8px 24px rgba(0, 0, 0, 0.30)' : '0 6px 20px rgba(15, 23, 42, 0.06)',
+          boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28)',
         }}
       >
         {cue.text}
@@ -686,121 +480,163 @@ export const scenes = {
   bg: {
     render(frame: number, props: Props) {
       const tl = props.timeline;
-      const dark = darkAmount(frame, tl);
-      const c = themeColors(dark);
 
       const heroOp = frame < tl.heroEnd + 4 ? sectionFade(frame, 0, tl.heroEnd + 4, 0, 8) : 0;
-      const mobileCloseupOp =
-        frame >= tl.acpStart - 4 && frame < tl.desktopStart + 4
-          ? sectionFade(frame, tl.acpStart - 4, tl.desktopStart + 4, 8, 8)
+      const acpOp =
+        frame >= tl.acpStart - 4 && frame < tl.swarmStart + 4
+          ? sectionFade(frame, tl.acpStart - 4, tl.swarmStart + 4, 8, 8)
+          : 0;
+      const swarmOp =
+        frame >= tl.swarmStart - 4 && frame < tl.desktopStart + 4
+          ? sectionFade(frame, tl.swarmStart - 4, tl.desktopStart + 4, 8, 8)
           : 0;
       const desktopOp =
         frame >= tl.desktopStart - 3 && frame < tl.selfHostStart + 4
           ? sectionFade(frame, tl.desktopStart - 3, tl.selfHostStart + 4, 8, 8)
           : 0;
-      const selfHostPhoneOp =
+      const selfHostOp =
         frame >= tl.selfHostStart - 3 && frame < tl.outroStart + 2
           ? sectionFade(frame, tl.selfHostStart - 3, tl.outroStart + 2, 8, 10)
           : 0;
+      const outroOp = frame >= tl.outroStart - 6 ? interpolate(frame, [tl.outroStart - 6, tl.outroStart + 8], [0, 1], 'outCubic') : 0;
 
-      const isSwarmDark = frame >= tl.swarmStart - 2;
+      const bgColor =
+        frame < tl.heroEnd
+          ? '#fff3e8'
+          : frame < tl.swarmStart
+            ? '#eef2f6'
+            : '#09090b';
 
       return renderToStaticMarkup(
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: `linear-gradient(150deg, ${c.bgTop} 0%, ${c.bgMid} 52%, ${c.bgBottom} 100%)`,
-            overflow: 'hidden',
-          }}
-        >
-          {/* Soft architectural studio lighting — clean, zero generic dotted wallpaper */}
-          <div
-            style={{
-              position: 'absolute',
-              left: -260,
-              top: -280,
-              width: 1180,
-              height: 1180,
-              borderRadius: '50%',
-              background:
-                dark > 0.5
-                  ? 'radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0) 64%)'
-                  : 'radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 66%)',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              right: -180,
-              bottom: -260,
-              width: 1020,
-              height: 1020,
-              borderRadius: '50%',
-              background:
-                dark > 0.5
-                  ? 'radial-gradient(circle, rgba(96, 165, 250, 0.10) 0%, rgba(96, 165, 250, 0) 66%)'
-                  : 'radial-gradient(circle, rgba(14, 165, 233, 0.07) 0%, rgba(14, 165, 233, 0) 66%)',
-            }}
-          />
-
-          {/* S0 Hero: Native frameless macOS window backdrop behind hero_desktop video */}
+        <div style={{position: 'absolute', inset: 0, background: bgColor, overflow: 'hidden'}}>
+          {/* S0 Hero: Bold CC Pocket Ember warm-cream editorial canvas + vibrant orange accent strip */}
           {heroOp > 0 && (
-            <MacFramelessWindowBackdrop
-              x={804}
-              y={162}
-              width={960}
-              height={570}
-              radius={14}
-              dark={false}
-              opacity={heroOp}
-            />
+            <div style={{position: 'absolute', inset: 0, opacity: heroOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(125deg, #fff5eb 0%, #ffe8d6 45%, #f8fafc 100%)',
+                }}
+              />
+              {/* Bold architectural diagonal stripe */}
+              <div
+                style={{
+                  position: 'absolute',
+                  right: -220,
+                  top: -260,
+                  width: 960,
+                  height: 1520,
+                  transform: 'rotate(14deg)',
+                  background: 'linear-gradient(180deg, rgba(249, 115, 22, 0.14) 0%, rgba(37, 99, 235, 0.12) 100%)',
+                }}
+              />
+              <MacFramelessWindowBackdrop x={804} y={162} width={960} height={570} radius={14} dark={false} opacity={1} />
+            </div>
           )}
 
-          {/* S1 + S2: Single continuous 520px closeup titanium device (seamless light -> dark morph) */}
-          {mobileCloseupOp > 0 && (
-            <SlimDeviceCloseupBackdrop
-              x={132}
-              y={-88}
-              width={520}
-              height={1130}
-              dark={isSwarmDark}
-              studioDark={dark}
-              opacity={mobileCloseupOp}
-            />
+          {/* S1 ACP: Clean architectural light Bento canvas */}
+          {acpOp > 0 && (
+            <div style={{position: 'absolute', inset: 0, opacity: acpOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(155deg, #f8fafc 0%, #e2e8f0 100%)',
+                }}
+              />
+              <SlimDeviceCloseupBackdrop x={96} y={-88} width={520} height={1130} dark={false} opacity={1} />
+            </div>
           )}
 
-          {/* S3: Centered large native frameless macOS 3-pane workspace */}
+          {/* S2 Swarm: High-contrast Dark Center-Stage with giant kinetic SWARM typography */}
+          {swarmOp > 0 && (
+            <div style={{position: 'absolute', inset: 0, opacity: swarmOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'radial-gradient(circle at 50% 45%, #161822 0%, #09090b 68%)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 320,
+                  textAlign: 'center',
+                  fontSize: 390,
+                  fontWeight: 900,
+                  letterSpacing: '-0.05em',
+                  color: 'rgba(255, 255, 255, 0.032)',
+                  lineHeight: 0.85,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                SWARM
+              </div>
+              <SlimDeviceCloseupBackdrop x={700} y={-88} width={520} height={1130} dark={true} opacity={1} />
+            </div>
+          )}
+
+          {/* S3 Desktop: Oversized full-bleed feel dark desktop window + bold ember rim */}
           {desktopOp > 0 && (
-            <MacFramelessWindowBackdrop
-              x={248}
-              y={118}
-              width={1424}
-              height={846}
-              radius={16}
-              dark={true}
-              opacity={desktopOp}
-            />
+            <div style={{position: 'absolute', inset: 0, opacity: desktopOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, #111115 0%, #09090b 100%)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: 40,
+                  transform: 'translateX(-50%)',
+                  width: 1400,
+                  height: 360,
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0) 70%)',
+                }}
+              />
+              <MacFramelessWindowBackdrop x={190} y={108} width={1540} height={914} radius={16} dark={true} opacity={1} />
+            </div>
           )}
 
-          {/* S4: Self-Hosted 520px closeup titanium device (top visible, bottom bleeds smoothly) */}
-          {selfHostPhoneOp > 0 && (
-            <SlimDeviceCloseupBackdrop
-              x={132}
-              y={44}
-              width={520}
-              height={1130}
-              dark={true}
-              studioDark={1}
-              opacity={selfHostPhoneOp}
-            />
+          {/* S4 Self-Hosted: Bold dark slate Bento backdrop */}
+          {selfHostOp > 0 && (
+            <div style={{position: 'absolute', inset: 0, opacity: selfHostOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(145deg, #0b0b0f 0%, #14141b 100%)',
+                }}
+              />
+              <SlimDeviceCloseupBackdrop x={96} y={44} width={520} height={1130} dark={true} opacity={1} />
+            </div>
+          )}
+
+          {/* S5 Outro: Bold Ember Orange spotlight on jet black */}
+          {outroOp > 0 && (
+            <div style={{position: 'absolute', inset: 0, opacity: outroOp}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'radial-gradient(circle at 50% 35%, rgba(234, 88, 12, 0.30) 0%, #09090b 64%)',
+                }}
+              />
+            </div>
           )}
         </div>
       );
     },
   },
 
-  // S0 Hero: Traffic lights on the frameless macOS desktop window + iPhone 16 Pro chassis ABOVE desktop
   heroPhone: {
     render(frame: number, props: Props) {
       const tl = props.timeline;
@@ -809,16 +645,8 @@ export const scenes = {
       if (heroOp <= 0) return '';
       return renderToStaticMarkup(
         <div style={{position: 'absolute', inset: 0}}>
-          <MacFramelessWindowOverlay
-            x={804}
-            y={162}
-            width={960}
-            height={570}
-            radius={14}
-            dark={false}
-            opacity={heroOp}
-          />
-          <IPhoneChassis spec={HERO_IPHONE} appDark={false} studioDark={0} opacity={heroOp} />
+          <MacFramelessWindowOverlay x={804} y={162} width={960} height={570} radius={14} dark={false} opacity={heroOp} />
+          <IPhoneChassis spec={HERO_IPHONE} appDark={false} opacity={heroOp} />
         </div>
       );
     },
@@ -827,12 +655,8 @@ export const scenes = {
   overlay: {
     render(frame: number, props: Props) {
       const tl = props.timeline;
-      const dark = darkAmount(frame, tl);
-      const c = themeColors(dark);
 
-      // ================================================================
-      // S0: HERO OPENER (0 - 120) — Bright studio, frameless desktop + front-right iPhone
-      // ================================================================
+      // S0 HERO: Punchy Ember brand opener
       if (frame < tl.heroEnd) {
         const outOp = interpolate(frame, [tl.heroEnd - 8, tl.heroEnd], [1, 0], 'outCubic');
         return renderToStaticMarkup(
@@ -842,44 +666,51 @@ export const scenes = {
               <div
                 style={{
                   position: 'absolute',
-                  left: 88,
-                  top: 252,
-                  width: 660,
+                  left: 82,
+                  top: 214,
+                  width: 670,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 26,
+                  gap: 24,
                 }}
               >
-                <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-                  <span
-                    style={{
-                      width: 9,
-                      height: 9,
-                      borderRadius: '50%',
-                      background: '#2563eb',
-                      display: 'inline-block',
-                    }}
-                  />
+                <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
                   <span
                     className="mono"
                     style={{
-                      fontSize: 22,
-                      fontWeight: 700,
-                      color: '#2563eb',
-                      letterSpacing: '0.12em',
+                      padding: '8px 18px',
+                      borderRadius: 10,
+                      background: '#ea580c',
+                      color: '#ffffff',
+                      fontSize: 21,
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
                     }}
                   >
-                    BUILT WITH FLUTTER
+                    FLUTTER APP
+                  </span>
+                  <span
+                    className="mono"
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: 10,
+                      background: '#0f172a',
+                      color: '#f8fafc',
+                      fontSize: 21,
+                      fontWeight: 700,
+                    }}
+                  >
+                    MIT
                   </span>
                 </div>
 
                 <div
                   style={{
-                    fontSize: 108,
-                    fontWeight: 800,
-                    color: '#0c0f14',
-                    letterSpacing: '-0.038em',
-                    lineHeight: 0.98,
+                    fontSize: 118,
+                    fontWeight: 900,
+                    color: '#0f172a',
+                    letterSpacing: '-0.045em',
+                    lineHeight: 0.94,
                   }}
                 >
                   CC Pocket
@@ -887,11 +718,11 @@ export const scenes = {
 
                 <div
                   style={{
-                    fontSize: 44,
-                    fontWeight: 500,
-                    color: '#4b5563',
-                    lineHeight: 1.28,
-                    letterSpacing: '-0.018em',
+                    fontSize: 42,
+                    fontWeight: 600,
+                    color: '#3f3f46',
+                    lineHeight: 1.24,
+                    letterSpacing: '-0.02em',
                   }}
                 >
                   Google Antigravity
@@ -900,334 +731,399 @@ export const scenes = {
                 </div>
               </div>
             </div>
-
-            <SubtleSubtitle frame={frame} dark={0} />
+            <SubtleSubtitle frame={frame} dark={false} />
           </div>
         );
       }
 
-      // ================================================================
-      // S1 (120 - 450): OFFICIAL AGY ACP & S2 (450 - 885): SWARM UI
-      // ================================================================
-      if (frame < tl.desktopStart) {
-        const isAcp = frame < tl.swarmStart;
-        const blockStart = isAcp ? tl.acpStart : tl.swarmStart;
-        const blockEnd = isAcp ? tl.swarmStart : tl.desktopStart;
+      // S1 AGY ACP: High-contrast Bento Grid (Left Phone + Right 3 Bold Bento Tiles)
+      if (frame < tl.swarmStart) {
+        const local = frame - tl.acpStart;
+        const op = sectionFade(frame, tl.acpStart, tl.swarmStart, 8, 8);
+        const slide = interpolate(local, [0, 12], [18, 0], 'outCubic');
 
-        const local = frame - blockStart;
-        const outOp = interpolate(frame, [blockEnd - 8, blockEnd], [1, 0], 'outCubic');
-        const tagOp = clamp(interpolate(local, [0, 9], [0, 1], 'outCubic'), 0, 1) * outOp;
-        const headOp = clamp(interpolate(local, [3, 13], [0, 1], 'outCubic'), 0, 1) * outOp;
-        const metaOp = clamp(interpolate(local, [7, 17], [0, 1], 'outCubic'), 0, 1) * outOp;
-        const headSlide = interpolate(local, [3, 15], [20, 0], 'outCubic');
-        const metaSlide = interpolate(local, [7, 19], [16, 0], 'outCubic');
-
-        const tag = isAcp ? 'OFFICIAL AGY ACP' : 'SWARM UI';
-        const headline = isAcp ? ['Safe by', 'design.'] : ['Built for', 'Swarm.'];
-        const meta = isAcp
-          ? 'Unmodified CLI · Real-time approvals'
-          : 'Color-coded agents · Live worker bar';
-
-        const phoneOp = Math.min(
-          interpolate(frame, [tl.acpStart - 4, tl.acpStart + 4], [0, 1], 'outCubic'),
-          interpolate(frame, [tl.desktopStart - 6, tl.desktopStart], [1, 0], 'outCubic')
-        );
+        const isApproval = local >= 100 && local < 165;
+        const isPassed = local >= 165;
 
         return renderToStaticMarkup(
           <div style={{position: 'absolute', inset: 0}}>
-            <SlimDeviceCloseupRim
-              x={132}
-              y={-88}
-              width={520}
-              height={1130}
-              dark={!isAcp}
-              opacity={phoneOp}
-            />
+            <SlimDeviceCloseupRim x={96} y={-88} width={520} height={1130} dark={false} opacity={op} />
 
             <div
               style={{
                 position: 'absolute',
-                left: 744,
-                top: 266,
-                width: 1100,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 26,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  opacity: tagOp,
-                }}
-              >
-                <span
-                  style={{
-                    width: 28,
-                    height: 3,
-                    borderRadius: 2,
-                    background: c.accent,
-                    display: 'inline-block',
-                  }}
-                />
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: c.accent,
-                    letterSpacing: '0.13em',
-                  }}
-                >
-                  {tag}
-                </span>
-              </div>
-
-              <div
-                style={{
-                  fontSize: 116,
-                  fontWeight: 800,
-                  color: c.text,
-                  lineHeight: 1.02,
-                  letterSpacing: '-0.036em',
-                  opacity: headOp,
-                  transform: `translateY(${headSlide.toFixed(1)}px)`,
-                }}
-              >
-                {headline[0]}
-                <br />
-                {headline[1]}
-              </div>
-
-              <div
-                style={{
-                  fontSize: 36,
-                  fontWeight: 500,
-                  color: c.sub,
-                  letterSpacing: '-0.012em',
-                  marginTop: 4,
-                  opacity: metaOp,
-                  transform: `translateY(${metaSlide.toFixed(1)}px)`,
-                }}
-              >
-                {meta}
-              </div>
-            </div>
-
-            <SubtleSubtitle frame={frame} dark={dark} align="rightColumn" />
-          </div>
-        );
-      }
-
-      // ================================================================
-      // S3: DESKTOP WORKSPACE (885 - 1380) — Native frameless macOS 3-pane window
-      // ================================================================
-      if (frame < tl.selfHostStart) {
-        const op = sectionFade(frame, tl.desktopStart, tl.selfHostStart, 8, 8);
-        const title = frame < 1140 ? 'Mobile to Desktop.' : 'Swarm + Live Git Diff.';
-
-        return renderToStaticMarkup(
-          <div style={{position: 'absolute', inset: 0}}>
-            <MacFramelessWindowOverlay
-              x={248}
-              y={118}
-              width={1424}
-              height={846}
-              radius={16}
-              dark={true}
-              opacity={op}
-            />
-
-            <div
-              style={{
-                position: 'absolute',
-                left: 248,
-                right: 248,
-                top: 32,
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
+                left: 684,
+                top: 96,
+                width: 1156,
                 opacity: op,
-              }}
-            >
-              <div style={{display: 'flex', alignItems: 'baseline', gap: 20}}>
-                <span
-                  className="mono"
-                  style={{fontSize: 22, fontWeight: 700, color: '#60a5fa', letterSpacing: '0.12em'}}
-                >
-                  DESKTOP
-                </span>
-                <span style={{fontSize: 50, fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.028em'}}>
-                  {title}
-                </span>
-              </div>
-              <span className="mono" style={{fontSize: 22, fontWeight: 500, color: '#71717a'}}>
-                One Flutter codebase
-              </span>
-            </div>
-
-            <SubtleSubtitle frame={frame} dark={1} />
-          </div>
-        );
-      }
-
-      // ================================================================
-      // S4: SELF-HOSTED (1380 - 1626) — 520px closeup + refined glass architecture flow
-      // ================================================================
-      if (frame < tl.outroStart) {
-        const local = frame - tl.selfHostStart;
-        const outOp = interpolate(frame, [tl.outroStart - 10, tl.outroStart], [1, 0], 'outCubic');
-        const op = sectionFade(frame, tl.selfHostStart, tl.outroStart, 8, 10);
-        const headOp = clamp(interpolate(local, [2, 12], [0, 1], 'outCubic'), 0, 1) * outOp;
-        const flowOp = clamp(interpolate(local, [8, 18], [0, 1], 'outCubic'), 0, 1) * outOp;
-        const headSlide = interpolate(local, [2, 14], [18, 0], 'outCubic');
-        const flowSlide = interpolate(local, [8, 20], [16, 0], 'outCubic');
-
-        const nodeStyle: React.CSSProperties = {
-          flex: 1,
-          padding: '22px 20px',
-          borderRadius: 16,
-          background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.10)',
-          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6,
-          alignItems: 'center',
-          textAlign: 'center',
-        };
-
-        return renderToStaticMarkup(
-          <div style={{position: 'absolute', inset: 0}}>
-            <SlimDeviceCloseupRim
-              x={132}
-              y={44}
-              width={520}
-              height={1130}
-              dark={true}
-              opacity={op}
-            />
-
-            <div
-              style={{
-                position: 'absolute',
-                left: 744,
-                top: 176,
-                width: 1100,
+                transform: `translateY(${slide.toFixed(1)}px)`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 24,
               }}
             >
-              <div style={{display: 'flex', alignItems: 'center', gap: 12, opacity: op}}>
-                <span
-                  style={{
-                    width: 28,
-                    height: 3,
-                    borderRadius: 2,
-                    background: '#60a5fa',
-                    display: 'inline-block',
-                  }}
-                />
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: '#60a5fa',
-                    letterSpacing: '0.13em',
-                  }}
-                >
-                  SELF-HOSTED
-                </span>
-              </div>
-
+              {/* Top hero Bento tile (Dark Slate high-contrast card) */}
               <div
                 style={{
-                  fontSize: 108,
-                  fontWeight: 800,
-                  color: '#f8fafc',
-                  lineHeight: 1.02,
-                  letterSpacing: '-0.036em',
-                  opacity: headOp,
-                  transform: `translateY(${headSlide.toFixed(1)}px)`,
-                }}
-              >
-                Your machine.
-                <br />
-                Your code.
-              </div>
-
-              <div
-                style={{
-                  fontSize: 35,
-                  fontWeight: 500,
-                  color: '#a1a1aa',
-                  letterSpacing: '-0.012em',
-                  opacity: headOp,
-                }}
-              >
-                Local Bridge · Tailscale &amp; QR · MIT
-              </div>
-
-              {/* Refined glass 3-node self-hosted data path */}
-              <div
-                style={{
-                  marginTop: 18,
+                  padding: '50px 54px',
+                  borderRadius: 28,
+                  background: '#0f172a',
+                  boxShadow: '0 24px 60px rgba(15, 23, 42, 0.16)',
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: 14,
-                  width: 1048,
-                  opacity: flowOp,
-                  transform: `translateY(${flowSlide.toFixed(1)}px)`,
+                  flexDirection: 'column',
+                  gap: 18,
                 }}
               >
-                <div style={nodeStyle}>
-                  <div style={{fontSize: 25, fontWeight: 700, color: '#f4f4f5'}}>Phone / Desktop</div>
-                  <div className="mono" style={{fontSize: 18, fontWeight: 500, color: '#71717a'}}>
-                    Flutter App
-                  </div>
+                <div className="mono" style={{fontSize: 23, fontWeight: 700, color: '#60a5fa', letterSpacing: '0.12em'}}>
+                  OFFICIAL PROTOCOL · AGY ACP
                 </div>
+                <div style={{fontSize: 108, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.04em', lineHeight: 0.96}}>
+                  Safe by design.
+                </div>
+                <div style={{fontSize: 32, fontWeight: 500, color: '#94a3b8'}}>
+                  Unmodified official CLI — no sketchy hacks or OAuth workarounds.
+                </div>
+              </div>
 
-                <div style={{width: 28, height: 2, background: 'rgba(96, 165, 250, 0.55)', borderRadius: 2}} />
-
+              {/* Bottom 2-column Bento tiles */}
+              <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24}}>
+                {/* Solid Antigravity Blue card */}
                 <div
                   style={{
-                    ...nodeStyle,
-                    background: 'linear-gradient(180deg, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.10) 100%)',
-                    border: '1px solid rgba(96, 165, 250, 0.45)',
-                    boxShadow: 'inset 0 1px 0 rgba(147, 197, 253, 0.25), 0 12px 32px rgba(37, 99, 235, 0.16)',
+                    padding: '38px 40px',
+                    borderRadius: 28,
+                    background: 'linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%)',
+                    boxShadow: '0 20px 50px rgba(37, 99, 235, 0.28)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    minHeight: 280,
                   }}
                 >
-                  <div style={{fontSize: 25, fontWeight: 700, color: '#ffffff'}}>Local Bridge</div>
-                  <div className="mono" style={{fontSize: 18, fontWeight: 600, color: '#93c5fd'}}>
-                    Your Hardware
+                  <div className="mono" style={{fontSize: 22, fontWeight: 700, color: '#bfdbfe', letterSpacing: '0.10em'}}>
+                    OPEN SOURCE FLUTTER
+                  </div>
+                  <div style={{fontSize: 44, fontWeight: 800, color: '#ffffff', lineHeight: 1.12, letterSpacing: '-0.025em'}}>
+                    Built by Flutter devs, for Flutter devs.
                   </div>
                 </div>
 
-                <div style={{width: 28, height: 2, background: 'rgba(96, 165, 250, 0.55)', borderRadius: 2}} />
-
-                <div style={nodeStyle}>
-                  <div className="mono" style={{fontSize: 25, fontWeight: 700, color: '#f4f4f5'}}>
-                    agy acp
+                {/* Live synced status Bento card */}
+                <div
+                  style={{
+                    padding: '38px 40px',
+                    borderRadius: 28,
+                    background: isPassed ? '#059669' : isApproval ? '#ea580c' : '#ffffff',
+                    border: isPassed || isApproval ? 'none' : '1.5px solid rgba(15, 23, 42, 0.10)',
+                    boxShadow: isPassed
+                      ? '0 20px 50px rgba(5, 150, 105, 0.30)'
+                      : isApproval
+                        ? '0 20px 50px rgba(234, 88, 12, 0.30)'
+                        : '0 16px 40px rgba(15, 23, 42, 0.08)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    minHeight: 280,
+                  }}
+                >
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 22,
+                      fontWeight: 700,
+                      color: isPassed ? '#d1fae5' : isApproval ? '#ffedd5' : '#2563eb',
+                      letterSpacing: '0.10em',
+                    }}
+                  >
+                    {isPassed ? 'VERIFIED' : isApproval ? 'LIVE APPROVAL' : 'LIVE STREAM'}
                   </div>
-                  <div className="mono" style={{fontSize: 18, fontWeight: 500, color: '#71717a'}}>
-                    Official CLI
+                  <div
+                    style={{
+                      fontSize: 44,
+                      fontWeight: 800,
+                      color: isPassed || isApproval ? '#ffffff' : '#0f172a',
+                      lineHeight: 1.12,
+                      letterSpacing: '-0.025em',
+                    }}
+                  >
+                    {isPassed
+                      ? '14 / 14 Flutter tests passed.'
+                      : isApproval
+                        ? 'Tap Allow Once right from your phone.'
+                        : 'Streaming syntax-highlighted diffs.'}
                   </div>
                 </div>
               </div>
             </div>
 
-            <SubtleSubtitle frame={frame} dark={1} align="rightColumn" />
+            <SubtleSubtitle frame={frame} dark={false} align="rightColumn" />
           </div>
         );
       }
 
-      // ================================================================
-      // S5: OUTRO CTA (1626 - 1800) — Stacked high-legibility Website + GitHub cards
-      // ================================================================
+      // S2 SWARM UI: Center-Stage 3-Column Layout (Headline LEFT | Phone CENTER | Color Worker Cards RIGHT)
+      if (frame < tl.desktopStart) {
+        const local = frame - tl.swarmStart;
+        const op = sectionFade(frame, tl.swarmStart, tl.desktopStart, 8, 8);
+        const slide = interpolate(local, [0, 14], [18, 0], 'outCubic');
+
+        const cards = [
+          {tag: '#3', name: 'ui-builder', msg: 'CheckoutSheet & dark tokens', color: '#3b82f6', at: 72},
+          {tag: '#4', name: 'api-worker', msg: 'Idempotency keys & retries', color: '#10b981', at: 108},
+          {tag: '#5', name: 'qa-verifier', msg: '42 / 42 tests passed', color: '#ec4899', at: 142},
+        ];
+
+        return renderToStaticMarkup(
+          <div style={{position: 'absolute', inset: 0}}>
+            <SlimDeviceCloseupRim x={700} y={-88} width={520} height={1130} dark={true} opacity={op} />
+
+            {/* Left Column: Bold Headline */}
+            <div
+              style={{
+                position: 'absolute',
+                left: 72,
+                top: 230,
+                width: 560,
+                opacity: op,
+                transform: `translateY(${slide.toFixed(1)}px)`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 24,
+              }}
+            >
+              <div>
+                <span
+                  className="mono"
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: 10,
+                    background: '#f97316',
+                    color: '#09090b',
+                    fontSize: 21,
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                  }}
+                >
+                  SWARM UI
+                </span>
+              </div>
+
+              <div
+                style={{
+                  fontSize: 104,
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  lineHeight: 0.96,
+                  letterSpacing: '-0.04em',
+                }}
+              >
+                Built for
+                <br />
+                <span style={{color: '#fb923c'}}>Swarm.</span>
+              </div>
+
+              <div style={{fontSize: 32, fontWeight: 500, color: '#a1a1aa', lineHeight: 1.32}}>
+                Every parallel worker gets its own color, live status bar, and expandable post.
+              </div>
+            </div>
+
+            {/* Right Column: Color-coded Worker Cards popping in with real Swarm posts */}
+            <div
+              style={{
+                position: 'absolute',
+                left: 1284,
+                top: 224,
+                width: 564,
+                opacity: op,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 20,
+              }}
+            >
+              <div className="mono" style={{fontSize: 20, fontWeight: 700, color: '#71717a', letterSpacing: '0.12em'}}>
+                ACTIVE WORKERS (3)
+              </div>
+              {cards.map((c) => {
+                const on = local >= c.at;
+                const popOp = on ? interpolate(local, [c.at, c.at + 10], [0.25, 1], 'outCubic') : 0.22;
+                const popX = on ? interpolate(local, [c.at, c.at + 12], [24, 0], 'outCubic') : 24;
+                return (
+                  <div
+                    key={c.name}
+                    style={{
+                      padding: '24px 28px',
+                      borderRadius: 20,
+                      background: on ? '#14151a' : '#111114',
+                      borderLeft: `6px solid ${c.color}`,
+                      borderTop: '1px solid rgba(255,255,255,0.08)',
+                      borderRight: '1px solid rgba(255,255,255,0.08)',
+                      borderBottom: '1px solid rgba(255,255,255,0.08)',
+                      opacity: popOp,
+                      transform: `translateX(${popX.toFixed(1)}px)`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                      <span className="mono" style={{fontSize: 25, fontWeight: 800, color: c.color}}>
+                        @{c.name}
+                      </span>
+                      <span className="mono" style={{fontSize: 18, fontWeight: 700, color: '#71717a'}}>
+                        {c.tag}
+                      </span>
+                    </div>
+                    <div style={{fontSize: 24, fontWeight: 600, color: '#f4f4f5'}}>{c.msg}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <SubtleSubtitle frame={frame} dark={true} align="center" />
+          </div>
+        );
+      }
+
+      // S3 DESKTOP WORKSPACE: Oversized 1540px window + crisp top Bento bar
+      if (frame < tl.selfHostStart) {
+        const op = sectionFade(frame, tl.desktopStart, tl.selfHostStart, 8, 8);
+        const title = frame < 1140 ? 'One Flutter codebase.' : 'Swarm + Live Git Diff.';
+        return renderToStaticMarkup(
+          <div style={{position: 'absolute', inset: 0}}>
+            <MacFramelessWindowOverlay x={190} y={108} width={1540} height={914} radius={16} dark={true} opacity={op} />
+            <div
+              style={{
+                position: 'absolute',
+                left: 190,
+                right: 190,
+                top: 24,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                opacity: op,
+              }}
+            >
+              <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                <span
+                  className="mono"
+                  style={{
+                    padding: '7px 16px',
+                    borderRadius: 10,
+                    background: '#f97316',
+                    color: '#09090b',
+                    fontSize: 20,
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                  }}
+                >
+                  DESKTOP
+                </span>
+                <span style={{fontSize: 48, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em'}}>{title}</span>
+              </div>
+              <span className="mono" style={{fontSize: 22, fontWeight: 700, color: '#a1a1aa'}}>
+                macOS · Linux · Windows
+              </span>
+            </div>
+            <SubtleSubtitle frame={frame} dark={true} />
+          </div>
+        );
+      }
+
+      // S4 SELF-HOSTED: Bold Ember + Stat Bento Grid
+      if (frame < tl.outroStart) {
+        const local = frame - tl.selfHostStart;
+        const op = sectionFade(frame, tl.selfHostStart, tl.outroStart, 8, 10);
+        const slide = interpolate(local, [0, 12], [18, 0], 'outCubic');
+
+        return renderToStaticMarkup(
+          <div style={{position: 'absolute', inset: 0}}>
+            <SlimDeviceCloseupRim x={96} y={44} width={520} height={1130} dark={true} opacity={op} />
+
+            <div
+              style={{
+                position: 'absolute',
+                left: 684,
+                top: 96,
+                width: 1156,
+                opacity: op,
+                transform: `translateY(${slide.toFixed(1)}px)`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 24,
+              }}
+            >
+              {/* Bold Ember Orange Hero Bento Card */}
+              <div
+                style={{
+                  padding: '48px 54px',
+                  borderRadius: 28,
+                  background: 'linear-gradient(135deg, #ea580c 0%, #c2410c 100%)',
+                  boxShadow: '0 24px 64px rgba(234, 88, 12, 0.30)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 16,
+                }}
+              >
+                <div className="mono" style={{fontSize: 22, fontWeight: 800, color: '#ffedd5', letterSpacing: '0.12em'}}>
+                  SELF-HOSTED ARCHITECTURE
+                </div>
+                <div style={{fontSize: 102, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.04em', lineHeight: 0.96}}>
+                  Your machine.
+                  <br />
+                  Your code.
+                </div>
+              </div>
+
+              {/* Bottom 2-column Big Metric Bento Tiles */}
+              <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24}}>
+                <div
+                  style={{
+                    padding: '36px 40px',
+                    borderRadius: 28,
+                    background: '#16171d',
+                    border: '1.5px solid rgba(255, 255, 255, 0.10)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{fontSize: 82, fontWeight: 900, color: '#34d399', letterSpacing: '-0.04em', lineHeight: 1}}>
+                    0%
+                  </div>
+                  <div style={{fontSize: 30, fontWeight: 700, color: '#ffffff'}}>Cloud Relay</div>
+                  <div style={{fontSize: 22, fontWeight: 500, color: '#a1a1aa'}}>
+                    Direct via Tailscale or LAN QR
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: '36px 40px',
+                    borderRadius: 28,
+                    background: '#16171d',
+                    border: '1.5px solid rgba(255, 255, 255, 0.10)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{fontSize: 82, fontWeight: 900, color: '#60a5fa', letterSpacing: '-0.04em', lineHeight: 1}}>
+                    100%
+                  </div>
+                  <div style={{fontSize: 30, fontWeight: 700, color: '#ffffff'}}>Local Bridge</div>
+                  <div className="mono" style={{fontSize: 22, fontWeight: 600, color: '#93c5fd'}}>
+                    Flutter ⇄ Bridge ⇄ agy acp
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <SubtleSubtitle frame={frame} dark={true} align="rightColumn" />
+          </div>
+        );
+      }
+
+      // S5 OUTRO: High-Contrast Solid Ember CTA + Monochrome GitHub Card
       const local = frame - tl.outroStart;
       const inOp = interpolate(local, [0, 14], [0, 1], 'outCubic');
       const endFade = interpolate(frame, [tl.durationInFrames - 18, tl.durationInFrames - 1], [1, 0.14], 'outCubic');
@@ -1249,74 +1145,56 @@ export const scenes = {
               transform: `scale(${scale.toFixed(4)})`,
             }}
           >
-            <div
-              style={{
-                fontSize: 124,
-                fontWeight: 800,
-                color: '#f8fafc',
-                letterSpacing: '-0.038em',
-                lineHeight: 1.0,
-              }}
-            >
+            <div style={{fontSize: 132, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.045em', lineHeight: 1.0}}>
               CC Pocket
             </div>
 
             <div style={{display: 'flex', flexDirection: 'column', gap: 18, marginTop: 44, width: 1060}}>
               <div
                 style={{
-                  padding: '24px 44px',
-                  borderRadius: 18,
-                  background: 'linear-gradient(180deg, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.12) 100%)',
-                  border: '1.5px solid rgba(96, 165, 250, 0.52)',
-                  boxShadow: 'inset 0 1px 0 rgba(147, 197, 253, 0.24), 0 18px 52px rgba(37, 99, 235, 0.20)',
+                  padding: '26px 46px',
+                  borderRadius: 20,
+                  background: '#ea580c',
+                  boxShadow: '0 22px 60px rgba(234, 88, 12, 0.38)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span className="mono" style={{fontSize: 22, fontWeight: 700, color: '#93c5fd', letterSpacing: '0.10em'}}>
-                  WEBSITE
+                <span className="mono" style={{fontSize: 22, fontWeight: 800, color: '#ffedd5', letterSpacing: '0.10em'}}>
+                  TRY IT NOW
                 </span>
-                <span className="mono" style={{fontSize: 44, fontWeight: 700, color: '#ffffff'}}>
+                <span className="mono" style={{fontSize: 46, fontWeight: 900, color: '#ffffff'}}>
                   {props.siteUrl ?? 'ccpocket.k9i.app'}
                 </span>
               </div>
 
               <div
                 style={{
-                  padding: '24px 44px',
-                  borderRadius: 18,
-                  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.025) 100%)',
-                  border: '1.5px solid rgba(255, 255, 255, 0.12)',
-                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+                  padding: '24px 46px',
+                  borderRadius: 20,
+                  background: '#16171d',
+                  border: '2px solid rgba(255, 255, 255, 0.18)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span className="mono" style={{fontSize: 22, fontWeight: 700, color: '#71717a', letterSpacing: '0.10em'}}>
-                  GITHUB
+                <span className="mono" style={{fontSize: 22, fontWeight: 700, color: '#a1a1aa', letterSpacing: '0.10em'}}>
+                  OPEN SOURCE
                 </span>
-                <span className="mono" style={{fontSize: 44, fontWeight: 700, color: '#f4f4f5'}}>
+                <span className="mono" style={{fontSize: 44, fontWeight: 700, color: '#ffffff'}}>
                   {props.githubRepo ?? 'github.com/K9i-0/ccpocket'}
                 </span>
               </div>
             </div>
 
-            <div
-              className="mono"
-              style={{
-                marginTop: 32,
-                fontSize: 28,
-                fontWeight: 500,
-                color: '#71717a',
-              }}
-            >
-              iOS · Android · macOS · Linux · Windows · <span style={{color: '#60a5fa', fontWeight: 700}}>MIT</span>
+            <div className="mono" style={{marginTop: 32, fontSize: 28, fontWeight: 700, color: '#a1a1aa'}}>
+              iOS · Android · macOS · Linux · Windows · <span style={{color: '#fb923c'}}>MIT</span>
             </div>
           </div>
 
-          <SubtleSubtitle frame={frame} dark={1} />
+          <SubtleSubtitle frame={frame} dark={true} />
         </div>
       );
     },
