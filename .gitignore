@@ -93,5 +93,13 @@ tmp/verification/issue54-path/
 # SSH smoke test generated credentials
 tools/ssh-jump-smoke/generated/
 
+# Antigravity promo video media, web build, and render outputs
+tools/antigravity_promo/raw/
+tools/antigravity_promo/audio/
+tools/antigravity_promo/out/
+tools/antigravity_promo/web_build/
+tools/antigravity_promo/*.mp4
+tools/antigravity_promo/*.work/
+
 # Local path override for developing markdown_kit side by side
 apps/mobile/pubspec_overrides.yaml
