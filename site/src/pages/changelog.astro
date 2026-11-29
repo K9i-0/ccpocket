@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadRepoChangelog, renderInlineMarkdown } from '../data/changelog';
+import { APP_LINKS } from '../data/i18n';
+
+const releases = loadRepoChangelog(35);
+---
+
+<BaseLayout
+  title="Changelog — CC Pocket"
+  description="Recent releases, new features, improvements, and fixes for CC Pocket."
+  titleKey="changelogMetaTitle"
+  descriptionKey="changelogMetaDesc"
+  canonicalPath="/changelog/"
+  activeNav="changelog"
+>
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head-row">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="changelogHeroLabel">Changelog</p>
+          <h1 class="h1-page" data-i18n="changelogHeroTitle">What’s new in CC Pocket.</h1>
+          <p class="lead" data-i18n="changelogHeroDesc">
+            Generated directly from CHANGELOG.md. Track the latest desktop, mobile, and Bridge improvements.
+          </p>
+        </div>
+        <a
+          class="text-link"
+          href={`${APP_LINKS.github}/blob/main/CHANGELOG.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span data-i18n="changelogFullFile">View full CHANGELOG.md on GitHub</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="changelog-controls">
+        <div class="filter-pills" role="group" aria-label="Filter by category">
+          <button type="button" class="filter-pill is-active" data-cl-filter="all" data-i18n="changelogFilterAll">All</button>
+          <button type="button" class="filter-pill" data-cl-filter="Added" data-i18n="changelogFilterAdded">Added</button>
+          <button type="button" class="filter-pill" data-cl-filter="Changed" data-i18n="changelogFilterChanged">Changed</button>
+          <button type="button" class="filter-pill" data-cl-filter="Fixed" data-i18n="changelogFilterFixed">Fixed</button>
+        </div>
+        <input
+          type="search"
+          class="search-input"
+          data-cl-search
+          data-i18n-placeholder="changelogSearchPlaceholder"
+          placeholder="Filter releases or keywords..."
+          aria-label="Filter changelog"
+        />
+      </div>
+
+      <div class="changelog-list" data-cl-list>
+        {releases.map((release) => (
+          <article
+            class="release-card"
+            data-cl-release
+            data-version={release.version.toLowerCase()}
+          >
+            <div class="release-meta">
+              <span class="release-version">{`v${release.version}`}</span>
+              {release.date && <span class="release-date">{release.date}</span>}
+              <a
+                class="text-link"
+                style="font-size:0.8rem;margin-top:4px;"
+                href={`${APP_LINKS.releases}?q=v${encodeURIComponent(release.version)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span data-i18n="changelogViewRelease">GitHub Releases</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div>
+              {release.sections.map((section) => (
+                <div class="release-section" data-cl-section={section.kind}>
+                  <span class={`kind-badge kind-${section.kind}`}>{section.heading}</span>
+                  <ul class="release-items">
+                    {section.items.map((item) => (
+                      <li set:html={renderInlineMarkdown(item)} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p
+        data-cl-empty
+        hidden
+        style="text-align:center;padding:48px 0;color:var(--text-muted);"
+        data-i18n="changelogEmpty"
+      >
+        No entries match your filter.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const pills = [...document.querySelectorAll('[data-cl-filter]')];
+      const search = document.querySelector('[data-cl-search]');
+      const releases = [...document.querySelectorAll('[data-cl-release]')];
+      const emptyEl = document.querySelector('[data-cl-empty]');
+      let activeKind = 'all';
+
+      function update() {
+        const query = (search && search.value ? search.value : '').trim().toLowerCase();
+        let visibleReleases = 0;
+
+        releases.forEach((card) => {
+          const version = card.dataset.version || '';
+          const sections = [...card.querySelectorAll('[data-cl-section]')];
+          let cardHasVisible = false;
+
+          sections.forEach((sec) => {
+            const kind = sec.dataset.clSection || '';
+            const kindMatch = activeKind === 'all' || kind === activeKind;
+            const items = [...sec.querySelectorAll('li')];
+            let secHasVisible = false;
+
+            items.forEach((li) => {
+              const text = (li.textContent || '').toLowerCase();
+              const queryMatch = !query || version.includes(query) || text.includes(query);
+              const show = kindMatch && queryMatch;
+              li.hidden = !show;
+              if (show) secHasVisible = true;
+            });
+
+            sec.hidden = !secHasVisible;
+            if (secHasVisible) cardHasVisible = true;
+          });
+
+          card.hidden = !cardHasVisible;
+          if (cardHasVisible) visibleReleases++;
+        });
+
+        if (emptyEl) emptyEl.hidden = visibleReleases > 0;
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeKind = pill.dataset.clFilter || 'all';
+          pills.forEach((p) => p.classList.toggle('is-active', p === pill));
+          update();
+        });
+      });
+
+      if (search) {
+        search.addEventListener('input', update);
+      }
+    })();
+  </script>
+</BaseLayout>

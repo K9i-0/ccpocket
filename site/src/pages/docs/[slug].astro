@@ -1,0 +1,40 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+interface MarkdownModule {
+  frontmatter: {
+    title: string;
+    description: string;
+  };
+  Content: any;
+  getHeadings: () => Array<{ depth: number; slug: string; text: string }>;
+}
+
+export async function getStaticPaths() {
+  const modules = import.meta.glob<MarkdownModule>('../../content/docs/en/*.md', {
+    eager: true,
+  });
+
+  return Object.entries(modules).map(([filepath, mod]) => {
+    const slug = filepath.split('/').pop()!.replace(/\.md$/, '');
+    return {
+      params: { slug },
+      props: { mod, slug },
+    };
+  });
+}
+
+const { mod, slug } = Astro.props;
+const { Content, frontmatter } = mod;
+const headings = mod.getHeadings();
+---
+
+<DocsLayout
+  title={frontmatter.title}
+  description={frontmatter.description}
+  lang="en"
+  slug={slug}
+  headings={headings}
+>
+  <Content />
+</DocsLayout>

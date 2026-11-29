@@ -1,0 +1,140 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { DOCS_GROUPS, DOCS_ITEMS } from '../data/docs-nav';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  lang: 'en' | 'ja';
+  slug: string;
+  headings: Heading[];
+}
+
+const { title, description, lang, slug, headings } = Astro.props;
+const prefix = lang === 'ja' ? '/ja/docs' : '/docs';
+const otherHref = lang === 'ja' ? `/docs/${slug}/` : `/ja/docs/${slug}/`;
+const otherLabel = lang === 'ja' ? 'English version' : '日本語版を読む';
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const currentIndex = DOCS_ITEMS.findIndex((item) => item.slug === slug);
+const prevItem = currentIndex > 0 ? DOCS_ITEMS[currentIndex - 1] : null;
+const nextItem =
+  currentIndex >= 0 && currentIndex < DOCS_ITEMS.length - 1
+    ? DOCS_ITEMS[currentIndex + 1]
+    : null;
+---
+
+<BaseLayout
+  title={`${title} — CC Pocket Docs`}
+  description={description}
+  canonicalPath={`${prefix}/${slug}/`}
+  activeNav="docs"
+  docsLang={lang}
+  docsSlug={slug}
+>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation navigation">
+      {DOCS_GROUPS.map((group) => {
+        const items = DOCS_ITEMS.filter((item) => item.group === group.id);
+        return (
+          <div>
+            <p class="docs-sidebar-group-title">
+              {lang === 'ja' ? group.labelJa : group.labelEn}
+            </p>
+            <ul class="docs-nav-list">
+              {items.map((item) => (
+                <li>
+                  <a
+                    class:list={[
+                      'docs-nav-link',
+                      { 'is-active': item.slug === slug },
+                    ]}
+                    href={`${prefix}/${item.slug}/`}
+                  >
+                    {lang === 'ja' ? item.titleJa : item.titleEn}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </aside>
+
+    <article class="docs-article">
+      <details class="docs-mobile-nav">
+        <summary>{lang === 'ja' ? 'ドキュメント目次' : 'Documentation menu'}</summary>
+        <ul class="docs-nav-list">
+          {DOCS_ITEMS.map((item) => (
+            <li>
+              <a
+                class:list={[
+                  'docs-nav-link',
+                  { 'is-active': item.slug === slug },
+                ]}
+                href={`${prefix}/${item.slug}/`}
+              >
+                {lang === 'ja' ? item.titleJa : item.titleEn}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <header class="docs-article-header">
+        <h1>{title}</h1>
+        <p class="docs-article-desc">{description}</p>
+        <div class="docs-lang-switch">
+          <span>{lang === 'ja' ? 'Language:' : '言語:'}</span>
+          <a href={otherHref}>{otherLabel} →</a>
+        </div>
+      </header>
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      <nav class="docs-pager" aria-label="Pagination">
+        {prevItem ? (
+          <a class="docs-pager-card" href={`${prefix}/${prevItem.slug}/`}>
+            <span class="docs-pager-dir">← {lang === 'ja' ? '前のページ' : 'Previous'}</span>
+            <span class="docs-pager-title">
+              {lang === 'ja' ? prevItem.titleJa : prevItem.titleEn}
+            </span>
+          </a>
+        ) : (
+          <div />
+        )}
+        {nextItem ? (
+          <a class="docs-pager-card is-next" href={`${prefix}/${nextItem.slug}/`}>
+            <span class="docs-pager-dir">{lang === 'ja' ? '次のページ' : 'Next'} →</span>
+            <span class="docs-pager-title">
+              {lang === 'ja' ? nextItem.titleJa : nextItem.titleEn}
+            </span>
+          </a>
+        ) : (
+          <div />
+        )}
+      </nav>
+    </article>
+
+    {tocHeadings.length > 0 && (
+      <aside class="docs-toc" aria-label="On this page">
+        <p class="docs-toc-title">{lang === 'ja' ? 'このページの内容' : 'On this page'}</p>
+        <ul class="docs-toc-list">
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</BaseLayout>

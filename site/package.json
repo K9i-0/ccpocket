@@ -1,16 +1,18 @@
 {
   "name": "ccpocket-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "build": "node scripts/prepare-assets.mjs && astro build",
     "cf-types": "wrangler types",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "dev:astro": "node scripts/prepare-assets.mjs && astro dev",
     "dev": "npm run build && wrangler dev",
     "deploy:dry": "npm run build && wrangler deploy --dry-run",
     "deploy": "npm run build && wrangler deploy",
@@ -18,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "astro": "^7.4.13",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4",
     "wrangler": "^4.155.0"

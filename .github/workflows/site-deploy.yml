@@ -7,12 +7,14 @@ on:
       - '.github/workflows/site-deploy.yml'
       - 'docs/**'
       - 'site/**'
+      - 'CHANGELOG.md'
   push:
     branches: [main]
     paths:
       - '.github/workflows/site-deploy.yml'
       - 'docs/**'
       - 'site/**'
+      - 'CHANGELOG.md'
   workflow_dispatch:
     inputs:
       request_id:
@@ -189,7 +191,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          for path in / /mac /sparkle/appcast.xml; do
+          for path in / /features/ /download/ /mac /changelog/ /docs/ /ja/docs/ /docs/getting-started/ /ja/docs/getting-started/ /sparkle/appcast.xml; do
             curl --fail --silent --show-error \
               --retry 5 --retry-delay 5 --retry-all-errors \
               "https://ccpocket.k9i.app${path}" > /dev/null

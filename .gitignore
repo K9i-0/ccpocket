@@ -4,8 +4,11 @@ node_modules/
 # Build output
 dist/
 site/dist/
+site/.astro/
 site/.wrangler/
 site/.dev.vars
+site/public/
+site/src/data/latest-release.json
 
 # Environment
 .env

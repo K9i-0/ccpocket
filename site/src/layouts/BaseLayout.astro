@@ -1,0 +1,361 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { APP_LINKS, translations, type TranslationKey } from '../data/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  titleKey?: TranslationKey;
+  descriptionKey?: TranslationKey;
+  canonicalPath?: string;
+  activeNav?: 'home' | 'features' | 'docs' | 'changelog' | 'download';
+  docsLang?: 'en' | 'ja';
+  docsSlug?: string;
+}
+
+const {
+  title,
+  description,
+  titleKey,
+  descriptionKey,
+  canonicalPath = '/',
+  activeNav = 'home',
+  docsLang,
+  docsSlug,
+} = Astro.props;
+
+const canonicalUrl = `https://ccpocket.k9i.app${canonicalPath}`;
+const serializedTranslations = JSON.stringify(translations);
+const serializedLinks = JSON.stringify({
+  appStore: APP_LINKS.appStore,
+  googlePlay: APP_LINKS.googlePlay,
+});
+---
+
+<!doctype html>
+<html lang={docsLang ?? 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#080a0d" />
+    <meta name="apple-itunes-app" content="app-id=6759188790" />
+    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://ccpocket.k9i.app/images/install-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://ccpocket.k9i.app/images/install-social.png" />
+    <slot name="head" />
+  </head>
+  <body
+    data-title-key={titleKey ?? ''}
+    data-desc-key={descriptionKey ?? ''}
+    data-docs-lang={docsLang ?? ''}
+    data-docs-slug={docsSlug ?? ''}
+  >
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+    <Header activeNav={activeNav} docsLang={docsLang} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <dialog id="lightbox-dialog" class="lightbox-dialog">
+      <div class="lightbox-inner">
+        <button
+          id="lightbox-close"
+          type="button"
+          class="lightbox-close"
+          data-i18n-label="closeModal"
+          aria-label="Close screenshot"
+        >
+          ×
+        </button>
+        <img id="lightbox-image" src="" alt="" />
+      </div>
+    </dialog>
+
+    <script
+      is:inline
+      define:vars={{
+        TRANSLATIONS: serializedTranslations,
+        SITE_LINKS: serializedLinks,
+      }}
+    >
+      (() => {
+        const translations = JSON.parse(TRANSLATIONS);
+        const links = JSON.parse(SITE_LINKS);
+        const body = document.body;
+        const docsLang = body.dataset.docsLang || '';
+        const docsSlug = body.dataset.docsSlug || '';
+        const titleKey = body.dataset.titleKey || '';
+        const descKey = body.dataset.descKey || '';
+
+        const langSelects = [...document.querySelectorAll('[data-lang-select]')];
+
+        function detectOS() {
+          const ua = navigator.userAgent || '';
+          const platform =
+            (navigator.userAgentData && navigator.userAgentData.platform) ||
+            navigator.platform ||
+            '';
+          if (
+            /iPhone|iPad|iPod/i.test(ua) ||
+            (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)
+          ) {
+            return 'ios';
+          }
+          if (/Android/i.test(ua)) return 'android';
+          if (/Mac/i.test(platform) || /Macintosh|Mac OS X/i.test(ua)) {
+            return 'macos';
+          }
+          return 'other';
+        }
+
+        function resolveInitialLang() {
+          const query = new URLSearchParams(location.search).get('lang');
+          if (query && Object.hasOwn(translations, query)) return query;
+          if (docsLang === 'ja') return 'ja';
+          let saved = '';
+          try {
+            saved = localStorage.getItem('ccpocket_lang') || '';
+          } catch {}
+          if (docsLang === 'en' && saved === 'ja') return 'en';
+          if (saved && Object.hasOwn(translations, saved)) return saved;
+          const browser = (navigator.language || 'en').toLowerCase().split('-')[0];
+          if (docsLang === 'en') return browser === 'zh' || browser === 'ko' ? browser : 'en';
+          return Object.hasOwn(translations, browser) ? browser : 'en';
+        }
+
+        let currentLang = resolveInitialLang();
+        const detectedOS = detectOS();
+
+        function applySmartCtas(lang) {
+          const t = translations[lang] || translations.en;
+          const docsPrefix = lang === 'ja' ? '/ja/docs/' : '/docs/';
+          document.querySelectorAll('[data-smart-cta]').forEach((block) => {
+            const primary = block.querySelector('[data-smart-primary]');
+            const primaryLabel = block.querySelector('[data-smart-primary-label]');
+            const versionBadge = block.querySelector('[data-smart-version]');
+            const secondary = block.querySelector('[data-smart-secondary]');
+            const secondaryLabel = block.querySelector('[data-smart-secondary-label]');
+            const osNote = block.querySelector('[data-smart-os-note]');
+            if (!primary || !primaryLabel) return;
+
+            if (detectedOS === 'macos') {
+              primary.setAttribute('href', '/download/macos');
+              primary.removeAttribute('target');
+              primary.removeAttribute('rel');
+              primaryLabel.textContent = t.ctaDownloadMac;
+              if (versionBadge) versionBadge.hidden = false;
+              if (secondary && secondaryLabel) {
+                secondary.setAttribute('href', `${docsPrefix}getting-started/`);
+                secondaryLabel.textContent = t.ctaReadDocs;
+              }
+              if (osNote) osNote.textContent = t.appleSiliconShort;
+            } else if (detectedOS === 'ios') {
+              primary.setAttribute('href', links.appStore);
+              primary.setAttribute('target', '_blank');
+              primary.setAttribute('rel', 'noopener noreferrer');
+              primaryLabel.textContent = t.ctaAppStore;
+              if (versionBadge) versionBadge.hidden = true;
+              if (secondary && secondaryLabel) {
+                secondary.setAttribute('href', '/mac/');
+                secondaryLabel.textContent = t.ctaMacGuide;
+              }
+              if (osNote) osNote.textContent = t.ctaAllPlatforms;
+            } else if (detectedOS === 'android') {
+              primary.setAttribute('href', links.googlePlay);
+              primary.setAttribute('target', '_blank');
+              primary.setAttribute('rel', 'noopener noreferrer');
+              primaryLabel.textContent = t.ctaGooglePlay;
+              if (versionBadge) versionBadge.hidden = true;
+              if (secondary && secondaryLabel) {
+                secondary.setAttribute('href', `${docsPrefix}getting-started/`);
+                secondaryLabel.textContent = t.ctaReadDocs;
+              }
+              if (osNote) osNote.textContent = t.ctaAllPlatforms;
+            } else {
+              primary.setAttribute('href', '/download/');
+              primary.removeAttribute('target');
+              primary.removeAttribute('rel');
+              primaryLabel.textContent = t.ctaDownloadDefault;
+              if (versionBadge) versionBadge.hidden = true;
+              if (secondary && secondaryLabel) {
+                secondary.setAttribute('href', `${docsPrefix}getting-started/`);
+                secondaryLabel.textContent = t.ctaReadDocs;
+              }
+              if (osNote) osNote.textContent = t.ctaAllPlatforms;
+            }
+          });
+        }
+
+        function applyLanguage(lang, { persist = true } = {}) {
+          currentLang = Object.hasOwn(translations, lang) ? lang : 'en';
+          const t = translations[currentLang];
+          const en = translations.en;
+
+          if (!docsLang) {
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
+          }
+
+          if (titleKey && t[titleKey]) {
+            document.title = t[titleKey];
+          }
+          if (descKey && t[descKey]) {
+            const descEl = document.querySelector('meta[name="description"]');
+            if (descEl) descEl.setAttribute('content', t[descKey]);
+          }
+
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.dataset.i18n;
+            if (!key) return;
+            const value = t[key] ?? en[key];
+            if (value !== undefined) el.textContent = value;
+          });
+
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const key = el.dataset.i18nPlaceholder;
+            if (!key) return;
+            const value = t[key] ?? en[key];
+            if (value !== undefined) el.setAttribute('placeholder', value);
+          });
+
+          document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+            const key = el.dataset.i18nLabel;
+            if (!key) return;
+            const value = t[key] ?? en[key];
+            if (value !== undefined) el.setAttribute('aria-label', value);
+          });
+
+          const docsPrefix = currentLang === 'ja' ? '/ja/docs/' : '/docs/';
+          document.querySelectorAll('[data-docs-root-link]').forEach((el) => {
+            el.setAttribute('href', `${docsPrefix}getting-started/`);
+          });
+          document.querySelectorAll('[data-docs-link]').forEach((el) => {
+            const slug = el.dataset.docsLink;
+            if (slug) el.setAttribute('href', `${docsPrefix}${slug}/`);
+          });
+
+          langSelects.forEach((select) => {
+            select.value = currentLang;
+          });
+
+          applySmartCtas(currentLang);
+
+          if (persist) {
+            try {
+              localStorage.setItem('ccpocket_lang', currentLang);
+            } catch {}
+          }
+        }
+
+        applyLanguage(currentLang, { persist: false });
+
+        langSelects.forEach((select) => {
+          select.addEventListener('change', () => {
+            const next = select.value;
+            try {
+              localStorage.setItem('ccpocket_lang', next);
+            } catch {}
+
+            // Navigate between Japanese and English Docs pages when on a docs route
+            if (docsLang && docsSlug) {
+              const target =
+                next === 'ja' ? `/ja/docs/${docsSlug}/` : `/docs/${docsSlug}/`;
+              if (location.pathname !== target) {
+                location.href = target;
+                return;
+              }
+            }
+
+            applyLanguage(next, { persist: true });
+            const url = new URL(location.href);
+            url.searchParams.set('lang', next);
+            history.replaceState(null, '', url);
+          });
+        });
+
+        // Mobile drawer
+        const menuToggle = document.querySelector('[data-mobile-menu-toggle]');
+        const drawer = document.querySelector('[data-mobile-drawer]');
+        if (menuToggle && drawer) {
+          menuToggle.addEventListener('click', () => {
+            const isOpen = drawer.classList.toggle('is-open');
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+          });
+        }
+
+        // Copy buttons
+        async function copyText(text, btn) {
+          const t = translations[currentLang] || translations.en;
+          try {
+            await navigator.clipboard.writeText(text);
+            const original = btn.dataset.originalLabel || btn.textContent;
+            btn.dataset.originalLabel = original;
+            btn.textContent = t.copied;
+            btn.classList.add('is-copied');
+            setTimeout(() => {
+              btn.textContent = t.copy;
+              btn.classList.remove('is-copied');
+            }, 1800);
+          } catch {
+            btn.textContent = t.copyFailed;
+          }
+        }
+
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const text = btn.dataset.copy || '';
+            copyText(text, btn);
+          });
+        });
+
+        // Add copy buttons to prose code blocks
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          const code = pre.querySelector('code');
+          if (!code) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy-floating';
+          btn.textContent = (translations[currentLang] || translations.en).copy;
+          btn.addEventListener('click', () => copyText(code.innerText, btn));
+          pre.appendChild(btn);
+        });
+
+        // Screenshot lightbox
+        const dialog = document.getElementById('lightbox-dialog');
+        const lightboxImg = document.getElementById('lightbox-image');
+        const closeBtn = document.getElementById('lightbox-close');
+        if (dialog && lightboxImg && closeBtn) {
+          document.querySelectorAll('[data-zoom]').forEach((trigger) => {
+            trigger.addEventListener('click', () => {
+              const img = trigger.querySelector('img');
+              if (!img) return;
+              lightboxImg.src = img.currentSrc || img.src;
+              lightboxImg.alt = img.alt;
+              dialog.showModal();
+            });
+          });
+          closeBtn.addEventListener('click', () => dialog.close());
+          dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

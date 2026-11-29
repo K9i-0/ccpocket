@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DOCS_GROUPS, DOCS_ITEMS } from '../../data/docs-nav';
+---
+
+<BaseLayout
+  title="Documentation — CC Pocket"
+  description="Setup guides, agent configuration, Tailscale remote access, security architecture, and troubleshooting for CC Pocket."
+  canonicalPath="/docs/"
+  activeNav="docs"
+  docsLang="en"
+>
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head-row">
+        <div class="section-head">
+          <p class="eyebrow">Documentation</p>
+          <h1 class="h1">CC Pocket Docs</h1>
+          <p class="lead">
+            Everything you need to install CC Pocket, configure Codex, Claude, and Antigravity, and connect securely from anywhere.
+          </p>
+        </div>
+        <a class="text-link" href="/ja/docs/">日本語ドキュメントを見る →</a>
+      </div>
+
+      {DOCS_GROUPS.map((group) => {
+        const items = DOCS_ITEMS.filter((i) => i.group === group.id);
+        return (
+          <div style="margin-bottom: 36px;">
+            <h2 class="h3" style="margin-bottom: 14px; color: var(--text-secondary);">
+              {group.labelEn}
+            </h2>
+            <div class="pillars-grid">
+              {items.map((item) => (
+                <a class="card" href={`/docs/${item.slug}/`}>
+                  <h3 class="h3">{item.titleEn}</h3>
+                  <p style="margin:0;font-size:0.9rem;color:var(--text-secondary);">
+                    {item.descEn}
+                  </p>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      try {
+        const saved = localStorage.getItem('ccpocket_lang');
+        const browser = (navigator.language || '').toLowerCase().split('-')[0];
+        if ((saved === 'ja' || (!saved && browser === 'ja')) && location.pathname === '/docs/') {
+          location.replace('/ja/docs/');
+        }
+      } catch {}
+    })();
+  </script>
+</BaseLayout>

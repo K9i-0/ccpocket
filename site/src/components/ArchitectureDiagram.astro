@@ -1,0 +1,71 @@
+---
+---
+
+<div class="arch-card">
+  <div class="arch-diagram" role="img" aria-label="CC Pocket architecture: App connects directly to local Bridge Server, which runs Codex, Claude, and Antigravity on your machine.">
+    <div class="arch-node">
+      <div class="arch-node-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <path d="M10 18h4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="arch-node-title" data-i18n="archNodeClient">CC Pocket App</p>
+      <p class="arch-node-sub" data-i18n="archNodeClientSub">iPhone · iPad · Android · Mac</p>
+    </div>
+
+    <div class="arch-connector" aria-hidden="true">
+      <div class="arch-connector-line"></div>
+      <span class="arch-connector-label" data-i18n="archLinkDirect">Direct LAN / Tailscale</span>
+    </div>
+
+    <div class="arch-node is-highlight">
+      <div class="arch-node-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="7" rx="2" />
+          <rect x="3" y="13" width="18" height="7" rx="2" />
+          <circle cx="7" cy="7.5" r="1" fill="currentColor" />
+          <circle cx="7" cy="16.5" r="1" fill="currentColor" />
+        </svg>
+      </div>
+      <p class="arch-node-title" data-i18n="archNodeBridge">Bridge Server</p>
+      <p class="arch-node-sub" data-i18n="archNodeBridgeSub">Built into Mac app or CLI</p>
+    </div>
+
+    <div class="arch-connector" aria-hidden="true">
+      <div class="arch-connector-line"></div>
+      <span class="arch-connector-label" data-i18n="archLinkLocal">Local process</span>
+    </div>
+
+    <div class="arch-node">
+      <div class="arch-node-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <p class="arch-node-title" data-i18n="archNodeAgents">Your Coding Agents</p>
+      <p class="arch-node-sub" data-i18n="archNodeAgentsSub">Codex · Claude · Antigravity</p>
+    </div>
+  </div>
+</div>
+
+<div class="pillars-grid">
+  <div class="pillar-card">
+    <h3 class="h3" data-i18n="archPillar1Title">Local-first privacy</h3>
+    <p data-i18n="archPillar1Desc">
+      Files, Git repos, and agent credentials remain strictly on your computer. Bridge authenticates every client with a local API key.
+    </p>
+  </div>
+  <div class="pillar-card">
+    <h3 class="h3" data-i18n="archPillar2Title">Built for Mac + Phone</h3>
+    <p data-i18n="archPillar2Desc">
+      Install the signed macOS app to run Bridge in one click—no terminal required—then scan the QR code from your phone.
+    </p>
+  </div>
+  <div class="pillar-card">
+    <h3 class="h3" data-i18n="archPillar3Title">Free &amp; open source</h3>
+    <p data-i18n="archPillar3Desc">
+      MIT licensed with zero ads and no subscription paywall. Bring your existing Codex, Claude, or Antigravity setup.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SmartDownloadCta from '../components/SmartDownloadCta.astro';
+import latestRelease from '../data/latest-release.json';
+
+const version = latestRelease.version;
+---
+
+<BaseLayout
+  title="Features — CC Pocket"
+  description="Explore every capability of CC Pocket: unified Codex, Claude, and Antigravity sessions, one-tap approvals, Git diff review, worktrees, GitHub Issues/PRs, offline queueing, and media previews."
+  titleKey="featuresMetaTitle"
+  descriptionKey="featuresMetaDesc"
+  canonicalPath="/features/"
+  activeNav="features"
+>
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="featuresHeroLabel">Features</p>
+        <h1 class="h1-page" data-i18n="featuresHeroTitle">Built for the full agent workflow.</h1>
+        <p class="lead" data-i18n="featuresHeroDesc">
+          From starting a task on a walk to reviewing a multi-file diff and committing from your phone—every surface is tuned for coding agents.
+        </p>
+        <nav class="subnav-pills" aria-label="Feature sections">
+          <a class="subnav-pill" href="#agents" data-i18n="featNavAgents">3 Agents</a>
+          <a class="subnav-pill" href="#chat-approvals" data-i18n="featNavChat">Chat &amp; Approvals</a>
+          <a class="subnav-pill" href="#git-github" data-i18n="featNavGit">Git &amp; GitHub</a>
+          <a class="subnav-pill" href="#workspace" data-i18n="featNavWorkspace">Workspace</a>
+          <a class="subnav-pill" href="#resilience-media" data-i18n="featNavResilience">Offline &amp; Media</a>
+          <a class="subnav-pill" href="#matrix" data-i18n="featNavMatrix">Agent Matrix</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. 3 Agents -->
+  <section class="section section-border" id="agents">
+    <div class="wrap feature-split">
+      <div>
+        <p class="eyebrow" data-i18n="featNavAgents">3 Agents</p>
+        <h2 class="h2" data-i18n="featSec1Title">Three agents in one timeline.</h2>
+        <p class="lead" data-i18n="featSec1Desc">
+          Switch effortlessly between Codex, Claude, and Antigravity without juggling separate apps or terminal tabs.
+        </p>
+        <ul class="feature-bullets">
+          <li data-i18n="featSec1Bullet1">Resume sessions originally started in Codex CLI, Codex App, Claude Code, or agy.</li>
+          <li data-i18n="featSec1Bullet2">Per-session model picker, reasoning/thinking effort, Plan mode, and permission mode controls.</li>
+          <li data-i18n="featSec1Bullet3">Live 5-hour and weekly usage bars plus per-session context window visibility.</li>
+          <li data-i18n="featSec1Bullet4">Toggle unused agents off in Settings to keep the UI focused on your stack.</li>
+        </ul>
+      </div>
+      <div class="feature-media" style="display: flex; justify-content: center;">
+        <button type="button" class="feature-media-shot" style="max-width: 340px;" data-zoom aria-label="Enlarge recent sessions screenshot">
+          <img src="/assets/recent-sessions.webp" width="804" height="1748" loading="lazy" alt="Recent sessions grouped by project across Codex, Claude, and Antigravity" />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Chat & Approvals -->
+  <section class="section section-border" id="chat-approvals">
+    <div class="wrap feature-split is-reverse">
+      <div>
+        <p class="eyebrow" data-i18n="featNavChat">Chat &amp; Approvals</p>
+        <h2 class="h2" data-i18n="featSec2Title">Chat-first UX &amp; one-tap approvals.</h2>
+        <p class="lead" data-i18n="featSec2Desc">
+          A dedicated conversation for every task with real-time progress visibility and zero terminal friction.
+        </p>
+        <ul class="feature-bullets">
+          <li data-i18n="featSec2Bullet1">Live activity bar showing streaming thinking previews, tool calls, and background tasks.</li>
+          <li data-i18n="featSec2Bullet2">Unified approval queue across all running sessions for bash commands, edits, MCP calls, and plans.</li>
+          <li data-i18n="featSec2Bullet3">Voice input, freehand sketch attachments, image paste, Markdown completions, and LaTeX math preview.</li>
+          <li data-i18n="featSec2Bullet4">Session Recap cards and interactive structured question forms.</li>
+        </ul>
+      </div>
+      <div class="feature-media feature-media-grid">
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge chat screenshot">
+          <img src="/assets/conversation.webp" width="804" height="1748" loading="lazy" alt="Chat conversation with tool outputs and tests" />
+        </button>
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge approvals screenshot">
+          <img src="/assets/approvals.webp" width="804" height="1748" loading="lazy" alt="One-tap approval cards for commands and plans" />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Git & GitHub -->
+  <section class="section section-border" id="git-github">
+    <div class="wrap feature-split">
+      <div>
+        <p class="eyebrow" data-i18n="featNavGit">Git &amp; GitHub</p>
+        <h2 class="h2" data-i18n="featSec3Title">Git diffs, line comments, and GitHub Issues.</h2>
+        <p class="lead" data-i18n="featSec3Desc">
+          Review what your agents changed before anything lands—directly from mobile or desktop.
+        </p>
+        <ul class="feature-bullets">
+          <li data-i18n="featSec3Bullet1">Syntax-highlighted code diffs and visual image diffs with pinch-to-zoom.</li>
+          <li data-i18n="featSec3Bullet2">Annotate multiple diff lines and send them together for an AI follow-up review.</li>
+          <li data-i18n="featSec3Bullet3">Stage, commit, push, revert, and isolate parallel agent runs with git worktrees.</li>
+          <li data-i18n="featSec3Bullet4">Browse repository GitHub Issues &amp; PRs (with CI status and Draft badges) and start a session in one tap.</li>
+        </ul>
+      </div>
+      <div class="feature-media" style="display: flex; justify-content: center;">
+        <button type="button" class="feature-media-shot" style="max-width: 340px;" data-zoom aria-label="Enlarge Git review screenshot">
+          <img src="/assets/git-review.webp" width="804" height="1748" loading="lazy" alt="Git changes screen with syntax-highlighted diff and stage actions" />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Multi-pane Workspace -->
+  <section class="section section-border" id="workspace">
+    <div class="wrap feature-split is-reverse">
+      <div>
+        <p class="eyebrow" data-i18n="featNavWorkspace">Workspace</p>
+        <h2 class="h2" data-i18n="featSec4Title">Same session on every screen.</h2>
+        <p class="lead" data-i18n="featSec4Desc">
+          Designed phone-first, yet scales up into a multi-pane IDE companion on iPad and desktop.
+        </p>
+        <ul class="feature-bullets">
+          <li data-i18n="featSec4Bullet1">Three-pane workspace on macOS, iPadOS, Linux, and Windows: sessions, chat, Explorer, and Git side by side.</li>
+          <li data-i18n="featSec4Bullet2">macOS app includes built-in Local Bridge management—start on login, tool health checks, logs, and pairing QR.</li>
+          <li data-i18n="featSec4Bullet3">iPhone Duo support, iOS Home Screen widgets, and Live Activities.</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge workspace screenshot">
+          <img src="/assets/workspace-en.webp" width="1600" height="1200" loading="lazy" alt="Three-pane CC Pocket workspace" />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Offline & Media -->
+  <section class="section section-border" id="resilience-media">
+    <div class="wrap feature-split">
+      <div>
+        <p class="eyebrow" data-i18n="featNavResilience">Offline &amp; Media</p>
+        <h2 class="h2" data-i18n="featSec5Title">Resilient networking &amp; built-in media.</h2>
+        <p class="lead" data-i18n="featSec5Desc">
+          Keep working through tunnels, trains, rate limits, and multimodal outputs.
+        </p>
+        <ul class="feature-bullets">
+          <li data-i18n="featSec5Bullet1">Offline &amp; usage-limit prompt queueing delivers messages automatically when back online or limits reset.</li>
+          <li data-i18n="featSec5Bullet2">Delta catch-up restores missed streaming chunks seamlessly after reconnects.</li>
+          <li data-i18n="featSec5Bullet3">In-chat Codex Imagegen and Antigravity image previews with unified gallery &amp; zoom viewer.</li>
+          <li data-i18n="featSec5Bullet4">Built-in MP4/MOV video scrubbing and WAV/MP3 audio player without leaving the app.</li>
+        </ul>
+      </div>
+      <div class="feature-media feature-media-grid">
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge offline queue screenshot">
+          <img src="/assets/network.webp" width="804" height="1748" loading="lazy" alt="Pending prompt queued offline" />
+        </button>
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge image generation screenshot">
+          <img src="/assets/imagegen.webp" width="804" height="1748" loading="lazy" alt="Generated image shown inline in chat" />
+        </button>
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge video preview screenshot">
+          <img src="/assets/video.webp" width="804" height="1748" loading="lazy" alt="In-app video player with scrub controls" />
+        </button>
+        <button type="button" class="feature-media-shot" data-zoom aria-label="Enlarge audio player screenshot">
+          <img src="/assets/audio.webp" width="804" height="1748" loading="lazy" alt="In-app audio playback controls" />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Agent Capability Matrix -->
+  <section class="section section-border" id="matrix">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="featNavMatrix">Agent Matrix</p>
+        <h2 class="h2" data-i18n="matrixTitle">Agent capability matrix</h2>
+        <p class="lead" data-i18n="matrixDesc">
+          Compare how CC Pocket integrates with each supported coding agent.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th data-i18n="matrixColFeature">Capability</th>
+              <th><span class="agent-dot codex" style="display:inline-block;margin-right:6px;"></span>Codex</th>
+              <th><span class="agent-dot claude" style="display:inline-block;margin-right:6px;"></span>Claude</th>
+              <th><span class="agent-dot antigravity" style="display:inline-block;margin-right:6px;"></span>Antigravity (agy)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="matrixRowResume">Resume existing CLI / App sessions</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowPlan">Plan mode &amp; approval controls</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowThinking">Model &amp; thinking / effort picker</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowUsage">Session context &amp; plan usage</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td class="muted-cell" data-i18n="matrixNoteAgyQuota">Context &amp; account info (plan quota in Antigravity)</td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowImagegen">Image generation in chat</td>
+              <td><span class="check-pill">✓ Codex Imagegen</span></td>
+              <td class="muted-cell">—</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowRewind">Rewind / fork / message edit</td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td><span class="check-pill">✓ <span data-i18n="matrixYes">Supported</span></span></td>
+              <td class="muted-cell" data-i18n="matrixNoteAgyNo">Not exposed by agy CLI</td>
+            </tr>
+            <tr>
+              <td data-i18n="matrixRowAuth">Authentication</td>
+              <td class="muted-cell" data-i18n="matrixAuthCodex">Codex login / OPENAI_API_KEY</td>
+              <td class="muted-cell" data-i18n="matrixAuthClaude">ANTHROPIC_API_KEY / Bedrock / Vertex / opt-in OAuth</td>
+              <td class="muted-cell" data-i18n="matrixAuthAgy">agy Google login / Gemini API key</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="cta-banner">
+        <h2 class="h2" data-i18n="bottomCtaTitle">Bring your coding agents anywhere.</h2>
+        <p class="lead" data-i18n="bottomCtaDesc">Free, open source, and running on your own machine.</p>
+        <div style="margin-top: 28px; display: flex; justify-content: center;">
+          <SmartDownloadCta version={version} align="center" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

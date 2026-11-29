@@ -1,0 +1,36 @@
+---
+interface Props {
+  version: string;
+  align?: 'left' | 'center';
+}
+
+const { version, align = 'left' } = Astro.props;
+---
+
+<div
+  class="smart-cta-block"
+  data-smart-cta
+  data-release-version={`v${version}`}
+  style={align === 'center' ? 'align-items: center;' : undefined}
+>
+  <div class="cta-row">
+    <a class="btn btn-lg btn-primary" href="/download/" data-smart-primary>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+        <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M5 19h14" stroke-linecap="round" />
+      </svg>
+      <span data-smart-primary-label data-i18n="ctaDownloadDefault">Download CC Pocket</span>
+      <span class="btn-badge" data-smart-version hidden>{`v${version}`}</span>
+    </a>
+
+    <a class="btn btn-lg btn-secondary" href="/docs/getting-started/" data-smart-secondary data-docs-link="getting-started">
+      <span data-smart-secondary-label data-i18n="ctaReadDocs">Read the Docs</span>
+    </a>
+  </div>
+
+  <div class="cta-subline">
+    <span data-smart-os-note data-i18n="ctaAllPlatforms">iOS, Android, macOS, Linux &amp; Windows</span>
+    <span aria-hidden="true">·</span>
+    <a href="/download/" data-i18n="ctaSeeAllDownloads">All downloads</a>
+  </div>
+</div>

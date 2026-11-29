@@ -9,7 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": ["./worker-configuration.d.ts"]
+    "types": ["node", "./worker-configuration.d.ts"]
   },
-  "include": ["src/**/*.ts", "worker-configuration.d.ts"]
+  "include": ["src/index.ts", "src/release.ts", "src/data/**/*.ts", "worker-configuration.d.ts"]
 }

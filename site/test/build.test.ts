@@ -3,13 +3,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  buildSite,
   DEFAULT_REPO_ROOT,
+  DEFAULT_SITE_DIR,
+  generateSitemapXml,
   parseAppcastXml,
-  transformLandingHtml,
-  transformMacHtml,
+  prepareAssets,
   validateDmgUrl,
-} from '../scripts/build.mjs';
+} from '../scripts/prepare-assets.mjs';
+import {
+  loadRepoChangelog,
+  parseChangelog,
+  renderInlineMarkdown,
+} from '../src/data/changelog.js';
 
 const VALID_APPCAST = `<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0"
@@ -85,98 +90,125 @@ describe('parseAppcastXml', () => {
   });
 });
 
-describe('HTML transforms and buildSite', () => {
-  it('rewrites landing and Mac HTML links, versions, and canonical URLs', () => {
-    const release = {
-      version: '2.0.0',
-      build: '400',
-      dmgUrl:
-        'https://github.com/K9i-0/ccpocket/releases/download/macos/v2.0.0%2B400/CC-Pocket-macos-v2.0.0.dmg',
-      releaseNotesUrl: '',
-    };
+describe('changelog parser', () => {
+  it('parses Keep a Changelog entries and skips Unreleased', () => {
+    const sample = `# Changelog
+## [Unreleased]
+### Added
+- Draft item
 
-    const landing = transformLandingHtml(
-      `<link rel="canonical" href="https://k9i-0.github.io/ccpocket/install/" />
-       <meta property="og:url" content="https://k9i-0.github.io/ccpocket/install/" />
-       <link rel="stylesheet" href="./style.css" />
-       <img src="../images/icon.png" />
-       <img src="./assets/chat.webp" />
-       <a class="btn" href="https://example.invalid/old.dmg" data-macos-download><span data-macos-version
-       >v1.0.0</span
-       ><span class="arrow">↓</span></a>
-       <a href="../mac/">Mac</a>`,
-      release,
+## [1.191.1] - 2026-11-28
+### Fixed
+- Fixed \`bridge\` startup issue ([PR](https://github.com/K9i-0/ccpocket))
+
+## [1.191.0] - 2026-11-27
+### Added
+- **Toast**: Frosted pill notices
+`;
+    const parsed = parseChangelog(sample, 10);
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0].version).toBe('1.191.1');
+    expect(parsed[0].date).toBe('2026-11-28');
+    expect(parsed[0].sections[0].kind).toBe('Fixed');
+    expect(renderInlineMarkdown(parsed[0].sections[0].items[0])).toContain(
+      '<code>bridge</code>',
     );
-
-    expect(landing).toContain('href="https://ccpocket.k9i.app/"');
-    expect(landing).toContain('content="https://ccpocket.k9i.app/"');
-    expect(landing).toContain('href="/style.css"');
-    expect(landing).toContain('src="/images/icon.png"');
-    expect(landing).toContain('src="/assets/chat.webp"');
-    expect(landing).toContain('href="/download/macos"');
-    expect(landing).toContain('>v2.0.0</span><span class="arrow">↓</span>');
-    expect(landing).toContain('href="/mac"');
-
-    const mac = transformMacHtml(
-      `<link rel="stylesheet" href="./style.css" />
-       <script src="./app.js" defer></script>
-       <a href="../install/">Home</a>
-       <a href="https://example.invalid/old.dmg" data-macos-download><span data-macos-version>v1.0.0</span></a>`,
-      release,
+    expect(renderInlineMarkdown(parsed[0].sections[0].items[0])).toContain(
+      'href="https://github.com/K9i-0/ccpocket"',
     );
-
-    expect(mac).toContain('href="/mac/style.css"');
-    expect(mac).toContain('src="/mac/app.js"');
-    expect(mac).toContain('href="/"');
-    expect(mac).toContain('href="/download/macos"');
-    expect(mac).toContain('<span data-macos-version>v2.0.0</span>');
+    expect(renderInlineMarkdown(parsed[1].sections[0].items[0])).toContain(
+      '<strong>Toast</strong>',
+    );
   });
 
-  it('builds site/dist cleanly from repository docs/', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccpocket-site-build-'));
+  it('escapes raw HTML tags in changelog bullets safely', () => {
+    const rendered = renderInlineMarkdown('Safe <script>alert(1)</script> `<b>ok</b>`');
+    expect(rendered).not.toContain('<script>');
+    expect(rendered).toContain('&lt;script&gt;');
+    expect(rendered).toContain('<code>&lt;b&gt;ok&lt;/b&gt;</code>');
+  });
+
+  it('loads real repository CHANGELOG.md', () => {
+    const releases = loadRepoChangelog(5);
+    expect(releases.length).toBeGreaterThan(0);
+    expect(releases[0].version).toMatch(/^\d+\.\d+\.\d+/);
+  });
+});
+
+describe('prepareAssets and Astro dist output', () => {
+  it('prepares public assets, latest-release.json, sitemap, and sparkle appcast', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccpocket-site-prep-'));
     try {
-      const { release } = buildSite({
+      const publicDir = path.join(tmpDir, 'public');
+      const dataDir = path.join(tmpDir, 'data');
+      const { release } = prepareAssets({
         docsDir: path.join(DEFAULT_REPO_ROOT, 'docs'),
-        distDir: tmpDir,
+        publicDir,
+        dataDir,
       });
 
       expect(release.dmgUrl).toMatch(
         /^https:\/\/github\.com\/K9i-0\/ccpocket\/releases\/download\/.*\.dmg$/,
       );
-
-      const latestJson = JSON.parse(
-        fs.readFileSync(path.join(tmpDir, 'latest-release.json'), 'utf8'),
+      expect(
+        JSON.parse(fs.readFileSync(path.join(publicDir, 'latest-release.json'), 'utf8')),
+      ).toEqual(release);
+      expect(
+        JSON.parse(fs.readFileSync(path.join(dataDir, 'latest-release.json'), 'utf8')),
+      ).toEqual(release);
+      expect(fs.readFileSync(path.join(publicDir, 'sparkle', 'appcast.xml'), 'utf8')).toContain(
+        '<rss version="2.0"',
       );
-      expect(latestJson).toEqual(release);
-
-      const indexHtml = fs.readFileSync(path.join(tmpDir, 'index.html'), 'utf8');
-      expect(indexHtml).toContain('href="/download/macos"');
-      expect(indexHtml).toContain('href="/style.css"');
-      expect(indexHtml).toContain('href="https://ccpocket.k9i.app/"');
-      expect(indexHtml).not.toContain('https://k9i-0.github.io/ccpocket');
-
-      const macHtml = fs.readFileSync(
-        path.join(tmpDir, 'mac', 'index.html'),
-        'utf8',
+      expect(fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8')).toContain(
+        'Sitemap: https://ccpocket.k9i.app/sitemap.xml',
       );
-      expect(macHtml).toContain('href="/download/macos"');
-      expect(macHtml).toContain('href="/mac/style.css"');
-      expect(macHtml).toContain('href="https://ccpocket.k9i.app/mac"');
-
-      const robots = fs.readFileSync(path.join(tmpDir, 'robots.txt'), 'utf8');
-      expect(robots).toContain('Sitemap: https://ccpocket.k9i.app/sitemap.xml');
-
-      const sitemap = fs.readFileSync(path.join(tmpDir, 'sitemap.xml'), 'utf8');
-      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/</loc>');
-      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/mac</loc>');
-
-      const appcast = fs.readFileSync(
-        path.join(tmpDir, 'sparkle', 'appcast.xml'),
-        'utf8',
-      );
-      expect(appcast).toContain('<rss version="2.0"');
+      const sitemap = generateSitemapXml();
+      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/features/</loc>');
+      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/ja/docs/getting-started/</loc>');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('verifies Astro build output in site/dist contains all core routes', () => {
+    const distDir = path.join(DEFAULT_SITE_DIR, 'dist');
+    const expectedFiles = [
+      'index.html',
+      'features/index.html',
+      'download/index.html',
+      'mac/index.html',
+      'changelog/index.html',
+      'docs/index.html',
+      'docs/getting-started/index.html',
+      'docs/agents/index.html',
+      'docs/remote-access/index.html',
+      'docs/features-guide/index.html',
+      'docs/security/index.html',
+      'docs/troubleshooting/index.html',
+      'ja/docs/index.html',
+      'ja/docs/getting-started/index.html',
+      'ja/docs/agents/index.html',
+      'ja/docs/remote-access/index.html',
+      'ja/docs/features-guide/index.html',
+      'ja/docs/security/index.html',
+      'ja/docs/troubleshooting/index.html',
+      'sparkle/appcast.xml',
+      'latest-release.json',
+      'robots.txt',
+      'sitemap.xml',
+      'architecture/index.html',
+    ];
+    for (const relPath of expectedFiles) {
+      expect(fs.existsSync(path.join(distDir, relPath)), `missing ${relPath}`).toBe(true);
+    }
+
+    const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    expect(indexHtml).toContain('data-smart-cta');
+    expect(indexHtml).toContain('href="/features/"');
+    expect(indexHtml).toContain('href="/download/"');
+    expect(indexHtml).toContain('href="/changelog/"');
+
+    const macHtml = fs.readFileSync(path.join(distDir, 'mac', 'index.html'), 'utf8');
+    expect(macHtml).toContain('href="/download/macos"');
   });
 });

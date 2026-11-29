@@ -1,0 +1,66 @@
+---
+import { APP_LINKS } from '../data/i18n';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/">
+          <img src="/images/cc-pocket-icon.png" width="28" height="28" alt="" />
+          <span>CC Pocket<span class="brand-dot">.</span></span>
+        </a>
+        <p class="footer-brand-desc" data-i18n="footerTagline">
+          Self-hosted mobile and desktop workspace for Codex, Claude, and Antigravity.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title" data-i18n="footerColProduct">Product</h3>
+        <ul class="footer-col-list">
+          <li><a href="/" data-i18n="footerOverview">Overview</a></li>
+          <li><a href="/features/" data-i18n="footerFeatures">Features</a></li>
+          <li><a href="/changelog/" data-i18n="footerChangelog">Changelog</a></li>
+          <li><a href="/architecture/" data-i18n="footerArchitecture">Technical Stack</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title" data-i18n="footerColDocs">Documentation</h3>
+        <ul class="footer-col-list">
+          <li><a href="/docs/getting-started/" data-docs-link="getting-started" data-i18n="footerQuickStart">Quick Start</a></li>
+          <li><a href="/docs/agents/" data-docs-link="agents" data-i18n="footerAgentsGuide">Agents Setup</a></li>
+          <li><a href="/docs/remote-access/" data-docs-link="remote-access" data-i18n="footerRemoteGuide">Remote &amp; Tailscale</a></li>
+          <li><a href="/docs/security/" data-docs-link="security" data-i18n="footerSecurityGuide">Security &amp; Permissions</a></li>
+          <li><a href="/docs/troubleshooting/" data-docs-link="troubleshooting" data-i18n="footerTroubleshooting">Troubleshooting</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title" data-i18n="footerColDownload">Download</h3>
+        <ul class="footer-col-list">
+          <li><a href="/download/" data-i18n="footerAllPlatforms">All Platforms</a></li>
+          <li><a href="/mac/" data-i18n="footerMacPage">CC Pocket for Mac</a></li>
+          <li><a href={APP_LINKS.appStore} target="_blank" rel="noopener noreferrer" data-i18n="footerAppStore">App Store (iOS / iPad)</a></li>
+          <li><a href={APP_LINKS.googlePlay} target="_blank" rel="noopener noreferrer" data-i18n="footerGooglePlay">Google Play (Android)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title" data-i18n="footerColCommunity">Community</h3>
+        <ul class="footer-col-list">
+          <li><a href={APP_LINKS.github} target="_blank" rel="noopener noreferrer" data-i18n="footerGithubRepo">GitHub Repository</a></li>
+          <li><a href={APP_LINKS.releases} target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">GitHub Releases</a></li>
+          <li><a href={APP_LINKS.privacy} target="_blank" rel="noopener noreferrer" data-i18n="footerPrivacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span data-i18n="footerIndependent">
+        Independent MIT open-source project. Not affiliated with OpenAI, Anthropic, or Google.
+      </span>
+      <span class="mono">ccpocket.k9i.app</span>
+    </div>
+  </div>
+</footer>

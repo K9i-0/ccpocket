@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { APP_LINKS } from '../data/i18n';
+import latestRelease from '../data/latest-release.json';
+
+const version = latestRelease.version;
+---
+
+<BaseLayout
+  title="Download CC Pocket for Mac"
+  description="Download the signed and notarized macOS app for CC Pocket. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android."
+  titleKey="macMetaTitle"
+  descriptionKey="macMetaDesc"
+  canonicalPath="/mac/"
+  activeNav="download"
+>
+  <section class="section-tight">
+    <div class="wrap" style="max-width: 920px;">
+      <div style="text-align: center; max-width: 780px; margin: 0 auto 36px;">
+        <p class="eyebrow-pill" style="margin-bottom: 18px;">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="macHeroLabel">CC Pocket for Mac</span>
+        </p>
+        <h1 class="h1-page" style="margin-bottom: 16px;">
+          <span data-i18n="macHeroTitle1">Set up your Mac</span>{' '}
+          <span class="accent-text" data-i18n="macHeroTitle2">in two minutes.</span>
+        </h1>
+        <p class="lead" data-i18n="macHeroDesc">
+          Install the signed &amp; notarized macOS app to run the built-in Bridge Server in one click and pair your phone—no terminal commands needed.
+        </p>
+      </div>
+
+      <!-- Primary Download Card -->
+      <div class="card card-accent" style="padding: 36px 28px; text-align: center; margin-bottom: 40px;">
+        <a
+          class="btn btn-lg btn-primary"
+          href="/download/macos"
+          style="min-width: min(100%, 380px); min-height: 58px; font-size: 1.02rem;"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5 19h14" stroke-linecap="round" />
+          </svg>
+          <span data-i18n="macPrimaryBtn">Download for macOS</span>
+          <span class="btn-badge">{`v${version}`}</span>
+        </a>
+
+        <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-secondary);">
+          <span data-i18n="appleSiliconShort">Apple Silicon · macOS 13+</span>
+          <span aria-hidden="true"> · </span>
+          <span data-i18n="macMetaNote">Signed &amp; notarized .dmg · Free &amp; open source (MIT)</span>
+        </p>
+
+        <div style="margin: 24px auto 0; padding-top: 22px; border-top: 1px solid var(--border); max-width: 440px;">
+          <p style="margin: 0 0 8px; font-size: 0.82rem; color: var(--text-muted);" data-i18n="macBrewLabel">
+            Or install with Homebrew
+          </p>
+          <div class="command-box">
+            <span class="command-prompt">$</span>
+            <code class="command-code">{APP_LINKS.brewCommand}</code>
+            <button type="button" class="copy-btn" data-copy={APP_LINKS.brewCommand} data-i18n="copy">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Steps -->
+      <div style="margin-bottom: 32px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:18px;">
+          <h2 class="h3" style="margin:0;font-size:1.25rem;" data-i18n="macStepsTitle">Connect your phone in 3 steps</h2>
+          <span style="font-size:0.84rem;color:var(--text-muted);" data-i18n="macPrereqNote">
+            Requires Node.js 22.19+ and at least one of Codex, Claude, or Antigravity (agy).
+          </span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3 class="h3" data-i18n="macStep1Title">Open the .dmg</h3>
+            <p data-i18n="macStep1Desc">
+              Open the downloaded .dmg, drag CC Pocket into Applications, and launch it.
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3 class="h3" data-i18n="macStep2Title">Start the Bridge</h3>
+            <p data-i18n="macStep2Desc">
+              Click "Start the Bridge" inside the app. Your local Bridge starts and expands a pairing QR code automatically.
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3 class="h3" data-i18n="macStep3Title">Pair your phone</h3>
+            <p data-i18n="macStep3Desc">
+              Scan the QR code in CC Pocket on iPhone or Android—or click "Copy link" and tap connect via Universal Clipboard.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intel Mac & CLI Fallback -->
+      <div class="card mac-fallback-card">
+        <div>
+          <h2 class="h3" data-i18n="macFallbackTitle">Intel Mac or terminal-only setup?</h2>
+          <p style="margin:0 0 14px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="macFallbackDesc">
+            The macOS desktop app requires Apple Silicon (macOS 13+). On Intel Macs (last app build: v1.179.0) or headless machines, run Bridge CLI directly with Node.js.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;">
+            <a class="text-link" href="/docs/security/" data-docs-link="security">
+              <span data-i18n="macReadDocs">Read full Mac &amp; permissions docs</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="text-link" href={APP_LINKS.macosReleases} target="_blank" rel="noopener noreferrer">
+              <span data-i18n="macAllReleases">Browse all macOS releases</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="command-box">
+          <span class="command-prompt">$</span>
+          <code class="command-code">{APP_LINKS.npxCommand}</code>
+          <button type="button" class="copy-btn" data-copy={APP_LINKS.npxCommand} data-i18n="copy">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

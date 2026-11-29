@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { APP_LINKS } from '../data/i18n';
+import latestRelease from '../data/latest-release.json';
+
+const version = latestRelease.version;
+---
+
+<BaseLayout
+  title="Download — CC Pocket"
+  description="Download CC Pocket for macOS (Apple Silicon), iPhone, iPad, Android, Linux, and Windows, or run the Bridge Server CLI."
+  titleKey="downloadMetaTitle"
+  descriptionKey="downloadMetaDesc"
+  canonicalPath="/download/"
+  activeNav="download"
+>
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="downloadHeroLabel">Download</p>
+        <h1 class="h1-page" data-i18n="downloadHeroTitle">Get CC Pocket on every screen.</h1>
+        <p class="lead" data-i18n="downloadHeroDesc">
+          Free and open source (MIT). Pick your host computer and mobile device to get started.
+        </p>
+      </div>
+
+      <div class="card card-accent" style="margin-bottom: 28px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+          <div style="max-width: 720px;">
+            <p class="eyebrow" style="margin-bottom:6px;" data-i18n="downloadRecommendedCombo">
+              Recommended setup for Mac users
+            </p>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;" data-i18n="downloadRecommendedDesc">
+              Install the macOS app on your Mac (includes Bridge Server) + the iOS or Android app on your phone, then pair via QR code or Universal Clipboard.
+            </p>
+          </div>
+          <a class="text-link" href="/mac/">
+            <span data-i18n="footerMacPage">CC Pocket for Mac</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="download-grid">
+        <!-- macOS -->
+        <article class="download-card is-featured">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlMacTitle">macOS</h2>
+              <span class="badge badge-accent" data-i18n="dlMacBadge">Recommended host</span>
+            </div>
+            <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlMacDesc">
+              Signed &amp; notarized native app with built-in Bridge Server, 3-pane workspace, and automatic Sparkle updates.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <a class="btn btn-primary" href="/download/macos">
+                <span data-i18n="dlMacPrimary">Download .dmg</span>
+                <span class="btn-badge">{`v${version}`}</span>
+              </a>
+              <div class="command-box">
+                <span class="command-prompt">$</span>
+                <code class="command-code">{APP_LINKS.brewCommand}</code>
+                <button type="button" class="copy-btn" data-copy={APP_LINKS.brewCommand} data-i18n="copy">Copy</button>
+              </div>
+            </div>
+          </div>
+          <p style="margin:0;font-size:0.78rem;color:var(--text-muted);" data-i18n="dlMacIntelNote">
+            Apple Silicon (macOS 13+) only. Intel Mac last supported app: v1.179.0 (or use Bridge CLI).
+          </p>
+        </article>
+
+        <!-- iOS / iPadOS -->
+        <article class="download-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlIosTitle">iPhone &amp; iPad</h2>
+              <span class="badge" data-i18n="dlIosBadge">iOS / iPadOS</span>
+            </div>
+            <p style="margin:0 0 18px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlIosDesc">
+              Chat-first mobile workspace with one-tap approvals, Live Activities, iPhone Duo, and 3-pane iPad layout.
+            </p>
+          </div>
+          <div class="store-row">
+            <img class="qr-inline" src="/images/install-qr-app-store.png" width="78" height="78" alt="App Store QR code" />
+            <a class="btn btn-secondary" style="flex:1;" href={APP_LINKS.appStore} target="_blank" rel="noopener noreferrer">
+              <span data-i18n="dlIosBtn">Open App Store</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Android -->
+        <article class="download-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlAndroidTitle">Android</h2>
+              <span class="badge" data-i18n="dlAndroidBadge">Google Play</span>
+            </div>
+            <p style="margin:0 0 18px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlAndroidDesc">
+              Full mobile client with QR pairing, Git diff review, voice input, and offline prompt queueing.
+            </p>
+          </div>
+          <div class="store-row">
+            <img class="qr-inline" src="/images/install-qr-google-play.png" width="78" height="78" alt="Google Play QR code" />
+            <a class="btn btn-secondary" style="flex:1;" href={APP_LINKS.googlePlay} target="_blank" rel="noopener noreferrer">
+              <span data-i18n="dlAndroidBtn">Open Google Play</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Linux / Windows / Bridge CLI -->
+      <div class="download-grid" style="margin-top: 18px;">
+        <article class="download-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlLinuxTitle">Linux</h2>
+              <span class="badge" data-i18n="dlLinuxBadge">Experimental</span>
+            </div>
+            <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlLinuxDesc">
+              Desktop builds (.tar.gz) on GitHub Releases plus community AUR package.
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="btn btn-secondary" href={APP_LINKS.linuxReleases} target="_blank" rel="noopener noreferrer">
+              <span data-i18n="dlLinuxBtn">Download from Releases</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <div class="command-box">
+              <span class="command-prompt">$</span>
+              <code class="command-code">yay -S cc-pocket-bin</code>
+              <button type="button" class="copy-btn" data-copy="yay -S cc-pocket-bin" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="download-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlWinTitle">Windows</h2>
+              <span class="badge" data-i18n="dlWinBadge">Experimental</span>
+            </div>
+            <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlWinDesc">
+              Desktop builds (.zip) on GitHub Releases. Pair with Bridge Server on Windows or WSL.
+            </p>
+          </div>
+          <a class="btn btn-secondary" href={APP_LINKS.windowsReleases} target="_blank" rel="noopener noreferrer">
+            <span data-i18n="dlWinBtn">Download from Releases</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <article class="download-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+              <h2 class="h3" style="margin:0;" data-i18n="dlBridgeTitle">Bridge Server CLI</h2>
+              <span class="badge" data-i18n="dlBridgeBadge">Node.js 22.19+</span>
+            </div>
+            <p style="margin:0 0 14px;font-size:0.9rem;color:var(--text-secondary);" data-i18n="dlBridgeDesc">
+              Prefer the terminal or running on Linux, Windows, or a headless server? Start Bridge directly with npx, or register it as a background service.
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <span style="display:block;font-size:0.76rem;color:var(--text-muted);margin-bottom:5px;" data-i18n="dlBridgeRunLabel">Run immediately</span>
+              <div class="command-box">
+                <span class="command-prompt">$</span>
+                <code class="command-code">{APP_LINKS.npxCommand}</code>
+                <button type="button" class="copy-btn" data-copy={APP_LINKS.npxCommand} data-i18n="copy">Copy</button>
+              </div>
+            </div>
+            <div>
+              <span style="display:block;font-size:0.76rem;color:var(--text-muted);margin-bottom:5px;" data-i18n="dlBridgeServiceLabel">Register background service (launchd / systemd)</span>
+              <div class="command-box">
+                <span class="command-prompt">$</span>
+                <code class="command-code">{APP_LINKS.setupCommand}</code>
+                <button type="button" class="copy-btn" data-copy={APP_LINKS.setupCommand} data-i18n="copy">Copy</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
