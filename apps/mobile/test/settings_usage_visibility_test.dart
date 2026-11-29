@@ -2308,6 +2308,7 @@ void main() {
         'macos_native_app',
         'changelog',
         'setup_guide',
+        'official_docs',
         'github_repository',
         'licenses',
       });
