@@ -154,13 +154,13 @@ const manifest = {
       scene: 'bg',
       opaque: true,
     },
-    // 2. S0 Hero: Light Desktop 3-pane workspace preview (back-right)
+    // 2. S0 Hero: Light Desktop 3-pane workspace preview (back-center-right so left Session List + Swarm are fully visible)
     {
       type: 'video',
-      x: 910,
-      y: 178,
-      width: 904,
-      height: 536,
+      x: 816,
+      y: 170,
+      width: 940,
+      height: 558,
       fit: 'cover',
       radius: 10,
       clips: [
@@ -173,16 +173,16 @@ const manifest = {
         },
       ],
     },
-    // 3. S0 Hero: iPhone 16 Pro chassis layered ABOVE desktop window
+    // 3. S0 Hero: iPhone 16 Pro chassis layered ABOVE desktop window (bottom-right)
     {
       type: 'scene',
       id: 'heroPhone',
       scene: 'heroPhone',
     },
-    // 4. S0 Hero: Mobile Antigravity ACP live preview inside front iPhone
+    // 4. S0 Hero: Mobile Antigravity ACP live preview inside front-right iPhone
     {
       type: 'video',
-      x: 816,
+      x: 1536,
       y: 258,
       width: 294,
       height: 640,
@@ -197,14 +197,15 @@ const manifest = {
         },
       ],
     },
-    // 5. S1: Official agy acp mobile session (Light) inside main iPhone
+    // 5. S1: Official agy acp mobile session (Light) — large UI closeup (top bleeds slightly, Allow Once fully visible)
     {
       type: 'video',
-      x: 204,
-      y: 92,
-      width: 374,
-      height: 814,
+      x: 108,
+      y: -176,
+      width: 580,
+      height: 1262,
       fit: 'cover',
+      radius: 28,
       clips: [
         {
           src: 'raw/mobile_acp.mp4',
@@ -216,14 +217,15 @@ const manifest = {
         },
       ],
     },
-    // 6. S2: Dedicated Swarm UI mobile session (Dark) inside main iPhone
+    // 6. S2: Dedicated Swarm UI mobile session (Dark) — large UI closeup (Swarm cards + all 3 workers in Swarm (3) sheet fully visible)
     {
       type: 'video',
-      x: 204,
-      y: 92,
-      width: 374,
-      height: 814,
+      x: 108,
+      y: -182,
+      width: 580,
+      height: 1262,
       fit: 'cover',
+      radius: 28,
       clips: [
         {
           src: 'raw/mobile_swarm.mp4',
@@ -255,14 +257,15 @@ const manifest = {
         },
       ],
     },
-    // 8. S4: Self-hosted connected session list inside main iPhone (Dark)
+    // 8. S4: Self-hosted connected session list — large UI closeup (top header + running sessions sharp, bottom bleeds out)
     {
       type: 'video',
-      x: 204,
-      y: 92,
-      width: 374,
-      height: 814,
+      x: 108,
+      y: 24,
+      width: 580,
+      height: 1262,
       fit: 'cover',
+      radius: 28,
       clips: [
         {
           src: 'raw/mobile_home.mp4',
