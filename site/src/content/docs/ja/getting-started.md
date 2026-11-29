@@ -19,7 +19,7 @@ CC Pocket は **ホストマシン（Mac / Linux / Windows）上の Bridge Serve
 
 Apple Silicon Mac（macOS 13 以降）をお使いなら、**macOS 版 CC Pocket** を入れるのが最も簡単です。Bridge Server の起動・ログイン時自動起動・ツール診断・QR 表示までアプリ内で完結します。
 
-1. [Mac 専用ダウンロードページ](/mac/) から署名・Apple 公証済みの `.dmg` をダウンロード（または Homebrew で導入）します。
+1. [Mac 専用ダウンロードページ](/mac/) から macOS 版アプリ（`.dmg`）をダウンロード（または Homebrew で導入）します。
 
 ```bash
 brew install --cask cc-pocket

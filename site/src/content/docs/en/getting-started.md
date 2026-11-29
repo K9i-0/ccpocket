@@ -19,7 +19,7 @@ CC Pocket runs as two parts: a lightweight **Bridge Server** on your computer (M
 
 On Apple Silicon Macs (macOS 13+), the **CC Pocket macOS app** handles everything—starting the Bridge, running at login, checking installed tools, and showing the pairing QR code—with zero terminal commands.
 
-1. Download the signed & notarized `.dmg` from the [Mac download page](/mac/), or install via Homebrew:
+1. Download the macOS app (`.dmg`) from the [Mac download page](/mac/), or install via Homebrew:
 
 ```bash
 brew install --cask cc-pocket

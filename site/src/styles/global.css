@@ -877,7 +877,81 @@ pre,
   color: var(--text-secondary);
 }
 
+.bento-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 20px 18px 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(
+      ellipse 95% 75% at 50% 0%,
+      rgba(95, 224, 207, 0.08),
+      transparent 70%
+    ),
+    #07090d;
+  overflow: hidden;
+}
+
 .bento-shot {
+  position: relative;
+  display: block;
+  width: min(100%, 300px);
+  height: 310px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: none;
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  background: #0b0e13;
+  padding: 0;
+  cursor: zoom-in;
+  box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.55);
+  transition: transform 0.22s ease, border-color 0.2s ease;
+}
+
+.bento-shot:hover {
+  transform: translateY(-3px);
+  border-color: rgba(95, 224, 207, 0.35);
+}
+
+.bento-shot::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54px;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 9, 13, 0) 0%,
+    rgba(7, 9, 13, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.bento-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.bento-shot.focus-sessions img {
+  object-position: center 50%;
+}
+
+.bento-shot.focus-approvals img {
+  object-position: center 54%;
+}
+
+.bento-shot.focus-git img {
+  object-position: center 58%;
+}
+
+.bento-shot.focus-offline img {
+  object-position: center 94%;
+}
+
+.bento-shot-wide {
   width: 100%;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -885,18 +959,17 @@ pre,
   background: #0a0d12;
   padding: 0;
   cursor: zoom-in;
-  max-height: 290px;
+  transition: border-color 0.2s ease;
 }
 
-.bento-shot img {
+.bento-shot-wide:hover {
+  border-color: rgba(95, 224, 207, 0.35);
+}
+
+.bento-shot-wide img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.bento-shot.wide {
-  max-height: 360px;
+  height: auto;
+  display: block;
 }
 
 .bento-workspace-inner {
@@ -1972,6 +2045,16 @@ pre,
   }
   .section {
     padding: 64px 0;
+  }
+  .bento-card {
+    padding: 20px;
+  }
+  .bento-stage {
+    padding: 16px 12px 0;
+  }
+  .bento-shot {
+    width: min(100%, 270px);
+    height: 285px;
   }
   .eyebrow-pill {
     font-size: 0.74rem;

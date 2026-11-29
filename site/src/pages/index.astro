@@ -70,7 +70,7 @@ const jsonLd = {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <span data-i18n="homeTrustNotarized">Signed &amp; notarized macOS app</span>
+            <span data-i18n="homeTrustNotarized">One-click Bridge on Mac</span>
           </span>
           <span class="trust-item">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -154,9 +154,11 @@ const jsonLd = {
               Start or resume sessions across all three agents, pick models and thinking levels, and monitor 5-hour and weekly usage at a glance.
             </p>
           </div>
-          <button type="button" class="bento-shot" data-zoom aria-label="Enlarge recent sessions screenshot">
-            <img src="/assets/recent-sessions.webp" width="804" height="1748" loading="lazy" alt="Recent sessions across Codex, Claude, and Antigravity" />
-          </button>
+          <div class="bento-stage">
+            <button type="button" class="bento-shot focus-sessions" data-zoom aria-label="Enlarge recent sessions screenshot">
+              <img src="/assets/recent-sessions.webp" width="804" height="1748" loading="lazy" alt="Recent sessions across Codex, Claude, and Antigravity" />
+            </button>
+          </div>
         </article>
 
         <article class="bento-card span-5">
@@ -167,9 +169,11 @@ const jsonLd = {
               Every session waiting on your input surfaces in one queue—approve shell commands, edits, MCP tools, or implementation plans in a single tap.
             </p>
           </div>
-          <button type="button" class="bento-shot" data-zoom aria-label="Enlarge approvals screenshot">
-            <img src="/assets/approvals.webp" width="804" height="1748" loading="lazy" alt="Inline command and plan approval cards" />
-          </button>
+          <div class="bento-stage">
+            <button type="button" class="bento-shot focus-approvals" data-zoom aria-label="Enlarge approvals screenshot">
+              <img src="/assets/approvals.webp" width="804" height="1748" loading="lazy" alt="Inline command and plan approval cards" />
+            </button>
+          </div>
         </article>
 
         <article class="bento-card span-6">
@@ -180,9 +184,11 @@ const jsonLd = {
               Inspect syntax-highlighted code and image diffs, request AI reviews with inline line comments, manage worktrees, and start sessions from GitHub Issues &amp; PRs.
             </p>
           </div>
-          <button type="button" class="bento-shot" data-zoom aria-label="Enlarge Git review screenshot">
-            <img src="/assets/git-review.webp" width="804" height="1748" loading="lazy" alt="Syntax-highlighted Git diff review screen" />
-          </button>
+          <div class="bento-stage">
+            <button type="button" class="bento-shot focus-git" data-zoom aria-label="Enlarge Git review screenshot">
+              <img src="/assets/git-review.webp" width="804" height="1748" loading="lazy" alt="Syntax-highlighted Git diff review screen" />
+            </button>
+          </div>
         </article>
 
         <article class="bento-card span-6">
@@ -193,9 +199,11 @@ const jsonLd = {
               Messages queue automatically while offline or when usage limits hit, then deliver automatically once you reconnect or quotas reset.
             </p>
           </div>
-          <button type="button" class="bento-shot" data-zoom aria-label="Enlarge offline queue screenshot">
-            <img src="/assets/network.webp" width="804" height="1748" loading="lazy" alt="Queued message waiting for delivery" />
-          </button>
+          <div class="bento-stage">
+            <button type="button" class="bento-shot focus-offline" data-zoom aria-label="Enlarge offline queue screenshot">
+              <img src="/assets/network.webp" width="804" height="1748" loading="lazy" alt="Queued message waiting for delivery" />
+            </button>
+          </div>
         </article>
 
         <article class="bento-card span-12">
@@ -213,7 +221,7 @@ const jsonLd = {
                 </a>
               </div>
             </div>
-            <button type="button" class="bento-shot wide" data-zoom aria-label="Enlarge 3-pane workspace screenshot">
+            <button type="button" class="bento-shot-wide" data-zoom aria-label="Enlarge 3-pane workspace screenshot">
               <img src="/assets/workspace-en.webp" width="1600" height="1200" loading="lazy" alt="Three-pane CC Pocket workspace showing sessions, chat, and Git changes" />
             </button>
           </div>
@@ -230,7 +238,7 @@ const jsonLd = {
           <p class="eyebrow" data-i18n="quickLabel">Quick start</p>
           <h2 class="h2" data-i18n="quickTitle">Up and running in two minutes.</h2>
           <p class="lead" data-i18n="quickDesc">
-            Use the signed macOS app for a zero-terminal setup, or start Bridge CLI on Linux, Windows, or Intel Mac.
+            Use the macOS app for a zero-terminal setup, or start Bridge CLI on Linux, Windows, or Intel Mac.
           </p>
         </div>
 
@@ -266,7 +274,7 @@ const jsonLd = {
             <span class="step-num">01</span>
             <h3 class="h3" data-i18n="quickMacStep1Title">Download CC Pocket for Mac</h3>
             <p data-i18n="quickMacStep1Desc">
-              Open the signed .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.
+              Open the macOS .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.
             </p>
             <div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 10px;">
               <a class="btn btn-sm btn-primary" href="/download/macos" style="width: fit-content;">

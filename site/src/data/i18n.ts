@@ -80,7 +80,7 @@ export const translations = {
     homeHeroDesc:
       'One native workspace for Codex, Claude, and Antigravity across iPhone, Android, iPad, and Mac. Steer tasks, approve actions in a tap, review diffs, and keep moving.',
     homeTrustLocal: 'Code stays on your machine',
-    homeTrustNotarized: 'Signed & notarized macOS app',
+    homeTrustNotarized: 'One-click Bridge on Mac',
     homeTrustMit: 'Free & MIT open source',
     homePlatformsNote: 'Available on iOS, iPadOS, Android, macOS, Linux & Windows',
 
@@ -102,7 +102,7 @@ export const translations = {
       'Files, Git repos, and agent credentials remain strictly on your computer. Bridge authenticates every client with a local API key.',
     archPillar2Title: 'Built for Mac + Phone',
     archPillar2Desc:
-      'Install the signed macOS app to run Bridge in one click—no terminal required—then scan the QR code from your phone.',
+      'Install the macOS app to run Bridge in one click—no terminal required—then scan the QR code from your phone.',
     archPillar3Title: 'Free & open source',
     archPillar3Desc:
       'MIT licensed with zero ads and no subscription paywall. Bring your existing Codex, Claude, or Antigravity setup.',
@@ -143,12 +143,12 @@ export const translations = {
     quickLabel: 'Quick start',
     quickTitle: 'Up and running in two minutes.',
     quickDesc:
-      'Use the signed macOS app for a zero-terminal setup, or start Bridge CLI on Linux, Windows, or Intel Mac.',
+      'Use the macOS app for a zero-terminal setup, or start Bridge CLI on Linux, Windows, or Intel Mac.',
     tabMac: 'Mac App (Recommended)',
     tabCli: 'Linux / Windows / CLI',
     quickMacStep1Title: 'Download CC Pocket for Mac',
     quickMacStep1Desc:
-      'Open the signed .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.',
+      'Open the macOS .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.',
     quickMacStep2Title: 'Click "Start the Bridge"',
     quickMacStep2Desc:
       'Launch the app and start the local Bridge in one click. It checks your tools and displays a pairing QR code.',
@@ -266,7 +266,7 @@ export const translations = {
     dlMacTitle: 'macOS',
     dlMacBadge: 'Recommended host',
     dlMacDesc:
-      'Signed & notarized native app with built-in Bridge Server, 3-pane workspace, and automatic Sparkle updates.',
+      'Native macOS app with built-in Bridge Server, 3-pane workspace, and automatic updates.',
     dlMacPrimary: 'Download .dmg',
     dlMacIntelNote:
       'Apple Silicon (macOS 13+) only. Intel Mac last supported app: v1.179.0 (or use Bridge CLI).',
@@ -298,14 +298,14 @@ export const translations = {
     // Mac Page
     macMetaTitle: 'Download CC Pocket for Mac',
     macMetaDesc:
-      'Download the signed and notarized macOS app for CC Pocket. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
+      'Download CC Pocket for Mac. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Set up your Mac',
     macHeroTitle2: 'in two minutes.',
     macHeroDesc:
-      'Install the signed & notarized macOS app to run the built-in Bridge Server in one click and pair your phone—no terminal commands needed.',
+      'Install the macOS app to run the built-in Bridge Server in one click and pair your phone—no terminal commands needed.',
     macPrimaryBtn: 'Download for macOS',
-    macMetaNote: 'Signed & notarized .dmg · Free & open source (MIT)',
+    macMetaNote: 'Free & open source (MIT) · Auto-updates',
     macBrewLabel: 'Or install with Homebrew',
     macStepsTitle: 'Connect your phone in 3 steps',
     macPrereqNote:
@@ -406,7 +406,7 @@ export const translations = {
     homeHeroDesc:
       'Codex・Claude・Antigravity を、iPhone・Android・iPad・Mac のためのネイティブワークスペースに統合。指示・ワンタップ承認・差分レビューから続きの作業まで、どこからでも。',
     homeTrustLocal: 'コードは自分のマシンから出ない',
-    homeTrustNotarized: '署名・Apple 公証済み macOS アプリ',
+    homeTrustNotarized: 'Mac アプリからワンクリック起動',
     homeTrustMit: '無料・MIT オープンソース',
     homePlatformsNote: 'iOS / iPadOS / Android / macOS / Linux / Windows 対応',
 
@@ -427,7 +427,7 @@ export const translations = {
       'ファイル、Git リポジトリ、認証情報は自分の PC 内にとどまります。接続はローカル生成の API キーで保護されます。',
     archPillar2Title: 'Mac ＋ スマホに最適化',
     archPillar2Desc:
-      '公証済みの macOS アプリを入れればコマンド不要で Bridge を起動でき、表示される QR コードを読むだけで接続完了。',
+      'macOS アプリを入れればコマンド不要で Bridge を起動でき、表示される QR コードを読むだけで接続完了。',
     archPillar3Title: '無料・オープンソース',
     archPillar3Desc:
       'MIT ライセンス・広告なし。普段使っている Codex・Claude・Antigravity のアカウントや API キーをそのまま使えます。',
@@ -466,12 +466,12 @@ export const translations = {
     quickLabel: 'クイックスタート',
     quickTitle: '2 分で、すぐ使い始められる。',
     quickDesc:
-      'Mac なら公証済みアプリを入れるだけでターミナル不要。Linux・Windows・CLI 派もコマンド 1 つで起動できます。',
+      'Mac なら専用アプリを入れるだけでターミナル不要。Linux・Windows・CLI 派もコマンド 1 つで起動できます。',
     tabMac: 'Mac アプリ（おすすめ）',
     tabCli: 'Linux / Windows / CLI',
     quickMacStep1Title: 'macOS 版をダウンロード',
     quickMacStep1Desc:
-      '署名・公証済みの .dmg を開いてアプリケーションへドラッグ。Bridge Server を内蔵しています。',
+      'macOS 版（.dmg）を開いてアプリケーションへドラッグ。Bridge Server を内蔵しています。',
     quickMacStep2Title: '「Bridge を起動」をクリック',
     quickMacStep2Desc:
       'アプリ内でワンクリック起動。必要ツールのチェックが行われ、スマホ用 QR コードがすぐ表示されます。',
@@ -585,7 +585,7 @@ export const translations = {
     dlMacTitle: 'macOS',
     dlMacBadge: 'おすすめホスト',
     dlMacDesc:
-      'Bridge Server 内蔵の署名・Apple 公証済みネイティブアプリ。3 ペイン作業と Sparkle 自動更新に対応。',
+      'Bridge Server 内蔵のネイティブ macOS アプリ。3 ペイン作業と自動アップデートに対応。',
     dlMacPrimary: '.dmg をダウンロード',
     dlMacIntelNote:
       'Apple Silicon（macOS 13 以降）専用。Intel Mac の最終対応アプリは v1.179.0（または Bridge CLI を利用）。',
@@ -616,14 +616,14 @@ export const translations = {
 
     macMetaTitle: 'CC Pocket for Mac をダウンロード',
     macMetaDesc:
-      '署名・公証済みの macOS 版 CC Pocket をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
+      'macOS 版 CC Pocket をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Mac の準備を、',
     macHeroTitle2: '2 分で完了。',
     macHeroDesc:
-      '署名・Apple 公証済みの macOS アプリを入れるだけで、内蔵 Bridge Server をワンクリック起動してスマホと接続できます。ターミナル操作は不要です。',
+      'macOS アプリを入れるだけで、内蔵 Bridge Server をワンクリック起動してスマホと接続できます。ターミナル操作は不要です。',
     macPrimaryBtn: 'macOS 版をダウンロード',
-    macMetaNote: '署名・公証済み .dmg · 無料・オープンソース（MIT）',
+    macMetaNote: '無料・オープンソース（MIT）· 自動アップデート対応',
     macBrewLabel: 'Homebrew でインストールする場合',
     macStepsTitle: 'スマホとつなぐ 3 ステップ',
     macPrereqNote:
@@ -720,7 +720,7 @@ export const translations = {
     homeHeroDesc:
       '将 Codex、Claude 与 Antigravity 汇聚到为手机、iPad 和 Mac 打造的原生工作空间。随时发起任务、一键审批、审查差异并无缝续接。',
     homeTrustLocal: '代码始终留在本地电脑',
-    homeTrustNotarized: '已签名与公证的 macOS 应用',
+    homeTrustNotarized: 'Mac 应用一键启动 Bridge',
     homeTrustMit: '免费 · MIT 开源',
     homePlatformsNote: '支持 iOS / iPadOS / Android / macOS / Linux / Windows',
 
@@ -739,7 +739,7 @@ export const translations = {
     archPillar1Title: '本地优先隐私',
     archPillar1Desc: '文件、Git 仓库与代理凭证全部保留在本地，并通过本地 API Key 认证连接。',
     archPillar2Title: '为 Mac + 手机而生',
-    archPillar2Desc: '安装已公证的 macOS 应用即可一键启动内置 Bridge，扫码即可连接手机。',
+    archPillar2Desc: '安装 macOS 应用即可一键启动内置 Bridge，扫码即可连接手机。',
     archPillar3Title: '免费且开源',
     archPillar3Desc: 'MIT 开源协议，无广告、无强制订阅，直接沿用你现有的代理套餐或 API Key。',
     archReadSecurity: '阅读安全与架构文档',
@@ -773,7 +773,7 @@ export const translations = {
     tabMac: 'Mac 应用（推荐）',
     tabCli: 'Linux / Windows / CLI',
     quickMacStep1Title: '下载 macOS 版 CC Pocket',
-    quickMacStep1Desc: '打开已签名公证的 .dmg，将应用拖入“应用程序”文件夹，内置 Bridge Server。',
+    quickMacStep1Desc: '打开 macOS 版 .dmg，将应用拖入“应用程序”文件夹，内置 Bridge Server。',
     quickMacStep2Title: '点击“启动 Bridge”',
     quickMacStep2Desc: '在应用内一键启动本地 Bridge，自动检测环境并展示配对二维码。',
     quickMacStep3Title: '手机扫码连接',
@@ -867,7 +867,7 @@ export const translations = {
     downloadRecommendedDesc: '在 Mac 上安装 macOS 应用（内置 Bridge），在手机上安装 iOS / Android 应用，扫码或通过通用剪贴板即可配对。',
     dlMacTitle: 'macOS',
     dlMacBadge: '推荐主机',
-    dlMacDesc: '内置 Bridge Server 的已签名公证原生应用，支持三栏工作区与 Sparkle 自动更新。',
+    dlMacDesc: '内置 Bridge Server 的原生 macOS 应用，支持三栏工作区与自动更新。',
     dlMacPrimary: '下载 .dmg',
     dlMacIntelNote: '仅支持 Apple Silicon（macOS 13+）。Intel Mac 最后支持的应用版本为 v1.179.0（或使用 Bridge CLI）。',
     dlIosTitle: 'iPhone 与 iPad',
@@ -893,13 +893,13 @@ export const translations = {
     dlBridgeServiceLabel: '注册后台常驻服务（launchd / systemd）',
 
     macMetaTitle: '下载 CC Pocket for Mac',
-    macMetaDesc: '下载已签名公证的 macOS 版 CC Pocket。一键启动内置 Bridge Server 并与手机扫码配对。',
+    macMetaDesc: '下载 macOS 版 CC Pocket。一键启动内置 Bridge Server 并与手机扫码配对。',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: '两分钟，',
     macHeroTitle2: '完成 Mac 配置。',
-    macHeroDesc: '安装已签名公证的 macOS 应用即可一键启动内置 Bridge Server 并连接手机，无需命令行操作。',
+    macHeroDesc: '安装 macOS 应用即可一键启动内置 Bridge Server 并连接手机，无需命令行操作。',
     macPrimaryBtn: '下载 macOS 版',
-    macMetaNote: '已签名公证 .dmg · 免费开源（MIT）',
+    macMetaNote: '免费开源（MIT）· 支持自动更新',
     macBrewLabel: '或使用 Homebrew 安装',
     macStepsTitle: '3 步连接手机',
     macPrereqNote: 'Mac 需安装 Node.js 22.19+ 及 Codex、Claude 或 Antigravity（agy）之一。',
@@ -988,7 +988,7 @@ export const translations = {
     homeHeroDesc:
       'Codex, Claude, Antigravity를 휴대폰·iPad·Mac을 위한 하나의 네이티브 워크스페이스로. 작업 지시, 원탭 승인, diff 검토부터 이어가기까지 어디서든.',
     homeTrustLocal: '코드는 내 컴퓨터 밖으로 나가지 않음',
-    homeTrustNotarized: '서명 및 Apple 공증 macOS 앱',
+    homeTrustNotarized: 'Mac 앱에서 원클릭 Bridge 실행',
     homeTrustMit: '무료 · MIT 오픈 소스',
     homePlatformsNote: 'iOS / iPadOS / Android / macOS / Linux / Windows 지원',
 
@@ -1007,7 +1007,7 @@ export const translations = {
     archPillar1Title: '로컬 우선 프라이버시',
     archPillar1Desc: '파일, Git 저장소, 인증 정보는 내 컴퓨터에 유지되며 로컬 API 키로 보호됩니다.',
     archPillar2Title: 'Mac + 휴대폰 최적화',
-    archPillar2Desc: '공증된 macOS 앱에서 클릭 한 번으로 Bridge를 실행하고 QR 코드로 즉시 연결하세요.',
+    archPillar2Desc: 'macOS 앱에서 클릭 한 번으로 Bridge를 실행하고 QR 코드로 즉시 연결하세요.',
     archPillar3Title: '무료 오픈 소스',
     archPillar3Desc: 'MIT 라이선스, 광고 없음. 기존 Codex, Claude, Antigravity 요금제나 API 키를 그대로 사용합니다.',
     archReadSecurity: '보안 및 아키텍처 문서 보기',
@@ -1041,7 +1041,7 @@ export const translations = {
     tabMac: 'Mac 앱 (추천)',
     tabCli: 'Linux / Windows / CLI',
     quickMacStep1Title: 'macOS용 CC Pocket 다운로드',
-    quickMacStep1Desc: '서명·공증된 .dmg를 열어 응용 프로그램 폴더로 옮기세요. Bridge Server가 내장되어 있습니다.',
+    quickMacStep1Desc: 'macOS용 .dmg를 열어 응용 프로그램 폴더로 옮기세요. Bridge Server가 내장되어 있습니다.',
     quickMacStep2Title: '"Bridge 시작" 클릭',
     quickMacStep2Desc: '앱에서 클릭 한 번으로 로컬 Bridge를 실행하면 페어링 QR 코드가 바로 표시됩니다.',
     quickMacStep3Title: '휴대폰으로 스캔',
@@ -1135,7 +1135,7 @@ export const translations = {
     downloadRecommendedDesc: 'Mac에 macOS 앱(Bridge 내장)을 설치하고 휴대폰에 iOS/Android 앱을 설치한 뒤 QR 또는 유니버설 클립보드로 연결하세요.',
     dlMacTitle: 'macOS',
     dlMacBadge: '추천 호스트',
-    dlMacDesc: 'Bridge Server가 내장된 서명·공증 네이티브 앱. 3패널 작업 공간과 Sparkle 자동 업데이트 지원.',
+    dlMacDesc: 'Bridge Server가 내장된 네이티브 macOS 앱. 3패널 작업 공간과 자동 업데이트 지원.',
     dlMacPrimary: '.dmg 다운로드',
     dlMacIntelNote: 'Apple Silicon(macOS 13+) 전용. Intel Mac 마지막 앱 버전: v1.179.0(또는 Bridge CLI 사용).',
     dlIosTitle: 'iPhone & iPad',
@@ -1161,13 +1161,13 @@ export const translations = {
     dlBridgeServiceLabel: '백그라운드 서비스 등록(launchd / systemd)',
 
     macMetaTitle: 'CC Pocket for Mac 다운로드',
-    macMetaDesc: '서명·공증된 macOS용 CC Pocket 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
+    macMetaDesc: 'macOS용 CC Pocket 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Mac 준비를,',
     macHeroTitle2: '2분 만에 완료.',
-    macHeroDesc: '서명·공증된 macOS 앱을 설치하면 터미널 없이 클릭 한 번으로 Bridge Server를 시작하고 휴대폰과 연결할 수 있습니다.',
+    macHeroDesc: 'macOS 앱을 설치하면 터미널 없이 클릭 한 번으로 Bridge Server를 시작하고 휴대폰과 연결할 수 있습니다.',
     macPrimaryBtn: 'macOS용 다운로드',
-    macMetaNote: '서명·공증 .dmg · 무료 오픈 소스(MIT)',
+    macMetaNote: '무료 오픈 소스(MIT) · 자동 업데이트 지원',
     macBrewLabel: 'Homebrew로 설치',
     macStepsTitle: '휴대폰과 연결하는 3단계',
     macPrereqNote: 'Mac에 Node.js 22.19+ 및 Codex, Claude, Antigravity(agy) 중 하나가 필요합니다.',
