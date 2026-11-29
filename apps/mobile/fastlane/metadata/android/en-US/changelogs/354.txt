@@ -1,0 +1,5 @@
+• Connect from copied link: copy the pairing link from CC Pocket on Mac (or your Bridge terminal) and connect in one tap.
+• New first-run setup: a simpler first screen and a 3-step setup guide, with links to the official docs on ccpocket.k9i.app.
+• Notices now appear as a small toast under the app bar, so they no longer cover the chat input or approval bar.
+• File links open while an answer is still streaming.
+• "Update available" clears as soon as the app reconnects after a Bridge update.
