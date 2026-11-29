@@ -80,11 +80,11 @@ interface IPhoneSpec {
 
 const HERO_IPHONE: IPhoneSpec = {
   screenX: 1536,
-  screenY: 224,
+  screenY: 252,
   screenW: 294,
-  screenH: 696,
-  statusH: 34,
-  homeH: 22,
+  screenH: 640,
+  statusH: 0,
+  homeH: 0,
   bezel: 11,
   screenRadius: 34,
 };
@@ -323,21 +323,14 @@ const IPhoneChassis: React.FC<{spec: IPhoneSpec; appDark: boolean; opacity?: num
   );
 };
 
+// Native iOS Simulator video already renders real 9:41, Dynamic Island, Wi-Fi/battery, and home bar;
+// overlay only the crisp titanium inner bezel mask and subtle glass edge specular highlight.
 const IPhoneScreenOverlay: React.FC<{spec: IPhoneSpec; appDark: boolean; opacity?: number}> = ({
   spec,
   appDark,
   opacity = 1,
 }) => {
-  const {screenX, screenY, screenW, screenH, statusH, homeH, bezel, screenRadius} = spec;
-  const s = screenW / 386;
-  const fg = appDark ? '#f8fafc' : '#0f172a';
-  const islandW = Math.round(108 * s);
-  const islandH = Math.round(28 * s);
-  const islandTop = Math.round((statusH - islandH) / 2);
-  const lensD = Math.round(11 * s);
-  const homeBarW = Math.round(134 * s);
-  const homeBarH = Math.max(4, Math.round(5 * s));
-
+  const {screenX, screenY, screenW, screenH, bezel, screenRadius} = spec;
   return (
     <div
       style={{
@@ -364,68 +357,13 @@ const IPhoneScreenOverlay: React.FC<{spec: IPhoneSpec; appDark: boolean; opacity
           left: bezel,
           top: bezel,
           width: screenW,
-          height: statusH,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: `0 ${Math.round(24 * s)}px`,
+          height: screenH,
+          borderRadius: screenRadius,
+          boxShadow: appDark
+            ? 'inset 0 0 0 1px rgba(255, 255, 255, 0.12)'
+            : 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
         }}
-      >
-        <div style={{width: Math.round(64 * s), fontSize: Number((14.5 * s).toFixed(1)), fontWeight: 700, color: fg}}>
-          9:41
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: islandTop,
-            transform: 'translateX(-50%)',
-            width: islandW,
-            height: islandH,
-            borderRadius: 999,
-            background: '#050608',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            paddingRight: Math.round(9 * s),
-          }}
-        >
-          <div
-            style={{
-              width: lensD,
-              height: lensD,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle at 35% 35%, #2c4a7c 0%, #0d1526 55%, #04060a 100%)',
-            }}
-          />
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', gap: Math.round(6 * s)}}>
-          <svg width={Math.round(17 * s)} height={Math.round(12 * s)} viewBox="0 0 17 12" fill="none">
-            <rect x="0.5" y="8" width="2.8" height="3.5" rx="0.8" fill={fg} />
-            <rect x="4.8" y="5.8" width="2.8" height="5.7" rx="0.8" fill={fg} />
-            <rect x="9.1" y="3.3" width="2.8" height="8.2" rx="0.8" fill={fg} />
-            <rect x="13.4" y="0.8" width="2.8" height="10.7" rx="0.8" fill={fg} />
-          </svg>
-          <svg width={Math.round(25 * s)} height={Math.round(12 * s)} viewBox="0 0 25 12" fill="none">
-            <rect x="0.75" y="0.75" width="20.5" height="10.5" rx="3" stroke={fg} strokeOpacity="0.45" strokeWidth="1.2" />
-            <rect x="2.4" y="2.4" width="17.2" height="7.2" rx="1.6" fill={fg} />
-          </svg>
-        </div>
-      </div>
-      <div
-        style={{
-          position: 'absolute',
-          left: bezel,
-          top: bezel + screenH - homeH,
-          width: screenW,
-          height: homeH,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div style={{width: homeBarW, height: homeBarH, borderRadius: 999, background: fg, opacity: 0.82}} />
-      </div>
+      />
     </div>
   );
 };
@@ -545,7 +483,7 @@ export const scenes = {
                   background: 'linear-gradient(155deg, #f8fafc 0%, #e2e8f0 100%)',
                 }}
               />
-              <SlimDeviceCloseupBackdrop x={96} y={-88} width={520} height={1130} dark={false} opacity={1} />
+              <SlimDeviceCloseupBackdrop x={96} y={-104} width={520} height={1130} dark={false} opacity={1} />
             </div>
           )}
 
@@ -576,7 +514,7 @@ export const scenes = {
               >
                 SWARM
               </div>
-              <SlimDeviceCloseupBackdrop x={700} y={-88} width={520} height={1130} dark={true} opacity={1} />
+              <SlimDeviceCloseupBackdrop x={700} y={-104} width={520} height={1130} dark={true} opacity={1} />
             </div>
           )}
 
@@ -747,7 +685,7 @@ export const scenes = {
 
         return renderToStaticMarkup(
           <div style={{position: 'absolute', inset: 0}}>
-            <SlimDeviceCloseupRim x={96} y={-88} width={520} height={1130} dark={false} opacity={op} />
+            <SlimDeviceCloseupRim x={96} y={-104} width={520} height={1130} dark={false} opacity={op} />
 
             <div
               style={{
@@ -875,7 +813,7 @@ export const scenes = {
 
         return renderToStaticMarkup(
           <div style={{position: 'absolute', inset: 0}}>
-            <SlimDeviceCloseupRim x={700} y={-88} width={520} height={1130} dark={true} opacity={op} />
+            <SlimDeviceCloseupRim x={700} y={-104} width={520} height={1130} dark={true} opacity={op} />
 
             {/* Left Column: Bold Headline */}
             <div

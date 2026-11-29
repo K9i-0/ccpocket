@@ -4,25 +4,19 @@ Reproducible 60-second (1920×1080, 30fps) English announcement video pipeline f
 
 ## Pipeline Steps
 
-1. **Build the standalone Flutter Web promo harness** (uses shipping CC Pocket widgets backed by deterministic English mock fixtures — never drives live `agy`):
+1. **Record real native iOS Simulator (60fps, 1206×2622) & macOS Metal (30fps, 1920×1140) footage** from the standalone mock-backed Flutter promo harness (`apps/mobile/tool/antigravity_promo_app.dart` — never drives live `agy`):
    ```bash
-   cd apps/mobile && flutter build web --release \
-     -t tool/antigravity_promo_app.dart \
-     -o ../../tools/antigravity_promo/web_build
+   node tools/antigravity_promo/record_native.mjs ios
+   node tools/antigravity_promo/record_native.mjs macos
    ```
+   *(A legacy Flutter Web / Playwright recorder is also kept in `record.mjs`.)*
 
-2. **Record real Flutter Web footage** into `tools/antigravity_promo/raw/`:
-   ```bash
-   node tools/antigravity_promo/record.mjs probe  # verify coordinates
-   node tools/antigravity_promo/record.mjs all
-   ```
-
-3. **Generate English male narration (`gemini-2.5-flash-preview-tts` / `Charon`) & BGM (`lyria-002`)** via Vertex AI into `tools/antigravity_promo/audio/`:
+2. **Generate English male narration (`gemini-2.5-flash-preview-tts` / `Charon`) & BGM (`lyria-002`)** via Vertex AI into `tools/antigravity_promo/audio/`:
    ```bash
    node tools/antigravity_promo/generate_audio.mjs all
    ```
 
-4. **Build `manifest.json` & render `final_x_promo.mp4`** with `kasaneru`:
+3. **Build `manifest.json` & render `final_x_promo.mp4`** with `kasaneru`:
    ```bash
    node tools/antigravity_promo/build.mjs
    node /Users/kotahayashi/Workspace/kasaneru/bin/kasaneru.mjs check tools/antigravity_promo/manifest.json

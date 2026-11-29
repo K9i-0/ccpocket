@@ -54,7 +54,7 @@ const heroDesktopDur = 124;
 const heroMobileTrim = 90;
 const acpDur = 334;
 const swarmDur = 442;
-const desktopTrim = 300;
+const desktopTrim = 0;
 const desktopDur = 502;
 const homeDur = 250;
 
@@ -175,14 +175,15 @@ const manifest = {
       id: 'heroPhone',
       scene: 'heroPhone',
     },
-    // S0 Hero: front-right iPhone 16 Pro
+    // S0 Hero: front-right iPhone 16 Pro (full native iOS Simulator screen including real 9:41 & Dynamic Island)
     {
       type: 'video',
       x: 1536,
-      y: 258,
+      y: 252,
       width: 294,
       height: 640,
       fit: 'cover',
+      radius: 34,
       clips: [
         {
           src: 'raw/mobile_acp.mp4',
@@ -197,7 +198,7 @@ const manifest = {
     {
       type: 'video',
       x: 96,
-      y: -88,
+      y: -104,
       width: 520,
       height: 1130,
       fit: 'cover',
@@ -217,7 +218,7 @@ const manifest = {
     {
       type: 'video',
       x: 700,
-      y: -88,
+      y: -104,
       width: 520,
       height: 1130,
       fit: 'cover',

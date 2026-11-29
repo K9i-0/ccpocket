@@ -42,10 +42,11 @@
     {
       "type": "video",
       "x": 1536,
-      "y": 258,
+      "y": 252,
       "width": 294,
       "height": 640,
       "fit": "cover",
+      "radius": 34,
       "clips": [
         {
           "src": "raw/mobile_acp.mp4",
@@ -59,7 +60,7 @@
     {
       "type": "video",
       "x": 96,
-      "y": -88,
+      "y": -104,
       "width": 520,
       "height": 1130,
       "fit": "cover",
@@ -78,7 +79,7 @@
     {
       "type": "video",
       "x": 700,
-      "y": -88,
+      "y": -104,
       "width": 520,
       "height": 1130,
       "fit": "cover",
@@ -106,7 +107,7 @@
         {
           "src": "raw/desktop_workspace.mp4",
           "from": 883,
-          "trimBefore": 300,
+          "trimBefore": 0,
           "durationInFrames": 502,
           "fadeIn": 8,
           "fadeOut": 8

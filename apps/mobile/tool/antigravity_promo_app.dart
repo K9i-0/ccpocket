@@ -17,8 +17,12 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,14 +44,331 @@ import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/services/mock_bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 
+const _controlPort = int.fromEnvironment(
+  'PROMO_CONTROL_PORT',
+  defaultValue: 18765,
+);
+const _defineRoute = String.fromEnvironment('PROMO_ROUTE', defaultValue: '');
+const _defineTheme = String.fromEnvironment('PROMO_THEME', defaultValue: '');
+
+final _promoState = _PromoControlState();
+final _captureBoundaryKey = GlobalKey();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) {
     BrowserContextMenu.disableContextMenu();
   }
   final bootstrap = await bootstrapCcpocket();
-  final route = _parseRoute();
-  runApp(bootstrap.wrap(_PromoApp(route: route)));
+  final initial = _parseRoute();
+  _promoState.configure(
+    screen: initial.screen,
+    themeMode: initial.themeMode,
+    manualStart: initial.manualStart,
+  );
+  if (!kIsWeb) {
+    unawaited(_startControlServer());
+  }
+  runApp(bootstrap.wrap(const _PromoApp()));
+}
+
+class _PromoControlState extends ChangeNotifier {
+  String screen = 'acp';
+  ThemeMode themeMode = ThemeMode.light;
+  bool manualStart = true;
+  int generation = 0;
+  VoidCallback? onPlay;
+
+  void configure({
+    required String screen,
+    required ThemeMode themeMode,
+    required bool manualStart,
+  }) {
+    this.screen = screen;
+    this.themeMode = themeMode;
+    this.manualStart = manualStart;
+    generation++;
+    onPlay = null;
+    notifyListeners();
+  }
+
+  void triggerPlay() {
+    onPlay?.call();
+  }
+}
+
+Future<void> _startControlServer() async {
+  try {
+    final server = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      _controlPort,
+    );
+    debugPrint('[promo] control server listening on 127.0.0.1:$_controlPort');
+    await for (final req in server) {
+      final path = req.uri.path;
+      if (path == '/ping') {
+        req.response
+          ..statusCode = HttpStatus.ok
+          ..write('ok');
+      } else if (path == '/scene') {
+        final route = (req.uri.queryParameters['route'] ?? 'acp').toLowerCase();
+        final theme = (req.uri.queryParameters['theme'] ?? '').toLowerCase();
+        final manual = req.uri.queryParameters['manual'] != '0';
+        final screen = switch (route) {
+          'swarm' => 'swarm',
+          'desktop' => 'desktop',
+          'home' => 'home',
+          _ => 'acp',
+        };
+        final themeMode = switch (theme) {
+          'light' => ThemeMode.light,
+          'dark' => ThemeMode.dark,
+          _ => (screen == 'acp' ? ThemeMode.light : ThemeMode.dark),
+        };
+        _promoState.configure(
+          screen: screen,
+          themeMode: themeMode,
+          manualStart: manual,
+        );
+        req.response
+          ..statusCode = HttpStatus.ok
+          ..write('scene=$screen theme=$themeMode gen=${_promoState.generation}');
+      } else if (path == '/play') {
+        _promoState.triggerPlay();
+        req.response
+          ..statusCode = HttpStatus.ok
+          ..write('playing');
+      } else if (path == '/record') {
+        final out = req.uri.queryParameters['out'] ?? '';
+        final sec =
+            double.tryParse(req.uri.queryParameters['sec'] ?? '18') ?? 18.0;
+        final fps = int.tryParse(req.uri.queryParameters['fps'] ?? '30') ?? 30;
+        final pixelRatio =
+            double.tryParse(req.uri.queryParameters['dpr'] ?? '1.5') ?? 1.5;
+        if (out.isEmpty) {
+          req.response
+            ..statusCode = HttpStatus.badRequest
+            ..write('missing out');
+        } else {
+          try {
+            final info = await _recordBoundaryToMp4(
+              outPath: out,
+              durationSec: sec,
+              fps: fps,
+              pixelRatio: pixelRatio,
+            );
+            req.response
+              ..statusCode = HttpStatus.ok
+              ..write(info);
+          } catch (e, st) {
+            debugPrint('[promo] record failed: $e\n$st');
+            req.response
+              ..statusCode = HttpStatus.internalServerError
+              ..write('record failed: $e');
+          }
+        }
+      } else {
+        req.response
+          ..statusCode = HttpStatus.notFound
+          ..write('not found');
+      }
+      await req.response.close();
+    }
+  } catch (e) {
+    debugPrint('[promo] control server error: $e');
+  }
+}
+
+Future<String> _recordBoundaryToMp4({
+  required String outPath,
+  required double durationSec,
+  required int fps,
+  required double pixelRatio,
+}) async {
+  final ctx = _captureBoundaryKey.currentContext;
+  final ro = ctx?.findRenderObject();
+  if (ro is! RenderRepaintBoundary) {
+    throw StateError('Capture RepaintBoundary not mounted');
+  }
+  // Probe exact image dimensions from first frame
+  final firstImg = await ro.toImage(pixelRatio: pixelRatio);
+  final w = firstImg.width;
+  final h = firstImg.height;
+  firstImg.dispose();
+  debugPrint('[promo] starting Metal boundary capture ${w}x$h @ ${fps}fps -> $outPath');
+
+  final ffmpegBin = File('/opt/homebrew/bin/ffmpeg').existsSync()
+      ? '/opt/homebrew/bin/ffmpeg'
+      : 'ffmpeg';
+  final proc = await Process.start(ffmpegBin, [
+    '-y',
+    '-f', 'rawvideo',
+    '-pix_fmt', 'rgba',
+    '-s', '${w}x$h',
+    '-r', '$fps',
+    '-i', 'pipe:0',
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=accurate_rnd+full_chroma_int',
+    '-c:v', 'libx264',
+    '-pix_fmt', 'yuv420p',
+    '-crf', '14',
+    '-preset', 'medium',
+    '-movflags', '+faststart',
+    outPath,
+  ]);
+  final stderrBuf = StringBuffer();
+  proc.stderr.transform(utf8.decoder).listen(stderrBuf.write);
+
+  final totalFrames = (durationSec * fps).round();
+  final frameIntervalUs = (1000000 / fps).round();
+  final sw = Stopwatch()..start();
+
+  // Trigger choreography after 10 clean frames (~0.33s)
+  var playTriggered = false;
+  for (var i = 0; i < totalFrames; i++) {
+    if (!playTriggered && i == 10) {
+      playTriggered = true;
+      _promoState.triggerPlay();
+    }
+    final targetUs = (i + 1) * frameIntervalUs;
+    final img = await ro.toImage(pixelRatio: pixelRatio);
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+    img.dispose();
+    if (bytes != null) {
+      proc.stdin.add(bytes.buffer.asUint8List());
+    }
+    final remainUs = targetUs - sw.elapsedMicroseconds;
+    if (remainUs > 1000) {
+      await Future<void>.delayed(Duration(microseconds: remainUs));
+    }
+  }
+
+  await proc.stdin.flush();
+  await proc.stdin.close();
+  final code = await proc.exitCode;
+  if (code != 0) {
+    throw StateError('ffmpeg exited with $code: $stderrBuf');
+  }
+  final elapsedSec = (sw.elapsedMilliseconds / 1000).toStringAsFixed(2);
+  final summary = 'encoded ${w}x$h $totalFrames frames @ ${fps}fps in ${elapsedSec}s -> $outPath';
+  debugPrint('[promo] $summary');
+  return summary;
+}
+
+class _PromoPointer {
+  static int _nextPointer = 100;
+
+  static Offset? findTextCenter(String needle, {bool last = false}) {
+    final root = WidgetsBinding.instance.rootElement;
+    if (root == null) return null;
+    final viewSize =
+        WidgetsBinding.instance.platformDispatcher.views.first.physicalSize /
+        WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
+    final matches = <Offset>[];
+
+    void visit(Element el) {
+      final widget = el.widget;
+      String? text;
+      if (widget is Text) {
+        text = widget.data ?? widget.textSpan?.toPlainText();
+      } else if (widget is RichText) {
+        text = widget.text.toPlainText();
+      }
+      if (text != null && text.contains(needle)) {
+        final ro = el.renderObject;
+        if (ro is RenderBox && ro.hasSize && ro.attached) {
+          final center = ro.localToGlobal(ro.size.center(Offset.zero));
+          if (center.dx >= 0 &&
+              center.dy >= 0 &&
+              center.dx <= viewSize.width &&
+              center.dy <= viewSize.height) {
+            matches.add(center);
+          }
+        }
+      }
+      el.visitChildren(visit);
+    }
+
+    visit(root);
+    if (matches.isEmpty) return null;
+    return last ? matches.last : matches.first;
+  }
+
+  static Future<bool> tapText(String needle, {bool last = false}) async {
+    final center = findTextCenter(needle, last: last);
+    if (center == null) {
+      debugPrint('[promo] tapText("$needle") not found');
+      return false;
+    }
+    debugPrint('[promo] tapText("$needle") at $center');
+    await tapPoint(center);
+    return true;
+  }
+
+  static Future<void> tapPoint(Offset point) async {
+    final pointer = _nextPointer++;
+    final binding = WidgetsBinding.instance;
+    binding.handlePointerEvent(
+      PointerDownEvent(pointer: pointer, position: point),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    binding.handlePointerEvent(
+      PointerUpEvent(pointer: pointer, position: point),
+    );
+  }
+
+  static Future<void> smoothDrag(
+    Offset from,
+    Offset to, {
+    int durationMs = 1200,
+  }) async {
+    final pointer = _nextPointer++;
+    final binding = WidgetsBinding.instance;
+    final steps = (durationMs / 16).round().clamp(10, 240);
+    var prev = from;
+    binding.handlePointerEvent(
+      PointerDownEvent(pointer: pointer, position: from),
+    );
+    for (var i = 1; i <= steps; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+      final t = i / steps;
+      final e = t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) * (2 - 2 * t)) / 2;
+      final cur = Offset.lerp(from, to, e)!;
+      binding.handlePointerEvent(
+        PointerMoveEvent(
+          pointer: pointer,
+          position: cur,
+          delta: cur - prev,
+        ),
+      );
+      prev = cur;
+    }
+    binding.handlePointerEvent(
+      PointerUpEvent(pointer: pointer, position: to),
+    );
+  }
+
+  static Future<void> smoothWheel(
+    Offset at,
+    double totalDy, {
+    int durationMs = 1500,
+  }) async {
+    final binding = WidgetsBinding.instance;
+    final steps = (durationMs / 16).round().clamp(10, 240);
+    var prevE = 0.0;
+    for (var i = 1; i <= steps; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+      final t = i / steps;
+      final e = t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) * (2 - 2 * t)) / 2;
+      final dy = totalDy * (e - prevE);
+      prevE = e;
+      binding.handlePointerEvent(
+        PointerScrollEvent(
+          position: at,
+          scrollDelta: Offset(0, dy),
+        ),
+      );
+    }
+  }
 }
 
 class _PromoRouteConfig {
@@ -65,8 +386,12 @@ class _PromoRouteConfig {
 _PromoRouteConfig _parseRoute() {
   final raw = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
   final uri = Uri.tryParse(raw.startsWith('/') ? raw : '/$raw');
-  final path = (uri?.path ?? '/acp').replaceAll('/', '').toLowerCase();
-  final themeParam = uri?.queryParameters['theme']?.toLowerCase();
+  final path = _defineRoute.isNotEmpty
+      ? _defineRoute.toLowerCase()
+      : (uri?.path ?? '/acp').replaceAll('/', '').toLowerCase();
+  final themeParam = _defineTheme.isNotEmpty
+      ? _defineTheme.toLowerCase()
+      : uri?.queryParameters['theme']?.toLowerCase();
   final manualParam = uri?.queryParameters['manual']?.toLowerCase();
   final screen = switch (path) {
     'swarm' => 'swarm',
@@ -82,33 +407,42 @@ _PromoRouteConfig _parseRoute() {
   return _PromoRouteConfig(
     screen: screen,
     themeMode: themeMode,
-    manualStart: manualParam == '1' || manualParam == 'true',
+    manualStart: !kIsWeb || manualParam == '1' || manualParam == 'true',
   );
 }
 
 class _PromoApp extends StatelessWidget {
-  final _PromoRouteConfig route;
-
-  const _PromoApp({required this.route});
+  const _PromoApp();
 
   @override
   Widget build(BuildContext context) {
-    final isMobileRoute = route.screen != 'desktop';
-    final platform = isMobileRoute ? TargetPlatform.iOS : TargetPlatform.macOS;
-    return MaterialApp(
-      title: 'CC Pocket — Antigravity',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('en'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: const [Locale('en')],
-      theme: AppTheme.lightTheme.copyWith(platform: platform),
-      darkTheme: AppTheme.darkTheme.copyWith(platform: platform),
-      themeMode: route.themeMode,
-      home: switch (route.screen) {
-        'swarm' => _MobileSwarmPromoScreen(manualStart: route.manualStart),
-        'desktop' => const _DesktopWorkspacePromoScreen(),
-        'home' => const _MobileHomePromoScreen(),
-        _ => _MobileAcpPromoScreen(manualStart: route.manualStart),
+    return ListenableBuilder(
+      listenable: _promoState,
+      builder: (context, _) {
+        final screen = _promoState.screen;
+        final key = ValueKey('${screen}_${_promoState.generation}');
+        return MaterialApp(
+          title: 'CC Pocket — Antigravity',
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: _promoState.themeMode,
+          home: switch (screen) {
+            'swarm' => _MobileSwarmPromoScreen(
+              key: key,
+              manualStart: _promoState.manualStart,
+            ),
+            'desktop' => _DesktopWorkspacePromoScreen(key: key),
+            'home' => _MobileHomePromoScreen(key: key),
+            _ => _MobileAcpPromoScreen(
+              key: key,
+              manualStart: _promoState.manualStart,
+            ),
+          },
+        );
       },
     );
   }
@@ -394,7 +728,7 @@ ServerMessage _swarmPostMessage({
 class _MobileAcpPromoScreen extends StatefulWidget {
   final bool manualStart;
 
-  const _MobileAcpPromoScreen({this.manualStart = false});
+  const _MobileAcpPromoScreen({super.key, this.manualStart = false});
 
   @override
   State<_MobileAcpPromoScreen> createState() => _MobileAcpPromoScreenState();
@@ -412,6 +746,7 @@ class _MobileAcpPromoScreenState extends State<_MobileAcpPromoScreen> {
     _bridge = _PromoBridgeService(onApprove: _handleApprove)
       ..mockDiff = _promoDiff;
     HardwareKeyboard.instance.addHandler(_onKeyEvent);
+    _promoState.onPlay = _playStreamAndApproval;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bridge.loadHistory([
         _antigravityInit(_sid),
@@ -440,6 +775,7 @@ class _MobileAcpPromoScreenState extends State<_MobileAcpPromoScreen> {
   void _playStreamAndApproval() {
     if (_started) return;
     _started = true;
+    unawaited(_choreographAcpInteractions());
     final scenario = MockScenario(
       name: 'Antigravity ACP',
       icon: Icons.bolt,
@@ -529,6 +865,29 @@ class _MobileAcpPromoScreenState extends State<_MobileAcpPromoScreen> {
     _bridge.playScenario(scenario);
   }
 
+  Future<void> _choreographAcpInteractions() async {
+    await Future<void>.delayed(const Duration(milliseconds: 4850));
+    if (!mounted) return;
+    final tapped = await _PromoPointer.tapText('Allow Once');
+    if (!tapped && mounted) {
+      _handleApprove('perm-flutter-test');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 3000));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(
+      const Offset(200, 440),
+      -260,
+      durationMs: 1100,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 950));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(
+      const Offset(200, 440),
+      260,
+      durationMs: 1100,
+    );
+  }
+
   void _handleApprove(String toolUseId) {
     if (_approved) return;
     _approved = true;
@@ -604,7 +963,7 @@ class _MobileAcpPromoScreenState extends State<_MobileAcpPromoScreen> {
 class _MobileSwarmPromoScreen extends StatefulWidget {
   final bool manualStart;
 
-  const _MobileSwarmPromoScreen({this.manualStart = false});
+  const _MobileSwarmPromoScreen({super.key, this.manualStart = false});
 
   @override
   State<_MobileSwarmPromoScreen> createState() =>
@@ -621,6 +980,7 @@ class _MobileSwarmPromoScreenState extends State<_MobileSwarmPromoScreen> {
     super.initState();
     _bridge = MockBridgeService()..mockDiff = _promoDiff;
     HardwareKeyboard.instance.addHandler(_onKeyEvent);
+    _promoState.onPlay = _play;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bridge.loadHistory([
         _antigravityInit(_sid),
@@ -649,6 +1009,7 @@ class _MobileSwarmPromoScreenState extends State<_MobileSwarmPromoScreen> {
   void _play() {
     if (_started) return;
     _started = true;
+    unawaited(_choreographSwarmInteractions());
     final scenario = MockScenario(
       name: 'Antigravity Swarm',
       icon: Icons.hub,
@@ -749,6 +1110,32 @@ class _MobileSwarmPromoScreenState extends State<_MobileSwarmPromoScreen> {
     _bridge.playScenario(scenario);
   }
 
+  Future<void> _choreographSwarmInteractions() async {
+    await Future<void>.delayed(const Duration(milliseconds: 6450));
+    if (!mounted) return;
+    // Expand #3 ui-builder card
+    await _PromoPointer.tapText('OrderSummaryCard');
+    await Future<void>.delayed(const Duration(milliseconds: 1800));
+    if (!mounted) return;
+    // Collapse #3 ui-builder card
+    await _PromoPointer.tapText('OrderSummaryCard');
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (!mounted) return;
+    // Open bottom Swarm (3) live workers sheet
+    await _PromoPointer.tapText('Swarm (3)');
+    await Future<void>.delayed(const Duration(milliseconds: 2600));
+    if (!mounted) return;
+    // Dismiss bottom sheet by tapping dimmed backdrop at top-left empty space
+    await _PromoPointer.tapPoint(const Offset(36, 140));
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(
+      const Offset(200, 440),
+      -180,
+      durationMs: 1000,
+    );
+  }
+
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKeyEvent);
@@ -776,7 +1163,7 @@ class _MobileSwarmPromoScreenState extends State<_MobileSwarmPromoScreen> {
 // =============================================================================
 
 class _DesktopWorkspacePromoScreen extends StatefulWidget {
-  const _DesktopWorkspacePromoScreen();
+  const _DesktopWorkspacePromoScreen({super.key});
 
   @override
   State<_DesktopWorkspacePromoScreen> createState() =>
@@ -790,6 +1177,7 @@ class _DesktopWorkspacePromoScreenState
   late final SessionListCubit _sessionListCubit;
   late final GitStatusCubit _gitStatusCubit;
   late final GitViewCacheService _gitViewCache;
+  bool _started = false;
 
   @override
   void initState() {
@@ -801,6 +1189,7 @@ class _DesktopWorkspacePromoScreenState
       gitStatusCubit: _gitStatusCubit,
     );
     _sessionListCubit = SessionListCubit(bridge: _bridge);
+    _promoState.onPlay = _play;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bridge.loadHistory([
@@ -862,6 +1251,56 @@ class _DesktopWorkspacePromoScreenState
     });
   }
 
+  void _play() {
+    if (_started) return;
+    _started = true;
+    unawaited(_choreographDesktop());
+  }
+
+  Future<void> _choreographDesktop() async {
+    final isLightHero = _promoState.themeMode == ThemeMode.light;
+    final gitTarget =
+        _PromoPointer.findTextCenter('ws_client.dart') ??
+        const Offset(1040, 420);
+    if (isLightHero) {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+      await _PromoPointer.smoothWheel(gitTarget, 320, durationMs: 2200);
+      return;
+    }
+
+    // Full dark 3-pane desktop choreography (~18s)
+    await Future<void>.delayed(const Duration(milliseconds: 1000));
+    if (!mounted) return;
+    // Expand #3 ui-builder SwarmPostCard in center pane
+    await _PromoPointer.tapText('OrderSummaryCard');
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+    // Smooth native macOS wheel scroll through Git Diff (ws_client.dart -> checkout_sheet.dart)
+    await _PromoPointer.smoothWheel(gitTarget, 440, durationMs: 2400);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(gitTarget, 320, durationMs: 1800);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(gitTarget, -340, durationMs: 1600);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    // Gentle scroll of left Session List pane
+    await _PromoPointer.smoothWheel(
+      const Offset(150, 420),
+      220,
+      durationMs: 1300,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    await _PromoPointer.smoothWheel(
+      const Offset(150, 420),
+      -220,
+      durationMs: 1300,
+    );
+  }
+
   @override
   void dispose() {
     _gitViewCache.dispose();
@@ -892,41 +1331,62 @@ class _DesktopWorkspacePromoScreenState
       ],
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        body: Row(
-          children: [
-            SizedBox(
-              width: 300,
-              child: _PromoSessionListPane(
-                runningSessions: running,
-                recentSessions: recent,
-                projectPaths: projects,
+        body: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 1280,
+          maxWidth: 1280,
+          minHeight: 760,
+          maxHeight: 760,
+          child: RepaintBoundary(
+            key: _captureBoundaryKey,
+            child: SizedBox(
+              width: 1280,
+              height: 760,
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 300,
+                      child: _PromoSessionListPane(
+                        runningSessions: running,
+                        recentSessions: recent,
+                        projectPaths: projects,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      color: Theme.of(
+                        context,
+                      ).dividerColor.withValues(alpha: 0.18),
+                    ),
+                    const Expanded(
+                      child: ClaudeSessionScreen(
+                        sessionId: _sid,
+                        provider: Provider.antigravity,
+                        projectPath: _promoProjectPath,
+                        gitBranch: 'feat/checkout-v2',
+                        hideSessionBackButton: true,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      color: Theme.of(
+                        context,
+                      ).dividerColor.withValues(alpha: 0.18),
+                    ),
+                    const SizedBox(
+                      width: 380,
+                      child: GitScreen(
+                        projectPath: _promoProjectPath,
+                        embedded: true,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Container(
-              width: 1,
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.18),
-            ),
-            const Expanded(
-              child: ClaudeSessionScreen(
-                sessionId: _sid,
-                provider: Provider.antigravity,
-                projectPath: _promoProjectPath,
-                gitBranch: 'feat/checkout-v2',
-                hideSessionBackButton: true,
-              ),
-            ),
-            Container(
-              width: 1,
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.18),
-            ),
-            const SizedBox(
-              width: 380,
-              child: GitScreen(
-                projectPath: _promoProjectPath,
-                embedded: true,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -938,7 +1398,7 @@ class _DesktopWorkspacePromoScreenState
 // =============================================================================
 
 class _MobileHomePromoScreen extends StatefulWidget {
-  const _MobileHomePromoScreen();
+  const _MobileHomePromoScreen({super.key});
 
   @override
   State<_MobileHomePromoScreen> createState() => _MobileHomePromoScreenState();
@@ -947,12 +1407,37 @@ class _MobileHomePromoScreen extends StatefulWidget {
 class _MobileHomePromoScreenState extends State<_MobileHomePromoScreen> {
   late final MockBridgeService _bridge;
   late final SessionListCubit _sessionListCubit;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _bridge = MockBridgeService();
     _sessionListCubit = SessionListCubit(bridge: _bridge);
+    _promoState.onPlay = _play;
+  }
+
+  void _play() {
+    if (_started) return;
+    _started = true;
+    unawaited(_choreographHome());
+  }
+
+  Future<void> _choreographHome() async {
+    await Future<void>.delayed(const Duration(milliseconds: 2000));
+    if (!mounted) return;
+    await _PromoPointer.smoothDrag(
+      const Offset(200, 620),
+      const Offset(200, 260),
+      durationMs: 1400,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+    await _PromoPointer.smoothDrag(
+      const Offset(200, 280),
+      const Offset(200, 660),
+      durationMs: 1400,
+    );
   }
 
   @override
