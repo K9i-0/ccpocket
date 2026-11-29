@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.192.0] - 2026-11-29
+
+### Added
+
+- Onboarding & pairing: added a "Connect from copied link" action on mobile and in the setup guide so users who copy a pairing link on Mac can connect in one tap via Universal Clipboard.
+- Official docs links: added locale-aware links to the new official documentation and troubleshooting guides on `ccpocket.k9i.app` in the setup guide, Settings, and the unreachable-server dialog.
+
+### Changed
+
+- First-run onboarding: redesigned the initial connect screens on mobile and macOS to guide first-time users directly to setting up a host or starting the built-in Mac Bridge, and localized the "Add Machine" label across all supported languages.
+- Setup guide: streamlined the mobile setup guide from 4 steps to 3, made "Send to Mac (AirDrop, etc.)" the primary action on the Mac setup card, moved Homebrew and manual/SSH details into expandable sections, and placed QR scan and clipboard connect actions directly on the final step.
+- Bridge on this Mac: first-time runs now expand the pairing QR code automatically once started, highlight "Connect on this Mac", offer the official Node.js installer link alongside Homebrew, and keep optional macOS permissions tucked behind an expandable section.
+- Server unreachable dialog: updated troubleshooting steps to cover both macOS app users ("Bridge on this Mac") and CLI users, with quick links to the setup guide and official troubleshooting docs.
+- App links & macOS updates: updated install/download links and the macOS Sparkle update feed to `ccpocket.k9i.app`.
+
 ## [1.191.1] - 2026-11-28
 
 ### Fixed
