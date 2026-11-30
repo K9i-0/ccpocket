@@ -52,7 +52,7 @@ dependencies:
   speech_to_text: ^7.5.0
   http: ^1.6.0
   crypto: ^3.0.8
-  flutter_bloc: ^9.1.0
+  flutter_bloc: ^9.1.2
   flutter_hooks: ^0.21.3+1
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
@@ -61,7 +61,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.5
   url_launcher: ^6.3.3
-  dartssh2: ^4.1.0
+  dartssh2: ^4.2.0
   flutter_secure_storage: ^10.0.0
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
@@ -70,7 +70,7 @@ dependencies:
   package_info_plus: ^9.0.0
   auto_route: ^11.2.0
   collection: ^1.19.1
-  flutter_svg: ^2.5.0
+  flutter_svg: ^2.5.1
   re_highlight: ^0.0.3
   in_app_review: ^2.0.11
   flutter_slidable: ^5.2.0
@@ -79,11 +79,11 @@ dependencies:
   media_kit_libs_video: ^1.0.7
   file_selector: ^1.1.0
   flutter_painter: ^2.1.0
-  flutter_scene: 0.24.3
+  flutter_scene: 0.24.6
   vector_math: ^2.4.4
   audio_service: ^0.18.19
   audio_session: ^0.2.4
-  pdfrx: ^3.1.0
+  pdfrx: ^3.2.0
   duo_kit: ^0.2.0
   # Runtime for the FFIgen bindings in lib/services/native/.
   ffi: ^2.1.4
@@ -109,8 +109,8 @@ dev_dependencies:
   freezed: ^4.0.1
   flutter_launcher_icons: ^0.14.4
   build_runner: ^2.16.1
-  bloc_test: ^10.0.0
-  patrol_finders: ^3.1.0
+  bloc_test: ^10.0.1
+  patrol_finders: ^3.7.1
   url_launcher_platform_interface: ^2.3.2
   shared_preferences_platform_interface: ^2.4.2
   json_serializable: ^6.15.2
