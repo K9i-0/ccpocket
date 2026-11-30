@@ -2,6 +2,12 @@
 
 All notable changes to `@ccpocket/bridge` will be documented in this file.
 
+## [1.123.2] - 2026-12-01
+
+### Changed
+
+- Updated dependencies: `@anthropic-ai/claude-agent-sdk` 0.3.332 (parity with Claude Code v2.1.332), `undici` 8.14.0, and `ws` 8.23.1.
+
 ## [1.123.1] - 2026-11-28
 
 ### Fixed
