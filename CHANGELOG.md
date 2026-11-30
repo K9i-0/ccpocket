@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.192.1] - 2026-12-01
+
+### Changed
+
+- Updated dependencies: `flutter_secure_storage` 11.2.0, `share_plus` 13.3.1, `package_info_plus` 10.2.2, `pdfrx` 3.2.0, `dartssh2` 4.2.0, `flutter_scene` 0.24.6, `flutter_bloc` 9.1.2, and `flutter_svg` 2.5.1.
+
 ## [1.192.0] - 2026-11-29
 
 ### Added
