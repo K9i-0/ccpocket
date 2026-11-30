@@ -489,7 +489,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 
 - 2026-11-19 に `agy -p /usage --output-format json` による 5 時間 / 週のプラン残量取得を実装したが、その後の Google AI Developers Forum #203283（[ToS clarification: read-only agy -p /usage & /credits from ACP clients](https://discuss.ai.google.dev/t/tos-clarification-read-only-agy-p-usage-credits-from-acp-clients-or-native-quota-surface/203283)）で、読み取り専用の `agy -p /usage` であってもサードパーティの ACP クライアントから呼ぶことはコンシューマープランで非サポートであり、`agy acp` のみを使うべきと案内された。
 - 2026-11-27 に Bridge の `agy -p /usage` 実行・キャッシュ処理をすべて削除した（互換のため `get_usage.refreshAntigravity` は受け取っても無視する）。
-- 設定の利用量カードには ACP で取れるプラン名・認証方式・`agy` バージョンのみを表示し、プラン残量は Antigravity 側で確認する案内を出す。ACP に公式のクォータ取得手段（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)）が追加されたら再実装する。
+- 設定の利用量カードには ACP で取れるプラン名・認証方式・`agy` バージョンのみを表示し、プラン残量は Antigravity 側で確認する案内を出す。ACP に公式のクォータ取得手段（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)）が追加されたら再実装する。追跡は [ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)。
 
 ### 制約
 
@@ -537,7 +537,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 | Orchestrator の実行役と思考レベル | ACP に選ぶ項目がない。`settings.json` の `"orchestrator"` が `agy acp` に効くかは未確定 | Google ログインの `session/new` の `configOptions` に、実行役や Orchestrator の思考レベルの項目が増えていないか | 設定オブジェクトと `set_antigravity_settings` に項目を足し、アプリのモデルのシートに出す |
 | サブエージェントの完了と報告 | `invoke_subagent` は起動直後に出力なしで閉じ、会話IDも報告も ACP に載らない。いまは `subagents/*.json` と `messages/*.json` を読んでいる（上の「サブエージェントの報告」） | `invoke_subagent` の `tool_call_update` に会話IDや `rawOutput` が付くか。報告の到着が `session/update` で届くか | `antigravity-subagents.ts` のファイル読みを ACP の値に置き換える |
 | `run_workflow` の子エージェントの名前 | 承認は 1.5.16 から親に届くが（上の「agy 1.5.15 / 1.5.16 での変化」）、誰の呼び出しかは会話ID しか分からない | 親に届く `tool_call` や承認要求に、子の役割名が付くか | `forwardedWorkerName` で名前を付ける |
-| プラン利用枠（5 時間 / 週） | ACP にクォータ取得メソッドがない（`_antigravity/quota` は `-32601`）。`agy -p /usage` はコンシューマープラン非サポートのため削除済み（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)） | ACP 拡張または `usage_update` にアカウント残量が増えているか | `diagnostics.ts` の `handleGetUsage` から `provider: "antigravity"` の `UsageInfo` を返す |
+| プラン利用枠（5 時間 / 週） | ACP にクォータ取得メソッドがない（`_antigravity/quota` は `-32601`）。`agy -p /usage` はコンシューマープラン非サポートのため削除済み（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)。追跡は [ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)） | ACP 拡張または `usage_update` にアカウント残量が増えているか | `diagnostics.ts` の `handleGetUsage` から `provider: "antigravity"` の `UsageInfo` を返す |
 
 確認には `scripts/antigravity-acp-probe.mjs`（APIキー）を使う。プロンプトを送らない確認（`initialize`、`session/new`、メソッドの有無）は既定プロファイルでもよい。
 
