@@ -42,8 +42,8 @@ class _UsageSectionState extends State<UsageSection> {
   StreamSubscription<AntigravityCatalogMessage>? _antigravitySub;
   DateTime? _lastFetchAt;
 
-  /// Plan, sign-in and CLI version of Antigravity. It reports no plan usage,
-  /// so its card carries these instead of bars.
+  /// Antigravity's settings. They tell how it is signed in, which decides the
+  /// hint shown while it has no plan usage to show.
   AntigravitySettings? _antigravity;
 
   /// Providers to render as cards, Claude first. Providers whose plan limits
@@ -130,6 +130,15 @@ class _UsageSectionState extends State<UsageSection> {
     final usageDisplayMode = context.select(
       (SettingsCubit cubit) => cubit.state.usageDisplayMode,
     );
+    bool isAntigravity(UsageInfo info) =>
+        info.provider == Provider.antigravity.value;
+    final hasAntigravityUsage = visibleProviders.any(isAntigravity);
+    final antigravity = widget.bridgeService.supportsAntigravityCatalog
+        ? _antigravity
+        : null;
+    final hasGroupLabels = visibleProviders.any(
+      (info) => info.compactGroupLabel != null,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,6 +190,16 @@ class _UsageSectionState extends State<UsageSection> {
         if (visibleProviders.isNotEmpty)
           for (final (index, info) in visibleProviders.indexed) ...[
             if (index > 0) SizedBox(height: widget.embedded ? 4 : 8),
+            // The compact rows of Antigravity carry only their group names,
+            // so one heading above the first of them names the provider.
+            if (widget.embedded &&
+                isAntigravity(info) &&
+                !visibleProviders.take(index).any(isAntigravity))
+              const _UsageContainer(
+                key: ValueKey('usage_antigravity_heading'),
+                embedded: true,
+                child: _AntigravityHeading(embedded: true),
+              ),
             _UsageContainer(
               key: ValueKey('usage_card_${info.usageKey}'),
               embedded: widget.embedded,
@@ -188,6 +207,10 @@ class _UsageSectionState extends State<UsageSection> {
                   ? _CompactProviderUsage(
                       info: info,
                       displayMode: usageDisplayMode,
+                      underHeading: isAntigravity(info),
+                      // Group names are longer than provider names. Widen the
+                      // column for every row so the bars stay aligned.
+                      providerLabelWidth: hasGroupLabels ? 72 : 60,
                       // Widen labels for every provider together so the bars
                       // stay aligned when a model row (e.g. Fable) is shown.
                       windowLabelWidth:
@@ -239,19 +262,19 @@ class _UsageSectionState extends State<UsageSection> {
               ),
             ),
           ),
-        if (_antigravity case final antigravity?
-            when widget.bridgeService.supportsAntigravityCatalog) ...[
+        // Without plan usage, Antigravity still gets a line saying why.
+        if (antigravity != null && !hasAntigravityUsage) ...[
           SizedBox(height: widget.embedded ? 4 : 8),
           _UsageContainer(
-            key: const ValueKey('usage_card_antigravity'),
+            key: const ValueKey('usage_antigravity_heading'),
             embedded: widget.embedded,
-            child: _AntigravityAccount(
-              settings: antigravity,
+            child: _AntigravityHeading(
               embedded: widget.embedded,
-              canReadUsage: widget.bridgeService.supportsAntigravityUsage,
-              hasUsage: visibleProviders.any(
-                (info) => info.provider == Provider.antigravity.value,
-              ),
+              hint: antigravity.authMode == 'api_key'
+                  ? l.antigravityUsageApiKeyNote
+                  : widget.bridgeService.supportsAntigravityUsage
+                  ? l.antigravityUsageRefreshHint
+                  : l.antigravityUsagePlanNote,
             ),
           ),
         ],
@@ -260,77 +283,41 @@ class _UsageSectionState extends State<UsageSection> {
   }
 }
 
-/// Antigravity's plan, sign-in method and CLI version.
-class _AntigravityAccount extends StatelessWidget {
-  const _AntigravityAccount({
-    required this.settings,
-    required this.embedded,
-    required this.canReadUsage,
-    required this.hasUsage,
-  });
+/// The Antigravity name above its quota groups, or above [hint] when it has
+/// no plan usage to show.
+class _AntigravityHeading extends StatelessWidget {
+  const _AntigravityHeading({required this.embedded, this.hint});
 
-  final AntigravitySettings settings;
   final bool embedded;
-
-  /// The Bridge reads the plan quota; older ones leave it to Antigravity.
-  final bool canReadUsage;
-
-  /// The quota bars are shown above; no hint is needed then.
-  final bool hasUsage;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final details = [
-      ?settings.tierName,
-      switch (settings.authMode) {
-        'api_key' => l.antigravityAuthApiKey,
-        'login' => l.antigravityAuthLogin,
-        _ => null,
-      },
-      if (settings.agentVersion case final version?) 'agy $version',
-    ].nonNulls.join(' · ');
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Padding(
       padding: embedded
-          ? const EdgeInsets.symmetric(vertical: 4)
+          ? const EdgeInsets.only(bottom: 4)
           : const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                Provider.antigravity.label,
-                style: TextStyle(
-                  fontSize: embedded ? 12 : 14,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  details,
-                  key: const ValueKey('usage_antigravity_details'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: embedded ? 11 : 12,
-                    color: cs.onSurfaceVariant,
+          Text(
+            Provider.antigravity.label,
+            style: embedded
+                ? theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  )
+                : TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
                   ),
-                ),
-              ),
-            ],
           ),
-          if (!hasUsage) ...[
+          if (hint case final hint?) ...[
             const SizedBox(height: 2),
             Text(
-              settings.authMode == 'api_key'
-                  ? l.antigravityUsageApiKeyNote
-                  : canReadUsage
-                  ? l.antigravityUsageRefreshHint
-                  : l.antigravityUsagePlanNote,
+              hint,
               key: const ValueKey('usage_antigravity_hint'),
               style: TextStyle(
                 fontSize: 11,
@@ -345,7 +332,6 @@ class _AntigravityAccount extends StatelessWidget {
   }
 }
 
-/// A card per provider, or a plain block when embedded in another card.
 class _UsageContainer extends StatelessWidget {
   const _UsageContainer({
     super.key,
@@ -782,36 +768,48 @@ class _CompactProviderUsage extends StatelessWidget {
     required this.info,
     required this.displayMode,
     required this.windowLabelWidth,
+    required this.providerLabelWidth,
+    this.underHeading = false,
   });
 
   final UsageInfo info;
   final UsageDisplayMode displayMode;
   final double windowLabelWidth;
+  final double providerLabelWidth;
+
+  /// A heading above already names the provider; the row is labeled with its
+  /// quota group instead.
+  final bool underHeading;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    // A group name stands for its provider; the account row below names it.
-    final providerLabel =
-        info.compactGroupLabel ??
-        Provider.fromValue(info.provider)?.label ??
-        info.provider;
+    final providerLabel = underHeading
+        ? info.compactGroupLabel ?? ''
+        : Provider.fromValue(info.provider)?.label ?? info.provider;
     final labelWidth = windowLabelWidth;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 60,
+          width: providerLabelWidth,
           child: Padding(
-            padding: const EdgeInsets.only(top: 1),
+            // Group names sit lower to share the baseline of the window label.
+            padding: EdgeInsets.only(top: underHeading ? 2 : 1, right: 4),
             child: Text(
               providerLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: underHeading
+                  ? TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurfaceVariant,
+                    )
+                  : theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
             ),
           ),
         ),

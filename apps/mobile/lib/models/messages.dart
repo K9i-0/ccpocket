@@ -1196,13 +1196,9 @@ class UsageInfo {
         .replaceAll(' and ', ' · ');
   }
 
-  /// [groupLabel] cut to its first name for narrow columns (`Gemini`,
-  /// `Claude+` for "Claude and GPT").
-  String? get compactGroupLabel {
-    final names = groupLabel?.split(' · ');
-    if (names == null) return null;
-    return names.length > 1 ? '${names.first}+' : names.first;
-  }
+  /// [groupLabel] without the spaces around its separators, for narrow
+  /// columns (`Gemini`, `Claude·GPT`).
+  String? get compactGroupLabel => groupLabel?.replaceAll(' · ', '·');
 
   /// Key that tells groups of one provider apart.
   String get usageKey => label == null ? provider : '$provider:$label';

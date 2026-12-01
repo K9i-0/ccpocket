@@ -1227,12 +1227,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can switch the model after the session starts.';
 
   @override
-  String get antigravityAuthLogin => 'Google sign-in';
-
-  @override
-  String get antigravityAuthApiKey => 'API key';
-
-  @override
   String get antigravityUsagePlanNote =>
       'Check remaining plan limits in Antigravity. Context usage is shown in each session.';
 

@@ -436,8 +436,6 @@
   "permissionAutoDescription": "Let Claude auto-handle approvals with built-in safety checks",
   "permissionAutoDescriptionAntigravity": "Let Antigravity decide which actions need your approval",
   "antigravityModelAfterStartNote": "You can switch the model after the session starts.",
-  "antigravityAuthLogin": "Google sign-in",
-  "antigravityAuthApiKey": "API key",
   "antigravityUsagePlanNote": "Check remaining plan limits in Antigravity. Context usage is shown in each session.",
   "antigravityUsageRefreshHint": "Tap refresh to read how much of the plan is left (5-hour and weekly).",
   "antigravityUsageApiKeyNote": "API key usage has no plan limits. Context usage is shown in each session.",

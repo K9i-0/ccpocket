@@ -1182,12 +1182,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get antigravityModelAfterStartNote => '会话开始后可以切换模型。';
 
   @override
-  String get antigravityAuthLogin => 'Google 登录';
-
-  @override
-  String get antigravityAuthApiKey => 'API 密钥';
-
-  @override
   String get antigravityUsagePlanNote =>
       '请在 Antigravity 中查看套餐剩余额度。上下文用量会显示在各会话中。';
 

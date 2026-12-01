@@ -448,8 +448,6 @@
   "permissionAutoDescription": "Claude が安全チェック付きで承認を自動処理します",
   "permissionAutoDescriptionAntigravity": "Antigravity が承認の要否を自動で判断します",
   "antigravityModelAfterStartNote": "モデルはセッション開始後に切り替えられます。",
-  "antigravityAuthLogin": "Google ログイン",
-  "antigravityAuthApiKey": "APIキー",
   "antigravityUsagePlanNote": "プランの残量は Antigravity 側で確認してください。コンテキスト使用量は各セッションに表示されます。",
   "antigravityUsageRefreshHint": "更新ボタンを押すと、プランの残量（5時間・週）を取得します。",
   "antigravityUsageApiKeyNote": "APIキーでの利用にはプランの枠がありません。コンテキスト使用量は各セッションに表示されます。",

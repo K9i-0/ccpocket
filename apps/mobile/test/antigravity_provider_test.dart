@@ -549,7 +549,7 @@ void main() {
         'sevenDay': {'utilization': 0, 'resetsAt': '2026-11-26T14:16:16Z'},
       });
       expect(usage.groupLabel, 'Claude · GPT');
-      expect(usage.compactGroupLabel, 'Claude+');
+      expect(usage.compactGroupLabel, 'Claude·GPT');
       expect(usage.usageKey, 'antigravity:Claude and GPT models');
       expect(
         const UsageInfo(

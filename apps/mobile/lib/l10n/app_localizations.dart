@@ -2321,18 +2321,6 @@ abstract class AppLocalizations {
   /// **'モデルはセッション開始後に切り替えられます。'**
   String get antigravityModelAfterStartNote;
 
-  /// No description provided for @antigravityAuthLogin.
-  ///
-  /// In ja, this message translates to:
-  /// **'Google ログイン'**
-  String get antigravityAuthLogin;
-
-  /// No description provided for @antigravityAuthApiKey.
-  ///
-  /// In ja, this message translates to:
-  /// **'APIキー'**
-  String get antigravityAuthApiKey;
-
   /// No description provided for @antigravityUsagePlanNote.
   ///
   /// In ja, this message translates to:

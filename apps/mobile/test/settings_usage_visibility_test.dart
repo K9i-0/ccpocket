@@ -1187,67 +1187,101 @@ void main() {
       bridge.dispose();
     });
 
-    testWidgets('shows a card per Antigravity quota group', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final settingsCubit = _SeededSettingsCubit(
-        prefs,
-        activeMachineId: 'machine-1',
-      );
-      final manager = MachineManagerService(prefs, _FakeSecureStorage());
-      final machineManagerCubit = _createMachineManagerCubit(manager);
-      final resetsAt = DateTime.now()
-          .add(const Duration(hours: 3))
-          .toIso8601String();
-      UsageInfo group(String label) => UsageInfo(
-        provider: 'antigravity',
-        label: label,
-        fiveHour: UsageWindow(utilization: 1, resetsAt: resetsAt),
-        sevenDay: UsageWindow(utilization: 2, resetsAt: resetsAt),
-      );
-      final bridge = _FakeBridgeService(
-        connected: true,
-        fakeLastUrl: 'ws://127.0.0.1:8765',
-        cachedUsage: UsageResultMessage(
-          providers: [group('Gemini Models'), group('Claude and GPT models')],
-        ),
-      );
+    // The heading must not depend on the catalog: without it the group names
+    // would stand alone.
+    for (final withCatalog in [true, false]) {
+      testWidgets('names Antigravity once above its quota groups (catalog: '
+          '$withCatalog)', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final settingsCubit = _SeededSettingsCubit(
+          prefs,
+          activeMachineId: 'machine-1',
+        );
+        final manager = MachineManagerService(prefs, _FakeSecureStorage());
+        final machineManagerCubit = _createMachineManagerCubit(manager);
+        final resetsAt = DateTime.now()
+            .add(const Duration(hours: 3))
+            .toIso8601String();
+        UsageInfo group(String label) => UsageInfo(
+          provider: 'antigravity',
+          label: label,
+          fiveHour: UsageWindow(utilization: 1, resetsAt: resetsAt),
+          sevenDay: UsageWindow(utilization: 2, resetsAt: resetsAt),
+        );
+        final bridge = _FakeBridgeService(
+          connected: true,
+          fakeLastUrl: 'ws://127.0.0.1:8765',
+          cachedUsage: UsageResultMessage(
+            providers: [group('Gemini Models'), group('Claude and GPT models')],
+          ),
+          fakeAntigravityCatalog: withCatalog
+              ? const AntigravitySettings(
+                  authMode: 'login',
+                  tierName: 'Google AI Ultra',
+                  agentVersion: '1.5.21',
+                )
+              : null,
+        );
 
-      await tester.pumpWidget(
-        await _buildScreen(
-          bridge: bridge,
-          settingsCubit: settingsCubit,
-          machineManagerCubit: machineManagerCubit,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          await _buildScreen(
+            bridge: bridge,
+            settingsCubit: settingsCubit,
+            machineManagerCubit: machineManagerCubit,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      final gemini = find.byKey(
-        const ValueKey('usage_card_antigravity:Gemini Models'),
-      );
-      await tester.scrollUntilVisible(
-        gemini,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(gemini, findsOneWidget);
-      expect(
-        find.byKey(
-          const ValueKey('usage_card_antigravity:Claude and GPT models'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: gemini, matching: find.text('5h')),
-        findsOneWidget,
-      );
-      // Opening the screen never asks the Antigravity CLI.
-      expect(bridge.usageRefreshes.any((refresh) => refresh), isFalse);
+        final gemini = find.byKey(
+          const ValueKey('usage_card_antigravity:Gemini Models'),
+        );
+        await tester.scrollUntilVisible(
+          gemini,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(gemini, findsOneWidget);
+        expect(
+          find.byKey(
+            const ValueKey('usage_card_antigravity:Claude and GPT models'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: gemini, matching: find.text('5h')),
+          findsOneWidget,
+        );
+        final heading = find.byKey(const ValueKey('usage_antigravity_heading'));
+        expect(heading, findsOneWidget);
+        expect(
+          find.descendant(of: heading, matching: find.text('Antigravity')),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(heading).dy,
+          lessThan(tester.getTopLeft(gemini).dy),
+        );
+        expect(
+          find.descendant(of: gemini, matching: find.text('Gemini')),
+          findsOneWidget,
+        );
+        expect(find.text('Claude·GPT'), findsOneWidget);
+        // No provider shows its plan, sign-in or version here.
+        expect(find.textContaining('Google AI Ultra'), findsNothing);
+        expect(find.textContaining('agy 1.5.21'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('usage_antigravity_hint')),
+          findsNothing,
+        );
+        // Opening the screen never asks the Antigravity CLI.
+        expect(bridge.usageRefreshes.any((refresh) => refresh), isFalse);
 
-      await settingsCubit.close();
-      await machineManagerCubit.close();
-      bridge.dispose();
-    });
+        await settingsCubit.close();
+        await machineManagerCubit.close();
+        bridge.dispose();
+      });
+    }
 
     for (final supported in [true, false]) {
       testWidgets('Antigravity hint follows the Bridge (reads usage: '

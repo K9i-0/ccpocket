@@ -1194,12 +1194,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get antigravityModelAfterStartNote => 'モデルはセッション開始後に切り替えられます。';
 
   @override
-  String get antigravityAuthLogin => 'Google ログイン';
-
-  @override
-  String get antigravityAuthApiKey => 'APIキー';
-
-  @override
   String get antigravityUsagePlanNote =>
       'プランの残量は Antigravity 側で確認してください。コンテキスト使用量は各セッションに表示されます。';
 
