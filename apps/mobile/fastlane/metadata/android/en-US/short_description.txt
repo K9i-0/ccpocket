@@ -1,1 +1,1 @@
-Codex, Claude & Antigravity on your phone. Chat, approve & ship from anywhere.
+Self-hosted, mobile-first ADE for Codex, Claude & Antigravity on your machine.

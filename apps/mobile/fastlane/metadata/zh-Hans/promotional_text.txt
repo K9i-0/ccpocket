@@ -1,1 +1,1 @@
-用一个聊天界面操控 Codex、Claude 和 Antigravity。实时查看代理动态与思考预览、一键审批、关联 GitHub Issue/PR、审查代码差异，并直接预览图片、视频和音频。
+面向 Codex、Claude 和 Antigravity 的自托管移动优先 ADE。实时查看动态与思考预览、一键审批、审查 Git 差异、关联 GitHub Issue/PR，所有代码与代理运行在本地。

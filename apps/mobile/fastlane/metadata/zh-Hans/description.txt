@@ -1,11 +1,11 @@
-把编程代理，装进口袋。
+自托管的移动优先 ADE。
 
-CC Pocket 将 Codex、Claude 和 Antigravity 汇聚到一个为移动设备打造的聊天式工作空间中。代理通过自托管 Bridge Server 运行在你自己的电脑上，你可以在手机、平板或 Mac 上随时发起任务、审批操作、审查代码差异并提交变更。
+CC Pocket 是面向 Codex、Claude 和 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。代理通过你电脑上的 Bridge Server 本地运行，无需将代码上传至托管云端 IDE，即可在手机、平板或 Mac 上随时发起任务、审批操作、审查代码差异并提交变更。
 
-三大代理，合而为一
+三大代理，合一 ADE
 在同一界面中并排启动和恢复 Codex、Claude 和 Antigravity 会话。自由切换模型、思考级别和审批模式，一目了然地查看 5 小时/每周套餐用量与上下文占用，并可在设置中按需开启或关闭每个代理。
 
-聊天式交互与实时动态
+移动优先的交互与实时动态
 每个会话都是专属房间，集中处理提示词、回复、结构化提问和方案审阅。底部的实时活动栏会同步显示思考预览、命令执行、文件编辑及后台任务进度。支持图片与手绘草图附件、语音输入和 Markdown 自动补全。
 
 一键审批
@@ -18,13 +18,13 @@ CC Pocket 将 Codex、Claude 和 Antigravity 汇聚到一个为移动设备打�
 通勤断网或触及额度上限时，待发消息会自动进入队列，待重连或额度重置后自动发送，并补齐遗漏的流式更新。
 
 跨设备无缝衔接
-在 iPhone、iPhone Duo、Android、iPad 和 macOS（以及实验性 Linux / Windows 版）之间自由切换，随时续接 CLI 或桌面应用中的会话。在大屏设备上可并排展示会话列表、聊天、文件浏览器与 Git 差异。
+以移动优先打造，同时在 iPad 和 macOS（以及实验性 Linux / Windows 版）上自然扩展为三栏 ADE。在 iPhone、iPhone Duo、Android、iPad 和 Mac 之间自由切换，随时续接 CLI 或桌面应用中的会话，并排查看会话列表、聊天、文件浏览器与 Git 差异。
 
 生成与预览媒体
 使用 Codex Imagegen 或 Antigravity 生成图片，直接在聊天和图库中查看。无需切换应用即可播放视频（MP4/MOV）和音频（WAV/MP3）。
 
-运行在你自己的主机上
-在 Mac、Linux 或 Windows 上运行 Bridge Server。通过二维码或已保存主机快速连接，外出时使用 Tailscale 安全访问，也可通过 SSH 远程管理 Bridge。
+在自己的主机上自托管
+代码、Git 仓库与代理凭证全部保留在你自己的 Mac、Linux 或 Windows 主机上。通过二维码或已保存主机快速连接，外出时使用 Tailscale 安全访问，也可通过 SSH 远程管理 Bridge。
 
 开始使用
 Mac 用户（推荐，无需终端命令）：

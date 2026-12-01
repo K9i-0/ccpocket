@@ -1,1 +1,1 @@
-在手机上使用 Codex、Claude 和 Antigravity。聊天操控、一键审批、审查 Git 差异。
+面向 Codex、Claude 和 Antigravity 的自托管移动优先 ADE。聊天操控、一键审批、审查 Git 差异。

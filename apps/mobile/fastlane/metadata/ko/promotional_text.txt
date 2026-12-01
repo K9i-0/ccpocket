@@ -1,1 +1,1 @@
-Codex, Claude, Antigravity를 하나의 채팅 UI로. 실시간 활동·사고 미리보기, 원탭 승인, GitHub Issue/PR 연동, diff 검토, 미디어 재생까지.
+Codex, Claude, Antigravity를 묶는 셀프 호스팅 모바일 퍼스트 ADE. 실시간 활동, 원탭 승인, Git diff 검토, GitHub Issue/PR 연동, 미디어 재생까지 내 컴퓨터에서.

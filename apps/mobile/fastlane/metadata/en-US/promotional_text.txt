@@ -1,1 +1,1 @@
-Codex, Claude, and Antigravity in one chat UI. Track live activity, approve actions in a tap, review diffs, start from GitHub Issues/PRs, and preview media.
+The self-hosted, mobile-first ADE for Codex, Claude, and Antigravity. Track live activity, approve in a tap, review diffs, and run everything on your own machine.

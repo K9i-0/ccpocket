@@ -8,26 +8,26 @@
   - **ZH**: `CC Pocket: 随时编码`
   - **KO**: `CC Pocket`
 - **iOS Subtitle (30 chars)**:
-  - **EN**: `Codex, Claude & Antigravity`
-  - **JA**: `Codex、Claude、Antigravityをポケットに`
-  - **ZH**: `把Codex、Claude和Antigravity装进口袋`
-  - **KO**: `Codex·Claude·Antigravity를 주머니에`
+  - **EN**: `Self-Hosted, Mobile-First ADE`
+  - **JA**: `セルフホスト・モバイルファースト ADE`
+  - **ZH**: `自托管、移动优先的 ADE`
+  - **KO**: `셀프 호스팅 모바일 퍼스트 ADE`
 - **Android Title (30 chars)**:
   - **EN / JA / ZH / KO**: `CC Pocket: Codex, Claude & Agy`
 
 ## Short Description (Android, 80 chars)
 
-- **EN**: `Codex, Claude & Antigravity on your phone. Chat, approve & ship from anywhere.`
-- **JA**: `Codex・Claude・Antigravityをポケットに。チャット操作、ワンタップ承認、Git差分レビューまで。`
-- **ZH**: `在手机上使用 Codex、Claude 和 Antigravity。聊天操控、一键审批、审查 Git 差异。`
-- **KO**: `Codex, Claude, Antigravity를 주머니에. 채팅 제어, 원탭 승인, Git diff 검토까지.`
+- **EN**: `Self-hosted, mobile-first ADE for Codex, Claude & Antigravity on your machine.`
+- **JA**: `Codex・Claude・Antigravity対応のセルフホスト＆モバイルファーストADE。ワンタップ承認やGit差分レビューまで。`
+- **ZH**: `面向 Codex、Claude 和 Antigravity 的自托管移动优先 ADE。聊天操控、一键审批、审查 Git 差异。`
+- **KO**: `Codex·Claude·Antigravity용 셀프 호스팅 모바일 퍼스트 ADE. 원탭 승인과 Git diff 검토.`
 
 ## Promotional Text (iOS, 170 chars)
 
-- **EN**: `Codex, Claude, and Antigravity in one chat UI. Track live activity, approve actions in a tap, review diffs, start from GitHub Issues/PRs, and preview media.`
-- **JA**: `Codex・Claude・AntigravityをひとつのチャットUIで。ライブ進捗や思考プレビュー、ワンタップ承認、GitHub Issue/PR連携、差分レビュー、画像・動画・音声プレビューまで。`
-- **ZH**: `用一个聊天界面操控 Codex、Claude 和 Antigravity。实时查看代理动态与思考预览、一键审批、关联 GitHub Issue/PR、审查代码差异，并直接预览图片、视频和音频。`
-- **KO**: `Codex, Claude, Antigravity를 하나의 채팅 UI로. 실시간 활동·사고 미리보기, 원탭 승인, GitHub Issue/PR 연동, diff 검토, 미디어 재생까지.`
+- **EN**: `The self-hosted, mobile-first ADE for Codex, Claude, and Antigravity. Track live activity, approve in a tap, review diffs, and run everything on your own machine.`
+- **JA**: `Codex・Claude・Antigravityを束ねるセルフホスト＆モバイルファーストADE。ライブ進捗、ワンタップ承認、Git差分レビュー、GitHub Issue/PR連携、メディア再生まで自分のマシン完結で。`
+- **ZH**: `面向 Codex、Claude 和 Antigravity 的自托管移动优先 ADE。实时查看动态与思考预览、一键审批、审查 Git 差异、关联 GitHub Issue/PR，所有代码与代理运行在本地。`
+- **KO**: `Codex, Claude, Antigravity를 묶는 셀프 호스팅 모바일 퍼스트 ADE. 실시간 활동, 원탭 승인, Git diff 검토, GitHub Issue/PR 연동, 미디어 재생까지 내 컴퓨터에서.`
 
 ## Full Description
 

@@ -1,1 +1,1 @@
-Codex・Claude・Antigravityをポケットに。チャット操作、ワンタップ承認、Git差分レビューまで。
+Codex・Claude・Antigravity対応のセルフホスト＆モバイルファーストADE。ワンタップ承認やGit差分レビューまで。

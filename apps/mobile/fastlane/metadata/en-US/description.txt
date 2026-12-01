@@ -1,11 +1,11 @@
-Your agents. In your pocket.
+The self-hosted, mobile-first ADE.
 
-CC Pocket brings Codex, Claude, and Antigravity into one chat-first workspace built for your phone, tablet, and Mac. Your agents run on your own machine through a self-hosted Bridge Server—while you steer tasks, approve actions, review diffs, and ship changes from anywhere.
+CC Pocket is a self-hosted, mobile-first Agentic Development Environment (ADE) for Codex, Claude, and Antigravity. Your agent harnesses run locally on your own machine through a lightweight Bridge Server—no hosted cloud IDE, no code uploads—while you steer tasks, approve actions, review diffs, and ship changes from iPhone, iPad, or Mac.
 
-THREE AGENTS, ONE POCKET
+THREE AGENTS, ONE ADE
 Start and resume Codex, Claude, and Antigravity sessions side by side. Switch models, thinking levels, and approval modes per session, check 5-hour/weekly plan usage and context usage at a glance, and enable only the agents you use.
 
-CHAT-FIRST WITH LIVE ACTIVITY
+MOBILE-FIRST WITH LIVE ACTIVITY
 Every session is a dedicated room for prompts, replies, structured questions, and plan reviews. Follow what your agent is doing in real time—thinking previews, running commands, editing files, and background task progress. Attach images or sketches, dictate with voice input, and write with Markdown completions.
 
 ONE-TAP APPROVALS
@@ -18,13 +18,13 @@ BUILT FOR MOBILE NETWORKS
 Bad signal on the train or reached a usage limit? Outgoing messages wait in a queue and send automatically once you reconnect or limits reset, while missed streaming updates catch up seamlessly.
 
 SAME WORK ON EVERY SCREEN
-Move fluidly between iPhone, iPhone Duo, Android, iPad, and macOS (with experimental Linux and Windows builds). Resume sessions created in the CLI or desktop apps, and open chat, sessions, Explorer, and Git changes side by side on large screens.
+Designed mobile-first, yet scales seamlessly into a 3-pane ADE on iPad and macOS (with experimental Linux and Windows builds). Move fluidly across iPhone, iPhone Duo, Android, iPad, and Mac, resume CLI or desktop sessions, and open sessions, chat, Explorer, and Git changes side by side.
 
 GENERATE & PREVIEW MEDIA
 Generate images with Codex Imagegen or Antigravity and inspect them right in chat and your gallery. Preview video (MP4/MOV) and audio (WAV/MP3) files without leaving the app.
 
 SELF-HOSTED ON YOUR MACHINES
-Run the Bridge Server on Mac, Linux, or Windows. Connect by QR code or saved host, access securely away from home over Tailscale, and manage your Bridge remotely via SSH.
+Your code, Git repositories, and agent credentials stay on your own Mac, Linux, or Windows host via the Bridge Server. Connect by QR code or saved host, access securely away from home over Tailscale, and manage your Bridge remotely via SSH.
 
 GET STARTED
 On Mac (recommended — no terminal needed):

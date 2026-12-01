@@ -1,1 +1,1 @@
-Codex・Claude・AntigravityをひとつのチャットUIで。ライブ進捗や思考プレビュー、ワンタップ承認、GitHub Issue/PR連携、差分レビュー、画像・動画・音声プレビューまで。
+Codex・Claude・Antigravityを束ねるセルフホスト＆モバイルファーストADE。ライブ進捗、ワンタップ承認、Git差分レビュー、GitHub Issue/PR連携、メディア再生まで自分のマシン完結で。
