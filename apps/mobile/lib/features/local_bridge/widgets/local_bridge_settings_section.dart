@@ -302,7 +302,12 @@ class LocalBridgeSettingTile extends StatelessWidget {
     final locked = setting.lockedByEnv;
     final description = info.description?.call(l);
     final status =
-        error ?? (locked ? l.localBridgeSettingLockedByEnv(setting.env) : null);
+        error ??
+        (locked
+            ? l.localBridgeSettingLockedByEnv(setting.env)
+            : edited && !setting.live
+            ? l.localBridgeSettingNeedsRestart
+            : null);
     final descriptionStyle = theme.textTheme.bodySmall?.copyWith(
       color: cs.onSurfaceVariant,
     );

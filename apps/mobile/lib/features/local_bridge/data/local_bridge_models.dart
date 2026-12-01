@@ -87,6 +87,7 @@ class LocalBridgeSetting {
     this.fileValue,
     this.configured = false,
     this.fileConfigured = false,
+    this.live = false,
   });
 
   factory LocalBridgeSetting.fromJson(Map<String, Object?> json) =>
@@ -112,6 +113,7 @@ class LocalBridgeSetting {
         fileValue: _normalize(json['fileValue']),
         configured: _bool(json['configured']),
         fileConfigured: _bool(json['fileConfigured']),
+        live: _bool(json['live']),
       );
 
   static Object? _normalize(Object? value) =>
@@ -129,16 +131,21 @@ class LocalBridgeSetting {
   /// Always null for secrets: see [configured].
   final Object? value;
 
-  /// Value saved in the config file; applies after a restart.
+  /// Value saved in the config file.
   final Object? fileValue;
   final bool configured;
   final bool fileConfigured;
+
+  /// Saving a new value changes the running Bridge. False (also for a Bridge
+  /// too old to say) means the value waits for a restart.
+  final bool live;
 
   /// An environment variable wins over the config file, so the UI cannot
   /// change this setting.
   bool get lockedByEnv => source == LocalBridgeSettingSource.env;
 
-  /// What a restart would use: the saved value, else the running one
+  /// What the Bridge uses once the file is applied: the saved value, else the
+  /// running one
   /// (which is then the default or the env value).
   Object? get effectiveValue =>
       lockedByEnv ? value : (fileValue ?? (fileIsSet ? null : value));

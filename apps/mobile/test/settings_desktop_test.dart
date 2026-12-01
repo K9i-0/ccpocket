@@ -42,6 +42,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'helpers/bridge_version_test_values.dart';
 import 'local_bridge/local_bridge_fakes.dart';
 
+LocalBridgeCubit _fakeLocalBridgeCubit(FakeLocalBridge fake) =>
+    LocalBridgeCubit(
+      clientFactory: fake.client,
+      launcher: FakeLauncher(fake, available: false),
+      startTimeout: const Duration(seconds: 1),
+      restartPollInterval: const Duration(milliseconds: 10),
+      restartTimeout: const Duration(seconds: 1),
+    );
+
 class _TestBridgeService extends BridgeService {
   _TestBridgeService({
     required bool connected,
@@ -379,10 +388,11 @@ void main() {
           find.byKey(const ValueKey('shortcuts_settings_section')),
           findsOneWidget,
         );
-        // Both Local Bridge and Keyboard Shortcuts are first-class categories on macOS.
+        // Not pointed at another machine's Bridge: "Bridge on this Mac" is part
+        // of the Connection page, not a category of its own.
         expect(
           find.byKey(const ValueKey('settings_category_localBridge')),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
           find.byKey(const ValueKey('settings_category_shortcuts')),
@@ -427,11 +437,14 @@ void main() {
               BlocProvider<SettingsCubit>.value(value: settingsCubit),
               BlocProvider<MachineManagerCubit>.value(value: machineCubit),
             ],
-            child: const MaterialApp(
-              locale: Locale('en'),
+            child: MaterialApp(
+              locale: const Locale('en'),
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: SettingsScreen(),
+              home: SettingsScreen(
+                createLocalBridgeCubit: () =>
+                    _fakeLocalBridgeCubit(FakeLocalBridge()),
+              ),
             ),
           ),
         ),
@@ -464,7 +477,7 @@ void main() {
 
   group('ConnectedBridgeSettings & Diagnostics', () {
     testWidgets(
-      'shows loopback local Bridge banner, diagnostics, edit sheet, and quick actions',
+      'merges Bridge on this Mac into the page for a loopback Bridge, with diagnostics, edit sheet, and quick actions',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1400);
         tester.view.devicePixelRatio = 1;
@@ -499,7 +512,9 @@ void main() {
             protocolVersion: 1,
           ),
         );
-        var openedLocalBridge = false;
+        final fakeLocal = FakeLocalBridge();
+        final localCubit = _fakeLocalBridgeCubit(fakeLocal);
+        await localCubit.load();
         final mockToolsClient = MockClient(
           (_) async => http.Response('Not Found', 404),
         );
@@ -511,6 +526,7 @@ void main() {
               providers: [
                 BlocProvider<SettingsCubit>.value(value: settingsCubit),
                 BlocProvider<MachineManagerCubit>.value(value: machineCubit),
+                BlocProvider<LocalBridgeCubit>.value(value: localCubit),
               ],
               child: _wrapWithApp(
                 SingleChildScrollView(
@@ -523,7 +539,6 @@ void main() {
                       isMacOS: true,
                     ),
                     onUpdateBridge: (_) {},
-                    onOpenLocalBridge: () => openedLocalBridge = true,
                     toolsHttpClient: mockToolsClient,
                   ),
                 ),
@@ -533,23 +548,43 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Loopback badge and jump button.
+        // The Bridge on this Mac is a section of the page: no banner or tile
+        // that leads to another page.
         expect(
-          find.byKey(const ValueKey('settings_connected_local_bridge_banner')),
+          find.byKey(const ValueKey('local_bridge_merged_view')),
           findsOneWidget,
         );
-        await tester.tap(
-          find.byKey(const ValueKey('settings_jump_to_local_bridge_button')),
+        expect(
+          find.byKey(const ValueKey('local_bridge_status_card')),
+          findsOneWidget,
         );
-        expect(openedLocalBridge, isTrue);
+        expect(
+          find.byKey(const ValueKey('settings_local_bridge_tile')),
+          findsNothing,
+        );
+        // Already connected to it, and the port follows the connection.
+        expect(
+          find.byKey(const ValueKey('local_bridge_connect_here_button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_menu_button')),
+          findsNothing,
+        );
 
-        // Diagnostics card shows endpoint, version, protocol, and allowed dirs.
+        // Diagnostics keep the endpoint and protocol; the version, the
+        // allowed folders and the tools are in the section above.
         expect(
           find.byKey(const ValueKey('settings_bridge_diagnostics_card')),
           findsOneWidget,
         );
-        expect(find.text('/Users/dev/work'), findsOneWidget);
         expect(find.text('v1'), findsOneWidget);
+        expect(find.text('/Users/dev/work'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('local_bridge_tools_card')),
+          findsOneWidget,
+        );
+        expect(find.byType(ConnectedBridgeToolsCard), findsNothing);
 
         // Reconnect action calls bridge.connect.
         await tester.tap(
@@ -572,6 +607,7 @@ void main() {
         );
         expect(bridge.disconnectCalled, isTrue);
 
+        await localCubit.close();
         await settingsCubit.close();
         await machineCubit.close();
         machineService.dispose();
@@ -581,7 +617,7 @@ void main() {
     );
 
     testWidgets(
-      'does not show local Mac banner for SSH-tunneled loopback remote Bridge',
+      'keeps Bridge on this Mac a separate page for an SSH-tunneled loopback remote Bridge',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1400);
         tester.view.devicePixelRatio = 1;
@@ -634,6 +670,7 @@ void main() {
                       bridgeConnected: true,
                       hasBridgeUrl: true,
                       isMacOS: true,
+                      remoteBridgeTarget: true,
                     ),
                     onUpdateBridge: (_) {},
                     toolsHttpClient: mockToolsClient,
@@ -646,8 +683,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.byKey(const ValueKey('settings_connected_local_bridge_banner')),
+          find.byKey(const ValueKey('local_bridge_merged_view')),
           findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('settings_local_bridge_tile')),
+          findsOneWidget,
         );
         expect(find.text('SSH Tunnel'), findsOneWidget);
 
@@ -909,7 +950,11 @@ void main() {
         );
         final manager = MachineManagerService(prefs, _FakeSecureStorage());
         final machineCubit = _createMachineManagerCubit(manager);
-        final bridge = _TestBridgeService(connected: false);
+        // Pointed at another machine: "Bridge on this Mac" is its own page.
+        final bridge = _TestBridgeService(
+          connected: false,
+          fakeLastUrl: 'ws://192.168.1.20:8765',
+        );
         final fakeLocal = FakeLocalBridge();
 
         await tester.pumpWidget(
@@ -981,6 +1026,165 @@ void main() {
         bridge.dispose();
       },
     );
+    Future<void> pumpSettings(
+      WidgetTester tester, {
+      required _TestBridgeService bridge,
+      required FakeLocalBridge fakeLocal,
+      required SettingsCategory initialCategory,
+    }) async {
+      tester.view.physicalSize = const Size(960, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settingsCubit = _SeededSettingsCubit(prefs, activeMachineId: null);
+      final machineCubit = _createMachineManagerCubit(
+        MachineManagerService(prefs, _FakeSecureStorage()),
+      );
+      addTearDown(() async {
+        await settingsCubit.close();
+        await machineCubit.close();
+        bridge.dispose();
+      });
+
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<BridgeService>.value(value: bridge),
+            RepositoryProvider<RevenueCatService>.value(
+              value: RevenueCatService(),
+            ),
+            RepositoryProvider<DatabaseService>.value(value: DatabaseService()),
+            RepositoryProvider<InAppReviewService>.value(
+              value: InAppReviewService(prefs: prefs),
+            ),
+          ],
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settingsCubit),
+              BlocProvider<MachineManagerCubit>.value(value: machineCubit),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(
+                initialCategory: initialCategory,
+                createLocalBridgeCubit: () => _fakeLocalBridgeCubit(fakeLocal),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'is part of the Connection page while the app is not pointed at another machine',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        final fakeLocal = FakeLocalBridge()
+          ..liveSettings = {'allowClaudeOAuth'};
+        await pumpSettings(
+          tester,
+          bridge: _TestBridgeService(connected: false),
+          fakeLocal: fakeLocal,
+          // The page that no longer exists on its own leads to Connection.
+          initialCategory: SettingsCategory.localBridge,
+        );
+
+        expect(
+          find.byKey(const ValueKey('settings_category_localBridge')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('settings_connection_with_local_bridge')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_merged_view')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_status_card')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('local_bridge_list')), findsNothing);
+        // Nothing is connected, so another port can still be managed.
+        expect(
+          find.byKey(const ValueKey('local_bridge_menu_button')),
+          findsOneWidget,
+        );
+
+        // A staged edit shows the save bar below the page; a setting the
+        // Bridge applies on save needs no restart.
+        final toggle = find.byKey(
+          const ValueKey('local_bridge_setting_toggle:allowClaudeOAuth'),
+        );
+        await tester.scrollUntilVisible(
+          toggle,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byKey(
+                  const ValueKey('settings_connection_with_local_bridge'),
+                ),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.tap(toggle);
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('local_bridge_unsaved_bar')),
+          findsOneWidget,
+        );
+        expect(find.text('Applies after you save and restart'), findsNothing);
+        await tester.tap(
+          find.byKey(const ValueKey('local_bridge_save_button')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(fakeLocal.fileSettings['allowClaudeOAuth'], isTrue);
+        expect(find.text('Saved and applied'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('local_bridge_unsaved_bar')),
+          findsNothing,
+        );
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'stays a page of its own while the app is pointed at another machine',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        await pumpSettings(
+          tester,
+          bridge: _TestBridgeService(
+            connected: false,
+            fakeLastUrl: 'ws://192.168.1.20:8765',
+          ),
+          fakeLocal: FakeLocalBridge(),
+          initialCategory: SettingsCategory.connection,
+        );
+
+        expect(
+          find.byKey(const ValueKey('settings_category_localBridge')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_merged_view')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('settings_local_bridge_tile')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('Two-pane Usage detail pane', () {
@@ -1048,11 +1252,14 @@ void main() {
                 BlocProvider<SettingsCubit>.value(value: settingsCubit),
                 BlocProvider<MachineManagerCubit>.value(value: machineCubit),
               ],
-              child: const MaterialApp(
-                locale: Locale('en'),
+              child: MaterialApp(
+                locale: const Locale('en'),
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                home: SettingsScreen(),
+                home: SettingsScreen(
+                  createLocalBridgeCubit: () =>
+                      _fakeLocalBridgeCubit(FakeLocalBridge()),
+                ),
               ),
             ),
           ),

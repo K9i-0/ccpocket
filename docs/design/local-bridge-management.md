@@ -159,8 +159,29 @@ Bridge per platform; user-facing texts are localized in the app by tool id.
   `/.ccpocket/`. `HOME` is the sandbox container, so the real home is derived
   from it (`realHomeDirectory`). The app never writes there: settings go
   through `PUT /admin/config`.
-- Edits are staged and saved together; the screen then offers "restart to
-  apply". Restart waits until a different pid answers.
+- Edits are staged and saved together. A setting whose `live` is false shows
+  "applies after you save and restart" while staged; after saving, the screen
+  offers "restart to apply" only when the Bridge reports `restartRequired`,
+  and otherwise says the settings were applied. Restart waits until a
+  different pid answers.
+- Where it appears in Settings (macOS) depends on the Bridge the app points
+  at (`SettingsVisibility.remoteBridgeTarget`: the last URL is not loopback,
+  or the active machine uses an SSH tunnel):
+  - This Mac's Bridge, or nothing yet: "Bridge on this Mac" is a section of
+    "Connection & Bridge" (`LocalBridgeView(inline: true)`), and the separate
+    category is hidden. `SettingsCategoryBody` owns the `LocalBridgeCubit` and
+    the save bar, so restarting the Bridge (which drops the app's own
+    connection) does not rebuild the page. While connected over loopback the
+    cubit manages the connection's port, the port menu and "connect this app"
+    are hidden, and the rows the section already covers (version, allowed
+    folders, the connected Bridge's tools) are left out of the rest of the
+    page.
+  - Another machine's Bridge: "Bridge on this Mac" stays a category of its
+    own, because it manages a different Bridge from the one the page
+    describes.
+  The decision follows the target, not whether the socket is open. The
+  standalone `LocalBridgeScreen` (session list, connect form, setup guide) is
+  unchanged.
 - The pairing QR code carries the API key and is hidden until requested.
 - Port: 8765 by default; another port can be chosen from the menu.
 - Verified on a sandboxed, Developer ID signed debug build against a test

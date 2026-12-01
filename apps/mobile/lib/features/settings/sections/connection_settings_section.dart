@@ -10,6 +10,8 @@ import '../../../services/bridge_service.dart';
 import '../../../utils/bridge_url_display.dart';
 import '../../../widgets/workspace_pane_chrome.dart';
 import '../../local_bridge/local_bridge_screen.dart';
+import '../../local_bridge/state/local_bridge_cubit.dart';
+import '../../local_bridge/state/local_bridge_state.dart';
 import '../../session_list/widgets/machine_edit_sheet.dart';
 import '../../session_list/workspace_shell_screen.dart';
 import '../models/settings_catalog.dart';
@@ -40,6 +42,18 @@ bool isLoopbackBridgeUrl(String? url) {
   return host == '127.0.0.1' || host == 'localhost' || host == '::1';
 }
 
+/// Whether the app points at a Bridge on another machine. An SSH tunnel ends
+/// on loopback but leads elsewhere.
+bool isRemoteBridgeTarget({required String? url, required bool sshEnabled}) =>
+    url != null && url.isNotEmpty && (sshEnabled || !isLoopbackBridgeUrl(url));
+
+/// Port of a loopback Bridge [url]; null for any other URL.
+int? loopbackBridgePort(String? url) {
+  if (!isLoopbackBridgeUrl(url)) return null;
+  final uri = Uri.parse(url!);
+  return uri.hasPort ? uri.port : null;
+}
+
 class ConnectionSettingsSection extends StatelessWidget {
   const ConnectionSettingsSection({
     super.key,
@@ -48,14 +62,21 @@ class ConnectionSettingsSection extends StatelessWidget {
     required this.onUpdateBridge,
     this.onOpenLocalBridge,
     this.toolsHttpClient,
+    this.onCloseSettings,
   });
+
+  /// Leaves Settings after "connect this app" in the merged "Bridge on this
+  /// Mac" section.
+  final VoidCallback? onCloseSettings;
 
   final SettingsState state;
   final SettingsVisibility visibility;
   final ValueChanged<MachineWithStatus> onUpdateBridge;
 
-  /// Navigates to the inline "Bridge on this Mac" Settings category when
-  /// available; falls back to pushing [LocalBridgeScreen].
+  /// Navigates to the "Bridge on this Mac" Settings category when available;
+  /// falls back to pushing [LocalBridgeScreen]. Only used while the app is
+  /// pointed at another machine's Bridge: otherwise that Bridge is a section
+  /// of this page.
   final VoidCallback? onOpenLocalBridge;
 
   /// Optional HTTP client override for [ConnectedBridgeToolsCard] (tests).
@@ -165,12 +186,21 @@ class ConnectionSettingsSection extends StatelessWidget {
         visibility.bridgeConnected &&
         machine?.sshEnabled != true &&
         isLoopbackBridgeUrl(bridge.lastUrl);
+    // "Bridge on this Mac" is a section of this page, not a page to jump to.
+    // The page provides the cubit (SettingsCategoryBody).
+    final merged = visibility.localBridgeMerged;
+    final localCubit = merged ? context.watch<LocalBridgeCubit>() : null;
+    // The app is connected to the very Bridge that section manages, so it
+    // already shows the version, the folders and the tools.
+    final managedHere =
+        merged &&
+        isLocalLoopback &&
+        localCubit!.state.phase == LocalBridgePhase.ready &&
+        loopbackBridgePort(bridge.lastUrl) == localCubit.state.port;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isLocalLoopback)
-          _ConnectedToThisMacBanner(onOpenLocalBridge: openLocalBridge),
         SettingsGroup(
           title: visibility.hasActiveMachine
               ? l.settingsConnectedBridgeSectionTitle
@@ -222,7 +252,7 @@ class ConnectionSettingsSection extends StatelessWidget {
                   ],
                 ),
               ),
-            if (visibility.isMacOS)
+            if (visibility.isMacOS && !merged)
               SettingsItem(
                 id: SettingsEntryIds.localBridge,
                 child: SettingsNavTile(
@@ -254,11 +284,37 @@ class ConnectionSettingsSection extends StatelessWidget {
                   onUpdate: machineWithStatus == null
                       ? null
                       : () => onUpdateBridge(machineWithStatus),
-                  onOpenLocalBridge: isLocalLoopback ? openLocalBridge : null,
+                  onOpenLocalBridge: !isLocalLoopback
+                      ? null
+                      : merged
+                      // The restart button is in the section below.
+                      ? () {
+                          final target = GlobalObjectKey(localCubit!)
+                              .currentContext;
+                          if (target == null) return;
+                          Scrollable.ensureVisible(
+                            target,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                          );
+                        }
+                      : openLocalBridge,
                 ),
               ),
           ],
         ),
+        if (merged)
+          SettingsItem(
+            key: GlobalObjectKey(localCubit!),
+            id: SettingsEntryIds.localBridge,
+            framed: true,
+            child: LocalBridgeView(
+              inline: true,
+              portLocked: isLocalLoopback,
+              connectedHere: isLocalLoopback && visibility.bridgeConnected,
+              onClose: onCloseSettings,
+            ),
+          ),
         if (visibility.bridgeConnected && visibility.hasBridgeUrl)
           SettingsItem(
             id: SettingsEntryIds.bridgeDiagnostics,
@@ -266,9 +322,12 @@ class ConnectionSettingsSection extends StatelessWidget {
             child: _ConnectedBridgeDiagnosticsCard(
               bridge: bridge,
               machineWithStatus: machineWithStatus,
+              managedHere: managedHere,
             ),
           ),
-        if (visibility.bridgeConnected && visibility.hasBridgeUrl)
+        if (visibility.bridgeConnected &&
+            visibility.hasBridgeUrl &&
+            !managedHere)
           SettingsItem(
             id: SettingsEntryIds.connectedBridgeTools,
             framed: true,
@@ -284,66 +343,6 @@ class ConnectionSettingsSection extends StatelessWidget {
             child: PromptHistorySectionSlot(bridgeService: bridge),
           ),
       ],
-    );
-  }
-}
-
-class _ConnectedToThisMacBanner extends StatelessWidget {
-  const _ConnectedToThisMacBanner({required this.onOpenLocalBridge});
-
-  final VoidCallback onOpenLocalBridge;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final accent = SettingsAccent.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Container(
-        key: const ValueKey('settings_connected_local_bridge_banner'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: accent.withValues(alpha: 0.28)),
-        ),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.laptop_mac_rounded, size: 18, color: accent),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    l.settingsConnectedToThisMacBadge,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: cs.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            FilledButton.tonalIcon(
-              key: const ValueKey('settings_jump_to_local_bridge_button'),
-              onPressed: onOpenLocalBridge,
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              icon: const Icon(Icons.dns_rounded, size: 16),
-              label: Text(l.settingsOpenLocalBridgeAction),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -450,10 +449,15 @@ class _ConnectedBridgeDiagnosticsCard extends StatelessWidget {
   const _ConnectedBridgeDiagnosticsCard({
     required this.bridge,
     required this.machineWithStatus,
+    this.managedHere = false,
   });
 
   final BridgeService bridge;
   final MachineWithStatus? machineWithStatus;
+
+  /// "Bridge on this Mac" on the same page shows the version and the
+  /// allowed folders (as settings).
+  final bool managedHere;
 
   String _transportLabel(AppLocalizations l) {
     final url = bridge.lastUrl;
@@ -489,7 +493,7 @@ class _ConnectedBridgeDiagnosticsCard extends StatelessWidget {
           label: l.settingsBridgeTransportLabel,
           value: _transportLabel(l),
         ),
-        if (version != null && version.isNotEmpty)
+        if (version != null && version.isNotEmpty && !managedHere)
           _DiagnosticRow(label: l.version, value: 'v$version', monospace: true),
         if (protocolVersion != null)
           _DiagnosticRow(
@@ -497,13 +501,14 @@ class _ConnectedBridgeDiagnosticsCard extends StatelessWidget {
             value: 'v$protocolVersion',
             monospace: true,
           ),
-        _DiagnosticRow(
-          label: l.settingsBridgeAllowedDirsLabel,
-          value: allowedDirs.isEmpty
-              ? l.settingsBridgeAllowedDirsAll
-              : allowedDirs.join('\n'),
-          monospace: allowedDirs.isNotEmpty,
-        ),
+        if (!managedHere)
+          _DiagnosticRow(
+            label: l.settingsBridgeAllowedDirsLabel,
+            value: allowedDirs.isEmpty
+                ? l.settingsBridgeAllowedDirsAll
+                : allowedDirs.join('\n'),
+            monospace: allowedDirs.isNotEmpty,
+          ),
       ],
     );
   }

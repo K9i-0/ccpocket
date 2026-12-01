@@ -4084,7 +4084,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localBridgeErrorTitle => '无法获取 Bridge 信息';
 
   @override
-  String get localBridgeRestartRequired => '更改将在重新启动后生效';
+  String get localBridgeRestartRequired => '部分更改将在重新启动后生效';
 
   @override
   String get localBridgeRestartNow => '重新启动以应用';
@@ -4284,7 +4284,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgeSettingSessionMessagingDesc =>
-      '让同一项目中各会话的代理互相发送消息。来自其他会话的请求可能会在你未操作的会话中开始一个回合。重启后新开始的会话生效';
+      '让同一项目中各会话的代理互相发送消息。来自其他会话的请求可能会在你未操作的会话中开始一个回合。启用后新开始的会话可以使用。关闭需要重新启动';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API 密钥';
@@ -4305,6 +4305,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotSet => '未设置';
+
+  @override
+  String get localBridgeSettingNeedsRestart => '保存并重新启动后生效';
+
+  @override
+  String get localBridgeSettingsApplied => '已保存并生效';
 
   @override
   String get localBridgeSettingConfigured => '已设置';
@@ -4768,12 +4774,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsConnectedBridgeSectionTitle => '已连接的 Bridge';
-
-  @override
-  String get settingsConnectedToThisMacBadge => '已连接到此 Mac 的本地 Bridge';
-
-  @override
-  String get settingsOpenLocalBridgeAction => '打开此 Mac 的 Bridge 设置';
 
   @override
   String get settingsEditBridgeMachine => '编辑连接设置';

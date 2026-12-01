@@ -99,6 +99,9 @@ class LocalBridgeView extends StatefulWidget {
     super.key,
     this.embedded = false,
     this.showAppBar = true,
+    this.inline = false,
+    this.portLocked = false,
+    this.connectedHere = false,
     this.onClose,
     this.firstRunFlow,
     this.launchExternalUrl,
@@ -106,6 +109,18 @@ class LocalBridgeView extends StatefulWidget {
 
   final bool embedded;
   final bool showAppBar;
+
+  /// Renders as a section of a page that scrolls and shows
+  /// [LocalBridgeUnsavedBar] itself (Settings > Connection on a Mac that is
+  /// not pointed at another machine's Bridge).
+  final bool inline;
+
+  /// The port follows the connection, so it cannot be changed here.
+  final bool portLocked;
+
+  /// This app is connected to the Bridge being managed: the page around
+  /// already shows the connection and its tools.
+  final bool connectedHere;
   final VoidCallback? onClose;
   final bool? firstRunFlow;
   final ExternalUrlLauncher? launchExternalUrl;
@@ -181,6 +196,36 @@ class _LocalBridgeViewState extends State<LocalBridgeView> {
       listener: (context, state) => _showFailure(context, state.actionFailure!),
       builder: (context, state) {
         final cubit = context.read<LocalBridgeCubit>();
+        Widget unavailable({
+          bool scrollable = true,
+        }) => LocalBridgeUnavailableView(
+          scrollable: scrollable,
+          phase: state.phase,
+          port: state.port,
+          detail: state.errorDetail,
+          onRetry: cubit.load,
+          onStart: state.canStart
+              ? () async {
+                  // First start from the app: expand pairing QR right away
+                  // and prompt for the essential macOS permissions if needed.
+                  if (await cubit.start() && mounted) {
+                    setState(() => _startedInSession = true);
+                    if (cubit.state.permissionsNeedAttention) {
+                      await showLocalBridgePermissionsDialog(this.context);
+                    }
+                  }
+                }
+              : null,
+          onOpenLoginItems: () =>
+              cubit.openPermissionSettings(BridgePermission.loginItem),
+          onUnregister: cubit.stop,
+          busy: state.busy,
+          registration: state.launcherRegistration,
+          problem: state.launcherProblem,
+          problemNodeVersion: state.launcherStatus?.nodeVersion,
+          startFailed: state.startFailed,
+          launchExternalUrl: widget.launchExternalUrl,
+        );
         final body = switch (state.phase) {
           LocalBridgePhase.loading => const Center(
             child: CircularProgressIndicator(),
@@ -191,41 +236,71 @@ class _LocalBridgeViewState extends State<LocalBridgeView> {
             firstRunFlow: isFirstRun,
             initiallyShowQr: isFirstRun || _startedInSession,
           ),
-          _ => LocalBridgeUnavailableView(
-            phase: state.phase,
-            port: state.port,
-            detail: state.errorDetail,
-            onRetry: cubit.load,
-            onStart: state.canStart
-                ? () async {
-                    // First start from the app: expand pairing QR right away
-                    // and prompt for the essential macOS permissions if needed.
-                    if (await cubit.start() && mounted) {
-                      setState(() => _startedInSession = true);
-                      if (cubit.state.permissionsNeedAttention) {
-                        await showLocalBridgePermissionsDialog(this.context);
-                      }
-                    }
-                  }
-                : null,
-            onOpenLoginItems: () =>
-                cubit.openPermissionSettings(BridgePermission.loginItem),
-            onUnregister: cubit.stop,
-            busy: state.busy,
-            registration: state.launcherRegistration,
-            problem: state.launcherProblem,
-            problemNodeVersion: state.launcherStatus?.nodeVersion,
-            startFailed: state.startFailed,
-            launchExternalUrl: widget.launchExternalUrl,
-          ),
+          _ => unavailable(),
         };
         final unsavedBar = state.hasEdits
             ? LocalBridgeUnsavedBar(
                 saving: state.busy == LocalBridgeBusy.saving,
-                onSave: cubit.save,
+                onSave: () => saveLocalBridgeSettings(context),
                 onDiscard: cubit.discardEdits,
               )
             : null;
+        if (widget.inline) {
+          return Column(
+            key: const ValueKey('local_bridge_merged_view'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 8, right: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SettingsSectionHeader(title: l.localBridgeTitle),
+                    ),
+                    IconButton(
+                      key: const ValueKey('local_bridge_refresh_button'),
+                      tooltip: l.refresh,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: state.busy == LocalBridgeBusy.none
+                          ? () => cubit.load(showLoading: false)
+                          : null,
+                      icon: const Icon(Icons.refresh_rounded, size: 20),
+                    ),
+                    if (!widget.portLocked)
+                      PopupMenuButton<void>(
+                        key: const ValueKey('local_bridge_menu_button'),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            key: const ValueKey(
+                              'local_bridge_change_port_item',
+                            ),
+                            onTap: () => _changePort(context),
+                            child: Text(l.localBridgeChangePort),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              switch (state.phase) {
+                LocalBridgePhase.loading => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 40),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                LocalBridgePhase.ready => LocalBridgeReadyContent(
+                  state: state,
+                  onClose: close,
+                  firstRunFlow: isFirstRun && !widget.connectedHere,
+                  initiallyShowQr:
+                      (isFirstRun && !widget.connectedHere) ||
+                      _startedInSession,
+                  connectedHere: widget.connectedHere,
+                ),
+                _ => unavailable(scrollable: false),
+              },
+            ],
+          );
+        }
         if (!widget.showAppBar) {
           return Column(
             key: const ValueKey('local_bridge_inline_view'),
@@ -312,6 +387,7 @@ class _LocalBridgeViewState extends State<LocalBridgeView> {
   }
 }
 
+/// [LocalBridgeReadyContent] as a page of its own.
 class LocalBridgeReadyBody extends StatelessWidget {
   const LocalBridgeReadyBody({
     super.key,
@@ -325,6 +401,48 @@ class LocalBridgeReadyBody extends StatelessWidget {
   final LocalBridgeState state;
   final bool firstRunFlow;
   final bool initiallyShowQr;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          key: const ValueKey('local_bridge_list'),
+          padding: const EdgeInsets.only(top: 12, bottom: 32),
+          children: [
+            LocalBridgeReadyContent(
+              state: state,
+              onClose: onClose,
+              firstRunFlow: firstRunFlow,
+              initiallyShowQr: initiallyShowQr,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Status, pairing, tools, permissions, settings and logs of a running
+/// Bridge, without a scroll view of its own.
+class LocalBridgeReadyContent extends StatelessWidget {
+  const LocalBridgeReadyContent({
+    super.key,
+    required this.state,
+    required this.onClose,
+    this.firstRunFlow = false,
+    this.initiallyShowQr = false,
+    this.connectedHere = false,
+  });
+
+  final VoidCallback onClose;
+  final LocalBridgeState state;
+  final bool firstRunFlow;
+  final bool initiallyShowQr;
+
+  /// This app is connected to this Bridge: nothing to connect.
+  final bool connectedHere;
 
   Future<void> _confirmRestart(BuildContext context) async {
     final l = AppLocalizations.of(context);
@@ -432,7 +550,8 @@ class LocalBridgeReadyBody extends StatelessWidget {
     if (status == null) return const SizedBox.shrink();
     // Handled by the session list exactly like a scanned pairing QR code.
     final connectLinks = ConnectDeepLinkScope.maybeOf(context);
-    final VoidCallback? onConnectHere = connectLinks == null || pairing == null
+    final VoidCallback? onConnectHere =
+        connectedHere || connectLinks == null || pairing == null
         ? null
         : () {
             connectLinks.value = ConnectionParams(
@@ -457,63 +576,92 @@ class LocalBridgeReadyBody extends StatelessWidget {
             ),
           ];
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          key: const ValueKey('local_bridge_list'),
-          padding: const EdgeInsets.only(top: 12, bottom: 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (firstRunFlow) ...[
+          LocalBridgeFirstRunReadyCard(
+            busy: state.busy,
+            onConnectHere: onConnectHere,
+          ),
+          ...pairingSection,
+          const SizedBox(height: 16),
+        ],
+        LocalBridgeStatusCard(
+          status: status,
+          restartRequired: state.restartRequired,
+          busy: state.busy,
+          onRestart: () => _confirmRestart(context),
+          onStop: state.managedByApp ? () => _confirmStop(context) : null,
+          onConnectHere: firstRunFlow ? null : onConnectHere,
+        ),
+        // Missing permissions come first; otherwise they sit with the
+        // settings below.
+        if (state.showsPermissions && state.permissionsNeedAttention)
+          const LocalBridgePermissionsCard(),
+        if (!firstRunFlow) ...pairingSection,
+        SettingsSectionHeader(title: l.localBridgeToolsTitle),
+        LocalBridgeToolsCard(
+          tools: state.tools,
+          loading: state.toolsLoading,
+          unsupported: state.toolsUnsupported,
+          onRecheck: () => cubit.refreshTools(force: true),
+        ),
+        if (state.showsPermissions && !state.permissionsNeedAttention)
+          const LocalBridgePermissionsCard(),
+        LocalBridgeSettingsSection(state: state, onEdit: cubit.edit),
+        SettingsGroup(
           children: [
-            if (firstRunFlow) ...[
-              LocalBridgeFirstRunReadyCard(
-                busy: state.busy,
-                onConnectHere: onConnectHere,
-              ),
-              ...pairingSection,
-              const SizedBox(height: 16),
-            ],
-            LocalBridgeStatusCard(
-              status: status,
-              restartRequired: state.restartRequired,
-              busy: state.busy,
-              onRestart: () => _confirmRestart(context),
-              onStop: state.managedByApp ? () => _confirmStop(context) : null,
-              onConnectHere: firstRunFlow ? null : onConnectHere,
-            ),
-            // Missing permissions come first; otherwise they sit with the
-            // settings below.
-            if (state.showsPermissions && state.permissionsNeedAttention)
-              const LocalBridgePermissionsCard(),
-            if (!firstRunFlow) ...pairingSection,
-            SettingsSectionHeader(title: l.localBridgeToolsTitle),
-            LocalBridgeToolsCard(
-              tools: state.tools,
-              loading: state.toolsLoading,
-              unsupported: state.toolsUnsupported,
-              onRecheck: () => cubit.refreshTools(force: true),
-            ),
-            if (state.showsPermissions && !state.permissionsNeedAttention)
-              const LocalBridgePermissionsCard(),
-            LocalBridgeSettingsSection(state: state, onEdit: cubit.edit),
-            SettingsGroup(
-              children: [
-                SettingsNavTile(
-                  key: const ValueKey('local_bridge_logs_tile'),
-                  icon: Icons.article_outlined,
-                  title: Text(l.localBridgeLogsTitle),
-                  subtitle: l.localBridgeLogsSubtitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          LocalBridgeLogsScreen(loadLogs: cubit.loadLogs),
-                    ),
-                  ),
+            SettingsNavTile(
+              key: const ValueKey('local_bridge_logs_tile'),
+              icon: Icons.article_outlined,
+              title: Text(l.localBridgeLogsTitle),
+              subtitle: l.localBridgeLogsSubtitle,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      LocalBridgeLogsScreen(loadLogs: cubit.loadLogs),
                 ),
-              ],
+              ),
             ),
           ],
         ),
-      ),
+      ],
+    );
+  }
+}
+
+/// Save the staged settings; say so when nothing waits for a restart (the
+/// status card says it otherwise).
+Future<void> saveLocalBridgeSettings(BuildContext context) async {
+  final cubit = context.read<LocalBridgeCubit>();
+  final toast = AppToast.of(context);
+  final applied = AppLocalizations.of(context).localBridgeSettingsApplied;
+  if (await cubit.save() && !cubit.state.restartRequired) {
+    toast
+      ..hide()
+      ..show(applied);
+  }
+}
+
+/// [LocalBridgeUnsavedBar] for a page that embeds an inline
+/// [LocalBridgeView]; takes no space while nothing is staged.
+class LocalBridgeUnsavedBarSlot extends StatelessWidget {
+  const LocalBridgeUnsavedBarSlot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<LocalBridgeCubit, LocalBridgeState>(
+      buildWhen: (previous, current) =>
+          previous.hasEdits != current.hasEdits ||
+          previous.busy != current.busy,
+      builder: (context, state) => state.hasEdits
+          ? LocalBridgeUnsavedBar(
+              saving: state.busy == LocalBridgeBusy.saving,
+              onSave: () => saveLocalBridgeSettings(context),
+              onDiscard: context.read<LocalBridgeCubit>().discardEdits,
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

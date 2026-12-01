@@ -4164,7 +4164,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localBridgeErrorTitle => 'Bridge 정보를 가져오지 못했습니다';
 
   @override
-  String get localBridgeRestartRequired => '변경 사항은 재시작 후 적용됩니다';
+  String get localBridgeRestartRequired => '일부 변경 사항은 재시작 후 적용됩니다';
 
   @override
   String get localBridgeRestartNow => '재시작하여 적용';
@@ -4370,7 +4370,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgeSettingSessionMessagingDesc =>
-      '같은 프로젝트의 세션 에이전트끼리 메시지를 주고받을 수 있게 합니다. 다른 세션의 요청으로 사용 중이 아닌 세션의 턴이 시작될 수 있습니다. 재시작 후 시작한 세션부터 적용됩니다';
+      '같은 프로젝트의 세션 에이전트끼리 메시지를 주고받을 수 있게 합니다. 다른 세션의 요청으로 사용 중이 아닌 세션의 턴이 시작될 수 있습니다. 켠 뒤에 시작한 세션부터 사용할 수 있습니다. 끄려면 재시작이 필요합니다';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API 키';
@@ -4391,6 +4391,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotSet => '설정 안 됨';
+
+  @override
+  String get localBridgeSettingNeedsRestart => '저장 후 재시작하면 적용됩니다';
+
+  @override
+  String get localBridgeSettingsApplied => '저장하고 적용했습니다';
 
   @override
   String get localBridgeSettingConfigured => '설정됨';
@@ -4864,12 +4870,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsConnectedBridgeSectionTitle => '연결된 Bridge';
-
-  @override
-  String get settingsConnectedToThisMacBadge => '이 Mac의 로컬 Bridge에 연결됨';
-
-  @override
-  String get settingsOpenLocalBridgeAction => '이 Mac의 Bridge 설정 열기';
 
   @override
   String get settingsEditBridgeMachine => '연결 설정 편집';

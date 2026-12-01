@@ -45,6 +45,7 @@ class SettingsVisibility {
     this.fcmEnabled = false,
     this.supportAvailable = false,
     this.isIOSAppOnMac = false,
+    this.remoteBridgeTarget = false,
   }) : isDesktopOverride = isDesktop;
 
   /// A Bridge machine is selected (`SettingsState.activeMachineId != null`).
@@ -66,6 +67,19 @@ class SettingsVisibility {
   final bool fcmEnabled;
   final bool supportAvailable;
   final bool isIOSAppOnMac;
+
+  /// The app points at a Bridge on another machine (directly or through an
+  /// SSH tunnel). Follows the target, not whether the connection is open
+  /// right now, so restarting the Bridge on this Mac changes nothing here.
+  final bool remoteBridgeTarget;
+
+  /// "Bridge on this Mac" is a page of its own: this Mac is managing one
+  /// Bridge while the app uses another.
+  bool get localBridgeSeparate => isMacOS && remoteBridgeTarget;
+
+  /// "Bridge on this Mac" is part of the Connection page: the Bridge the app
+  /// uses (or would use) is the one on this Mac.
+  bool get localBridgeMerged => isMacOS && !remoteBridgeTarget;
 
   /// Whether the app is running on a desktop platform (macOS, Windows, Linux).
   bool get isDesktop =>
@@ -171,8 +185,8 @@ final List<SettingsEntry> settingsEntries = [
     category: SettingsCategory.connection,
     title: (l) => l.localBridgeTitle,
     keywords:
-        'bridge local localhost mac qr pairing tools install port '
-        'ローカル ペアリング ツール インストール ポート 設定',
+        'bridge local localhost mac qr pairing tools install port logs launchd '
+        'このMac ローカル ペアリング ツール インストール ポート 設定 ログ 起動 停止 再起動',
     visibleWhen: (v) => v.isMacOS,
   ),
   SettingsEntry(
@@ -221,7 +235,7 @@ final List<SettingsEntry> settingsEntries = [
     keywords:
         'bridge local localhost mac qr pairing tools install port logs launchd '
         'このMac ローカル ペアリング ツール ポート ログ 起動 停止 再起動',
-    visibleWhen: (v) => v.isMacOS,
+    visibleWhen: (v) => v.localBridgeSeparate,
   ),
 
   // ── Notifications ──

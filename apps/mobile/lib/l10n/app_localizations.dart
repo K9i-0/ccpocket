@@ -7682,7 +7682,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgeRestartRequired.
   ///
   /// In ja, this message translates to:
-  /// **'変更は再起動後に反映されます'**
+  /// **'一部の変更は再起動後に反映されます'**
   String get localBridgeRestartRequired;
 
   /// No description provided for @localBridgeRestartNow.
@@ -8072,7 +8072,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgeSettingSessionMessagingDesc.
   ///
   /// In ja, this message translates to:
-  /// **'同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。再起動後に始めたセッションから有効です'**
+  /// **'同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。有効にした後に始めたセッションから使えます。無効にするには再起動が必要です'**
   String get localBridgeSettingSessionMessagingDesc;
 
   /// No description provided for @localBridgeSettingAntigravityApiKey.
@@ -8110,6 +8110,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'未設定'**
   String get localBridgeSettingNotSet;
+
+  /// No description provided for @localBridgeSettingNeedsRestart.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存後、再起動すると反映されます'**
+  String get localBridgeSettingNeedsRestart;
+
+  /// No description provided for @localBridgeSettingsApplied.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存して反映しました'**
+  String get localBridgeSettingsApplied;
 
   /// No description provided for @localBridgeSettingConfigured.
   ///
@@ -8944,18 +8956,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'接続中のBridge'**
   String get settingsConnectedBridgeSectionTitle;
-
-  /// No description provided for @settingsConnectedToThisMacBadge.
-  ///
-  /// In ja, this message translates to:
-  /// **'このMacのローカルBridgeに接続中'**
-  String get settingsConnectedToThisMacBadge;
-
-  /// No description provided for @settingsOpenLocalBridgeAction.
-  ///
-  /// In ja, this message translates to:
-  /// **'このMacのBridge設定を開く'**
-  String get settingsOpenLocalBridgeAction;
 
   /// No description provided for @settingsEditBridgeMachine.
   ///

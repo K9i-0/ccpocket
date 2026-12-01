@@ -53,6 +53,41 @@ class SettingsCategoryBody extends StatelessWidget {
   /// Allows rendering inline categories (such as Usage) in the detail pane.
   final bool allowInlineCategories;
 
+  void _closeSettings(BuildContext context) {
+    final shell = WorkspaceShellScreen.maybeOf(context);
+    if (shell != null) {
+      shell.popCenterOverlay();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
+  /// The Connection page with "Bridge on this Mac" as one of its sections.
+  /// The cubit lives here so the section and the save bar below the scroll
+  /// view share it, and it survives the Bridge restarting.
+  Widget _connectionWithLocalBridge(BuildContext context, Widget scrollView) {
+    return BlocProvider<LocalBridgeCubit>(
+      create: (context) =>
+          (createLocalBridgeCubit?.call() ??
+                // Manage the Bridge the app is pointed at, not another one
+                // that happens to listen on the default port.
+                LocalBridgeCubit(
+                  port: loopbackBridgePort(
+                    context.read<BridgeService>().lastUrl,
+                  ),
+                ))
+            ..load(),
+      child: Column(
+        key: const ValueKey('settings_connection_with_local_bridge'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: scrollView),
+          const LocalBridgeUnsavedBarSlot(),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -63,6 +98,14 @@ class SettingsCategoryBody extends StatelessWidget {
         child: SettingsVisibilityBuilder(
           environment: environment,
           builder: (context, state, visibility, env) {
+            // "Bridge on this Mac" stopped being a page of its own while it
+            // was open (the app now points at this Mac's Bridge): the same
+            // controls are on the Connection page.
+            final category =
+                this.category == SettingsCategory.localBridge &&
+                    visibility.localBridgeMerged
+                ? SettingsCategory.connection
+                : this.category;
             if (!visibleSettingsCategories(
               visibility,
               includeInline: allowInlineCategories,
@@ -100,14 +143,7 @@ class SettingsCategoryBody extends StatelessWidget {
                         embedded: true,
                         showAppBar: false,
                         createCubit: createLocalBridgeCubit,
-                        onClose: () {
-                          final shell = WorkspaceShellScreen.maybeOf(context);
-                          if (shell != null) {
-                            shell.popCenterOverlay();
-                          } else {
-                            Navigator.of(context).maybePop();
-                          }
-                        },
+                        onClose: () => _closeSettings(context),
                       ),
                     ),
                   ),
@@ -122,6 +158,7 @@ class SettingsCategoryBody extends StatelessWidget {
                 onOpenLocalBridge: onOpenCategory == null
                     ? null
                     : () => onOpenCategory!(SettingsCategory.localBridge),
+                onCloseSettings: () => _closeSettings(context),
               ),
               SettingsCategory.localBridge => const SizedBox.shrink(),
               SettingsCategory.gallery => const SizedBox.shrink(),
@@ -162,7 +199,7 @@ class SettingsCategoryBody extends StatelessWidget {
                 visibility: visibility,
               ),
             };
-            return SingleChildScrollView(
+            final scrollView = SingleChildScrollView(
               key: PageStorageKey('settings_category_${category.name}'),
               padding: EdgeInsets.only(
                 bottom: 32 + MediaQuery.paddingOf(context).bottom,
@@ -175,6 +212,10 @@ class SettingsCategoryBody extends StatelessWidget {
                 ],
               ),
             );
+            return category == SettingsCategory.connection &&
+                    visibility.localBridgeMerged
+                ? _connectionWithLocalBridge(context, scrollView)
+                : scrollView;
           },
         ),
       ),

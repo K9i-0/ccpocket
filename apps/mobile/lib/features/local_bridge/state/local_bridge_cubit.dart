@@ -288,6 +288,8 @@ class LocalBridgeCubit extends Cubit<LocalBridgeState> {
           busy: LocalBridgeBusy.none,
         ),
       );
+      // A setting applied without a restart can change what the QR code says.
+      unawaited(_refreshPairing());
       return true;
     } on LocalBridgeException catch (err) {
       emit(
@@ -298,6 +300,17 @@ class LocalBridgeCubit extends Cubit<LocalBridgeState> {
         ),
       );
       return false;
+    }
+  }
+
+  Future<void> _refreshPairing() async {
+    final generation = _generation;
+    try {
+      final pairing = await _client.pairing();
+      if (generation != _generation || isClosed) return;
+      emit(state.copyWith(pairing: pairing));
+    } on LocalBridgeException {
+      // The next load shows what is wrong.
     }
   }
 

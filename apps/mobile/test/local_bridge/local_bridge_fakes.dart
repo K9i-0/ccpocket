@@ -20,6 +20,9 @@ class FakeLocalBridge {
   Map<String, Object?> loadedSettings = {};
   Map<String, String> envSettings = {'port': '8765'};
   Map<String, String> rejectSettings = {};
+
+  /// Settings the Bridge applies on save (reported as `live`).
+  Set<String> liveSettings = {};
   final requests = <http.Request>[];
 
   bool get restartRequired =>
@@ -58,6 +61,7 @@ class FakeLocalBridge {
       if (type == 'secret') 'configured': loadedSettings.containsKey(key),
       if (type == 'secret') 'fileConfigured': fileSettings.containsKey(key),
       if (type == 'enum') 'values': ['private', 'managed', 'external'],
+      if (liveSettings.isNotEmpty) 'live': liveSettings.contains(key),
     };
   }
 
@@ -177,6 +181,13 @@ class FakeLocalBridge {
                 as Map<String, Object?>;
         fileSettings = {...fileSettings, ...patch}
           ..removeWhere((_, value) => value == null);
+        for (final key in patch.keys.where(liveSettings.contains)) {
+          if (fileSettings.containsKey(key)) {
+            loadedSettings[key] = fileSettings[key];
+          } else {
+            loadedSettings.remove(key);
+          }
+        }
         return _json(_config());
       case 'POST /admin/restart':
         if (!supervised) return _json({'error': 'not_supervised'}, 409);

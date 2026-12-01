@@ -4131,7 +4131,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get localBridgeErrorTitle => 'Bridgeの情報を取得できませんでした';
 
   @override
-  String get localBridgeRestartRequired => '変更は再起動後に反映されます';
+  String get localBridgeRestartRequired => '一部の変更は再起動後に反映されます';
 
   @override
   String get localBridgeRestartNow => '再起動して反映';
@@ -4334,7 +4334,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get localBridgeSettingSessionMessagingDesc =>
-      '同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。再起動後に始めたセッションから有効です';
+      '同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。有効にした後に始めたセッションから使えます。無効にするには再起動が必要です';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'AntigravityのAPIキー';
@@ -4355,6 +4355,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotSet => '未設定';
+
+  @override
+  String get localBridgeSettingNeedsRestart => '保存後、再起動すると反映されます';
+
+  @override
+  String get localBridgeSettingsApplied => '保存して反映しました';
 
   @override
   String get localBridgeSettingConfigured => '設定済み';
@@ -4826,12 +4832,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsConnectedBridgeSectionTitle => '接続中のBridge';
-
-  @override
-  String get settingsConnectedToThisMacBadge => 'このMacのローカルBridgeに接続中';
-
-  @override
-  String get settingsOpenLocalBridgeAction => 'このMacのBridge設定を開く';
 
   @override
   String get settingsEditBridgeMachine => '接続設定を編集';

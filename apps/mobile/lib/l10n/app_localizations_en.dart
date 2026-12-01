@@ -4288,7 +4288,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not read the Bridge\'s information';
 
   @override
-  String get localBridgeRestartRequired => 'Changes apply after a restart';
+  String get localBridgeRestartRequired => 'Some changes apply after a restart';
 
   @override
   String get localBridgeRestartNow => 'Restart to apply';
@@ -4509,7 +4509,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgeSettingSessionMessagingDesc =>
-      'Lets the agents of sessions in one project message each other. A request from another session can start a turn in a session you are not using. Applies to sessions started after a restart';
+      'Lets the agents of sessions in one project message each other. A request from another session can start a turn in a session you are not using. Sessions started after you turn it on can use it. Turning it off needs a restart';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API key';
@@ -4530,6 +4530,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotSet => 'Not set';
+
+  @override
+  String get localBridgeSettingNeedsRestart =>
+      'Applies after you save and restart';
+
+  @override
+  String get localBridgeSettingsApplied => 'Saved and applied';
 
   @override
   String get localBridgeSettingConfigured => 'Set';
@@ -5022,13 +5029,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsConnectedBridgeSectionTitle => 'Connected Bridge';
-
-  @override
-  String get settingsConnectedToThisMacBadge =>
-      'Connected to this Mac\'s local Bridge';
-
-  @override
-  String get settingsOpenLocalBridgeAction => 'Open Bridge on this Mac';
 
   @override
   String get settingsEditBridgeMachine => 'Edit connection';

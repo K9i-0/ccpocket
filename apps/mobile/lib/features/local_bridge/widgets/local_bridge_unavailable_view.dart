@@ -37,7 +37,11 @@ class LocalBridgeUnavailableView extends StatelessWidget {
     this.problemNodeVersion,
     this.startFailed = false,
     this.launchExternalUrl,
+    this.scrollable = true,
   });
+
+  /// False inside a page that scrolls.
+  final bool scrollable;
 
   /// Starts the Bridge from the app; null when this build cannot.
   final VoidCallback? onStart;
@@ -105,6 +109,7 @@ class LocalBridgeUnavailableView extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 520),
         child: ListView(
           shrinkWrap: true,
+          physics: scrollable ? null : const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
           children: [
             Icon(icon, size: 44, color: cs.onSurfaceVariant),

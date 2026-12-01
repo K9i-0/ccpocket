@@ -9,7 +9,9 @@ import '../../../services/machine_manager_service.dart';
 import '../../../services/prompt_history_service.dart';
 import '../../../services/revenuecat_service.dart';
 import '../../../utils/platform_helper.dart';
+import '../../../providers/machine_manager_cubit.dart';
 import '../models/settings_catalog.dart';
+import '../sections/connection_settings_section.dart';
 import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
 
@@ -86,7 +88,17 @@ SettingsVisibility resolveSettingsVisibility(
   required SupportCatalogState catalog,
 }) {
   final bridge = context.read<BridgeService>();
+  final machines = _hasProvider<MachineManagerCubit>(context)
+      ? context.read<MachineManagerCubit>().state
+      : null;
+  final activeMachine = machines == null
+      ? null
+      : activeMachineWithStatus(machines, state.activeMachineId)?.machine;
   return SettingsVisibility(
+    remoteBridgeTarget: isRemoteBridgeTarget(
+      url: bridge.lastUrl,
+      sshEnabled: activeMachine?.sshEnabled ?? false,
+    ),
     hasActiveMachine: state.activeMachineId != null,
     bridgeConnected: bridge.isConnected,
     hasBridgeUrl: bridge.lastUrl != null,
