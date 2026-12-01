@@ -724,7 +724,10 @@ export class BridgeWebSocketServer {
     if (process.env.BRIDGE_SESSION_MESSAGING === "1") {
       // Off by default: every agent gets two more tools, and one session can
       // start a turn in another (docs/session-messaging.md).
-      this.sessionManager.enableSessionMessaging();
+      this.sessionManager.enableSessionMessaging({
+        antigravity:
+          process.env.BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY !== "1",
+      });
       this.sessionManager.setSessionProjectRoots(
         (session) => workspaceForRuntimeSession(this, session)?.rootPaths ?? [],
       );

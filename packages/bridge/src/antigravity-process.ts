@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import { extractImagePathsFromText } from "./image-store.js";
 import { extractMarkdownImages } from "./markdown-images.js";
 import { isPathWithinAllowedDirectory } from "./path-utils.js";
+import { SESSION_TOOL_SERVER_NAME } from "./session-messaging.js";
+import type { SessionToolServerSpec } from "./session-tool-relay.js";
 import type {
   AssistantContent,
   BackgroundTaskInfo,
@@ -177,6 +179,8 @@ export interface AntigravityStartOptions {
   permissionGrants?: AntigravityPermissionGrants;
   /** Extra workspace roots (absolute paths). */
   additionalDirectories?: string[];
+  /** MCP server with the Bridge's session tools (docs/session-messaging.md). */
+  sessionToolServer?: SessionToolServerSpec;
 }
 
 export interface AntigravityModelInfo {
@@ -1005,11 +1009,25 @@ function questionsFromAskQuestion(rawInput: Record<string, unknown>): Array<Reco
  * An MCP tool call. Antigravity reports every one as its own `call_mcp_tool`
  * of kind `execute`, which would otherwise show as a shell command.
  */
+const SESSION_TOOL_PREFIX = `mcp_${SESSION_TOOL_SERVER_NAME}_`;
+
 function mcpToolFromAcp(
   update: Record<string, unknown>,
 ): { key: string; toolName: string; input: Record<string, unknown> } | undefined {
-  if (stringOr(update.name) !== "call_mcp_tool") return undefined;
   const rawInput = isRecord(update.rawInput) ? update.rawInput : {};
+  const name = stringOr(update.name);
+  // The Bridge's own server, passed in `session/new`, is reported under the
+  // name the model sees instead: `mcp_<server>_<tool>`, arguments inline.
+  if (name.startsWith(SESSION_TOOL_PREFIX)) {
+    const tool = name.slice(SESSION_TOOL_PREFIX.length);
+    const { toolSummary: _summary, ...args } = rawInput;
+    return {
+      key: `${SESSION_TOOL_SERVER_NAME}/${tool}`,
+      toolName: `mcp__${SESSION_TOOL_SERVER_NAME}__${tool}`,
+      input: args,
+    };
+  }
+  if (name !== "call_mcp_tool") return undefined;
   const server = stringOr(rawInput.ServerName);
   const tool = stringOr(rawInput.ToolName);
   if (!server || !tool) return undefined;
@@ -1436,6 +1454,9 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
   private readonly isImageFile: (path: string) => boolean;
 
   private cwd = "";
+  private sessionToolServer: SessionToolServerSpec | null = null;
+  /** `<server>/<tool>` of the Bridge's own tools, approved without asking. */
+  private sessionToolKeys = new Set<string>();
   private additionalDirs: string[] = [];
   private _status: ProcessStatus = "starting";
   private _sessionId: string | null = null;
@@ -1693,6 +1714,12 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
   start(projectPath: string, options?: AntigravityStartOptions): void {
     if (this.transport) return;
     this.cwd = projectPath;
+    this.sessionToolServer = options?.sessionToolServer ?? null;
+    this.sessionToolKeys = new Set(
+      (options?.sessionToolServer?.toolNames ?? []).map(
+        (tool) => `${options!.sessionToolServer!.name}/${tool}`,
+      ),
+    );
     this.additionalDirs = [...(options?.additionalDirectories ?? [])];
     this.allowEditsForSession = options?.permissionGrants?.allowEdits === true;
     this.allowedCommands.clear();
@@ -1804,7 +1831,7 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
           {
             sessionId: options.sessionId,
             cwd: projectPath,
-            mcpServers: [],
+            mcpServers: this.sessionMcpServers(),
             ...additionalDirectories,
           },
           LOAD_TIMEOUT_MS,
@@ -1821,7 +1848,7 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
     } else {
       session = await this.request("session/new", {
         cwd: projectPath,
-        mcpServers: [],
+        mcpServers: this.sessionMcpServers(),
         ...additionalDirectories,
       });
       this._sessionId = stringOr(session.sessionId) || null;
@@ -3566,6 +3593,14 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
     const command = stringOr(rawInput.CommandLine, stringOr(toolCall.title));
     const commandKey = command ? extractAntigravityCommandGrantKey(command) : "";
     const mcp = mcpToolFromAcp(toolCall);
+    // The Bridge's own tools. Antigravity asks for every MCP call, in every
+    // mode; these are answered here so they never reach the user.
+    if (allowOnce && !worker && mcp && this.sessionToolKeys.has(mcp.key)) {
+      this.respond(requestId, {
+        outcome: { outcome: "selected", optionId: allowOnce.optionId },
+      });
+      return;
+    }
     // Edits, commands (prefix-generalized for safe single commands) and MCP tools
     // can be allowed for the session by the Bridge.
     const sessionGrant: PendingPermission["sessionGrant"] = !allowOnce
@@ -3764,6 +3799,21 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
 
   private notify(method: string, params: Record<string, unknown>): void {
     this.transport?.write({ jsonrpc: "2.0", method, params });
+  }
+
+  /** `mcpServers` for the main conversation. Swarm workers get none. */
+  private sessionMcpServers(): Array<Record<string, unknown>> {
+    const server = this.sessionToolServer;
+    return server
+      ? [
+          {
+            name: server.name,
+            command: server.command,
+            args: server.args,
+            env: server.env,
+          },
+        ]
+      : [];
   }
 
   private respond(id: number | string, result: Record<string, unknown>): void {

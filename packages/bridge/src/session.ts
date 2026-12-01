@@ -65,6 +65,7 @@ import {
   type SessionReplyOutcome,
 } from "./session-messaging.js";
 import { nextCodexUserTurnUuid } from "./websocket/shared.js";
+import { SessionToolRelay } from "./session-tool-relay.js";
 import type { WorktreeStore } from "./worktree-store.js";
 import {
   buildAutoRenameTranscript,
@@ -473,6 +474,9 @@ export class SessionManager {
   private idleEvictionTimer: ReturnType<typeof setInterval>;
   /** Null unless session messaging is enabled (docs/session-messaging.md). */
   private messenger: SessionMessenger | null = null;
+  /** Hands the tools to Antigravity; null when it does not take part. */
+  private sessionToolRelay: SessionToolRelay | null = null;
+  private sessionToolTokens = new Map<string, string>();
   private sessionProjectRoots: ((session: SessionInfo) => string[]) | null =
     null;
   private sessionDeliveryBlocked: ((sessionId: string) => boolean) | null =
@@ -1142,6 +1146,7 @@ export class SessionManager {
       session.usageLimitUntil = undefined;
       session.queuedInput = undefined;
       this.messenger?.onSessionGone(sessionPeer(session));
+      this.revokeSessionToolToken(id);
       // Add status message to history so it stays in sync with session.status
       this.appendHistoryToSession(session, {
         type: "status",
@@ -1224,7 +1229,16 @@ export class SessionManager {
             : effectiveCodexOptions,
         );
       } else if (proc instanceof AntigravityProcess) {
-        proc.start(effectiveCwd, antigravityOptions);
+        const relayed = sessionTools
+          ? this.sessionToolRelay?.register(sessionTools)
+          : undefined;
+        if (relayed) this.sessionToolTokens.set(id, relayed.token);
+        proc.start(
+          effectiveCwd,
+          relayed
+            ? { ...antigravityOptions, sessionToolServer: relayed.server }
+            : antigravityOptions,
+        );
       } else {
         proc.start(
           effectiveCwd,
@@ -1235,6 +1249,7 @@ export class SessionManager {
       messageDelivery.discarded = true;
       messageDelivery.messages.length = 0;
       this.processMessageDelivery.delete(id);
+      this.revokeSessionToolToken(id);
       throw error;
     }
 
@@ -1328,14 +1343,30 @@ export class SessionManager {
    * default: it gives every agent two more tools and lets one session start
    * a turn in another.
    */
-  enableSessionMessaging(options?: SessionMessengerOptions): SessionMessenger {
-    this.messenger ??= new SessionMessenger(this.sessionMessengerHost(), {
-      ...options,
-      onInboxChanged: (sessionId) => {
-        options?.onInboxChanged?.(sessionId);
-      },
-    });
+  enableSessionMessaging(
+    options?: SessionMessengerOptions & {
+      /** Antigravity sessions take part too (default true). */
+      antigravity?: boolean;
+    },
+  ): SessionMessenger {
+    this.messenger ??= new SessionMessenger(
+      this.sessionMessengerHost(),
+      options,
+    );
+    if (options?.antigravity !== false && !this.sessionToolRelay) {
+      const relay = new SessionToolRelay();
+      this.sessionToolRelay = relay;
+      relay.start().catch((err) => {
+        console.warn(`[session] Session tool relay did not start: ${err}`);
+        if (this.sessionToolRelay === relay) this.sessionToolRelay = null;
+      });
+    }
     return this.messenger;
+  }
+
+  private revokeSessionToolToken(sessionId: string): void {
+    this.sessionToolRelay?.revoke(this.sessionToolTokens.get(sessionId));
+    this.sessionToolTokens.delete(sessionId);
   }
 
   get sessionMessenger(): SessionMessenger | null {
@@ -2906,6 +2937,7 @@ export class SessionManager {
     // evict the same session recursively.
     this.sessions.delete(id);
     this.messenger?.onSessionGone(sessionPeer(session));
+    this.revokeSessionToolToken(id);
     clearTimeout(session.usageLimitTimer);
     session.process.stop();
     session.process.removeAllListeners();
@@ -2956,6 +2988,7 @@ export class SessionManager {
 
   destroyAll(): void {
     clearInterval(this.idleEvictionTimer);
+    this.sessionToolRelay?.close();
     for (const [id] of this.sessions) {
       this.destroy(id);
     }

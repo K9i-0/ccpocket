@@ -1,6 +1,6 @@
 # セッション間メッセージ
 
-状態: Bridge に Claude と Codex の分を実装済み（2026-12-01）。既定はオフ。Antigravity とアプリの表示は未実装。
+状態: Bridge に Claude・Codex・Antigravity の分を実装済み（2026-12-01）。既定はオフ。アプリの表示は未実装。
 
 同じ Bridge で動いている別のセッションに、エージェントがメッセージを送れるようにする。既存の[引き継ぎ](session-handoff.md)は「会話を別のエージェントに移す」機能で、こちらは「動いているセッション同士が並行してやり取りする」機能。
 
@@ -16,6 +16,7 @@
 
 - 環境変数 `BRIDGE_SESSION_MESSAGING=1`、または `~/.ccpocket/bridge-config.json` の `"sessionMessaging": true`。
 - Bridge の起動時に読む。オンにしたあとに始めたセッションから使える。
+- Antigravity だけ外すときは `BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY=1`（設定ファイルでは `"sessionMessagingExcludeAntigravity": true`）。agy のセッションはツールを持たなくなる（他のセッションからの受信はできる）。
 - オンのときだけ capability `session_messaging_v1` を広告する。
 
 ## 決定事項
@@ -48,7 +49,7 @@
 |---|---|---|
 | Claude | Agent SDK のプロセス内 MCP サーバー（`createSdkMcpServer`）。ツール名は `mcp__ccpocket__<名前>` | `allowedTools` で事前に許可する。`canUseTool` は呼ばれず、権限承認のフローを通らない |
 | Codex | `thread/start` の `dynamicTools`（実験的）。呼び出しは `item/tool/call` リクエストで Bridge に届く | 承認に回らない（`untrusted` / `on-request` / `never` で確認） |
-| Antigravity | 未実装。`session/new` の `mcpServers` に stdio の MCP サーバーを渡す | 毎回承認に回る。Bridge 自身のツールは名前で判定して Bridge が承認する |
+| Antigravity | `session/new` / `session/load` の `mcpServers` に stdio の MCP サーバー（中継スクリプト）を渡す | agy は毎回承認に回す。Bridge が渡したツール名と完全に一致する呼び出しだけ、Bridge が自動で承認する |
 
 確認した挙動（2026-12-01）:
 
@@ -57,7 +58,20 @@
   - `dynamicTools` はスレッドの作成時に決まり、別プロセスで `thread/resume` したあとも使える。
   - ツールなしで作ったスレッドには、`thread/resume` で渡しても足されない。機能をオンにする前に作った Codex のセッションは、受信はできるが送信はできない。
   - ツールはスレッドに残るので、機能がオフの Bridge で再開されてもモデルは呼べる。`item/tool/call` には常に応答する（オフのときは失敗を返す）。応答しないとターンが止まる。
-- **Antigravity**（agy 1.5.20、APIキー）: `session/new` の `mcpServers` に渡した stdio サーバーが `args` と `env` つきで起動され、モデルから `mcp_<サーバー名>_<ツール名>` として呼べた。`initialize` 応答に `mcpCapabilities` がないので、HTTP / SSE のサーバーは使えない前提にする。`tools/call` の `_meta` に `antigravity.google/conversation_id` が入る。
+- **Antigravity**（agy 1.5.20、APIキーと Google ログインの両方）:
+  - `session/new` の `mcpServers` に渡した stdio サーバーが `args` と `env` つきで起動され、モデルから呼べた。
+  - `initialize` 応答に `mcpCapabilities` がないので、HTTP / SSE のサーバーは使えない前提にする。
+  - ツール呼び出しは `name: "mcp_<サーバー名>_<ツール名>"`、`kind: "other"` で届き、引数は `rawInput` に `toolSummary` と並んで入る。設定ファイルの MCP サーバー（`call_mcp_tool`）とは形が違う。Bridge は `mcp__ccpocket__<ツール名>` に直して配信する。
+  - `tools/call` の `_meta` に `antigravity.google/conversation_id` が入る。
+
+### Antigravity への中継
+
+agy は MCP サーバーを子プロセスとして起動することしかできないので、Bridge に繋ぎ返す中継を挟む。
+
+- 中継スクリプト: [relay/session-tools-relay.mjs](../packages/bridge/relay/session-tools-relay.mjs)。stdio の MCP サーバーで、ロジックは持たない。`tools/list` と `tools/call` を Bridge に転送する。ビルドを通さない素の `.mjs` で、`src/`（開発）と `dist/`（公開）のどちらからも同じ相対パスで見つかる。`package.json` の `files` に `relay` を入れている。
+- 受け口: [session-tool-relay.ts](../packages/bridge/src/session-tool-relay.ts) の `SessionToolRelay`。Bridge の公開用 HTTP サーバーとは別に、`127.0.0.1` のランダムなポートで待つ。
+- 認証: セッションごとに使い捨てのトークンを発行し、`env` で中継スクリプトに渡す。セッションの停止で無効にする。ループバックであることには頼らない。
+- `mcpServers` は `session/new` と `session/load` で毎回渡す。swarm の worker（`session/resume`）には渡さない。
 
 ## 届け方と返事の規則
 
@@ -145,12 +159,7 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
 - 同項 (b) が禁じる「外部エージェントループや推論バックエンド向けの生のモデルプロキシ」は、別のエージェントがモデル呼び出しの口として agy を使う形。この機能にはその経路を作らない: 送れるのはセッションへの依頼だけで、モデルの生の応答を返す API、ツールを外した素の推論、他ユーザーへの提供はしない。
 - 「生のモデルプロキシ」の定義は規約にも FAQ にもない。Antigravity の参加は Bridge の設定で切れるようにしておく。
 
-実装するときの要点:
-
-- Bridge に繋ぎ返す小さな中継スクリプトを stdio の MCP サーバーとして起動する。開発時の起動と公開パッケージの `dist` の両方で場所を解決でき、`package.json` の `files` に入っていること。
-- セッションごとの使い捨てトークンを `env` で渡して呼び出し元を特定し、セッションの停止で無効にする。ループバックの判定だけに頼らない。
-- `mcpServers` は `session/load` と `session/resume` でも毎回渡す。swarm の worker には渡さない。
-- 自動承認は、Bridge が渡したツール名との完全一致で判定する。
+実装は上の「Antigravity への中継」。
 
 ## 互換性
 
@@ -160,7 +169,6 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
 
 ## 未決・未検証
 
-- Google ログインの agy でも `mcpServers` が同じに動くか（APIキーでのみ確認）。
 - Codex のスレッドを素の `codex` で再開したとき、残っているツールがどう振る舞うか。
 - 回数の上限（8）と受信箱の上限（20）の妥当性。使ってみて調整する。
 - 動画生成の「生成待ちの置き場」。相手を起こさずにためておく場所が要るかは、`all` での催促を使ってみてから決める。同じプロジェクトならファイルで足りる可能性がある。
@@ -172,6 +180,9 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
 - 2026-12-01、テスト用 Bridge（`BRIDGE_SESSION_MESSAGING=1`）、同じディレクトリに Claude と Codex のセッションを1つずつ:
   - Claude が `list_sessions` → `send_message` を呼び、Codex でターンが始まり、Codex の最後の発言が Claude に `reply` として届いて、Claude が続きのターンで答えた。
   - 送り手と受け手を入れ替えても同じに動いた（Codex が `dynamicTools` 経由で送り、Claude が受けて返す）。
+- 同日、Antigravity を加えて:
+  - Claude → Antigravity（APIキー）: agy でターンが始まり、返事が Claude に届いた。
+  - Antigravity → Codex（APIキー、Google ログインの各1回）: agy が中継スクリプト経由で `list_sessions` と `send_message` を呼び、承認の要求はユーザーに出ず、Codex の返事が agy に届いた。
 
 ## 他ツールの調査（2026-12-01、公開ドキュメントの範囲）
 

@@ -1295,6 +1295,85 @@ describe("AntigravityProcess MCP tools", () => {
     ask(transport, "3", mcpCall("m3", "hot_reload"));
     expect(ofType(messages, "permission_request")).toHaveLength(2);
   });
+
+  describe("the Bridge's session tools", () => {
+    const sessionToolServer = {
+      name: "ccpocket",
+      command: "/usr/bin/node",
+      args: ["/relay.mjs"],
+      env: [{ name: "CCPOCKET_SESSION_TOOLS_TOKEN", value: "t" }],
+      toolNames: ["list_sessions", "send_message"],
+    };
+    // As recorded from agy 1.5.20: a server passed in `session/new` is
+    // reported as `mcp_<server>_<tool>`, kind other.
+    const ownCall = (toolCallId: string, tool: string, args: Json = {}): Json => ({
+      toolCallId,
+      name: `mcp_ccpocket_${tool}`,
+      kind: "other",
+      title: `Run mcp_ccpocket_${tool}`,
+      rawInput: { toolSummary: "Summary", ...(args as Record<string, Json>) },
+    });
+
+    it("passes the server when the session starts, and none otherwise", async () => {
+      const withTools = await startSession({}, { sessionToolServer });
+      expect(
+        withTools.transport.written.find((m) => m.method === "session/new")?.params,
+      ).toMatchObject({
+        mcpServers: [
+          {
+            name: "ccpocket",
+            command: "/usr/bin/node",
+            args: ["/relay.mjs"],
+            env: [{ name: "CCPOCKET_SESSION_TOOLS_TOKEN", value: "t" }],
+          },
+        ],
+      });
+      const without = await startSession();
+      expect(
+        without.transport.written.find((m) => m.method === "session/new")?.params,
+      ).toMatchObject({ mcpServers: [] });
+    });
+
+    it("approves its own tools without asking the user", async () => {
+      const { proc, transport, messages, update } = await startSession(
+        {},
+        { sessionToolServer },
+      );
+      proc.sendInput("go");
+      const call = ownCall("t1", "send_message", { to: "b", message: "hi" });
+      update({ sessionUpdate: "tool_call", status: "in_progress", ...call });
+      expect(ofType(messages, "assistant").at(-1)?.message.content).toEqual([
+        {
+          type: "tool_use",
+          id: "t1",
+          name: "mcp__ccpocket__send_message",
+          input: { to: "b", message: "hi" },
+        },
+      ]);
+      ask(transport, "1", call);
+      expect(transport.written.at(-1)).toMatchObject({
+        id: "1",
+        result: { outcome: { outcome: "selected", optionId: "allow" } },
+      });
+      expect(ofType(messages, "permission_request")).toHaveLength(0);
+    });
+
+    it("still asks for a tool the Bridge did not pass", async () => {
+      const { proc, transport, messages } = await startSession(
+        {},
+        { sessionToolServer },
+      );
+      proc.sendInput("go");
+      ask(transport, "1", ownCall("t1", "delete_everything"));
+      expect(ofType(messages, "permission_request")).toHaveLength(1);
+
+      // Without the server, the same names are not trusted either.
+      const plain = await startSession();
+      plain.proc.sendInput("go");
+      ask(plain.transport, "2", ownCall("t2", "send_message"));
+      expect(ofType(plain.messages, "permission_request")).toHaveLength(1);
+    });
+  });
 });
 
 describe("AntigravityProcess turns that stay open over background work (agy 1.5.15+)", () => {
