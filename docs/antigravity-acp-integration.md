@@ -67,6 +67,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 - **APIキーは任意。** Bridge の環境変数 `CCPOCKET_ANTIGRAVITY_API_KEY` を設定すると、専用プロファイル `antigravity-cli-ccpocket-apikey` で起動し、`authenticate`（`gemini-api-key`、キーは `_meta.apiKey`）を送る。キーは子プロセスの環境変数には入れない（エージェントが実行するコマンドへ渡さないため）。`GEMINI_API_KEY` は読まない（グローバルに export されたキーで黙って従量課金に切り替わらないようにするため）。
 - **Bridge が自分でプロンプトを作る機能は、Antigravity に送らない。** ログイン認証で禁止されている「人間以外による駆動」にあたるため。
   - 例外は、ユーザーの1回の操作をそのまま1通の発言にするものだけ。plan の承認（固定文 `Approved. Proceed with the implementation plan.`）、plan への修正指示、拒否理由がこれにあたる。Bridge はその文をユーザー発言として会話に表示する。Codex の plan 承認と同じ扱い。
+  - もう1つの例外が、セッション間メッセージ（[session-messaging.md](session-messaging.md)、既定オフ）。他のセッションのエージェントが `send_message` で送った文と、その返事を、Bridge が書式を付けてプロンプトとして渡す。文面を作るのは Bridge ではなく送り手のエージェントで、会話には送り主つきで表示する。2026-12-01 改定の規約 §6 が許可の例に挙げる「別のハーネスからツールやサブエージェントとして呼ぶ」形にあたる。`BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY=1` で agy だけ外せる。
   - 自動リネームは Antigravity セッションでは無効。セッション名は `agy` が付けるタイトル（`session_info_update`）を使う。
   - コミットメッセージの自動生成は `agy` を使わない（既存どおり `claude` CLI を呼ぶ）。
   - `_meta.antigravity.systemPrompt.append` は使わない。

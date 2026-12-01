@@ -57,6 +57,7 @@ import { withDerivedCodexPermissionsMode } from "./codex-permissions.js";
 import { GoalNotifications } from "./goal-notifications.js";
 import { createWorktree, worktreeExists } from "./worktree.js";
 import {
+  SESSION_MESSAGE_HEADER,
   SessionMessenger,
   type SessionMessengerHost,
   type SessionMessengerOptions,
@@ -2776,6 +2777,9 @@ export class SessionManager {
       if (msg.type !== "user_input") continue;
       if (msg.isMeta) continue;
       if (msg.isSynthetic) return null;
+      // Sent by another session: not the user's to take back into the
+      // composer.
+      if (SESSION_MESSAGE_HEADER.test(msg.text.split("\n", 1)[0])) return null;
       if ((msg.imageCount ?? 0) > 0 || (msg.images?.length ?? 0) > 0) {
         return null;
       }

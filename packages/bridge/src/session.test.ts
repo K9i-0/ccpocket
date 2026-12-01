@@ -1422,6 +1422,48 @@ describe("SessionManager codex path", () => {
       expect(claude.dispatchInput.mock.calls[0][0]).toContain("its turn was interrupted");
     });
 
+    it("keeps counting agent-started turns when the agent echoes the prompt", () => {
+      codexInstances.length = 0;
+      sdkInstances.length = 0;
+      const manager = new SessionManager(() => {});
+      const messenger = manager.enableSessionMessaging({ maxAgentTurns: 2 });
+      const senderId = manager.create("/tmp/limit");
+      const targetId = manager.create("/tmp/limit");
+      const target = sdkInstances[1] as any;
+      for (const proc of sdkInstances as any[]) proc.emit("status", "idle");
+
+      for (const text of ["one", "two"]) {
+        messenger.send(senderId, targetId, text, false);
+        // The SDK reports the prompt back as a user message.
+        target.emit("message", {
+          type: "user_input",
+          text: target.dispatchInput.mock.calls.at(-1)[0],
+          userMessageUuid: `uuid-${text}`,
+        });
+        target.emit("message", { type: "result", subtype: "success" });
+        target.emit("input_ready");
+      }
+      expect(target.dispatchInput).toHaveBeenCalledTimes(2);
+
+      const held = messenger.send(senderId, targetId, "three", false);
+      expect(held.text).toContain("Held for");
+      expect(target.dispatchInput).toHaveBeenCalledTimes(2);
+
+      // Only the user's own input starts the count again.
+      manager.appendHistory(targetId, { type: "user_input", text: "go on" } as ServerMessage);
+      target.emit("input_ready");
+      expect(target.dispatchInput).toHaveBeenCalledTimes(3);
+    });
+
+    it("does not hand a delivered message back to the composer on stop", () => {
+      const { manager, messenger, claudeId, codexId } = setup();
+      messenger.send(claudeId, codexId, "Draw it", true);
+      expect(manager.retractableUserInput(codexId)).toBeNull();
+      // The user's own prompt still can be taken back.
+      manager.appendHistory(claudeId, { type: "user_input", text: "mine" } as ServerMessage);
+      expect(manager.retractableUserInput(claudeId)?.text).toBe("mine");
+    });
+
     it("tells a waiting sender when the other session is destroyed", () => {
       const { manager, messenger, claudeId, codexId, claude } = setup();
       claude.isTurnActive = true;
