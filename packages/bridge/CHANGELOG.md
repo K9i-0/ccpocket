@@ -2,6 +2,22 @@
 
 All notable changes to `@ccpocket/bridge` will be documented in this file.
 
+## [1.124.0] - 2026-12-01
+
+### Added
+
+- Experimental: session messaging. With `BRIDGE_SESSION_MESSAGING=1` (or `"sessionMessaging": true` in `bridge-config.json`), the agents of sessions running in the same project can message each other. Each session gets two tools, `list_sessions` and `send_message`. A message starts a turn in the other session when it is free, and that turn's final text comes back to the sender as the reply. Works across Claude, Codex and Antigravity. Off by default, because one session can then start a turn in another without the user.
+  - Codex sessions can send only if they were created with the feature on (Codex fixes its tools when a thread is created); every session can receive.
+  - Limits: one unanswered message per pair of sessions, at most 8 turns started by other sessions until the user writes in that session, and 20 waiting messages per session.
+  - `session_list` reports the messages waiting for each session (`sessionInbox`), and clients can drop them with `discard_session_messages`.
+  - `BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY=1` keeps Antigravity sessions from getting the tools.
+  - Bridges with the feature on announce `session_messaging_v1`.
+- Antigravity: the five-hour and weekly plan quota is back in `usage_result`, read with `agy -p /usage --output-format json`. Antigravity's terms and FAQ changed on 2026-12-01 to permit running the unmodified CLI in headless mode from another harness. Bridges that read it announce `antigravity_usage_v1`.
+
+### Changed
+
+- Codex: a dynamic tool call (`item/tool/call`) is now always answered. A thread keeps its dynamic tools after a resume, so a call that nobody answered would have stalled the turn.
+
 ## [1.123.2] - 2026-12-01
 
 ### Changed
