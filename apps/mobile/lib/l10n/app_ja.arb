@@ -1392,6 +1392,7 @@
   "finderRevealLocalOnly": "このMacのBridgeであることを確認できませんでした。接続先を確認して、もう一度お試しください。",
   "finderRevealUpdateBridge": "Finderで表示するにはBridgeを更新してください。",
   "finderRevealFailed": "Finderで表示できませんでした。ファイルとBridgeの接続を確認してください。",
+  "finderRevealNotAllowed": "この場所はBridgeが許可したフォルダの外にあります。Bridge設定の「閲覧のみ許可するフォルダ」に追加すると表示できます。",
   "performanceModeBridgeUpdate": "通信量を減らすにはBridgeの更新が必要です。現在は画面上の非表示のみ対応しています。",
   "liteMode": "パフォーマンスモード",
   "liteModeDescription": "Bridgeから送るツール履歴や途中の画像を削減します。生成画像・添付画像・Explorerの画像は表示します。",

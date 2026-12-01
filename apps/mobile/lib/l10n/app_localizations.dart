@@ -6269,6 +6269,12 @@ abstract class AppLocalizations {
   /// **'Finderで表示できませんでした。ファイルとBridgeの接続を確認してください。'**
   String get finderRevealFailed;
 
+  /// No description provided for @finderRevealNotAllowed.
+  ///
+  /// In ja, this message translates to:
+  /// **'この場所はBridgeが許可したフォルダの外にあります。Bridge設定の「閲覧のみ許可するフォルダ」に追加すると表示できます。'**
+  String get finderRevealNotAllowed;
+
   /// No description provided for @performanceModeBridgeUpdate.
   ///
   /// In ja, this message translates to:

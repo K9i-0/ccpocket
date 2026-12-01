@@ -3304,6 +3304,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get finderRevealFailed => '无法在 Finder 中显示文件。请检查文件和 Bridge 连接。';
 
   @override
+  String get finderRevealNotAllowed =>
+      '此位置不在 Bridge 允许的文件夹内。将其添加到 Bridge 设置的“仅允许查看的文件夹”后即可显示。';
+
+  @override
   String get performanceModeBridgeUpdate => '请更新Bridge以减少网络流量。当前仅在界面上隐藏详情。';
 
   @override

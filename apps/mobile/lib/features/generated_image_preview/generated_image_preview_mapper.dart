@@ -118,7 +118,7 @@ GeneratedImagePreviewItem _itemFromImageRef({
     mimeType: image.mimeType,
     prompt: _readPrefixedLine(message.content, 'revisedPrompt') ?? '',
     status: _readPrefixedLine(message.content, 'status'),
-    savedPath: _readPrefixedLine(message.content, 'savedPath'),
+    savedPath: _savedPathFor(message.content, imageIndex),
     details: message.content.isEmpty ? null : message.content,
   );
 }
@@ -167,6 +167,17 @@ Uint8List? _decodeDataImageUrl(String url) {
   } catch (_) {
     return null;
   }
+}
+
+/// One tool result can list a `savedPath:` line per image, in image order.
+String? _savedPathFor(String content, int imageIndex) {
+  final paths = [
+    for (final line in content.split('\n'))
+      if (line.startsWith('savedPath:'))
+        line.substring('savedPath:'.length).trim(),
+  ].where((path) => path.isNotEmpty).toList();
+  if (paths.isEmpty) return null;
+  return imageIndex < paths.length ? paths[imageIndex] : paths.first;
 }
 
 String? _readPrefixedLine(String content, String key) {

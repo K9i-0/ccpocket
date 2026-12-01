@@ -3475,6 +3475,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not show the file in Finder. Check the file and Bridge connection.';
 
   @override
+  String get finderRevealNotAllowed =>
+      'This location is outside the folders the Bridge allows. Add it to \"Folders allowed for viewing only\" in the Bridge settings to show it.';
+
+  @override
   String get performanceModeBridgeUpdate =>
       'Update Bridge to reduce network traffic. This Bridge only supports hiding details on screen.';
 

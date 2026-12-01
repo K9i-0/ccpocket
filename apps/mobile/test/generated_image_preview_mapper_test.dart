@@ -199,4 +199,30 @@ void main() {
     expect(identical(first.single, second.single), isTrue);
     expect(identical(first.single.bytes, second.single.bytes), isTrue);
   });
+
+  test('matches each image to its own savedPath line', () {
+    const multi = ToolResultMessage(
+      toolUseId: 'image-generation-multi',
+      toolName: 'ImageGeneration',
+      content:
+          'status: completed\n'
+          'savedPath: /out/first.png\n'
+          'savedPath: /out/second.png',
+      images: [
+        ImageRef(id: 'a', url: dataUrl, mimeType: 'image/png'),
+        ImageRef(id: 'b', url: dataUrl, mimeType: 'image/png'),
+        ImageRef(id: 'c', url: dataUrl, mimeType: 'image/png'),
+      ],
+    );
+
+    final items = generatedImageItemsFromToolResults([
+      multi,
+    ], httpBaseUrl: null);
+
+    expect(items.map((item) => item.savedPath), [
+      '/out/first.png',
+      '/out/second.png',
+      '/out/first.png',
+    ]);
+  });
 }

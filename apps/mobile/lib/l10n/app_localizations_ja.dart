@@ -3344,6 +3344,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get finderRevealFailed => 'Finderで表示できませんでした。ファイルとBridgeの接続を確認してください。';
 
   @override
+  String get finderRevealNotAllowed =>
+      'この場所はBridgeが許可したフォルダの外にあります。Bridge設定の「閲覧のみ許可するフォルダ」に追加すると表示できます。';
+
+  @override
   String get performanceModeBridgeUpdate =>
       '通信量を減らすにはBridgeの更新が必要です。現在は画面上の非表示のみ対応しています。';
 

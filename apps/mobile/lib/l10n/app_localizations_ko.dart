@@ -3372,6 +3372,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'Finder에서 파일을 표시하지 못했습니다. 파일과 Bridge 연결을 확인하세요.';
 
   @override
+  String get finderRevealNotAllowed =>
+      '이 위치는 Bridge가 허용한 폴더 밖에 있습니다. Bridge 설정의 \"보기만 허용하는 폴더\"에 추가하면 표시할 수 있습니다.';
+
+  @override
   String get performanceModeBridgeUpdate =>
       '통신량을 줄이려면 Bridge를 업데이트하세요. 현재는 화면에서만 세부 정보를 숨깁니다.';
 

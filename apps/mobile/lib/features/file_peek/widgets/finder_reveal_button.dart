@@ -30,6 +30,7 @@ class FinderRevealButton extends StatelessWidget {
           final message = switch (state.errorCode) {
             'not_local_mac' => l10n.finderRevealLocalOnly,
             'bridge_update_required' => l10n.finderRevealUpdateBridge,
+            'path_not_allowed' => l10n.finderRevealNotAllowed,
             _ => l10n.finderRevealFailed,
           };
           AppToast.of(context).show(message);
