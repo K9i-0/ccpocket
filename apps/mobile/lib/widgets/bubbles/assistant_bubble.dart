@@ -28,6 +28,8 @@ import '../markdown/ccpocket_markdown.dart';
 import 'inline_edit_diff.dart';
 import 'message_action_bar.dart';
 import 'plan_card.dart';
+import '../../utils/session_tools.dart';
+import 'session_tool_card.dart';
 import 'swarm_post_card.dart';
 import 'thinking_bubble.dart';
 import 'todo_write_widget.dart';
@@ -489,6 +491,9 @@ class _ToolUseTileState extends State<ToolUseTile> {
         documentId: widget.documentId,
         documentOrder: widget.documentOrder,
       );
+    }
+    if (isSessionToolName(widget.name)) {
+      return SessionToolCard(name: widget.name, input: widget.input);
     }
 
     if (_expansion == ToolUseExpansion.collapsed) {

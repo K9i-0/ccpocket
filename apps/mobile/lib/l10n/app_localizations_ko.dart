@@ -4080,6 +4080,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionMentionAll => '이 프로젝트의 다른 모든 세션';
 
   @override
+  String sessionSendTo(String name) {
+    return '$name에게 보냄';
+  }
+
+  @override
+  String get sessionSendToAll => '모든 세션에 보냄';
+
+  @override
+  String get sessionSendNoReply => '답장 불필요';
+
+  @override
+  String get sessionListChecked => '다른 세션 확인';
+
+  @override
   String get localBridgeTitle => '이 Mac의 Bridge';
 
   @override
@@ -4324,6 +4338,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotifyGoalTurnCompleted => 'Goal 중간 턴도 알림';
+
+  @override
+  String get localBridgeSettingSessionMessaging => '세션 간 메시지(실험적)';
+
+  @override
+  String get localBridgeSettingSessionMessagingDesc =>
+      '같은 프로젝트의 세션 에이전트끼리 메시지를 주고받을 수 있게 합니다. 다른 세션의 요청으로 사용 중이 아닌 세션의 턴이 시작될 수 있습니다. 재시작 후 시작한 세션부터 적용됩니다';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API 키';

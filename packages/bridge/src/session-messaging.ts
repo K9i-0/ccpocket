@@ -74,6 +74,28 @@ export const SESSION_TOOL_DEFINITIONS: readonly SessionToolDefinition[] = [
   },
 ];
 
+/**
+ * The name a session tool call is shown under, the same for every agent:
+ * `mcp__ccpocket__<tool>`, which is what Claude calls it. Clients show these
+ * calls as their own cards and count them as agent conversation, like
+ * subagent calls. Undefined for other tools.
+ */
+export function sessionToolDisplayName(tool: string): string | undefined {
+  return SESSION_TOOL_DEFINITIONS.some((definition) => definition.name === tool)
+    ? `mcp__${SESSION_TOOL_SERVER_NAME}__${tool}`
+    : undefined;
+}
+
+const SESSION_TOOL_DISPLAY_NAMES: ReadonlySet<string> = new Set(
+  SESSION_TOOL_DEFINITIONS.map(
+    (definition) => `mcp__${SESSION_TOOL_SERVER_NAME}__${definition.name}`,
+  ),
+);
+
+export function isSessionToolDisplayName(name: string): boolean {
+  return SESSION_TOOL_DISPLAY_NAMES.has(name);
+}
+
 export function sessionToolInputSchema(
   definition: SessionToolDefinition,
 ): Record<string, unknown> {

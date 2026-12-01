@@ -15,6 +15,7 @@
 既定はオフ。全セッションのエージェントにツールが2つ増え、あるセッションが別のセッションのターンを無人で始められるようになるため。
 
 - 環境変数 `BRIDGE_SESSION_MESSAGING=1`、または `~/.ccpocket/bridge-config.json` の `"sessionMessaging": true`。
+- Mac アプリでは、Bridge の設定の「エージェント」にある「セッション間メッセージ（実験的）」のスイッチで切り替える（設定ファイルの同じ項目を書き換える）。この項目を知らない古い Bridge では、スイッチは出ない。
 - Bridge の起動時に読む。オンにしたあとに始めたセッションから使える。
 - Antigravity だけ外すときは `BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY=1`（設定ファイルでは `"sessionMessagingExcludeAntigravity": true`）。agy のセッションはツールを持たなくなる（他のセッションからの受信はできる）。
 - オンのときだけ capability `session_messaging_v1` を広告する。
@@ -163,7 +164,12 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
   - 選ぶと `@名前` を本文に挿入する。名前のないセッションは Bridge と同じ `<プロバイダー>-<ID>`、同名のセッションは `@名前 (ID)`。
   - 候補の説明は、プロバイダー名と最後の発言。
   - 絞り込みは、`@` のあとに打った文字を名前に含むかどうか（日本語の名前でも効くように、ファイル用のあいまい一致は使わない）。
-- **送信側**: `send_message` と `list_sessions` の呼び出しは、いまは通常のツール呼び出しとして出る（Claude と Antigravity は `mcp__ccpocket__<名前>`、Codex は動的ツール）。専用のカードは未実装。
+- **送信側**: `send_message` と `list_sessions` の呼び出しは、他のツール呼び出しと分けて専用の表示にする（[session_tool_card.dart](../apps/mobile/lib/widgets/bubbles/session_tool_card.dart)）。
+  - `send_message` は「〇〇へ送信」の見出しと本文。宛先が ID で書かれていても、動いているセッションなら名前で出し、タップでそのセッションを開く。`all` は「全セッションへ送信」、`expect_reply: false` には「返信不要」を添える。
+  - `list_sessions` は「他のセッションを確認」の1行。
+  - 届いた・待ちに入った、という通常の結果は出さない（カードが同じことを示している）。保留や宛先違いなどの結果は、通常のツール結果として出す。
+  - Bridge はどのプロバイダーでも `mcp__ccpocket__<名前>` という名前で配信する。Codex の動的ツール（`send_message`）と agy の `mcp_ccpocket_<名前>` は、この名前に直す。
+- **表示モード**: この2つのツールは「サブエージェント」の項目に入れる（swarm の会話と同じ扱い）。おすすめの設定（その他のツールを隠す）でも表示される。Bridge 側の配信フィルター（`performance-mode.ts`）とアプリ側の表示フィルター（`lite_mode_projection.dart`）の両方で同じ分類にしている。受け取った側のカードは、表示モードに関係なく常に出す。
 - **受信箱**: たまっている件数と中身を見せ、捨てられるようにする（Bridge 側は `SessionMessenger.inbox` / `discard` を用意済み。プロトコルとアプリは未実装）。
 
 ## 歯止め

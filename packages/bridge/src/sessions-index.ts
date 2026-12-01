@@ -13,6 +13,7 @@ import { isAutoRenamePromptText } from "./auto-rename.js";
 import { normalizeCodexServiceTierForClient } from "./codex-service-tier.js";
 import { createRepositoryRootResolver } from "./repository-root.js";
 import { isNarrationSignature } from "./claude-narration.js";
+import { sessionToolDisplayName } from "./session-messaging.js";
 import {
   recentSessionMetadataSearchField,
   searchRecentSessionContent,
@@ -3059,11 +3060,23 @@ export function codexThreadToSessionHistory(
         }
 
         case "dynamicToolCall": {
-          const tool = stringValue(item.tool) ?? "tool";
-          appendToolUseMessage(messages, itemId, tool, {
-            arguments: item.arguments ?? {},
-            ...(typeof item.status === "string" ? { status: item.status } : {}),
-          });
+          const rawTool = stringValue(item.tool) ?? "tool";
+          const sessionTool = sessionToolDisplayName(rawTool);
+          const tool = sessionTool ?? rawTool;
+          appendToolUseMessage(
+            messages,
+            itemId,
+            tool,
+            // The Bridge's own tools: the same name and input as when live.
+            sessionTool
+              ? (asObject(item.arguments) ?? {})
+              : {
+                  arguments: item.arguments ?? {},
+                  ...(typeof item.status === "string"
+                    ? { status: item.status }
+                    : {}),
+                },
+          );
           const contentItems = arrayValue(item.contentItems);
           const resultText = contentItems
             .map((entry) => {

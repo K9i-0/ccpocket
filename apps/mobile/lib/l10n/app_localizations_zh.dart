@@ -4001,6 +4001,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionMentionAll => '此项目中的其他所有会话';
 
   @override
+  String sessionSendTo(String name) {
+    return '已发送给 $name';
+  }
+
+  @override
+  String get sessionSendToAll => '已发送给所有会话';
+
+  @override
+  String get sessionSendNoReply => '无需回复';
+
+  @override
+  String get sessionListChecked => '已查看其他会话';
+
+  @override
   String get localBridgeTitle => '这台 Mac 的 Bridge';
 
   @override
@@ -4239,6 +4253,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotifyGoalTurnCompleted => '同时通知 Goal 的中间回合';
+
+  @override
+  String get localBridgeSettingSessionMessaging => '会话间消息（实验性）';
+
+  @override
+  String get localBridgeSettingSessionMessagingDesc =>
+      '让同一项目中各会话的代理互相发送消息。来自其他会话的请求可能会在你未操作的会话中开始一个回合。重启后新开始的会话生效';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API 密钥';

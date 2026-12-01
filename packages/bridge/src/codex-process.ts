@@ -32,6 +32,7 @@ import { resolvePlatformPath } from "./path-utils.js";
 import type { CodexRateLimitsResponse } from "./usage.js";
 import { CodexBackgroundTracker } from "./codex-background-tracker.js";
 import {
+  sessionToolDisplayName,
   sessionToolInputSchema,
   type SessionToolHost,
 } from "./session-messaging.js";
@@ -3735,7 +3736,8 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
       }
 
       case "dynamictoolcall": {
-        const tool = typeof item.tool === "string" ? item.tool : "DynamicTool";
+        const rawTool = typeof item.tool === "string" ? item.tool : "DynamicTool";
+        const tool = sessionToolDisplayName(rawTool) ?? rawTool;
         this.emitMessage({
           type: "assistant",
           message: {
@@ -4034,8 +4036,13 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
       }
 
       case "dynamictoolcall": {
-        const tool = typeof item.tool === "string" ? item.tool : "DynamicTool";
-        const content = formatDynamicToolResult(item);
+        const rawTool = typeof item.tool === "string" ? item.tool : "DynamicTool";
+        const sessionTool = sessionToolDisplayName(rawTool);
+        const tool = sessionTool ?? rawTool;
+        // The Bridge's own tools answer in plain text, as for other agents.
+        const content = sessionTool
+          ? dynamicToolResultText(item)
+          : formatDynamicToolResult(item);
         this.emitMessage({
           type: "tool_result",
           toolUseId: itemId,
@@ -5048,6 +5055,20 @@ function toImageGenerationToolInput(
   if (status) input.status = status;
   if (revisedPrompt) input.revisedPrompt = revisedPrompt;
   return input;
+}
+
+function dynamicToolResultText(item: Record<string, unknown>): string {
+  const contentItems = Array.isArray(item.contentItems) ? item.contentItems : [];
+  return contentItems
+    .map((entry) =>
+      entry &&
+      typeof entry === "object" &&
+      typeof (entry as Record<string, unknown>).text === "string"
+        ? ((entry as Record<string, unknown>).text as string)
+        : "",
+    )
+    .filter(Boolean)
+    .join("\n");
 }
 
 function formatDynamicToolResult(item: Record<string, unknown>): string {

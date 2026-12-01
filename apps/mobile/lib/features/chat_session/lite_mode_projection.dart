@@ -1,5 +1,6 @@
 import '../../models/chat_display_filter.dart';
 import '../../models/messages.dart';
+import '../../utils/session_tools.dart';
 
 const _taskToolNames = {'TodoWrite', 'UpdatePlan', 'TaskCreate', 'TaskUpdate'};
 
@@ -29,7 +30,10 @@ bool _shouldKeepToolUse(
   if (name == 'AskUserQuestion') return false;
   if (_isSwarmConversation(name, input)) return filter.subagents;
   if (_taskToolNames.contains(name)) return filter.tasks;
-  if (_subagentToolNames.contains(name)) return filter.subagents;
+  // Messages to other sessions are agent conversation, like subagent calls.
+  if (_subagentToolNames.contains(name) || isSessionToolName(name)) {
+    return filter.subagents;
+  }
   if (_codeEditToolNames.contains(name)) return filter.codeEdits;
   return filter.otherTools;
 }

@@ -7541,6 +7541,30 @@ abstract class AppLocalizations {
   /// **'このプロジェクトの他の全セッション'**
   String get sessionMentionAll;
 
+  /// No description provided for @sessionSendTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}へ送信'**
+  String sessionSendTo(String name);
+
+  /// No description provided for @sessionSendToAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全セッションへ送信'**
+  String get sessionSendToAll;
+
+  /// No description provided for @sessionSendNoReply.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信不要'**
+  String get sessionSendNoReply;
+
+  /// No description provided for @sessionListChecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'他のセッションを確認'**
+  String get sessionListChecked;
+
   /// No description provided for @localBridgeTitle.
   ///
   /// In ja, this message translates to:
@@ -7996,6 +8020,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'Goalの途中のターンも通知'**
   String get localBridgeSettingNotifyGoalTurnCompleted;
+
+  /// No description provided for @localBridgeSettingSessionMessaging.
+  ///
+  /// In ja, this message translates to:
+  /// **'セッション間メッセージ（実験的）'**
+  String get localBridgeSettingSessionMessaging;
+
+  /// No description provided for @localBridgeSettingSessionMessagingDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。再起動後に始めたセッションから有効です'**
+  String get localBridgeSettingSessionMessagingDesc;
 
   /// No description provided for @localBridgeSettingAntigravityApiKey.
   ///

@@ -17,6 +17,7 @@ import 'bubbles/result_chip.dart';
 import 'bubbles/status_chip.dart';
 import 'bubbles/streaming_bubble.dart';
 import 'bubbles/swarm_post_card.dart';
+import '../utils/session_tools.dart';
 import 'bubbles/system_chip.dart';
 import 'bubbles/tip_chip.dart';
 import 'bubbles/tool_result_bubble.dart';
@@ -273,6 +274,8 @@ class ServerMessageWidget extends StatelessWidget {
         !hiddenToolUseIds.contains(toolUseId) &&
             // The post is the card itself; its result only repeats the text.
             toolName != swarmPostToolName &&
+            // A delivered message is the card; held or refused ones say why.
+            !isRoutineSessionToolResult(toolName, content) &&
             // Antigravity's step checklist is the card; it has no output.
             !((toolName == 'Read' || toolName == 'TodoWrite') &&
                 content.trim() == 'Done' &&

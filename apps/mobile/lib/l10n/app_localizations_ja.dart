@@ -4048,6 +4048,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionMentionAll => 'このプロジェクトの他の全セッション';
 
   @override
+  String sessionSendTo(String name) {
+    return '$nameへ送信';
+  }
+
+  @override
+  String get sessionSendToAll => '全セッションへ送信';
+
+  @override
+  String get sessionSendNoReply => '返信不要';
+
+  @override
+  String get sessionListChecked => '他のセッションを確認';
+
+  @override
   String get localBridgeTitle => 'このMacのBridge';
 
   @override
@@ -4289,6 +4303,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get localBridgeSettingNotifyGoalTurnCompleted => 'Goalの途中のターンも通知';
+
+  @override
+  String get localBridgeSettingSessionMessaging => 'セッション間メッセージ（実験的）';
+
+  @override
+  String get localBridgeSettingSessionMessagingDesc =>
+      '同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。再起動後に始めたセッションから有効です';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'AntigravityのAPIキー';

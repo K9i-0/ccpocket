@@ -1,3 +1,5 @@
+import { isSessionToolDisplayName } from "./session-messaging.js";
+
 type Message = Record<string, unknown>;
 
 export type PerformanceFilter = {
@@ -126,7 +128,10 @@ function shouldKeepToolUse(
     return legacyV1 ? true : filter.subagents;
   }
   if (TASK_TOOLS.has(name)) return filter.tasks;
-  if (SUBAGENT_TOOLS.has(name)) return filter.subagents;
+  // Messages to other sessions are agent conversation, like subagent calls.
+  if (SUBAGENT_TOOLS.has(name) || isSessionToolDisplayName(name)) {
+    return filter.subagents;
+  }
   if (CODE_EDIT_TOOLS.has(name)) return filter.codeEdits;
   return filter.otherTools;
 }
@@ -160,7 +165,11 @@ export function performanceMessage(
       ...(msg.role === "tool_result" ? { role: msg.role } : { type: msg.type }),
       toolUseId: msg.toolUseId,
       // Lets a client tell a board post's result, which it never shows, from other results.
-      ...(msg.toolName === "SwarmPost" ? { toolName: msg.toolName } : {}),
+      ...(msg.toolName === "SwarmPost" ||
+      (typeof msg.toolName === "string" &&
+        isSessionToolDisplayName(msg.toolName))
+        ? { toolName: msg.toolName }
+        : {}),
       content: isQuestionAnswer && typeof msg.content === "string" ? msg.content : "",
       ...(msg.userMessageUuid != null ? { userMessageUuid: msg.userMessageUuid } : {}),
       ...(msg.permissionOutcome != null ? { permissionOutcome: msg.permissionOutcome } : {}),

@@ -109,6 +109,12 @@ final _groups = <_SettingGroupInfo>[
       (l) => l.localBridgeSettingCodexAssistReasoningEffortDesc,
     ),
     LocalBridgeSettingInfo(
+      'sessionMessaging',
+      Icons.forum_outlined,
+      (l) => l.localBridgeSettingSessionMessaging,
+      (l) => l.localBridgeSettingSessionMessagingDesc,
+    ),
+    LocalBridgeSettingInfo(
       'notifyGoalTurnCompleted',
       Icons.notifications_active_outlined,
       (l) => l.localBridgeSettingNotifyGoalTurnCompleted,

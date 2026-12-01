@@ -4200,6 +4200,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionMentionAll => 'Every other session in this project';
 
   @override
+  String sessionSendTo(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String get sessionSendToAll => 'Sent to all sessions';
+
+  @override
+  String get sessionSendNoReply => 'No reply needed';
+
+  @override
+  String get sessionListChecked => 'Checked the other sessions';
+
+  @override
   String get localBridgeTitle => 'Bridge on this Mac';
 
   @override
@@ -4460,6 +4474,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get localBridgeSettingNotifyGoalTurnCompleted =>
       'Notify intermediate Goal turns';
+
+  @override
+  String get localBridgeSettingSessionMessaging =>
+      'Session messaging (experimental)';
+
+  @override
+  String get localBridgeSettingSessionMessagingDesc =>
+      'Lets the agents of sessions in one project message each other. A request from another session can start a turn in a session you are not using. Applies to sessions started after a restart';
 
   @override
   String get localBridgeSettingAntigravityApiKey => 'Antigravity API key';

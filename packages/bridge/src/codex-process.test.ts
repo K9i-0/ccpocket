@@ -3908,6 +3908,40 @@ describe("CodexProcess (app-server)", () => {
     expect(plain.params).not.toHaveProperty("dynamicTools");
   });
 
+  it("shows a session tool call under the name every agent uses", () => {
+    const proc = new CodexProcess("linux");
+    const messages: any[] = [];
+    proc.on("message", (msg) => messages.push(msg));
+    const item = {
+      type: "dynamicToolCall",
+      id: "dyn_send",
+      tool: "send_message",
+      arguments: { to: "Render", message: "Scene 1 is ready" },
+    };
+    (proc as any).handleNotification("item/started", { item });
+    (proc as any).handleNotification("item/completed", {
+      item: {
+        ...item,
+        status: "completed",
+        success: true,
+        contentItems: [{ type: "inputText", text: "Delivered to \"Render\"" }],
+      },
+    });
+    expect(messages[0].message.content[0]).toEqual({
+      type: "tool_use",
+      id: "dyn_send",
+      name: "mcp__ccpocket__send_message",
+      input: { to: "Render", message: "Scene 1 is ready" },
+    });
+    expect(messages.find((msg) => msg.type === "tool_result")).toMatchObject({
+      toolUseId: "dyn_send",
+      toolName: "mcp__ccpocket__send_message",
+      // Plain text, without the status lines other dynamic tools get.
+      content: 'Delivered to "Render"',
+    });
+    proc.stop();
+  });
+
   it("answers dynamic tool calls with the session tools", async () => {
     const proc = new CodexProcess("linux");
     const child = new FakeChildProcess();

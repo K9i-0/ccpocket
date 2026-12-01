@@ -1774,6 +1774,17 @@
   "sessionMessageOpenSender": "送信元のセッションを開く",
   "sessionMessageSenderGone": "送信元のセッションは終了しています",
   "sessionMentionAll": "このプロジェクトの他の全セッション",
+  "sessionSendTo": "{name}へ送信",
+  "@sessionSendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSendToAll": "全セッションへ送信",
+  "sessionSendNoReply": "返信不要",
+  "sessionListChecked": "他のセッションを確認",
   "localBridgeTitle": "このMacのBridge",
   "localBridgeSettingsSubtitle": "状態・ペアリング・設定",
   "localBridgeStatusRunning": "稼働中",
@@ -1854,6 +1865,8 @@
   "localBridgeSettingCodexAssistModel": "Codexアシストのモデル",
   "localBridgeSettingCodexAssistReasoningEffort": "Codexアシストの推論強度",
   "localBridgeSettingNotifyGoalTurnCompleted": "Goalの途中のターンも通知",
+  "localBridgeSettingSessionMessaging": "セッション間メッセージ（実験的）",
+  "localBridgeSettingSessionMessagingDesc": "同じプロジェクトのセッションのエージェント同士が、メッセージを送り合えるようにします。別のセッションからの依頼で、操作していないセッションのターンが始まることがあります。再起動後に始めたセッションから有効です",
   "localBridgeSettingAntigravityApiKey": "AntigravityのAPIキー",
   "localBridgeCodexModePrivate": "共有しない",
   "localBridgeCodexModeManaged": "Bridgeが起動する",
