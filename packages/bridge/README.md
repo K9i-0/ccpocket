@@ -1,8 +1,8 @@
 # @ccpocket/bridge
 
-Bridge server that connects Claude sessions powered by the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk), [Codex CLI](https://github.com/openai/codex) and [Antigravity CLI](https://antigravity.google/product/antigravity-cli) to mobile devices via WebSocket.
+Bridge server that connects Claude sessions powered by the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk), [Codex CLI](https://github.com/openai/codex) and [Antigravity CLI](https://antigravity.google/product/antigravity-cli) to mobile and desktop clients via WebSocket.
 
-This is the server component of [ccpocket](https://github.com/K9i-0/ccpocket) — a mobile client for Claude, Codex and Antigravity.
+This is the self-hosted server component of [ccpocket](https://github.com/K9i-0/ccpocket) — a self-hosted, mobile-first ADE (Agentic Development Environment) for Claude, Codex and Antigravity.
 
 ## Quick Start
 

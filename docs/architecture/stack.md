@@ -5,8 +5,9 @@ Human-readable HTML is available at `https://ccpocket.k9i.app/architecture/`.
 
 ## Product Shape
 
-CC Pocket is an MIT-licensed client framework for controlling local Codex and
-Claude agent sessions from mobile and desktop surfaces.
+CC Pocket is an MIT-licensed, self-hosted, mobile-first ADE (Agentic Development
+Environment) for controlling local Codex, Claude, and Antigravity agent sessions
+from mobile and desktop surfaces.
 
 The project is designed around self-hosting:
 

@@ -1,11 +1,12 @@
 # CC Pocket
 
-**Your agents. In your pocket.**
+**The self-hosted, mobile-first ADE.**
 
-Codex, Claude and Antigravity, with a chat UI made for your phone. Start a task, approve the next
-step, and review the result. Pick up the same work on your tablet or Mac.
+A self-hosted **Agentic Development Environment (ADE)** built mobile-first for Codex, Claude, and
+Antigravity. Run your agent harnesses on your own machine, steer tasks and approve actions from your
+phone, review Git diffs, and pick up the same session on your tablet or Mac.
 
-[Explore CC Pocket](https://ccpocket.k9i.app/) · [Download for Mac](https://ccpocket.k9i.app/mac) · Free to use · Open source
+[Explore CC Pocket](https://ccpocket.k9i.app/) · [Download for Mac](https://ccpocket.k9i.app/mac) · Self-hosted · Free & open source
 
 [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
@@ -46,17 +47,17 @@ New to mobile coding agents? See [How to run Codex from iPhone or Android](https
 
 ## What You Can Do
 
-- **Chat first.** Each session is a room for prompts, replies, approvals, and questions. Markdown, voice input, and image attachments make it easier to give direction on mobile.
-- **Continue across devices.** Resume sessions from the CLI or app on your phone, tablet, or Mac. Larger screens show chat, files, and Git changes side by side.
+- **Mobile-first, chat-driven.** Each session is a room for prompts, replies, approvals, and questions. Markdown, voice input, and image attachments make it effortless to direct agents from your phone.
+- **Continue across devices.** Resume sessions from the CLI or app on your phone, tablet, or Mac. Larger screens scale into a 3-pane ADE showing chat, files, and Git changes side by side.
 - **Keep your place on weak networks.** Outgoing messages wait while you are offline and resend after reconnecting. Missed streaming updates are recovered. New agent requests need a connection.
 - **Create and preview media.** Generate images with Codex Imagegen, open results in chat, and play video or audio files in the app.
 - **Review and ship.** Browse files, inspect code and image diffs, stage changes, commit, push, or revert. Use git worktrees to separate parallel tasks.
-- **Use your own machines.** Agents run on your Mac, Linux, or Windows host through the Bridge Server. Connect by QR code, saved host, or Tailscale; manage the Bridge over SSH.
+- **Self-hosted on your own machines.** Agents run locally on your Mac, Linux, or Windows host through the Bridge Server. Connect by QR code, saved host, or Tailscale; manage the Bridge over SSH.
 
 ## Why Fork CC Pocket?
 
 CC Pocket is MIT licensed so you can treat it as a starting point for your own
-agent workflow, not only as a finished app.
+self-hosted ADE, not only as a finished app.
 
 - Build an internal client that combines Codex, Claude or Antigravity with your team's Jira,
   Linear, GitHub, or private REST APIs.
@@ -82,8 +83,8 @@ CC Pocket app  <->  Bridge Server on your machine  <->  Codex / Claude / Antigra
 ```
 
 The app is the interface you use. The Bridge Server runs locally on the machine that
-has access to your projects, shell, git repository, and agent CLI. Your code stays
-on your own machine instead of moving into a hosted IDE.
+has access to your projects, shell, git repository, and agent CLI. Your code and
+credentials stay self-hosted on your own machine instead of moving into a hosted cloud IDE.
 
 ## Remote Access
 

@@ -1,11 +1,11 @@
 # CC Pocket
 
-**把编程代理，装进口袋。**
+**自托管的移动优先 ADE。**
 
-用手机聊天的方式操作 Codex、Claude 和 Antigravity：发出指令、批准下一步、查看结果。
-换到平板或 Mac，也能继续同一项工作。
+面向 Codex、Claude 和 Antigravity 的自托管、移动优先 **ADE（Agentic Development Environment）**。
+代理运行在你自己的机器上，用手机即可下达指令、一键审批、审查 Git 差异；换到平板或 Mac，也能无缝继续同一会话。
 
-[了解 CC Pocket](https://ccpocket.k9i.app/?lang=zh) · [下载 Mac 版](https://ccpocket.k9i.app/mac?lang=zh) · 免费使用 · 开源
+[了解 CC Pocket](https://ccpocket.k9i.app/?lang=zh) · [下载 Mac 版](https://ccpocket.k9i.app/mac?lang=zh) · 自托管 · 免费开源
 
 [English README](README.md) | [日本語 README](README.ja.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
@@ -44,12 +44,12 @@ CC Pocket 可以免费使用。如果它对你的开发流程有帮助，欢迎�
 
 ## 可以做什么
 
-- **像聊天一样操作。** 每个会话就是一个房间，集中显示指令、回复、审批和问题。支持 Markdown、语音输入和图片附件。
-- **换个设备，继续工作。** 在手机、平板或 Mac 上恢复 CLI 或应用中的会话。大屏幕可并排显示聊天、文件和 Git 差异。
+- **移动优先的聊天式操作。** 每个会话就是一个房间，集中显示指令、回复、审批和问题。支持 Markdown、语音输入和图片附件，在手机上也能高效指挥代理。
+- **换个设备，继续工作。** 在手机、平板或 Mac 上恢复 CLI 或应用中的会话。大屏幕可扩展为三栏 ADE，并排显示聊天、文件和 Git 差异。
 - **断网也不丢输入。** 离线消息会暂存，重连后自动发送，并恢复遗漏的回复。执行新请求仍需要网络连接。
 - **生成、查看、播放。** 用 Codex Imagegen 生成图片，在聊天中查看结果。视频和音频文件也能直接在应用内播放。
 - **从审查到提交。** 浏览文件，查看代码和图片差异，执行 stage、commit、push 或 revert。通过 git worktree 分离并行任务。
-- **使用自己的主机。** 代理通过 Mac、Linux 或 Windows 上的 Bridge Server 运行。用二维码、已保存主机或 Tailscale 连接，也可通过 SSH 管理 Bridge。
+- **在自己的主机上自托管。** 代理通过 Mac、Linux 或 Windows 上的 Bridge Server 本地运行。用二维码、已保存主机或 Tailscale 连接，也可通过 SSH 管理 Bridge。
 
 ## 工作方式
 
@@ -60,7 +60,7 @@ CC Pocket app  <->  你自己机器上的 Bridge Server  <->  Codex / Claude / A
 ```
 
 App 是操作界面。Bridge Server 在能够访问你的项目、shell、git 仓库和代理 CLI
-的主机上运行。你的代码留在自己的机器上，不需要迁移到托管 IDE。
+的主机上运行。你的代码与凭证留在自己的机器上自托管运行，无需迁移到托管云端 IDE。
 
 ## 远程访问
 

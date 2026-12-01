@@ -3,7 +3,7 @@ title: Quick Start
 description: Install the Mac app or Bridge CLI and connect your phone in two minutes.
 ---
 
-CC Pocket runs as two parts: a lightweight **Bridge Server** on your computer (Mac, Linux, or Windows) and the **CC Pocket client app** on your phone, iPad, or desktop.
+CC Pocket is a **self-hosted, mobile-first ADE (Agentic Development Environment)** that runs as two parts: a lightweight **Bridge Server** on your computer (Mac, Linux, or Windows) and the **CC Pocket client app** on your phone, iPad, or desktop.
 
 ## Prerequisites
 

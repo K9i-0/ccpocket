@@ -17,15 +17,15 @@ const jsonLd = {
   softwareVersion: version,
   url: 'https://ccpocket.k9i.app/',
   description:
-    'A self-hosted mobile and desktop workspace for Codex, Claude, and Antigravity.',
+    'A self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity.',
   license: 'https://opensource.org/license/mit',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 ---
 
 <BaseLayout
-  title="CC Pocket — Official Site for Codex, Claude & Antigravity"
-  description="Control Codex, Claude, and Antigravity from one chat-first workspace on iPhone, Android, iPad, and Mac. Self-hosted, free, and open source."
+  title="CC Pocket — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity"
+  description="The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source."
   titleKey="homeMetaTitle"
   descriptionKey="homeMetaDesc"
   canonicalPath="/"
@@ -39,16 +39,16 @@ const jsonLd = {
       <div>
         <p class="eyebrow-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-i18n="homeHeroEyebrow">Free &amp; open source · Self-hosted on your machine</span>
+          <span data-i18n="homeHeroEyebrow">Agentic Development Environment · Free &amp; MIT open source</span>
         </p>
 
         <h1 class="h1">
-          <span data-i18n="homeHeroTitle1">Your coding agents,</span><br />
-          <span class="accent-text" data-i18n="homeHeroTitle2">in your pocket.</span>
+          <span data-i18n="homeHeroTitle1">The self-hosted,</span><br />
+          <span class="accent-text" data-i18n="homeHeroTitle2">mobile-first ADE.</span>
         </h1>
 
         <p class="hero-desc" data-i18n="homeHeroDesc">
-          One native workspace for Codex, Claude, and Antigravity across iPhone, Android, iPad, and Mac. Steer tasks, approve actions in a tap, review diffs, and keep moving.
+          One Agentic Development Environment for Codex, Claude, and Antigravity—running on your own machine. Start tasks, approve actions in a tap, review diffs, and keep moving across iPhone, Android, iPad, and Mac.
         </p>
 
         <SmartDownloadCta version={version} />
@@ -115,7 +115,7 @@ const jsonLd = {
           <p class="eyebrow" data-i18n="archLabel">How it works</p>
           <h2 class="h2" data-i18n="archTitle">Your code never leaves your machine.</h2>
           <p class="lead" data-i18n="archDesc">
-            CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. No hosted cloud IDE, no code uploads—your existing Codex, Claude, and Antigravity credentials stay local.
+            CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.
           </p>
         </div>
         <a class="text-link" href="/docs/security/" data-docs-link="security">
@@ -136,7 +136,7 @@ const jsonLd = {
           <p class="eyebrow" data-i18n="bentoLabel">Capabilities</p>
           <h2 class="h2" data-i18n="bentoTitle">Everything you need away from your desk.</h2>
           <p class="lead" data-i18n="bentoDesc">
-            Purpose-built for coding agents—not a remote desktop stream.
+            A true mobile-first ADE built for coding agents—not a remote desktop stream or a hosted cloud IDE.
           </p>
         </div>
         <a class="text-link" href="/features/">
@@ -404,8 +404,8 @@ const jsonLd = {
   <section class="section-tight">
     <div class="wrap">
       <div class="cta-banner">
-        <h2 class="h2" data-i18n="bottomCtaTitle">Bring your coding agents anywhere.</h2>
-        <p class="lead" data-i18n="bottomCtaDesc">Free, open source, and running on your own machine.</p>
+        <h2 class="h2" data-i18n="bottomCtaTitle">Your self-hosted ADE, everywhere.</h2>
+        <p class="lead" data-i18n="bottomCtaDesc">Mobile-first, free, MIT open source, and running on your own machine.</p>
         <div style="margin-top: 28px; display: flex; justify-content: center;">
           <SmartDownloadCta version={version} align="center" />
         </div>

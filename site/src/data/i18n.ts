@@ -35,7 +35,7 @@ export const translations = {
 
     // Footer
     footerTagline:
-      'Self-hosted mobile and desktop workspace for Codex, Claude, and Antigravity.',
+      'Self-hosted, mobile-first ADE for Codex, Claude, and Antigravity.',
     footerIndependent:
       'Independent MIT open-source project. Not affiliated with OpenAI, Anthropic, or Google.',
     footerColProduct: 'Product',
@@ -71,14 +71,15 @@ export const translations = {
     appleSiliconShort: 'Apple Silicon · macOS 13+',
 
     // Home Hero
-    homeMetaTitle: 'CC Pocket — Official Site for Codex, Claude & Antigravity',
+    homeMetaTitle:
+      'CC Pocket — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity',
     homeMetaDesc:
-      'Control Codex, Claude, and Antigravity from one chat-first workspace on iPhone, Android, iPad, and Mac. Self-hosted, free, and open source.',
-    homeHeroEyebrow: 'Free & open source · Self-hosted on your machine',
-    homeHeroTitle1: 'Your coding agents,',
-    homeHeroTitle2: 'in your pocket.',
+      'The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source.',
+    homeHeroEyebrow: 'Agentic Development Environment · Free & MIT open source',
+    homeHeroTitle1: 'The self-hosted,',
+    homeHeroTitle2: 'mobile-first ADE.',
     homeHeroDesc:
-      'One native workspace for Codex, Claude, and Antigravity across iPhone, Android, iPad, and Mac. Steer tasks, approve actions in a tap, review diffs, and keep moving.',
+      'One Agentic Development Environment for Codex, Claude, and Antigravity—running on your own machine. Start tasks, approve actions in a tap, review diffs, and keep moving across iPhone, Android, iPad, and Mac.',
     homeTrustLocal: 'Code stays on your machine',
     homeTrustNotarized: 'One-click Bridge on Mac',
     homeTrustMit: 'Free & MIT open source',
@@ -88,7 +89,7 @@ export const translations = {
     archLabel: 'How it works',
     archTitle: 'Your code never leaves your machine.',
     archDesc:
-      'CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. No hosted cloud IDE, no code uploads—your existing Codex, Claude, and Antigravity credentials stay local.',
+      'CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.',
     archNodeClient: 'CC Pocket App',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
@@ -112,7 +113,7 @@ export const translations = {
     bentoLabel: 'Capabilities',
     bentoTitle: 'Everything you need away from your desk.',
     bentoDesc:
-      'Purpose-built for coding agents—not a remote desktop stream.',
+      'A true mobile-first ADE built for coding agents—not a remote desktop stream or a hosted cloud IDE.',
     bentoExploreAll: 'Explore all features',
     bentoAgentsTag: '3 Agents, 1 Timeline',
     bentoAgentsTitle: 'Codex, Claude, and Antigravity side by side.',
@@ -184,17 +185,17 @@ export const translations = {
       'Yes. CC Pocket is free and MIT open source, with optional in-app Supporter contributions. You bring your own Codex, Claude, or Antigravity plan or API keys.',
 
     // Home Bottom CTA
-    bottomCtaTitle: 'Bring your coding agents anywhere.',
-    bottomCtaDesc: 'Free, open source, and running on your own machine.',
+    bottomCtaTitle: 'Your self-hosted ADE, everywhere.',
+    bottomCtaDesc: 'Mobile-first, free, MIT open source, and running on your own machine.',
 
     // Features Page
     featuresMetaTitle: 'Features — CC Pocket',
     featuresMetaDesc:
-      'Explore every capability of CC Pocket: unified Codex, Claude, and Antigravity sessions, one-tap approvals, Git diff review, worktrees, GitHub Issues/PRs, offline queueing, and media previews.',
+      'Explore CC Pocket, the self-hosted, mobile-first ADE: unified Codex, Claude, and Antigravity sessions, one-tap approvals, Git diff review, worktrees, GitHub Issues/PRs, offline queueing, and media previews.',
     featuresHeroLabel: 'Features',
-    featuresHeroTitle: 'Built for the full agent workflow.',
+    featuresHeroTitle: 'Built as a mobile-first ADE.',
     featuresHeroDesc:
-      'From starting a task on a walk to reviewing a multi-file diff and committing from your phone—every surface is tuned for coding agents.',
+      'From starting a task on a walk to reviewing a multi-file diff and committing from your phone—every surface is built for a self-hosted agent workflow.',
     featNavAgents: '3 Agents',
     featNavChat: 'Chat & Approvals',
     featNavGit: 'Git & GitHub',
@@ -224,7 +225,7 @@ export const translations = {
     featSec3Bullet4: 'Browse repository GitHub Issues & PRs (with CI status and Draft badges) and start a session in one tap.',
     featSec4Title: 'Same session on every screen.',
     featSec4Desc:
-      'Designed phone-first, yet scales up into a multi-pane IDE companion on iPad and desktop.',
+      'Built as a mobile-first ADE that scales seamlessly into a multi-pane workspace on iPad and desktop.',
     featSec4Bullet1: 'Three-pane workspace on macOS, iPadOS, Linux, and Windows: sessions, chat, Explorer, and Git side by side.',
     featSec4Bullet2: 'macOS app includes built-in Local Bridge management—start on login, tool health checks, logs, and pairing QR.',
     featSec4Bullet3: 'iPhone Duo support, iOS Home Screen widgets, and Live Activities.',
@@ -255,11 +256,11 @@ export const translations = {
     // Download Page
     downloadMetaTitle: 'Download — CC Pocket',
     downloadMetaDesc:
-      'Download CC Pocket for macOS (Apple Silicon), iPhone, iPad, Android, Linux, and Windows, or run the Bridge Server CLI.',
+      'Download CC Pocket, the self-hosted, mobile-first ADE for macOS (Apple Silicon), iPhone, iPad, Android, Linux, and Windows, or run the Bridge Server CLI.',
     downloadHeroLabel: 'Download',
     downloadHeroTitle: 'Get CC Pocket on every screen.',
     downloadHeroDesc:
-      'Free and open source (MIT). Pick your host computer and mobile device to get started.',
+      'Self-hosted, free, and open source (MIT). Pick your host computer and mobile device to launch your ADE.',
     downloadRecommendedCombo: 'Recommended setup for Mac users',
     downloadRecommendedDesc:
       'Install the macOS app on your Mac (includes Bridge Server) + the iOS or Android app on your phone, then pair via QR code or Universal Clipboard.',
@@ -298,7 +299,7 @@ export const translations = {
     // Mac Page
     macMetaTitle: 'Download CC Pocket for Mac',
     macMetaDesc:
-      'Download CC Pocket for Mac. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
+      'Download CC Pocket for Mac — the self-hosted, mobile-first ADE. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Set up your Mac',
     macHeroTitle2: 'in two minutes.',
@@ -363,7 +364,7 @@ export const translations = {
     closeModal: 'スクリーンショットを閉じる',
 
     footerTagline:
-      'Codex・Claude・Antigravity をセルフホストで操る、モバイル＆デスクトップワークスペース。',
+      'Codex・Claude・Antigravity を束ねる、セルフホスト＆モバイルファーストの ADE。',
     footerIndependent:
       '個人開発の MIT オープンソースプロジェクトです。OpenAI・Anthropic・Google の公式アプリではありません。',
     footerColProduct: 'プロダクト',
@@ -397,14 +398,15 @@ export const translations = {
     ctaSeeAllDownloads: 'すべてのダウンロード',
     appleSiliconShort: 'Apple Silicon · macOS 13 以降',
 
-    homeMetaTitle: 'CC Pocket — Codex・Claude・Antigravity 公式ワークスペース',
+    homeMetaTitle:
+      'CC Pocket — セルフホスト＆モバイルファーストの ADE（Codex・Claude・Antigravity 対応）',
     homeMetaDesc:
-      'Codex・Claude・Antigravity をひとつのチャット UI で。iPhone・Android・iPad・Mac から指示・承認・Git 差分レビューまで。無料・セルフホスト・オープンソース。',
-    homeHeroEyebrow: '無料・オープンソース · 自分のマシンで動くセルフホスト構成',
-    homeHeroTitle1: 'エージェントを、',
-    homeHeroTitle2: 'ポケットに。',
+      'Codex・Claude・Antigravity を束ねる、セルフホスト＆モバイルファーストの ADE（Agentic Development Environment）。自分のマシンで動かし、iPhone・Android・iPad・Mac から指示・承認・差分レビューまで。無料・オープンソース。',
+    homeHeroEyebrow: 'Agentic Development Environment · 無料・MIT オープンソース',
+    homeHeroTitle1: 'セルフホストで動く、',
+    homeHeroTitle2: 'モバイルファースト ADE。',
     homeHeroDesc:
-      'Codex・Claude・Antigravity を、iPhone・Android・iPad・Mac のためのネイティブワークスペースに統合。指示・ワンタップ承認・差分レビューから続きの作業まで、どこからでも。',
+      'Codex・Claude・Antigravity を束ねる、自分のマシン完結の Agentic Development Environment（ADE）。指示・ワンタップ承認・Git 差分レビューをスマホから完結し、iPad や Mac でもそのまま続きを開けます。',
     homeTrustLocal: 'コードは自分のマシンから出ない',
     homeTrustNotarized: 'Mac アプリからワンクリック起動',
     homeTrustMit: '無料・MIT オープンソース',
@@ -413,7 +415,7 @@ export const translations = {
     archLabel: '仕組み',
     archTitle: 'コードも認証情報も、あなたのマシンの中だけ。',
     archDesc:
-      'CC Pocket は自分の Mac や PC 上で動く軽量な Bridge Server に直接接続します。クラウド IDE へのコード送信は一切なく、お使いの Codex・Claude・Antigravity の環境をそのまま活かせます。',
+      'CC Pocket は自分の Mac や PC 上で動く軽量な Bridge Server に直接接続します。クラウド IDE や外部サンドボックスにコードを預けず、お使いの Codex・Claude・Antigravity 環境のままセルフホストで運用できます。',
     archNodeClient: 'CC Pocket アプリ',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
@@ -436,7 +438,7 @@ export const translations = {
     bentoLabel: 'できること',
     bentoTitle: 'デスクを離れても、開発の手を止めない。',
     bentoDesc:
-      'リモートデスクトップではなく、コーディングエージェント専用に設計された軽快な操作体験。',
+      'リモートデスクトップでもクラウド IDE でもない。コーディングエージェントのためのモバイルファースト ADE。',
     bentoExploreAll: 'すべての機能を見る',
     bentoAgentsTag: '3 エージェント統合',
     bentoAgentsTitle: 'Codex・Claude・Antigravity をひとつの一覧で。',
@@ -505,16 +507,16 @@ export const translations = {
     faq4A:
       'CC Pocket 自体は MIT ライセンスの無料アプリです（任意の Supporter 支援あり）。各エージェントのサブスクリプションや API キーはお使いのものをそのまま利用します。',
 
-    bottomCtaTitle: '出かけよう。エージェントと一緒に。',
-    bottomCtaDesc: '無料・オープンソース。自分のマシンで安全に動作します。',
+    bottomCtaTitle: '自分だけの ADE を、どこへでも。',
+    bottomCtaDesc: 'セルフホスト・モバイルファースト。無料・MIT オープンソースで自分のマシン上で動作します。',
 
     featuresMetaTitle: '機能一覧 — CC Pocket',
     featuresMetaDesc:
-      'Codex・Claude・Antigravity 統合、ワンタップ承認、Git 差分＆行コメントレビュー、worktree、GitHub Issues/PRs、オフラインキュー、メディア再生など CC Pocket の全機能を紹介。',
+      'セルフホスト＆モバイルファーストの ADE「CC Pocket」の全機能を紹介：Codex・Claude・Antigravity 統合、ワンタップ承認、Git 差分＆行コメントレビュー、worktree、GitHub Issues/PRs、オフラインキュー、メディア再生。',
     featuresHeroLabel: '機能一覧',
-    featuresHeroTitle: 'エージェント開発の、すべてに効く設計。',
+    featuresHeroTitle: 'モバイルファースト ADE としての設計。',
     featuresHeroDesc:
-      '移動中のちょっとした指示から、複数ファイルの差分レビュー・コミットまで。開発フロー全体をストレスなく回すための機能を揃えました。',
+      '移動中のちょっとした指示から、複数ファイルの差分レビュー・コミットまで。セルフホストのエージェント開発フロー全体をストレスなく回すための機能を揃えました。',
     featNavAgents: '3 エージェント',
     featNavChat: 'チャット＆承認',
     featNavGit: 'Git ＆ GitHub',
@@ -544,7 +546,7 @@ export const translations = {
     featSec3Bullet4: 'CI 状態・Draft 表示付きで GitHub Issues / PRs を一覧し、ワンタップでセッションを開始。',
     featSec4Title: 'どの画面でも、同じ作業の続きを。',
     featSec4Desc:
-      'スマホ最優先で設計しつつ、iPad やデスクトップでは本格的なマルチペイン環境へ広がります。',
+      'モバイルファーストの ADE として設計しつつ、iPad やデスクトップでは本格的なマルチペイン環境へ広がります。',
     featSec4Bullet1: 'macOS・iPadOS・Linux・Windows でセッション・チャット・ファイル閲覧・Git 差分を 3 ペイン表示。',
     featSec4Bullet2: 'macOS 版はローカル Bridge 管理機能を内蔵。ログイン時自動起動・ツール診断・ログ閲覧・ペアリング QR まで完結。',
     featSec4Bullet3: 'iPhone Duo モード、iOS ホーム画面ウィジェット、Live Activity にも対応。',
@@ -574,11 +576,11 @@ export const translations = {
 
     downloadMetaTitle: 'ダウンロード — CC Pocket',
     downloadMetaDesc:
-      'CC Pocket を macOS（Apple Silicon）・iPhone・iPad・Android・Linux・Windows でダウンロード、または Bridge Server CLI を起動。',
+      'セルフホスト＆モバイルファーストの ADE「CC Pocket」を macOS（Apple Silicon）・iPhone・iPad・Android・Linux・Windows でダウンロード、または Bridge Server CLI を起動。',
     downloadHeroLabel: 'ダウンロード',
     downloadHeroTitle: 'すべての画面に、CC Pocket を。',
     downloadHeroDesc:
-      '無料・オープンソース（MIT）。お使いの PC（ホスト）とスマホを選んで始めましょう。',
+      'セルフホスト・無料・オープンソース（MIT）。お使いの PC（ホスト）とスマホを選んで自分だけの ADE を始めましょう。',
     downloadRecommendedCombo: 'Mac ユーザーにおすすめの組み合わせ',
     downloadRecommendedDesc:
       'Mac に macOS 版アプリ（Bridge 内蔵）を入れ、スマホに iOS / Android 版を入れるだけ。QR コードまたはユニバーサルクリップボードですぐ繋がります。',
@@ -616,7 +618,7 @@ export const translations = {
 
     macMetaTitle: 'CC Pocket for Mac をダウンロード',
     macMetaDesc:
-      'macOS 版 CC Pocket をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
+      'セルフホスト＆モバイルファースト ADE の macOS 版 CC Pocket をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Mac の準備を、',
     macHeroTitle2: '2 分で完了。',
@@ -678,7 +680,7 @@ export const translations = {
     copyFailed: '请选择并复制',
     closeModal: '关闭截图',
 
-    footerTagline: '面向 Codex、Claude 与 Antigravity 的自托管移动端与桌面端工作区。',
+    footerTagline: '面向 Codex、Claude 与 Antigravity 的自托管、移动优先 ADE。',
     footerIndependent: '独立 MIT 开源项目，与 OpenAI、Anthropic 或 Google 无官方关联。',
     footerColProduct: '产品',
     footerColDocs: '文档',
@@ -711,14 +713,14 @@ export const translations = {
     ctaSeeAllDownloads: '全部下载',
     appleSiliconShort: 'Apple Silicon · macOS 13+',
 
-    homeMetaTitle: 'CC Pocket — Codex、Claude 与 Antigravity 官方工作区',
+    homeMetaTitle: 'CC Pocket — 自托管、移动优先的 ADE（支持 Codex、Claude 与 Antigravity）',
     homeMetaDesc:
-      '用一个聊天式工作空间在 iPhone、Android、iPad 与 Mac 上操控 Codex、Claude 和 Antigravity。自托管、免费、开源。',
-    homeHeroEyebrow: '免费开源 · 自托管运行在你自己的电脑上',
-    homeHeroTitle1: '把编程代理，',
-    homeHeroTitle2: '装进口袋。',
+      '面向 Codex、Claude 与 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。运行在你自己的电脑上，在 iPhone、Android、iPad 与 Mac 上统一操控。免费、开源。',
+    homeHeroEyebrow: 'Agentic Development Environment · 免费 · MIT 开源',
+    homeHeroTitle1: '自托管的',
+    homeHeroTitle2: '移动优先 ADE。',
     homeHeroDesc:
-      '将 Codex、Claude 与 Antigravity 汇聚到为手机、iPad 和 Mac 打造的原生工作空间。随时发起任务、一键审批、审查差异并无缝续接。',
+      '将 Codex、Claude 与 Antigravity 统一到运行在你自己电脑上的 Agentic Development Environment（ADE）。在手机上发起任务、一键审批、审查 Git 差异，并在 iPad 与 Mac 上无缝续接。',
     homeTrustLocal: '代码始终留在本地电脑',
     homeTrustNotarized: 'Mac 应用一键启动 Bridge',
     homeTrustMit: '免费 · MIT 开源',
@@ -727,7 +729,7 @@ export const translations = {
     archLabel: '工作原理',
     archTitle: '你的代码从不离开你的电脑。',
     archDesc:
-      'CC Pocket 直连运行在你自己 Mac 或 PC 上的轻量 Bridge Server。无需云端托管 IDE，你的 Codex、Claude 与 Antigravity 凭证完全留在本地。',
+      'CC Pocket 直连运行在你自己 Mac 或 PC 上的轻量 Bridge Server。不同于云端托管 IDE 或云端沙盒，你的代码、Git 仓库与 Codex、Claude、Antigravity 凭证完全自托管留在本地。',
     archNodeClient: 'CC Pocket 应用',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
@@ -746,7 +748,7 @@ export const translations = {
 
     bentoLabel: '核心能力',
     bentoTitle: '离开书桌，开发依然顺畅。',
-    bentoDesc: '不是远程桌面串流，而是专为编程代理打造的原生体验。',
+    bentoDesc: '不是远程桌面串流，也不是云端托管 IDE，而是专为编程代理打造的移动优先 ADE。',
     bentoExploreAll: '查看全部功能',
     bentoAgentsTag: '三大代理合一',
     bentoAgentsTitle: '在同一时间线操控 Codex、Claude 与 Antigravity。',
@@ -798,14 +800,14 @@ export const translations = {
     faq4Q: '完全免费吗？',
     faq4A: '是的，CC Pocket 基于 MIT 协议免费开源，提供可选的 Supporter 应用内支持。',
 
-    bottomCtaTitle: '出门吧，带上你的代理。',
-    bottomCtaDesc: '免费、开源，安全运行在你自己的电脑上。',
+    bottomCtaTitle: '把你的自托管 ADE 带到任何地方。',
+    bottomCtaDesc: '移动优先、免费、MIT 开源，安全运行在你自己的电脑上。',
 
     featuresMetaTitle: '功能介绍 — CC Pocket',
-    featuresMetaDesc: '全面了解 CC Pocket：三大代理合一、一键审批、Git 差异审查、worktree、GitHub Issues/PRs、离线排队与多媒体预览。',
+    featuresMetaDesc: '全面了解自托管、移动优先的 ADE「CC Pocket」：三大代理合一、一键审批、Git 差异审查、worktree、GitHub Issues/PRs、离线排队与多媒体预览。',
     featuresHeroLabel: '功能介绍',
-    featuresHeroTitle: '覆盖完整代理开发流程。',
-    featuresHeroDesc: '从外出随手下达指令，到多文件差异审阅与提交，每个细节都为编程代理而优化。',
+    featuresHeroTitle: '为移动优先 ADE 而打造。',
+    featuresHeroDesc: '从外出随手下达指令，到多文件差异审阅与提交，每个细节都为自托管代理开发流程而优化。',
     featNavAgents: '三大代理',
     featNavChat: '聊天与审批',
     featNavGit: 'Git 与 GitHub',
@@ -831,7 +833,7 @@ export const translations = {
     featSec3Bullet3: '支持 stage、commit、push、revert，并用 git worktree 隔离并行任务。',
     featSec3Bullet4: '浏览带 CI 状态与 Draft 标记的 GitHub Issues/PRs 并一键启动会话。',
     featSec4Title: '同一份工作，随屏切换。',
-    featSec4Desc: '手机优先设计，在 iPad 与桌面端自动扩展为多栏工作区。',
+    featSec4Desc: '作为移动优先的 ADE 打造，在 iPad 与桌面端自动扩展为多栏工作区。',
     featSec4Bullet1: 'macOS、iPadOS、Linux 与 Windows 三栏并排展示会话、聊天、文件与 Git 差异。',
     featSec4Bullet2: 'macOS 版内置本地 Bridge 管理：开机自启、工具检查、日志查看与配对二维码。',
     featSec4Bullet3: '支持 iPhone Duo、iOS 主屏幕小组件与实时活动。',
@@ -859,10 +861,10 @@ export const translations = {
     matrixAuthAgy: 'agy Google 登录 / Gemini API Key',
 
     downloadMetaTitle: '下载 — CC Pocket',
-    downloadMetaDesc: '下载适用于 macOS、iPhone、iPad、Android、Linux 与 Windows 的 CC Pocket，或运行 Bridge CLI。',
+    downloadMetaDesc: '下载自托管、移动优先的 ADE「CC Pocket」（支持 macOS、iPhone、iPad、Android、Linux 与 Windows），或运行 Bridge CLI。',
     downloadHeroLabel: '下载',
     downloadHeroTitle: '在每一块屏幕上使用 CC Pocket。',
-    downloadHeroDesc: '免费且开源（MIT）。选择你的主机电脑与移动设备即可开始。',
+    downloadHeroDesc: '自托管、免费、开源（MIT）。选择你的主机电脑与移动设备，立即开启你的专属 ADE。',
     downloadRecommendedCombo: 'Mac 用户推荐组合',
     downloadRecommendedDesc: '在 Mac 上安装 macOS 应用（内置 Bridge），在手机上安装 iOS / Android 应用，扫码或通过通用剪贴板即可配对。',
     dlMacTitle: 'macOS',
@@ -893,7 +895,7 @@ export const translations = {
     dlBridgeServiceLabel: '注册后台常驻服务（launchd / systemd）',
 
     macMetaTitle: '下载 CC Pocket for Mac',
-    macMetaDesc: '下载 macOS 版 CC Pocket。一键启动内置 Bridge Server 并与手机扫码配对。',
+    macMetaDesc: '下载自托管、移动优先 ADE 的 macOS 版 CC Pocket。一键启动内置 Bridge Server 并与手机扫码配对。',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: '两分钟，',
     macHeroTitle2: '完成 Mac 配置。',
@@ -946,7 +948,7 @@ export const translations = {
     copyFailed: '선택하여 복사하세요',
     closeModal: '스크린샷 닫기',
 
-    footerTagline: 'Codex, Claude, Antigravity를 위한 셀프 호스팅 모바일·데스크톱 워크스페이스.',
+    footerTagline: 'Codex, Claude, Antigravity를 위한 셀프 호스팅 모바일 퍼스트 ADE.',
     footerIndependent: '독립 MIT 오픈 소스 프로젝트이며 OpenAI, Anthropic, Google과 무관합니다.',
     footerColProduct: '제품',
     footerColDocs: '문서',
@@ -979,14 +981,14 @@ export const translations = {
     ctaSeeAllDownloads: '모든 다운로드',
     appleSiliconShort: 'Apple Silicon · macOS 13+',
 
-    homeMetaTitle: 'CC Pocket — Codex·Claude·Antigravity 공식 워크스페이스',
+    homeMetaTitle: 'CC Pocket — 셀프 호스팅 모바일 퍼스트 ADE (Codex·Claude·Antigravity)',
     homeMetaDesc:
-      'iPhone, Android, iPad, Mac에서 Codex, Claude, Antigravity를 하나의 채팅 UI로 제어하세요. 무료·셀프 호스팅·오픈 소스.',
-    homeHeroEyebrow: '무료 오픈 소스 · 내 컴퓨터에서 직접 실행',
-    homeHeroTitle1: '에이전트를,',
-    homeHeroTitle2: '주머니에.',
+      'Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment). 내 컴퓨터에서 직접 실행하고 iPhone, Android, iPad, Mac에서 제어하세요. 무료·오픈 소스.',
+    homeHeroEyebrow: 'Agentic Development Environment · 무료 · MIT 오픈 소스',
+    homeHeroTitle1: '셀프 호스팅,',
+    homeHeroTitle2: '모바일 퍼스트 ADE.',
     homeHeroDesc:
-      'Codex, Claude, Antigravity를 휴대폰·iPad·Mac을 위한 하나의 네이티브 워크스페이스로. 작업 지시, 원탭 승인, diff 검토부터 이어가기까지 어디서든.',
+      'Codex, Claude, Antigravity를 내 컴퓨터에서 직접 운영하는 Agentic Development Environment(ADE). 휴대폰에서 작업 지시, 원탭 승인, Git diff 검토를 끝내고 iPad와 Mac에서 그대로 이어가세요.',
     homeTrustLocal: '코드는 내 컴퓨터 밖으로 나가지 않음',
     homeTrustNotarized: 'Mac 앱에서 원클릭 Bridge 실행',
     homeTrustMit: '무료 · MIT 오픈 소스',
@@ -995,7 +997,7 @@ export const translations = {
     archLabel: '작동 방식',
     archTitle: '코드는 언제나 내 컴퓨터 안에.',
     archDesc:
-      'CC Pocket은 내 Mac/PC에서 실행되는 경량 Bridge Server에 직접 연결됩니다. 클라우드 IDE 업로드 없이 기존 Codex, Claude, Antigravity 설정을 그대로 사용합니다.',
+      'CC Pocket은 내 Mac/PC에서 실행되는 경량 Bridge Server에 직접 연결됩니다. 클라우드 IDE나 외부 샌드박스로 코드를 올리지 않고, 기존 Codex, Claude, Antigravity 환경을 그대로 셀프 호스팅으로 사용합니다.',
     archNodeClient: 'CC Pocket 앱',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
@@ -1014,7 +1016,7 @@ export const translations = {
 
     bentoLabel: '핵심 기능',
     bentoTitle: '자리를 비워도 작업 흐름은 그대로.',
-    bentoDesc: '원격 데스크톱이 아닌 코딩 에이전트 전용으로 설계된 인터페이스.',
+    bentoDesc: '원격 데스크톱도 클라우드 IDE도 아닌, 코딩 에이전트를 위해 설계된 모바일 퍼스트 ADE.',
     bentoExploreAll: '모든 기능 보기',
     bentoAgentsTag: '세 에이전트 통합',
     bentoAgentsTitle: 'Codex, Claude, Antigravity를 한 타임라인에서.',
@@ -1066,14 +1068,14 @@ export const translations = {
     faq4Q: '무료인가요?',
     faq4A: '네. MIT 라이선스의 무료 오픈 소스 앱이며 선택적인 Supporter 후원을 지원합니다.',
 
-    bottomCtaTitle: '밖으로 나가세요. 에이전트와 함께.',
-    bottomCtaDesc: '무료 오픈 소스. 내 컴퓨터에서 안전하게 동작합니다.',
+    bottomCtaTitle: '나만의 셀프 호스팅 ADE를 어디서나.',
+    bottomCtaDesc: '모바일 퍼스트, 무료, MIT 오픈 소스. 내 컴퓨터에서 안전하게 동작합니다.',
 
     featuresMetaTitle: '기능 — CC Pocket',
-    featuresMetaDesc: '세 에이전트 통합, 원탭 승인, Git diff 검토, worktree, GitHub Issues/PRs, 오프라인 대기열, 미디어 재생까지.',
+    featuresMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE CC Pocket의 모든 기능: 세 에이전트 통합, 원탭 승인, Git diff 검토, worktree, GitHub Issues/PRs, 오프라인 대기열, 미디어 재생.',
     featuresHeroLabel: '기능',
-    featuresHeroTitle: '코딩 에이전트 워크플로 전체를 위해.',
-    featuresHeroDesc: '이동 중 지시부터 다중 파일 diff 검토와 커밋까지 모든 단계를 매끄럽게 설계했습니다.',
+    featuresHeroTitle: '모바일 퍼스트 ADE를 위한 설계.',
+    featuresHeroDesc: '이동 중 지시부터 다중 파일 diff 검토와 커밋까지, 셀프 호스팅 에이전트 워크플로 전체를 매끄럽게 설계했습니다.',
     featNavAgents: '세 에이전트',
     featNavChat: '채팅·승인',
     featNavGit: 'Git · GitHub',
@@ -1099,7 +1101,7 @@ export const translations = {
     featSec3Bullet3: 'stage, commit, push, revert 및 병렬 작업을 분리하는 git worktree 지원.',
     featSec3Bullet4: 'CI 상태·Draft 배지가 포함된 GitHub Issues/PRs에서 바로 세션 시작.',
     featSec4Title: '어느 화면에서나 같은 작업 이어가기.',
-    featSec4Desc: '휴대폰 중심으로 설계되었지만 iPad와 데스크톱에서는 멀티 패널 워크스페이스로 확장됩니다.',
+    featSec4Desc: '모바일 퍼스트 ADE로 설계되었으며 iPad와 데스크톱에서는 멀티 패널 워크스페이스로 확장됩니다.',
     featSec4Bullet1: 'macOS, iPadOS, Linux, Windows에서 세션·채팅·탐색기·Git diff를 3패널로 표시.',
     featSec4Bullet2: 'macOS 앱에 로컬 Bridge 관리 내장: 로그인 시 자동 실행, 도구 점검, 로그, 페어링 QR.',
     featSec4Bullet3: 'iPhone Duo, iOS 홈 위젯, Live Activity 지원.',
@@ -1127,10 +1129,10 @@ export const translations = {
     matrixAuthAgy: 'agy Google 로그인 / Gemini API 키',
 
     downloadMetaTitle: '다운로드 — CC Pocket',
-    downloadMetaDesc: 'macOS, iPhone, iPad, Android, Linux, Windows용 CC Pocket 다운로드 및 Bridge CLI 실행 방법.',
+    downloadMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE CC Pocket(macOS, iPhone, iPad, Android, Linux, Windows) 다운로드 및 Bridge CLI 실행 방법.',
     downloadHeroLabel: '다운로드',
     downloadHeroTitle: '모든 화면에서 CC Pocket을.',
-    downloadHeroDesc: '무료 오픈 소스(MIT). 호스트 컴퓨터와 모바일 기기를 선택해 시작하세요.',
+    downloadHeroDesc: '셀프 호스팅·무료·오픈 소스(MIT). 호스트 컴퓨터와 모바일 기기를 선택해 나만의 ADE를 시작하세요.',
     downloadRecommendedCombo: 'Mac 사용자 추천 구성',
     downloadRecommendedDesc: 'Mac에 macOS 앱(Bridge 내장)을 설치하고 휴대폰에 iOS/Android 앱을 설치한 뒤 QR 또는 유니버설 클립보드로 연결하세요.',
     dlMacTitle: 'macOS',
@@ -1161,7 +1163,7 @@ export const translations = {
     dlBridgeServiceLabel: '백그라운드 서비스 등록(launchd / systemd)',
 
     macMetaTitle: 'CC Pocket for Mac 다운로드',
-    macMetaDesc: 'macOS용 CC Pocket 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
+    macMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE의 macOS용 CC Pocket 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
     macHeroLabel: 'CC Pocket for Mac',
     macHeroTitle1: 'Mac 준비를,',
     macHeroTitle2: '2분 만에 완료.',

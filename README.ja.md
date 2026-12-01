@@ -1,11 +1,11 @@
 # CC Pocket
 
-**エージェントを、ポケットに。**
+**セルフホストで動く、モバイルファースト ADE。**
 
-Codex、Claude、Antigravityを、スマホのチャット感覚で。指示を出し、次の操作を承認し、結果を確認。
-タブレットやMacでも、同じ作業の続きを開けます。
+Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルファーストの **ADE（Agentic Development Environment）**。
+エージェントは自分のマシンで動かし、スマホから指示・承認・Git 差分レビューまで完結。タブレットや Mac でも、同じ作業の続きを開けます。
 
-[CC Pocketを見る](https://ccpocket.k9i.app/?lang=ja) · [Mac版をダウンロード](https://ccpocket.k9i.app/mac?lang=ja) · 無料で利用 · オープンソース
+[CC Pocketを見る](https://ccpocket.k9i.app/?lang=ja) · [Mac版をダウンロード](https://ccpocket.k9i.app/mac?lang=ja) · セルフホスト · 無料・オープンソース
 
 [English README](README.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
@@ -44,17 +44,17 @@ CC Pocket は無料で利用できます。もし開発ワークフローに役�
 
 ## できること
 
-- **チャット感覚で操作。** セッションごとに、指示・返答・承認・質問がひとつの部屋にまとまります。Markdown、音声入力、画像添付にも対応。
-- **端末をまたいで続きから。** CLIやアプリのセッションを、スマホ・タブレット・Macで再開。大きな画面ではチャット、ファイル、Gitの差分を並べて確認できます。
+- **モバイルファーストのチャット操作。** セッションごとに、指示・返答・承認・質問がひとつの部屋にまとまります。Markdown、音声入力、画像添付にも対応し、スマホから軽快に指示を出せます。
+- **端末をまたいで続きから。** CLIやアプリのセッションを、スマホ・タブレット・Macで再開。大きな画面ではチャット、ファイル、Gitの差分を並べた 3 ペイン ADE として使えます。
 - **通信が途切れても、入力を保持。** オフライン中のメッセージは再接続後に自動送信。取りこぼした応答も復元します。新しい依頼の実行には接続が必要です。
 - **つくる、見る、再生する。** CodexのImagegenで画像を生成し、チャットで確認。動画や音声ファイルもアプリ内で再生できます。
 - **確認から反映まで。** ファイル閲覧、コード・画像の差分、stage、commit、push、revertに対応。並列の作業はgit worktreeで分けられます。
-- **自分のマシンで動かす。** Mac・Linux・Windows上のBridge Serverでエージェントを実行。QRコード、保存済みホスト、Tailscaleで接続し、SSHからBridgeを管理できます。
+- **自分のマシンでセルフホスト。** Mac・Linux・Windows上のBridge Serverでエージェントをローカル実行。QRコード、保存済みホスト、Tailscaleで接続し、SSHからBridgeを管理できます。
 
 ## Why fork CC Pocket?
 
-CC Pocket は MIT ライセンスです。完成済みアプリとして使うだけでなく、自分の
-エージェントワークフローを作るための土台として fork できます。
+CC Pocket は MIT ライセンスです。完成済みアプリとして使うだけでなく、自分専用の
+セルフホスト ADE を作るための土台として fork できます。
 
 - Codex / Claude / Antigravity と、チームの Jira、Linear、GitHub、社内 REST API を組み合わせた内部向けクライアントを作れます。
 - 使わない画面や機能を削ぎ落とし、日々のワークフローに特化したアプリにできます。
@@ -74,8 +74,8 @@ CC Pocket app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude 
 ```
 
 アプリは操作画面です。Bridge Server は、プロジェクト、シェル、git リポジトリ、
-エージェント CLI にアクセスできる自分のマシン上で動きます。コードはホスト型 IDE
-へ移さず、自分のマシンに置いたまま使えます。
+エージェント CLI にアクセスできる自分のマシン上で動きます。コードや認証情報はホスト型
+クラウド IDE へ移さず、自分のマシンでセルフホストしたまま使えます。
 
 ## リモートアクセス
 

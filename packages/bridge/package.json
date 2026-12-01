@@ -1,7 +1,7 @@
 {
   "name": "@ccpocket/bridge",
   "version": "1.124.0",
-  "description": "Bridge server that connects Claude Agent SDK, Codex CLI, and Antigravity CLI sessions to mobile devices via WebSocket",
+  "description": "Self-hosted WebSocket bridge server for CC Pocket, a mobile-first ADE for Claude Agent SDK, Codex CLI, and Antigravity CLI",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -16,6 +16,9 @@
     "url": "https://github.com/K9i-0/ccpocket/issues"
   },
   "keywords": [
+    "ade",
+    "agentic-development-environment",
+    "self-hosted",
     "claude-code",
     "codex",
     "antigravity",

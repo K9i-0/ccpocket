@@ -3,7 +3,7 @@ title: Security & macOS Permissions
 description: How self-hosted Bridge works, API key auth, allowed directories, and why macOS asks for permissions.
 ---
 
-CC Pocket is built around a **self-hosted, local-first** architecture.
+CC Pocket is a **self-hosted, mobile-first ADE (Agentic Development Environment)** built around a local-first architecture.
 
 ## Local-first architecture
 

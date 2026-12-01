@@ -1,10 +1,10 @@
 # CC Pocket
 
-**Ajanlarınız. Cebinizde.**
+**Kendi makinenizde çalışan, mobil öncelikli ADE.**
 
-Codex, Claude ve Antigravity — telefonunuz için tasarlanmış bir sohbet arayüzüyle. Bir görev başlatın, bir sonraki adımı onaylayın ve sonucu inceleyin. Aynı çalışmaya tabletinizde veya Mac'inizde devam edin.
+Codex, Claude ve Antigravity için kendi makinenizde barındırılan (self-hosted), mobil öncelikli bir **ADE (Agentic Development Environment)**. Ajanlarınızı kendi bilgisayarınızda çalıştırın; telefonunuzdan görev başlatın, adımları onaylayın, Git farklarını inceleyin ve aynı oturuma tabletinizde veya Mac'inizde devam edin.
 
-[CC Pocket'ı keşfedin](https://ccpocket.k9i.app/) · [Mac için indir](https://ccpocket.k9i.app/mac) · Ücretsiz · Açık kaynak
+[CC Pocket'ı keşfedin](https://ccpocket.k9i.app/) · [Mac için indir](https://ccpocket.k9i.app/mac) · Self-hosted · Ücretsiz ve açık kaynak
 
 [English README](README.md) | [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md)
 
@@ -45,16 +45,16 @@ Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nas�
 
 ## Neler Yapabilirsiniz?
 
-- **Önce sohbet.** Her oturum istemler, yanıtlar, onaylar ve sorular için bir odadır. Markdown, sesli giriş ve görsel ekleri mobilde yön vermeyi kolaylaştırır.
-- **Cihazlar arası devam edin.** Telefonunuzda, tabletinizde veya Mac'inizde CLI ya da uygulamadan oturumları sürdürün. Daha büyük ekranlar sohbeti, dosyaları ve Git değişikliklerini yan yana gösterir.
+- **Mobil öncelikli, sohbet odaklı.** Her oturum istemler, yanıtlar, onaylar ve sorular için bir odadır. Markdown, sesli giriş ve görsel ekleri telefonunuzdan ajanları yönlendirmeyi kolaylaştırır.
+- **Cihazlar arası devam edin.** Telefonunuzda, tabletinizde veya Mac'inizde CLI ya da uygulamadan oturumları sürdürün. Daha büyük ekranlar sohbeti, dosyaları ve Git değişikliklerini yan yana gösteren 3 panelli bir ADE'ye genişler.
 - **Zayıf ağlarda yerinizi koruyun.** Giden mesajlar siz çevrimdışıyken bekler ve yeniden bağlandığınızda gönderilir. Kaçırılan akış güncellemeleri kurtarılır. Yeni ajan istekleri bağlantı gerektirir.
 - **Medya üretin ve önizleyin.** Codex Imagegen ile görseller üretin, sonuçları sohbette açın ve uygulama içinde video veya ses dosyalarını oynatın.
 - **İnceleyin ve yayımlayın.** Dosyalara göz atın, kod ve görsel farklarını (diff) inceleyin; değişiklikleri sahneleyin, commit atın, gönderin veya geri alın. Paralel görevleri ayırmak için git worktree kullanın.
-- **Kendi makinelerinizi kullanın.** Ajanlar Bridge Server üzerinden Mac, Linux veya Windows bilgisayarınızda çalışır. QR kodu, kayıtlı sunucu veya Tailscale ile bağlanın; Bridge'i SSH üzerinden yönetin.
+- **Kendi makinelerinizde self-hosted.** Ajanlar Bridge Server üzerinden Mac, Linux veya Windows bilgisayarınızda yerel olarak çalışır. QR kodu, kayıtlı sunucu veya Tailscale ile bağlanın; Bridge'i SSH üzerinden yönetin.
 
 ## Neden CC Pocket'ı Forklamalısınız?
 
-CC Pocket MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak değil, kendi ajan iş akışınız için bir başlangıç noktası olarak da kullanabilirsiniz.
+CC Pocket MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak değil, kendi self-hosted ADE'niz için bir başlangıç noktası olarak da kullanabilirsiniz.
 
 - Codex, Claude veya Antigravity'yi ekibinizin Jira, Linear, GitHub veya özel REST API'leriyle birleştiren kurum içi bir istemci oluşturun.
 - İhtiyacınız olmayan yüzeyleri kaldırın ve günlük iş akışınız için odaklı bir uygulama tutun.
@@ -72,7 +72,7 @@ CC Pocket iki parçadan oluşur:
 CC Pocket uygulaması  <->  Makinenizdeki Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
-Uygulama sizin kullandığınız arayüzdür. Bridge Server projelerinize, kabuğa, git deposuna ve ajan CLI'ına erişimi olan makinede yerel olarak çalışır. Kodunuz barındırılan bir IDE'ye taşınmak yerine kendi makinenizde kalır.
+Uygulama sizin kullandığınız arayüzdür. Bridge Server projelerinize, kabuğa, git deposuna ve ajan CLI'ına erişimi olan makinede yerel olarak çalışır. Kodunuz ve kimlik bilgileriniz barındırılan bir bulut IDE'sine taşınmak yerine kendi makinenizde self-hosted olarak kalır.
 
 ## Uzaktan Erişim
 

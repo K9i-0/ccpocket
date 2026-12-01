@@ -3,7 +3,7 @@ title: クイックスタート
 description: Mac アプリまたは Bridge CLI を導入し、2 分でスマホと接続する手順。
 ---
 
-CC Pocket は **ホストマシン（Mac / Linux / Windows）上の Bridge Server** と **クライアントアプリ（iPhone / Android / iPad / Mac）** の 2 つを組み合わせて動作します。
+CC Pocket は、**セルフホスト＆モバイルファーストの ADE（Agentic Development Environment）** です。**ホストマシン（Mac / Linux / Windows）上の Bridge Server** と **クライアントアプリ（iPhone / Android / iPad / Mac）** の 2 つを組み合わせて動作します。
 
 ## 必要な環境
 

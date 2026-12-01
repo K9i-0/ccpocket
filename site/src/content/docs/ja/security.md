@@ -3,7 +3,7 @@ title: 仕組み・セキュリティ・macOS 権限
 description: セルフホスト構成、API キー認証、ディレクトリ制限、および macOS の各権限が必要な理由。
 ---
 
-CC Pocket は **ローカル完結・セルフホスト** を前提に設計されています。
+CC Pocket は **ローカル完結・セルフホスト** を前提に設計されたモバイルファーストの ADE（Agentic Development Environment）です。
 
 ## ローカル完結の仕組み
 
