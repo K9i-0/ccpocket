@@ -210,7 +210,7 @@ class _UsageSectionState extends State<UsageSection> {
                       underHeading: isAntigravity(info),
                       // Group names are longer than provider names. Widen the
                       // column for every row so the bars stay aligned.
-                      providerLabelWidth: hasGroupLabels ? 72 : 60,
+                      providerLabelWidth: hasGroupLabels ? 80 : 60,
                       // Widen labels for every provider together so the bars
                       // stay aligned when a model row (e.g. Fable) is shown.
                       windowLabelWidth:
@@ -797,19 +797,24 @@ class _CompactProviderUsage extends StatelessWidget {
           child: Padding(
             // Group names sit lower to share the baseline of the window label.
             padding: EdgeInsets.only(top: underHeading ? 2 : 1, right: 4),
-            child: Text(
-              providerLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: underHeading
-                  ? TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurfaceVariant,
-                    )
-                  : theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+            // Shrinks a name that does not fit (larger system text, a longer
+            // group name from the CLI) instead of cutting it off.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                providerLabel,
+                maxLines: 1,
+                style: underHeading
+                    ? TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurfaceVariant,
+                      )
+                    : theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+              ),
             ),
           ),
         ),
