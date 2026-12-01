@@ -121,7 +121,6 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('message_input')), '@');
     await tester.pump();
 
-    expect(find.text('@all'), findsOneWidget);
     expect(find.text('@Render'), findsOneWidget);
     expect(find.text('Codex'), findsOneWidget);
 
@@ -137,7 +136,6 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('message_input')), '@');
     await tester.pump();
 
-    expect(find.text('@all'), findsNothing);
     expect(find.text('@Render'), findsNothing);
   });
 }

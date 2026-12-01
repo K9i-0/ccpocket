@@ -56,7 +56,7 @@ export const SESSION_TOOL_DEFINITIONS: readonly SessionToolDefinition[] = [
       to: {
         type: "string",
         description:
-          'Session id or name from list_sessions, or "all" for every other session in this project.',
+          "Session id or name from list_sessions.",
         required: true,
       },
       message: {
@@ -518,12 +518,11 @@ export class SessionMessenger {
     const peers = this.host.peers(fromId);
     const wanted = to.trim().replace(/^@/, "");
     if (!wanted) {
-      return { error: 'Give the session id or name as "to", or "all".' };
+      return { error: 'Give the session id or name as "to".' };
     }
     if (peers.length === 0) {
       return { error: "No other agent session is running in this project." };
     }
-    if (wanted.toLowerCase() === "all") return { targets: peers };
     if (wanted === fromId) {
       return { error: "That is this session. Pick another one." };
     }

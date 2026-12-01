@@ -1773,7 +1773,6 @@
   },
   "sessionMessageOpenSender": "送信元のセッションを開く",
   "sessionMessageSenderGone": "送信元のセッションは終了しています",
-  "sessionMentionAll": "このプロジェクトの他の全セッション",
   "sessionSendTo": "{name}へ送信",
   "@sessionSendTo": {
     "placeholders": {
@@ -1782,7 +1781,6 @@
       }
     }
   },
-  "sessionSendToAll": "全セッションへ送信",
   "sessionSendNoReply": "返信不要",
   "sessionListChecked": "他のセッションを確認",
   "localBridgeTitle": "このMacのBridge",

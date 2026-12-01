@@ -7535,23 +7535,11 @@ abstract class AppLocalizations {
   /// **'送信元のセッションは終了しています'**
   String get sessionMessageSenderGone;
 
-  /// No description provided for @sessionMentionAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'このプロジェクトの他の全セッション'**
-  String get sessionMentionAll;
-
   /// No description provided for @sessionSendTo.
   ///
   /// In ja, this message translates to:
   /// **'{name}へ送信'**
   String sessionSendTo(String name);
-
-  /// No description provided for @sessionSendToAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'全セッションへ送信'**
-  String get sessionSendToAll;
 
   /// No description provided for @sessionSendNoReply.
   ///

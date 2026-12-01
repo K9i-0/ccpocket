@@ -276,7 +276,6 @@ class ChatInputWithOverlays extends HookWidget {
             (cubit) => sessionMentionCandidates(
               sessions: cubit?.state ?? const <SessionInfo>[],
               currentSessionId: sessionId,
-              allDescription: '',
             ).map((c) => c.command).join('\u0001'),
           )
         : '';
@@ -287,7 +286,6 @@ class ChatInputWithOverlays extends HookWidget {
                 context.read<ActiveSessionsCubit?>()?.state ??
                 const <SessionInfo>[],
             currentSessionId: sessionId,
-            allDescription: AppLocalizations.of(context).sessionMentionAll,
           );
     final composerTokenConfig = ComposerTokenConfig(
       provider: provider,

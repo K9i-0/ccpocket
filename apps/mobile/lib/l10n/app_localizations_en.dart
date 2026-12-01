@@ -4197,15 +4197,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionMessageSenderGone => 'The sending session has ended';
 
   @override
-  String get sessionMentionAll => 'Every other session in this project';
-
-  @override
   String sessionSendTo(String name) {
     return 'Sent to $name';
   }
-
-  @override
-  String get sessionSendToAll => 'Sent to all sessions';
 
   @override
   String get sessionSendNoReply => 'No reply needed';

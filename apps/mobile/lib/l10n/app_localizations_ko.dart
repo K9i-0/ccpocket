@@ -4077,15 +4077,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionMessageSenderGone => '보낸 세션이 종료되었습니다';
 
   @override
-  String get sessionMentionAll => '이 프로젝트의 다른 모든 세션';
-
-  @override
   String sessionSendTo(String name) {
     return '$name에게 보냄';
   }
-
-  @override
-  String get sessionSendToAll => '모든 세션에 보냄';
 
   @override
   String get sessionSendNoReply => '답장 불필요';

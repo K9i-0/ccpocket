@@ -4045,15 +4045,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionMessageSenderGone => '送信元のセッションは終了しています';
 
   @override
-  String get sessionMentionAll => 'このプロジェクトの他の全セッション';
-
-  @override
   String sessionSendTo(String name) {
     return '$nameへ送信';
   }
-
-  @override
-  String get sessionSendToAll => '全セッションへ送信';
 
   @override
   String get sessionSendNoReply => '返信不要';

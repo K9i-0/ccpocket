@@ -71,16 +71,20 @@ void main() {
     expect(find.text('No reply needed'), findsNothing);
   });
 
-  testWidgets('marks a notice and a message to everyone', (tester) async {
+  testWidgets('marks a notice', (tester) async {
     await tester.pumpWidget(
       _wrap(
         const ToolUseTile(
           name: sessionSendToolName,
-          input: {'to': 'all', 'message': 'GPU is up', 'expect_reply': false},
+          input: {
+            'to': 'Render',
+            'message': 'GPU is up',
+            'expect_reply': false,
+          },
         ),
       ),
     );
-    expect(find.text('Sent to all sessions'), findsOneWidget);
+    expect(find.text('Sent to Render'), findsOneWidget);
     expect(find.text('No reply needed'), findsOneWidget);
   });
 

@@ -81,9 +81,7 @@ class _SessionToolCardState extends State<SessionToolCard> {
 
     final to = widget.input['to']?.toString() ?? '';
     final message = widget.input['message']?.toString() ?? '';
-    final toAll =
-        to.trim().replaceFirst(RegExp(r'^@'), '').toLowerCase() == 'all';
-    final recipient = toAll ? null : _recipient(context, to);
+    final recipient = _recipient(context, to);
     final name = recipient == null
         ? to.trim().replaceFirst(RegExp(r'^@'), '')
         : sessionMentionLabel(recipient);
@@ -127,7 +125,7 @@ class _SessionToolCardState extends State<SessionToolCard> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    toAll ? l.sessionSendToAll : l.sessionSendTo(name),
+                    l.sessionSendTo(name),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(

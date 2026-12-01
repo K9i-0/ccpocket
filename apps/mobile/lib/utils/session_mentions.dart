@@ -8,12 +8,11 @@ import '../widgets/slash_command_sheet.dart';
 /// as [currentSessionId], for naming one in a prompt.
 ///
 /// A mention is plain text: the agent reads it and addresses the session
-/// with its own `send_message` tool, which resolves names and ids (and
-/// "all") on the Bridge. See docs/session-messaging.md.
+/// with its own `send_message` tool, which resolves names and ids on the
+/// Bridge. See docs/session-messaging.md.
 List<SlashCommand> sessionMentionCandidates({
   required List<SessionInfo> sessions,
   required String currentSessionId,
-  required String allDescription,
 }) {
   SessionInfo? current;
   for (final session in sessions) {
@@ -35,11 +34,6 @@ List<SlashCommand> sessionMentionCandidates({
     labelCounts[label] = (labelCounts[label] ?? 0) + 1;
   }
   return [
-    SlashCommand(
-      command: '@all',
-      description: allDescription,
-      icon: Icons.groups_outlined,
-    ),
     for (final peer in peers)
       SlashCommand(
         // Two sessions with one name are told apart by the id the Bridge

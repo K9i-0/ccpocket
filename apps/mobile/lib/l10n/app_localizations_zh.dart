@@ -3998,15 +3998,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionMessageSenderGone => '发送方会话已结束';
 
   @override
-  String get sessionMentionAll => '此项目中的其他所有会话';
-
-  @override
   String sessionSendTo(String name) {
     return '已发送给 $name';
   }
-
-  @override
-  String get sessionSendToAll => '已发送给所有会话';
 
   @override
   String get sessionSendNoReply => '无需回复';

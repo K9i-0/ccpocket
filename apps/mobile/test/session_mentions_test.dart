@@ -28,11 +28,10 @@ List<String> _commands(List<SessionInfo> sessions, {String current = 'me'}) =>
     sessionMentionCandidates(
       sessions: sessions,
       currentSessionId: current,
-      allDescription: 'everyone',
     ).map((c) => c.command).toList();
 
 void main() {
-  test('offers the other sessions of the same project, and all', () {
+  test('offers the other sessions of the same project', () {
     final candidates = sessionMentionCandidates(
       sessions: [
         _session('me'),
@@ -46,17 +45,14 @@ void main() {
         _session('cc33', projectPath: '/work/other', name: 'Elsewhere'),
       ],
       currentSessionId: 'me',
-      allDescription: 'everyone',
     );
     expect(candidates.map((c) => c.command), [
-      '@all',
       '@Render',
       // Unnamed sessions use the name the Bridge gives them.
       '@antigravity-bb22',
     ]);
-    expect(candidates[0].description, 'everyone');
-    expect(candidates[1].description, 'Codex · Saved out.png');
-    expect(candidates[2].description, 'Antigravity');
+    expect(candidates[0].description, 'Codex · Saved out.png');
+    expect(candidates[1].description, 'Antigravity');
   });
 
   test('treats sessions sharing a workspace root as one project', () {
@@ -66,7 +62,7 @@ void main() {
         _session('aa11', projectPath: '/lib', name: 'Library'),
         _session('bb22', projectPath: '/docs', name: 'Docs'),
       ]),
-      ['@all', '@Library'],
+      ['@Library'],
     );
   });
 
@@ -78,7 +74,7 @@ void main() {
         _session('bb22', name: 'ideas'),
         _session('cc33', name: 'Render'),
       ]),
-      ['@all', '@Ideas (aa11)', '@ideas (bb22)', '@Render'],
+      ['@Ideas (aa11)', '@ideas (bb22)', '@Render'],
     );
   });
 
@@ -95,7 +91,6 @@ void main() {
         _session('bb22', name: 'Render'),
       ],
       currentSessionId: 'me',
-      allDescription: 'everyone',
     );
     expect(filterSessionMentions(candidates, ''), candidates);
     expect(filterSessionMentions(candidates, 'ネタ').map((c) => c.command), [

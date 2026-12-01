@@ -301,17 +301,14 @@ describe("SessionMessenger", () => {
     expect(messenger.inbox("a")).toHaveLength(0);
   });
 
-  it("sends to every other session with all", () => {
+  it("has no address for every session at once", () => {
     const { messenger, add } = setup();
     add("a", { free: false });
     const b = add("b");
-    const c = add("c");
-    add("d", { project: "/other" });
     const sent = messenger.send("a", "all", "GPU is ready", true);
-    expect(sent.text).toContain('Delivered to "b"');
-    expect(sent.text).toContain('Delivered to "c"');
-    expect(b.delivered).toHaveLength(1);
-    expect(c.delivered).toHaveLength(1);
+    expect(sent.isError).toBe(true);
+    expect(sent.text).toContain('No session "all"');
+    expect(b.delivered).toHaveLength(0);
   });
 
   it("resolves a name, and reports unknown and ambiguous ones", () => {
