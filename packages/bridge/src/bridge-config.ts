@@ -72,6 +72,11 @@ export const BRIDGE_SETTINGS: readonly BridgeSettingDefinition[] = [
     type: "string",
   },
   {
+    key: "sessionMessaging",
+    env: "BRIDGE_SESSION_MESSAGING",
+    type: "boolean",
+  },
+  {
     key: "notifyGoalTurnCompleted",
     env: "BRIDGE_NOTIFY_GOAL_TURN_COMPLETED",
     type: "boolean",

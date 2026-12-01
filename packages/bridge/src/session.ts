@@ -56,6 +56,15 @@ import type { GalleryStore, GalleryImageMeta } from "./gallery-store.js";
 import { withDerivedCodexPermissionsMode } from "./codex-permissions.js";
 import { GoalNotifications } from "./goal-notifications.js";
 import { createWorktree, worktreeExists } from "./worktree.js";
+import {
+  SessionMessenger,
+  type SessionMessengerHost,
+  type SessionMessengerOptions,
+  type SessionPeer,
+  type SessionRef,
+  type SessionReplyOutcome,
+} from "./session-messaging.js";
+import { nextCodexUserTurnUuid } from "./websocket/shared.js";
 import type { WorktreeStore } from "./worktree-store.js";
 import {
   buildAutoRenameTranscript,
@@ -400,6 +409,46 @@ function matchesComparablePathSet(path: string, set: ReadonlySet<string>): boole
   }
 }
 
+function sessionPeer(session: SessionInfo): SessionPeer {
+  return {
+    sessionId: session.id,
+    // Unnamed sessions are addressed by agent and id.
+    name: session.name?.trim() || `${session.provider}-${session.id}`,
+    provider: session.provider,
+  };
+}
+
+/** What the agent said after the prompt recorded at `seq`. */
+function replyOutcomeSince(
+  session: SessionInfo,
+  seq: number,
+): SessionReplyOutcome {
+  let text = "";
+  let failed = false;
+  for (const entry of session.historyEntries) {
+    if (entry.seq <= seq) continue;
+    const message = entry.message;
+    // A later prompt belongs to the next turn.
+    if (message.type === "user_input" && !message.isMeta) break;
+    if (message.type === "assistant") {
+      const reply = message.message.content
+        .filter((block) => block.type === "text")
+        .map((block) => (block as { text: string }).text)
+        .join("\n")
+        .trim();
+      // The last message with text is the answer; earlier ones lead up to it.
+      if (reply) text = reply;
+    } else if (message.type === "result") {
+      if (message.subtype === "interrupted") return { kind: "interrupted" };
+      if (message.subtype === "error") failed = true;
+    } else if (message.type === "error") {
+      failed = true;
+    }
+  }
+  if (text) return { kind: "text", text };
+  return failed ? { kind: "error" } : { kind: "empty" };
+}
+
 export class SessionManager {
   private sessions = new Map<string, SessionInfo>();
   private processMessageDelivery = new Map<
@@ -422,6 +471,12 @@ export class SessionManager {
     | null = null;
   private readonly idleSessionTtlMs: number;
   private idleEvictionTimer: ReturnType<typeof setInterval>;
+  /** Null unless session messaging is enabled (docs/session-messaging.md). */
+  private messenger: SessionMessenger | null = null;
+  private sessionProjectRoots: ((session: SessionInfo) => string[]) | null =
+    null;
+  private sessionDeliveryBlocked: ((sessionId: string) => boolean) | null =
+    null;
 
   /** Cache completion entities per provider and effective cwd. */
   private commandCache = new Map<
@@ -1074,7 +1129,10 @@ export class SessionManager {
     // the delivered prompt's "running" cannot be overtaken by that "idle",
     // and never on stop/exit.
     proc.on("input_ready", () => {
+      // The user's queued input goes first; messages from other sessions
+      // wait for the next free moment.
       this.drainQueuedInput(session);
+      if (this.sessions.get(id) === session) this.messenger?.onTurnEnd(id);
     });
 
     proc.on("exit", () => {
@@ -1083,6 +1141,7 @@ export class SessionManager {
       session.usageLimitTimer = undefined;
       session.usageLimitUntil = undefined;
       session.queuedInput = undefined;
+      this.messenger?.onSessionGone(sessionPeer(session));
       // Add status message to history so it stays in sync with session.status
       this.appendHistoryToSession(session, {
         type: "status",
@@ -1156,12 +1215,21 @@ export class SessionManager {
     }
 
     try {
+      const sessionTools = this.messenger?.toolsFor(id);
       if (proc instanceof CodexProcess) {
-        proc.start(effectiveCwd, effectiveCodexOptions);
+        proc.start(
+          effectiveCwd,
+          sessionTools
+            ? { ...effectiveCodexOptions, sessionTools }
+            : effectiveCodexOptions,
+        );
       } else if (proc instanceof AntigravityProcess) {
         proc.start(effectiveCwd, antigravityOptions);
       } else {
-        proc.start(effectiveCwd, options);
+        proc.start(
+          effectiveCwd,
+          sessionTools ? { ...options, sessionTools } : options,
+        );
       }
     } catch (error) {
       messageDelivery.discarded = true;
@@ -1201,6 +1269,7 @@ export class SessionManager {
     const session = this.sessions.get(sessionId);
     if (!session) return undefined;
     const entry = this.appendHistoryToSession(session, msg);
+    if (msg.type === "user_input") this.messenger?.onUserInput(sessionId);
     this.markPendingCodexUserEcho(session, msg);
     return entry;
   }
@@ -1250,6 +1319,155 @@ export class SessionManager {
       toSeq,
       entries: deltaEntries,
     };
+  }
+
+  // ---- Session messaging (docs/session-messaging.md) ----
+
+  /**
+   * Let the sessions started from now on message each other. Off by
+   * default: it gives every agent two more tools and lets one session start
+   * a turn in another.
+   */
+  enableSessionMessaging(options?: SessionMessengerOptions): SessionMessenger {
+    this.messenger ??= new SessionMessenger(this.sessionMessengerHost(), {
+      ...options,
+      onInboxChanged: (sessionId) => {
+        options?.onInboxChanged?.(sessionId);
+      },
+    });
+    return this.messenger;
+  }
+
+  get sessionMessenger(): SessionMessenger | null {
+    return this.messenger;
+  }
+
+  /** Workspace roots of a session; sessions sharing one are in one project. */
+  setSessionProjectRoots(
+    resolver: ((session: SessionInfo) => string[]) | null,
+  ): void {
+    this.sessionProjectRoots = resolver;
+  }
+
+  /** Sessions that must not get a message right now (for example a handoff). */
+  setSessionDeliveryBlocked(
+    blocked: ((sessionId: string) => boolean) | null,
+  ): void {
+    this.sessionDeliveryBlocked = blocked;
+  }
+
+  private sessionMessengerHost(): SessionMessengerHost {
+    return {
+      get: (sessionId) => {
+        const session = this.sessions.get(sessionId);
+        return session && this.isSessionPublished(sessionId)
+          ? this.sessionRef(session)
+          : undefined;
+      },
+      peers: (sessionId) => {
+        const self = this.sessions.get(sessionId);
+        if (!self) return [];
+        const roots = new Set(this.projectRootsOf(self));
+        return Array.from(this.sessions.values())
+          .filter(
+            (other) =>
+              other !== self &&
+              this.isSessionPublished(other.id) &&
+              this.projectRootsOf(other).some((root) => roots.has(root)),
+          )
+          .map((other) => this.sessionRef(other));
+      },
+      canDeliver: (sessionId) => {
+        const session = this.sessions.get(sessionId);
+        return session !== undefined && this.canStartAgentTurn(session);
+      },
+      deliver: (sessionId, text) => {
+        const session = this.sessions.get(sessionId);
+        if (!session || !this.canStartAgentTurn(session)) return undefined;
+        return this.startAgentTurn(session, text);
+      },
+      replySince: (sessionId, seq) => {
+        const session = this.sessions.get(sessionId);
+        return session ? replyOutcomeSince(session, seq) : { kind: "empty" };
+      },
+    };
+  }
+
+  private projectRootsOf(session: SessionInfo): string[] {
+    const roots = this.sessionProjectRoots?.(session) ?? [];
+    return roots.length > 0 ? roots : [session.projectPath];
+  }
+
+  private sessionRef(session: SessionInfo): SessionRef {
+    const summary = this.buildSessionSummary(session);
+    return {
+      ...sessionPeer(session),
+      status: session.status,
+      ...(summary.model ? { model: summary.model } : {}),
+      ...(summary.lastMessage ? { lastMessage: summary.lastMessage } : {}),
+    };
+  }
+
+  /**
+   * Whether a prompt sent now starts a turn of its own. The same test as for
+   * queued user input, plus: the user's own queued input goes first, and a
+   * session waiting for its user is left alone.
+   */
+  private canStartAgentTurn(session: SessionInfo): boolean {
+    if (!this.isSessionPublished(session.id)) return false;
+    if (session.status !== "idle" || session.queuedInput) return false;
+    if (this.isUsageLimited(session.id)) return false;
+    if (this.sessionDeliveryBlocked?.(session.id)) return false;
+    return this.isReadyForNewTurn(session);
+  }
+
+  private isReadyForNewTurn(session: SessionInfo): boolean {
+    if (session.process instanceof CodexProcess) {
+      return session.process.isWaitingForInput;
+    }
+    if (session.process instanceof SdkProcess) {
+      return (
+        session.process.isRunning !== false &&
+        !session.process.isTurnActive &&
+        session.process.status === "idle"
+      );
+    }
+    if (session.process instanceof AntigravityProcess) {
+      // Also false while a plan waits for review.
+      return (
+        session.process.isRunning &&
+        !session.process.isReplaying &&
+        session.process.isWaitingForInput
+      );
+    }
+    return false;
+  }
+
+  /** Record `text` as a prompt and start a turn with it. */
+  private startAgentTurn(session: SessionInfo, text: string): number {
+    if (session.process instanceof AntigravityProcess) {
+      session.process.flushPendingOutput();
+    }
+    const userMsg = {
+      type: "user_input",
+      text,
+      ...(session.process instanceof CodexProcess
+        ? { userMessageUuid: nextCodexUserTurnUuid(session) }
+        : {}),
+      timestamp: new Date().toISOString(),
+    } as ServerMessage;
+    session.lastActivityAt = new Date();
+    const entry = this.appendHistoryToSession(session, userMsg);
+    this.markPendingCodexUserEcho(session, userMsg);
+    this.onMessage(session.id, userMsg);
+    if (session.process instanceof CodexProcess) {
+      session.process.sendInputStructured(text, {});
+    } else if (session.process instanceof AntigravityProcess) {
+      session.process.sendInput(text);
+    } else {
+      session.process.dispatchInput(text);
+    }
+    return entry.seq;
   }
 
   list(): SessionSummary[] {
@@ -1929,6 +2147,7 @@ export class SessionManager {
     session.usageLimitTimer = undefined;
     session.lastActivityAt = new Date();
     this.broadcastQueue(session);
+    this.messenger?.poke(id);
     return true;
   }
 
@@ -2019,6 +2238,7 @@ export class SessionManager {
     // still makes it non-retractable.
     const hadTurnOutput = session.turnOutputSinceUserInput;
     this.appendHistoryToSession(session, userMsg);
+    this.messenger?.onUserInput(session.id);
     session.turnOutputSinceUserInput = hadTurnOutput;
     this.markPendingCodexUserEcho(session, userMsg);
     this.onMessage(session.id, userMsg);
@@ -2107,6 +2327,7 @@ export class SessionManager {
     session.queuedInput = { ...session.queuedInput, retryAt: undefined, waitingForUsageLimit: undefined };
     this.broadcastQueue(session);
     this.drainQueuedInput(session);
+    this.messenger?.poke(session.id);
   }
 
   private broadcastQueue(session: SessionInfo): void {
@@ -2142,6 +2363,7 @@ export class SessionManager {
 
     const userMsg = this.buildQueuedUserInputMessage(queued);
     this.appendHistoryToSession(session, userMsg);
+    this.messenger?.onUserInput(session.id);
     this.markPendingCodexUserEcho(session, userMsg);
     this.onMessage(session.id, userMsg);
 
@@ -2683,6 +2905,7 @@ export class SessionManager {
     // Remove first so synchronous status/exit events from stop() cannot try to
     // evict the same session recursively.
     this.sessions.delete(id);
+    this.messenger?.onSessionGone(sessionPeer(session));
     clearTimeout(session.usageLimitTimer);
     session.process.stop();
     session.process.removeAllListeners();

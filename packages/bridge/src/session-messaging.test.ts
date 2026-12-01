@@ -1,0 +1,367 @@
+import { describe, expect, it } from "vitest";
+import {
+  SESSION_MESSAGE_HEADER,
+  SESSION_MESSAGE_MAX_LENGTH,
+  SESSION_TOOL_DEFINITIONS,
+  SessionMessenger,
+  formatSessionMessage,
+  sessionMessageName,
+  sessionToolInputSchema,
+  type SessionMessengerHost,
+  type SessionRef,
+  type SessionReplyOutcome,
+} from "./session-messaging.js";
+
+interface FakeSession extends SessionRef {
+  project: string;
+  free: boolean;
+  delivered: string[];
+  reply: SessionReplyOutcome;
+}
+
+function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
+  const sessions = new Map<string, FakeSession>();
+  let seq = 0;
+  const host: SessionMessengerHost = {
+    get: (id) => sessions.get(id),
+    peers: (id) => {
+      const self = sessions.get(id);
+      return self
+        ? [...sessions.values()].filter(
+            (other) => other !== self && other.project === self.project,
+          )
+        : [];
+    },
+    canDeliver: (id) => sessions.get(id)?.free === true,
+    deliver: (id, text) => {
+      const session = sessions.get(id);
+      if (!session?.free) return undefined;
+      session.delivered.push(text);
+      // A delivered prompt starts a turn.
+      session.free = false;
+      session.status = "running";
+      seq += 1;
+      return seq;
+    },
+    replySince: (id) => sessions.get(id)?.reply ?? { kind: "empty" },
+  };
+  const messenger = new SessionMessenger(host, options);
+  const add = (
+    id: string,
+    extra: Partial<FakeSession> = {},
+  ): FakeSession => {
+    const session: FakeSession = {
+      sessionId: id,
+      name: id,
+      provider: "claude",
+      status: "idle",
+      project: "/p",
+      free: true,
+      delivered: [],
+      reply: { kind: "text", text: `answer from ${id}` },
+      ...extra,
+    };
+    sessions.set(id, session);
+    return session;
+  };
+  /** The session's turn ends and it can take input again. */
+  const finishTurn = (id: string) => {
+    const session = sessions.get(id)!;
+    session.free = true;
+    session.status = "idle";
+    messenger.onTurnEnd(id);
+  };
+  return { messenger, sessions, add, finishTurn };
+}
+
+describe("message text", () => {
+  it("has a header the app can recognise", () => {
+    const text = formatSessionMessage(
+      "message",
+      { sessionId: "ab12cd34", name: "Video ideas", provider: "codex" },
+      "  Which scenes are ready?  ",
+    );
+    const [header, body, footer] = text.split("\n");
+    expect(header).toBe(
+      '[ccpocket message from "Video ideas" (codex, session ab12cd34)]',
+    );
+    expect(header.match(SESSION_MESSAGE_HEADER)?.slice(1)).toEqual([
+      "message",
+      "Video ideas",
+      "codex",
+      "ab12cd34",
+    ]);
+    expect(body).toBe("Which scenes are ready?");
+    expect(footer).toMatch(/^\[ccpocket: sent by another agent session/);
+  });
+
+  it("keeps characters that would break the header out of the name", () => {
+    expect(sessionMessageName('a "b"\n[c] d')).toBe("a b c d");
+    const header = formatSessionMessage(
+      "reply",
+      { sessionId: "s1", name: 'x"]\ny', provider: "claude" },
+      "ok",
+    ).split("\n")[0];
+    expect(header).toMatch(SESSION_MESSAGE_HEADER);
+  });
+
+  it("is not mistaken for text Claude Code injects", () => {
+    const text = formatSessionMessage(
+      "notice",
+      { sessionId: "s1", name: "a", provider: "claude" },
+      "x",
+    );
+    expect(text.startsWith("<")).toBe(false);
+  });
+
+  it("cuts very long bodies", () => {
+    const text = formatSessionMessage(
+      "reply",
+      { sessionId: "s1", name: "a", provider: "claude" },
+      "x".repeat(SESSION_MESSAGE_MAX_LENGTH + 500),
+    );
+    expect(text).toContain("cut by ccpocket");
+    expect(text.length).toBeLessThan(SESSION_MESSAGE_MAX_LENGTH + 500);
+  });
+});
+
+describe("tool definitions", () => {
+  it("keeps the names and parameters that Codex threads have stored", () => {
+    expect(
+      SESSION_TOOL_DEFINITIONS.map((tool) => [
+        tool.name,
+        Object.keys(tool.params),
+      ]),
+    ).toEqual([
+      ["list_sessions", []],
+      ["send_message", ["to", "message", "expect_reply"]],
+    ]);
+    expect(sessionToolInputSchema(SESSION_TOOL_DEFINITIONS[1])).toMatchObject({
+      type: "object",
+      required: ["to", "message"],
+      additionalProperties: false,
+    });
+  });
+});
+
+describe("SessionMessenger", () => {
+  it("lists only the sessions of the same project", () => {
+    const { messenger, add } = setup();
+    add("a");
+    add("b", { name: "Render", provider: "codex", status: "running" });
+    add("c", { project: "/other" });
+    const result = messenger.listSessions("a");
+    expect(result.text).toContain('"Render" (id b; codex, working)');
+    expect(result.text).not.toContain("id c");
+    expect(messenger.listSessions("c").text).toMatch(/^No other agent session/);
+  });
+
+  it("delivers to an idle session and returns its reply", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a");
+    const b = add("b");
+    a.free = false; // a is in the turn that sends
+
+    const sent = messenger.send("a", "b", "Review the plan", true);
+    expect(sent.isError).toBeUndefined();
+    expect(sent.text).toContain('Delivered to "b"');
+    expect(b.delivered).toHaveLength(1);
+    expect(b.delivered[0]).toContain(
+      '[ccpocket message from "a" (claude, session a)]\nReview the plan',
+    );
+
+    // b answers while a is still busy: the reply waits.
+    finishTurn("b");
+    expect(a.delivered).toHaveLength(0);
+    expect(messenger.inbox("a")).toHaveLength(1);
+
+    finishTurn("a");
+    expect(a.delivered).toEqual([
+      expect.stringContaining(
+        '[ccpocket reply from "b" (claude, session b)]\nanswer from b',
+      ),
+    ]);
+    // A reply asks for nothing back.
+    finishTurn("a");
+    expect(b.delivered).toHaveLength(1);
+  });
+
+  it("waits until a busy session is free", () => {
+    const { messenger, add, finishTurn } = setup();
+    add("a");
+    const b = add("b", { free: false, status: "running" });
+    const sent = messenger.send("a", "b", "hello", true);
+    expect(sent.text).toContain('Queued for "b" (working)');
+    expect(b.delivered).toHaveLength(0);
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(1);
+  });
+
+  it("gives each message that wants a reply a turn of its own", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a", { free: false });
+    const b = add("b", { free: false });
+    const c = add("c", { free: false });
+    messenger.send("a", "c", "from a", true);
+    messenger.send("b", "c", "from b", true);
+
+    c.reply = { kind: "text", text: "to a" };
+    finishTurn("c");
+    expect(c.delivered).toHaveLength(1);
+    expect(c.delivered[0]).toContain("from a");
+    expect(c.delivered[0]).not.toContain("from b");
+
+    finishTurn("c");
+    expect(c.delivered).toHaveLength(2);
+    expect(c.delivered[1]).toContain("from b");
+
+    c.reply = { kind: "text", text: "to b" };
+    finishTurn("c");
+    finishTurn("a");
+    finishTurn("b");
+    expect(a.delivered[0]).toContain("to a");
+    expect(b.delivered[0]).toContain("to b");
+  });
+
+  it("reads notices and replies together", () => {
+    const { messenger, add, finishTurn } = setup();
+    add("a", { free: false });
+    add("b", { free: false });
+    const c = add("c", { free: false });
+    messenger.send("a", "c", "note one", false);
+    messenger.send("b", "c", "note two", false);
+    finishTurn("c");
+    expect(c.delivered).toHaveLength(1);
+    expect(c.delivered[0]).toContain("note one");
+    expect(c.delivered[0]).toContain("note two");
+    expect(c.delivered[0]).toContain("No reply is expected");
+    // Nothing goes back for a notice.
+    finishTurn("c");
+    expect(messenger.inbox("a")).toHaveLength(0);
+  });
+
+  it("sends to every other session with all", () => {
+    const { messenger, add } = setup();
+    add("a", { free: false });
+    const b = add("b");
+    const c = add("c");
+    add("d", { project: "/other" });
+    const sent = messenger.send("a", "all", "GPU is ready", true);
+    expect(sent.text).toContain('Delivered to "b"');
+    expect(sent.text).toContain('Delivered to "c"');
+    expect(b.delivered).toHaveLength(1);
+    expect(c.delivered).toHaveLength(1);
+  });
+
+  it("resolves a name, and reports unknown and ambiguous ones", () => {
+    const { messenger, add } = setup();
+    add("a", { free: false });
+    const b = add("b1", { name: "Render" });
+    add("b2", { name: "Ideas" });
+    add("b3", { name: "ideas" });
+
+    expect(messenger.send("a", "@render", "x", false).isError).toBeUndefined();
+    expect(b.delivered).toHaveLength(1);
+
+    const unknown = messenger.send("a", "nobody", "x", false);
+    expect(unknown.isError).toBe(true);
+    expect(unknown.text).toContain('No session "nobody"');
+    expect(unknown.text).toContain("id b1");
+
+    const ambiguous = messenger.send("a", "Ideas", "x", false);
+    expect(ambiguous.isError).toBe(true);
+    expect(ambiguous.text).toContain("Several sessions are named");
+    expect(ambiguous.text).toContain("id b2");
+    expect(ambiguous.text).toContain("id b3");
+
+    expect(messenger.send("a", "a", "x", false).isError).toBe(true);
+    expect(messenger.send("a", "b1", "  ", false).isError).toBe(true);
+  });
+
+  it("stops starting turns at the limit until the user writes", () => {
+    const { messenger, add, finishTurn } = setup({ maxAgentTurns: 2 });
+    add("a", { free: false });
+    const b = add("b");
+    messenger.send("a", "b", "one", false);
+    finishTurn("b");
+    messenger.send("a", "b", "two", false);
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(2);
+
+    const held = messenger.send("a", "b", "three", false);
+    expect(held.text).toContain('Held for "b"');
+    expect(b.delivered).toHaveLength(2);
+    expect(messenger.inbox("b")).toHaveLength(1);
+
+    messenger.onUserInput("b");
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(3);
+  });
+
+  it("reports a turn that produced no reply", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a");
+    const b = add("b");
+    a.free = false;
+    messenger.send("a", "b", "do it", true);
+    b.reply = { kind: "interrupted" };
+    finishTurn("b");
+    finishTurn("a");
+    expect(a.delivered[0]).toContain('[ccpocket failure from "b"');
+    expect(a.delivered[0]).toContain("its turn was interrupted");
+  });
+
+  it("tells the senders when a session stops", () => {
+    const { messenger, sessions, add, finishTurn } = setup();
+    const a = add("a", { free: false });
+    const c = add("c", { free: false });
+    const b = add("b");
+    messenger.send("a", "b", "working on it?", true); // delivered, active
+    messenger.send("c", "b", "and me?", true); // waiting
+    sessions.delete("b");
+    messenger.onSessionGone({
+      sessionId: "b",
+      name: "b",
+      provider: "claude",
+    });
+    finishTurn("a");
+    finishTurn("c");
+    expect(a.delivered[0]).toContain("the session stopped");
+    expect(c.delivered[0]).toContain("the session stopped");
+    expect(b.delivered).toHaveLength(1);
+  });
+
+  it("refuses more messages than the inbox holds", () => {
+    const { messenger, add } = setup({ maxInbox: 1 });
+    add("a", { free: false });
+    add("b", { free: false });
+    expect(messenger.send("a", "b", "one", false).isError).toBeUndefined();
+    const full = messenger.send("a", "b", "two", false);
+    expect(full.isError).toBe(true);
+    expect(full.text).toContain("Not sent");
+  });
+
+  it("lets the user discard waiting messages", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a", { free: false });
+    add("b", { free: false });
+    messenger.send("a", "b", "please", true);
+    expect(messenger.discard("b")).toBe(1);
+    expect(messenger.inbox("b")).toHaveLength(0);
+    finishTurn("a");
+    expect(a.delivered[0]).toContain("discarded your message");
+  });
+
+  it("answers tool calls by name", () => {
+    const { messenger, add } = setup();
+    add("a");
+    const b = add("b");
+    const tools = messenger.toolsFor("a");
+    expect(tools.definitions).toBe(SESSION_TOOL_DEFINITIONS);
+    expect(messenger.callTool("a", "list_sessions", {}).text).toContain("id b");
+    messenger.callTool("a", "send_message", { to: "b", message: "hi" });
+    expect(b.delivered[0]).toContain("goes back to it as the reply");
+    expect(messenger.callTool("a", "nope", {}).isError).toBe(true);
+    expect(messenger.callTool("gone", "list_sessions", {}).isError).toBe(true);
+  });
+});

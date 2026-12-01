@@ -9,6 +9,7 @@ import {
   buildAskUserAnswers,
   resolvePermissionMode,
   ACCEPT_EDITS_AUTO_APPROVE,
+  buildSessionToolServer,
   extractTokenUsage,
   buildThinkingOptions,
   extractStreamingToolHint,
@@ -33,6 +34,44 @@ vi.mock("@anthropic-ai/claude-agent-sdk", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@anthropic-ai/claude-agent-sdk")>()),
   query: mockSdkQuery,
 }));
+
+// ---- Session tools ----
+
+describe("buildSessionToolServer", () => {
+  const host = {
+    definitions: [
+      { name: "list_sessions", description: "List", params: {}, readOnly: true },
+      {
+        name: "send_message",
+        description: "Send",
+        params: {
+          to: { type: "string" as const, description: "who", required: true },
+          expect_reply: { type: "boolean" as const, description: "reply?" },
+        },
+      },
+    ],
+    call: vi.fn(async () => ({ text: "ok" })),
+  };
+
+  it("allows the Bridge's own tools up front, outside the permission flow", () => {
+    const built = buildSessionToolServer(host);
+    expect(built.allowedTools).toEqual([
+      "mcp__ccpocket__list_sessions",
+      "mcp__ccpocket__send_message",
+    ]);
+    expect(Object.keys(built.mcpServers)).toEqual(["ccpocket"]);
+    expect(built.mcpServers.ccpocket).toMatchObject({
+      type: "sdk",
+      name: "ccpocket",
+    });
+  });
+
+  it("makes a new server for every query", () => {
+    expect(buildSessionToolServer(host).mcpServers.ccpocket.instance).not.toBe(
+      buildSessionToolServer(host).mcpServers.ccpocket.instance,
+    );
+  });
+});
 
 // ---- ACCEPT_EDITS_AUTO_APPROVE ----
 

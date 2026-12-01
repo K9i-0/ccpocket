@@ -163,6 +163,8 @@ export const BRIDGE_PROTOCOL_CAPABILITIES = [
   "shared_state_v1",
   "session_handoff_v1",
 ];
+/** Advertised only while session messaging is turned on. */
+export const SESSION_MESSAGING_CAPABILITY = "session_messaging_v1";
 /** Advertised only while the Antigravity CLI is installed on this machine. */
 export const ANTIGRAVITY_PROTOCOL_CAPABILITIES = [
   "antigravity_v1",

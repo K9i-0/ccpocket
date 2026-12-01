@@ -3858,6 +3858,105 @@ describe("CodexProcess (app-server)", () => {
     proc.stop();
   });
 
+  it("offers the session tools when a thread is created, not when one is resumed", async () => {
+    const sessionTools = {
+      definitions: [
+        {
+          name: "send_message",
+          description: "Send",
+          params: {
+            to: { type: "string" as const, description: "who", required: true },
+          },
+        },
+      ],
+      call: vi.fn(),
+    };
+    const startThread = async (options: Record<string, unknown>) => {
+      const proc = new CodexProcess("linux");
+      proc.start("/tmp/project-tools", options);
+      const child = fakeChildren.at(-1)!;
+      await tick();
+      const initReq = nextOutgoingRequest(child);
+      child.stdout.emit("data", `${JSON.stringify({ id: initReq.id, result: {} })}\n`);
+      await tick();
+      const request = nextOutgoingRequest(child);
+      proc.stop();
+      return request;
+    };
+
+    const created = await startThread({ sessionTools });
+    expect(created.method).toBe("thread/start");
+    expect((created.params as Record<string, unknown>).dynamicTools).toEqual([
+      {
+        type: "function",
+        name: "send_message",
+        description: "Send",
+        inputSchema: {
+          type: "object",
+          properties: { to: { type: "string", description: "who" } },
+          required: ["to"],
+          additionalProperties: false,
+        },
+      },
+    ]);
+
+    const resumed = await startThread({ sessionTools, threadId: "thr_old" });
+    expect(resumed.method).toBe("thread/resume");
+    expect(resumed.params).not.toHaveProperty("dynamicTools");
+
+    const plain = await startThread({});
+    expect(plain.params).not.toHaveProperty("dynamicTools");
+  });
+
+  it("answers dynamic tool calls with the session tools", async () => {
+    const proc = new CodexProcess("linux");
+    const child = new FakeChildProcess();
+    attachFakeTransport(proc as any, child);
+    const call = vi.fn(async () => ({ text: "Delivered", isError: false }));
+    (proc as any).sessionTools = {
+      definitions: [{ name: "send_message", description: "", params: {} }],
+      call,
+    };
+
+    (proc as any).handleServerRequest("tool-1", "item/tool/call", {
+      tool: "send_message",
+      arguments: { to: "b", message: "hi" },
+    });
+    await tick();
+    expect(call).toHaveBeenCalledWith("send_message", { to: "b", message: "hi" });
+    expect(nextOutgoingResponse(child)).toEqual({
+      id: "tool-1",
+      result: {
+        success: true,
+        contentItems: [{ type: "inputText", text: "Delivered" }],
+      },
+    });
+    proc.stop();
+  });
+
+  it("answers a dynamic tool call even when messaging is off", async () => {
+    // The tools stay in the thread; without an answer the turn would hang.
+    const proc = new CodexProcess("linux");
+    const child = new FakeChildProcess();
+    attachFakeTransport(proc as any, child);
+
+    (proc as any).handleServerRequest("tool-2", "item/tool/call", {
+      tool: "send_message",
+      arguments: {},
+    });
+    await tick();
+    expect(nextOutgoingResponse(child)).toEqual({
+      id: "tool-2",
+      result: {
+        success: false,
+        contentItems: [
+          { type: "inputText", text: expect.stringContaining("turned off") },
+        ],
+      },
+    });
+    proc.stop();
+  });
+
   it("rejects unsupported server requests instead of returning empty success", () => {
     const proc = new CodexProcess("linux");
     const child = new FakeChildProcess();

@@ -5,13 +5,20 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { EventEmitter } from "node:events";
 import {
+  createSdkMcpServer,
   query,
+  tool,
   type Query,
   type SDKMessage,
   type SDKAssistantMessageError,
   type PermissionResult,
   type ModelInfo,
 } from "@anthropic-ai/claude-agent-sdk";
+import { z } from "zod";
+import {
+  SESSION_TOOL_SERVER_NAME,
+  type SessionToolHost,
+} from "./session-messaging.js";
 import {
   isClaudeBedrockModeEnabled,
   isClaudeVertexModeEnabled,
@@ -434,6 +441,62 @@ export interface StartOptions {
   autoRename?: boolean;
   /** Additional workspace roots Claude may read and edit. */
   additionalDirectories?: string[];
+  /** Bridge tools for talking to other sessions (docs/session-messaging.md). */
+  sessionTools?: SessionToolHost;
+}
+
+/**
+ * The Bridge's own tools as an in-process MCP server, plus the names that
+ * are allowed up front. Pre-allowed tools never reach `canUseTool`, so they
+ * stay outside the permission flow. Built for every query: an instance
+ * cannot be shared between queries.
+ */
+export function buildSessionToolServer(host: SessionToolHost): {
+  mcpServers: Record<string, ReturnType<typeof createSdkMcpServer>>;
+  allowedTools: string[];
+} {
+  const tools = host.definitions.map((definition) => {
+    const shape: Record<string, z.ZodType> = {};
+    for (const [name, param] of Object.entries(definition.params)) {
+      const base = param.type === "boolean" ? z.boolean() : z.string();
+      const described = base.describe(param.description);
+      shape[name] = param.required ? described : described.optional();
+    }
+    return tool(
+      definition.name,
+      definition.description,
+      shape,
+      async (args) => {
+        const result = await host.call(
+          definition.name,
+          args as Record<string, unknown>,
+        );
+        return {
+          content: [{ type: "text" as const, text: result.text }],
+          ...(result.isError ? { isError: true } : {}),
+        };
+      },
+      {
+        // Two small tools: keep them visible instead of behind tool search.
+        alwaysLoad: true,
+        ...(definition.readOnly
+          ? { annotations: { readOnlyHint: true } }
+          : {}),
+      },
+    );
+  });
+  return {
+    mcpServers: {
+      [SESSION_TOOL_SERVER_NAME]: createSdkMcpServer({
+        name: SESSION_TOOL_SERVER_NAME,
+        version: "1.0.0",
+        tools,
+      }),
+    },
+    allowedTools: host.definitions.map(
+      (definition) => `mcp__${SESSION_TOOL_SERVER_NAME}__${definition.name}`,
+    ),
+  };
 }
 
 export interface RewindFilesResult {
@@ -1297,6 +1360,9 @@ export class SdkProcess extends EventEmitter<SdkProcessEvents> {
         includePartialMessages: true,
         agentProgressSummaries: true,
         canUseTool: this.handleCanUseTool.bind(this),
+        ...(options?.sessionTools
+          ? buildSessionToolServer(options.sessionTools)
+          : {}),
         settingSources: ["user", "project", "local"],
         enableFileCheckpointing: true,
         ...(options?.resumeSessionAt ? { resumeSessionAt: options.resumeSessionAt } : {}),

@@ -117,6 +117,7 @@ import {
   fallbackCodexServiceTiers,
   CODEX_RECENT_THREAD_SOURCE_KINDS,
   BRIDGE_PROTOCOL_CAPABILITIES,
+  SESSION_MESSAGING_CAPABILITY,
   ANTIGRAVITY_PROTOCOL_CAPABILITIES,
   ANTIGRAVITY_CATALOG_TTL_MS,
   OPT_IN_SERVER_MESSAGES,
@@ -263,7 +264,10 @@ import {
   handleRewind,
   handleFork,
 } from "./websocket/handlers/rewind-fork.js";
-import { handleHandoffSession } from "./websocket/handlers/session-handoff.js";
+import {
+  handleHandoffSession,
+  isHandoffInProgress,
+} from "./websocket/handlers/session-handoff.js";
 import {
   handleInput,
   handleUpdateQueuedInput,
@@ -717,6 +721,16 @@ export class BridgeWebSocketServer {
       },
     );
     this.sessionManager.setAssistantImageResolver(this.assistantImageResolver);
+    if (process.env.BRIDGE_SESSION_MESSAGING === "1") {
+      // Off by default: every agent gets two more tools, and one session can
+      // start a turn in another (docs/session-messaging.md).
+      this.sessionManager.enableSessionMessaging();
+      this.sessionManager.setSessionProjectRoots(
+        (session) => workspaceForRuntimeSession(this, session)?.rootPaths ?? [],
+      );
+      this.sessionManager.setSessionDeliveryBlocked(isHandoffInProgress);
+      console.log("[ws] Session messaging is on");
+    }
     this.sessionManager.setAntigravityCompactionHandler(
       (claudeSessionId, record) => {
         void this.antigravityStore.addCompaction(claudeSessionId, record);
@@ -2718,9 +2732,13 @@ export class BridgeWebSocketServer {
   }
 
   private protocolCapabilities(): string[] {
-    return this.antigravityAvailable
-      ? [...BRIDGE_PROTOCOL_CAPABILITIES, ...ANTIGRAVITY_PROTOCOL_CAPABILITIES]
-      : BRIDGE_PROTOCOL_CAPABILITIES;
+    return [
+      ...BRIDGE_PROTOCOL_CAPABILITIES,
+      ...(this.antigravityAvailable ? ANTIGRAVITY_PROTOCOL_CAPABILITIES : []),
+      ...(this.sessionManager.sessionMessenger
+        ? [SESSION_MESSAGING_CAPABILITY]
+        : []),
+    ];
   }
 
   listRecentSessionsCoalesced(

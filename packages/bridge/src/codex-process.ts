@@ -31,6 +31,10 @@ import {
 import { resolvePlatformPath } from "./path-utils.js";
 import type { CodexRateLimitsResponse } from "./usage.js";
 import { CodexBackgroundTracker } from "./codex-background-tracker.js";
+import {
+  sessionToolInputSchema,
+  type SessionToolHost,
+} from "./session-messaging.js";
 
 export { buildCodexSpawnSpec };
 
@@ -62,6 +66,8 @@ export interface CodexStartOptions {
    * `null` means app-server must read the policy before starting the thread.
    */
   autoReviewDisabledByPolicy?: boolean | null;
+  /** Bridge tools for talking to other sessions (docs/session-messaging.md). */
+  sessionTools?: SessionToolHost;
 }
 
 export interface CodexProcessEvents {
@@ -335,6 +341,7 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
   private launchOptions: CodexStartOptions | undefined;
   private _status: ProcessStatus = "starting";
   private _threadId: string | null = null;
+  private sessionTools: SessionToolHost | null = null;
   private readonly backgroundTracker = new CodexBackgroundTracker(
     () => this._threadId,
   );
@@ -2185,11 +2192,24 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
       }
 
       const method = options?.threadId ? "thread/resume" : "thread/start";
+      this.sessionTools = options?.sessionTools ?? null;
       if (options?.threadId) {
         threadParams.threadId = options.threadId;
         threadParams.excludeTurns = true;
       } else {
         threadParams.experimentalRawEvents = false;
+        // Dynamic tools are fixed when the thread is created: Codex keeps
+        // them across resumes and ignores them on thread/resume.
+        if (options?.sessionTools) {
+          threadParams.dynamicTools = options.sessionTools.definitions.map(
+            (definition) => ({
+              type: "function",
+              name: definition.name,
+              description: definition.description,
+              inputSchema: sessionToolInputSchema(definition),
+            }),
+          );
+        }
       }
       threadParams.persistExtendedHistory = true;
       if (options?.profile) {
@@ -3145,6 +3165,13 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
         this.respondToServerRequest(id, {
           currentTimeAt: Math.floor(Date.now() / 1000),
         });
+        break;
+      }
+
+      case "item/tool/call": {
+        // Always answered: the tools stay in the thread, so the model can
+        // call them after a resume on a Bridge that has messaging off.
+        void this.answerDynamicToolCall(id, params);
         break;
       }
 
@@ -4335,6 +4362,37 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
     if (typeof params.itemId === "string") return params.itemId;
     if (typeof requestId === "string") return requestId;
     return `approval-${requestId}`;
+  }
+
+  private async answerDynamicToolCall(
+    id: number | string,
+    params: Record<string, unknown>,
+  ): Promise<void> {
+    const tool = typeof params.tool === "string" ? params.tool : "";
+    const args =
+      params.arguments && typeof params.arguments === "object"
+        ? (params.arguments as Record<string, unknown>)
+        : {};
+    let text: string;
+    let success = false;
+    const host = this.sessionTools;
+    if (!host || !host.definitions.some((item) => item.name === tool)) {
+      text = host
+        ? `Unknown tool: ${tool}`
+        : "Session messaging is turned off in this ccpocket Bridge, so this tool does nothing here.";
+    } else {
+      try {
+        const result = await host.call(tool, args);
+        text = result.text;
+        success = !result.isError;
+      } catch (err) {
+        text = `The tool failed: ${err instanceof Error ? err.message : String(err)}`;
+      }
+    }
+    this.respondToServerRequest(id, {
+      success,
+      contentItems: [{ type: "inputText", text }],
+    });
   }
 
   private handleServerRequestResolved(params: Record<string, unknown>): void {

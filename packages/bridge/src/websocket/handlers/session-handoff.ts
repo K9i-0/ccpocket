@@ -48,6 +48,10 @@ export const handoffTimings = {
 /** Source sessions with a handoff under way. */
 const handoffsInProgress = new Set<string>();
 
+export function isHandoffInProgress(sessionId: string): boolean {
+  return handoffsInProgress.has(sessionId);
+}
+
 type NoteOutcome =
   | { kind: "note"; text: string }
   /** The source could not write one; the Bridge-built context is used. */

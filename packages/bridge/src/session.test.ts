@@ -1218,6 +1218,137 @@ describe("SessionManager codex path", () => {
     });
   });
 
+  describe("session messaging", () => {
+    function setup() {
+      codexInstances.length = 0;
+      sdkInstances.length = 0;
+      const forwarded: Array<{ id: string; message: ServerMessage }> = [];
+      const manager = new SessionManager((id, message) =>
+        forwarded.push({ id, message }),
+      );
+      const messenger = manager.enableSessionMessaging();
+      const claudeId = manager.create("/tmp/shared");
+      const codexId = manager.create(
+        "/tmp/shared", undefined, undefined, undefined, "codex",
+      );
+      const otherId = manager.create("/tmp/elsewhere");
+      const claude = sdkInstances[0] as any;
+      const codex = codexInstances[0] as any;
+      for (const proc of [claude, codex, sdkInstances[1] as any]) {
+        proc.emit("status", "idle");
+      }
+      codex.isWaitingForInput = true;
+      return { manager, messenger, claudeId, codexId, otherId, claude, codex, forwarded };
+    }
+
+    it("gives the tools to new sessions only when it is on", () => {
+      const off = new SessionManager(() => {});
+      sdkInstances.length = 0;
+      off.create("/tmp/off");
+      expect(sdkInstances[0].start).toHaveBeenCalledWith("/tmp/off", undefined);
+
+      const { claude, codex } = setup();
+      expect(claude.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(2);
+      expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(2);
+    });
+
+    it("starts a turn in the other session and returns its reply", () => {
+      const { manager, messenger, claudeId, codexId, claude, codex, forwarded } = setup();
+      const listed = messenger.listSessions(claudeId).text;
+      expect(listed).toContain(`id ${codexId}; codex`);
+      expect(listed).not.toContain("elsewhere");
+
+      // The Claude session is in a turn when it calls the tool.
+      claude.isTurnActive = true;
+      claude.emit("status", "running");
+      const sent = messenger.send(claudeId, codexId, "Draw the title card", true);
+      expect(sent.text).toContain("Delivered to");
+
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
+      const prompt = codex.sendInputStructured.mock.calls[0][0] as string;
+      expect(prompt).toContain(`session ${claudeId})]\nDraw the title card`);
+      const recorded = forwarded.find(
+        (item) => item.id === codexId && item.message.type === "user_input",
+      )?.message as Extract<ServerMessage, { type: "user_input" }>;
+      expect(recorded.text).toBe(prompt);
+      // Codex prompts carry the id that rewind and fork rely on.
+      expect(recorded.userMessageUuid).toBeTruthy();
+
+      // Codex works, answers, and becomes ready again.
+      codex.isWaitingForInput = false;
+      codex.emit("status", "running");
+      codex.emit("message", {
+        type: "assistant",
+        message: { id: "m1", role: "assistant", model: "x", content: [{ type: "text", text: "Saved to out/title.png" }] },
+      });
+      codex.emit("message", { type: "result", subtype: "success" });
+      codex.emit("status", "idle");
+      codex.isWaitingForInput = true;
+      codex.emit("input_ready");
+
+      // The reply waits for the Claude turn to end.
+      expect(claude.dispatchInput).not.toHaveBeenCalled();
+      claude.isTurnActive = false;
+      claude.emit("status", "idle");
+      claude.emit("input_ready");
+      expect(claude.dispatchInput).toHaveBeenCalledTimes(1);
+      expect(claude.dispatchInput.mock.calls[0][0]).toContain(
+        `(codex, session ${codexId})]\nSaved to out/title.png`,
+      );
+      expect(claude.dispatchInput.mock.calls[0][0]).toMatch(/^\[ccpocket reply from /);
+    });
+
+    it("leaves a session alone while its user has input queued", () => {
+      const { manager, messenger, claudeId, codexId, claude, codex } = setup();
+      codex.isWaitingForInput = false;
+      codex.emit("status", "running");
+      manager.queueInput(codexId, {
+        itemId: "q1", text: "user first", createdAt: new Date().toISOString(),
+      });
+      messenger.send(claudeId, codexId, "agent second", false);
+      expect(claude.dispatchInput).not.toHaveBeenCalled();
+
+      codex.emit("status", "idle");
+      codex.isWaitingForInput = true;
+      codex.sendInputStructured.mockImplementation(() => {
+        codex.isWaitingForInput = false;
+      });
+      codex.emit("input_ready");
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
+      expect(codex.sendInputStructured.mock.calls[0][0]).toBe("user first");
+
+      codex.isWaitingForInput = true;
+      codex.emit("input_ready");
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(2);
+      expect(codex.sendInputStructured.mock.calls[1][0]).toContain("agent second");
+    });
+
+    it("does not deliver while delivery is blocked or the session waits for approval", () => {
+      const { manager, messenger, claudeId, codexId, codex } = setup();
+      let blocked = true;
+      manager.setSessionDeliveryBlocked(() => blocked);
+      messenger.send(claudeId, codexId, "one", false);
+      expect(codex.sendInputStructured).not.toHaveBeenCalled();
+      blocked = false;
+      codex.emit("status", "waiting_approval");
+      messenger.poke(codexId);
+      expect(codex.sendInputStructured).not.toHaveBeenCalled();
+      codex.emit("status", "idle");
+      messenger.poke(codexId);
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
+    });
+
+    it("tells a waiting sender when the other session is destroyed", () => {
+      const { manager, messenger, claudeId, codexId, claude } = setup();
+      claude.isTurnActive = true;
+      messenger.send(claudeId, codexId, "still there?", true);
+      manager.destroy(codexId);
+      claude.isTurnActive = false;
+      claude.emit("input_ready");
+      expect(claude.dispatchInput.mock.calls[0][0]).toContain("the session stopped");
+    });
+  });
+
   describe("usage-limit queue", () => {
     beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-03T00:00:00Z")); });
     afterEach(() => vi.useRealTimers());

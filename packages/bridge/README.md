@@ -42,6 +42,7 @@ ccpocket-bridge --version
 | `BRIDGE_PORT` | `8765` | WebSocket port |
 | `BRIDGE_IDLE_SESSION_TTL_MINUTES` | Disabled | Automatically stop idle sessions after this many minutes. Only a finite positive number enables this; unset, empty, zero, negative, or invalid values disable it. The 30-idle-session retention cap still applies. |
 | `BRIDGE_NOTIFY_GOAL_TURN_COMPLETED` | `false` | Set exactly to `true` to notify intermediate Codex turns while a Goal is active. Goal completion, blockers, limits, approvals and errors remain enabled. Read at session creation; restart Bridge to apply to all sessions. |
+| `BRIDGE_SESSION_MESSAGING` | Disabled | Set to `1` to let agent sessions of one project message each other (`list_sessions` / `send_message` tools). Off by default: one session can then start a turn in another without the user. Read at startup; applies to sessions started afterwards |
 | `BRIDGE_HOST` | `0.0.0.0` | Bind address |
 | `BRIDGE_API_KEY` | (generated) | API key clients must present. Without it, a key is generated once and stored in `~/.ccpocket/bridge-api-key` (mode `0600`) |
 | `BRIDGE_INSECURE_NO_AUTH` | (none) | Set to `1` (or pass `--insecure-no-auth`) to disable API key authentication. Not recommended |
@@ -108,6 +109,7 @@ setups keep working unchanged. The file is read once at startup.
     "codexSharedAppServerUrl": "ws://127.0.0.1:8767",
     "codexAssistModel": "...",
     "codexAssistReasoningEffort": "...",
+    "sessionMessaging": false,
     "notifyGoalTurnCompleted": false,
     "antigravityApiKey": "..."
   }
