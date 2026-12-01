@@ -37,6 +37,12 @@ void main() {
     expect(find.text('Saved to out/title.png'), findsOneWidget);
     // The header and the note for the agent are not shown.
     expect(find.textContaining('[ccpocket'), findsNothing);
+    // On the left, with the agents: it is not the user's own message.
+    final card = tester.getRect(
+      find.byKey(const ValueKey('session_message_bubble_0')),
+    );
+    final screen = tester.getSize(find.byType(Scaffold)).width;
+    expect(card.left, lessThan(screen - card.right));
   });
 
   testWidgets('shows one card per message delivered together', (tester) async {

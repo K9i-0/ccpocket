@@ -24,7 +24,8 @@ class SessionMessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      // On the agents' side: these are not what the user wrote.
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (index, message) in messages.indexed)
           _SessionMessageCard(
@@ -84,7 +85,7 @@ class _SessionMessageCardState extends State<_SessionMessageCard> {
         message.body.length > 600;
 
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(
           vertical: AppSpacing.bubbleMarginV,
@@ -99,7 +100,7 @@ class _SessionMessageCardState extends State<_SessionMessageCard> {
           color: failed
               ? theme.colorScheme.errorContainer.withValues(alpha: 0.35)
               : style.background,
-          borderRadius: AppSpacing.userBubbleBorderRadius,
+          borderRadius: AppSpacing.assistantBubbleBorderRadius,
           border: Border.all(
             color: failed
                 ? theme.colorScheme.error.withValues(alpha: 0.3)
