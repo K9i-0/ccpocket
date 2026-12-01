@@ -1916,6 +1916,61 @@ void main() {
       bridge.dispose();
     });
 
+    test(
+      'resolveSessionLink retries after the socket drops and reconnects',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        var connectionCount = 0;
+
+        server.transform(WebSocketTransformer()).listen((socket) {
+          connectionCount++;
+          final socketNumber = connectionCount;
+          socket.listen((event) {
+            final json = jsonDecode(event as String) as Map<String, dynamic>;
+            if (json['type'] != 'resolve_session_link') return;
+            if (socketNumber == 1) {
+              // A socket that died while the app was suspended: the request
+              // is lost and the close is only noticed now.
+              socket.close();
+              return;
+            }
+            socket.add(
+              jsonEncode({
+                'type': 'session_link_resolution',
+                'requestId': json['requestId'],
+                'sourceSessionId': 'claude-uuid',
+                'status': 'live',
+                'bridgeSessionId': 'bridge-1',
+                'provider': 'claude',
+              }),
+            );
+          });
+        });
+
+        final bridge = BridgeService();
+        bridge.connect('ws://127.0.0.1:${server.port}');
+        await bridge.connectionStatus.firstWhere(
+          (state) => state == BridgeConnectionState.connected,
+        );
+
+        final stopwatch = Stopwatch()..start();
+        final result = await bridge.resolveSessionLink(
+          'claude-uuid',
+          timeout: const Duration(seconds: 8),
+        );
+
+        expect(result.support, SessionLinkResolveSupport.resolved);
+        expect(result.resolution?.bridgeSessionId, 'bridge-1');
+        expect(connectionCount, 2);
+        // A notification tap does not wait out the reconnect backoff.
+        expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
+
+        bridge.disconnect();
+        await server.close(force: true);
+        bridge.dispose();
+      },
+    );
+
     test('stale reconnect does not interrupt an unresolved approval', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       final requestReady = Completer<void>();
@@ -2168,10 +2223,7 @@ void main() {
         final results = await Future.wait([first, second]);
         expect(
           results.map((result) => result.support),
-          unorderedEquals([
-            SessionLinkResolveSupport.resolved,
-            SessionLinkResolveSupport.unavailable,
-          ]),
+          everyElement(SessionLinkResolveSupport.resolved),
         );
         expect(connectionCount, 2);
 

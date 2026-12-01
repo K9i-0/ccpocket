@@ -451,7 +451,12 @@ class _CcpocketAppState extends State<CcpocketApp> {
         data['body']?.toString() ??
         'New update available';
     final eventType = data['eventType']?.toString() ?? '';
-    final payload = jsonEncode({'sessionId': sessionId, 'provider': provider});
+    final providerSessionId = data['providerSessionId']?.toString();
+    final payload = jsonEncode({
+      'sessionId': sessionId,
+      'provider': provider,
+      'providerSessionId': ?providerSessionId,
+    });
 
     await NotificationService.instance.show(
       title: title,
@@ -496,6 +501,7 @@ class _CcpocketAppState extends State<CcpocketApp> {
       key: UniqueKey(),
       sessionId: sessionId,
       provider: provider,
+      fallbackSessionId: data['providerSessionId']?.toString(),
     );
     if (_appRouter.current.name == SessionLinkRoute.name) {
       _appRouter.replace(route);

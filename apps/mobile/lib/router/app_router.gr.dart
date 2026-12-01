@@ -529,6 +529,7 @@ class SessionLinkRoute extends PageRouteInfo<SessionLinkRouteArgs> {
     Key? key,
     required String sessionId,
     String provider = 'claude',
+    String? fallbackSessionId,
     List<PageRouteInfo>? children,
   }) : super(
          SessionLinkRoute.name,
@@ -536,6 +537,7 @@ class SessionLinkRoute extends PageRouteInfo<SessionLinkRouteArgs> {
            key: key,
            sessionId: sessionId,
            provider: provider,
+           fallbackSessionId: fallbackSessionId,
          ),
          initialChildren: children,
        );
@@ -550,6 +552,7 @@ class SessionLinkRoute extends PageRouteInfo<SessionLinkRouteArgs> {
         key: args.key,
         sessionId: args.sessionId,
         provider: args.provider,
+        fallbackSessionId: args.fallbackSessionId,
       );
     },
   );
@@ -560,6 +563,7 @@ class SessionLinkRouteArgs {
     this.key,
     required this.sessionId,
     this.provider = 'claude',
+    this.fallbackSessionId,
   });
 
   final Key? key;
@@ -568,9 +572,11 @@ class SessionLinkRouteArgs {
 
   final String provider;
 
+  final String? fallbackSessionId;
+
   @override
   String toString() {
-    return 'SessionLinkRouteArgs{key: $key, sessionId: $sessionId, provider: $provider}';
+    return 'SessionLinkRouteArgs{key: $key, sessionId: $sessionId, provider: $provider, fallbackSessionId: $fallbackSessionId}';
   }
 
   @override
@@ -579,11 +585,16 @@ class SessionLinkRouteArgs {
     if (other is! SessionLinkRouteArgs) return false;
     return key == other.key &&
         sessionId == other.sessionId &&
-        provider == other.provider;
+        provider == other.provider &&
+        fallbackSessionId == other.fallbackSessionId;
   }
 
   @override
-  int get hashCode => key.hashCode ^ sessionId.hashCode ^ provider.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      sessionId.hashCode ^
+      provider.hashCode ^
+      fallbackSessionId.hashCode;
 }
 
 /// generated route for

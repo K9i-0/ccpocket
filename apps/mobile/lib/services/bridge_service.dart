@@ -3215,37 +3215,42 @@ class BridgeService implements BridgeServiceBase {
       ),
     );
     try {
-      try {
-        return await completer.future.timeout(firstAttemptTimeout);
-      } on TimeoutException {
-        // Probe the same WebSocket with an established lightweight request.
-        // If it responds, keep waiting for the original resolution instead of
-        // replacing a healthy socket whose lookup is merely slow.
-      }
+      // A socket that died while the app was suspended is often only noticed
+      // once it is written to. Stop waiting on it as soon as it is gone.
+      final firstOutcome = await Future.any<Object>([
+        completer.future,
+        _sessionLinkSocketLost(initialEpoch, firstAttemptTimeout),
+      ]);
+      if (firstOutcome is SessionLinkResolveResult) return firstOutcome;
 
       final currentUrl = _lastUrl;
       if (_intentionalDisconnect ||
-          _connectionEpoch != initialEpoch ||
           initialUrl == null ||
           currentUrl == null ||
           !sameBridgeTarget(initialUrl, currentUrl)) {
         return const SessionLinkResolveResult.unavailable();
       }
 
-      final probeOutcome = await Future.any<Object>([
-        completer.future,
-        _probeSessionLinkSocket(deadline),
-      ]);
-      if (probeOutcome is SessionLinkResolveResult) return probeOutcome;
-      if (probeOutcome == true) {
-        remaining = deadline.difference(DateTime.now());
-        if (remaining <= Duration.zero) {
-          return const SessionLinkResolveResult.unavailable();
-        }
-        try {
-          return await completer.future.timeout(remaining);
-        } on TimeoutException {
-          return const SessionLinkResolveResult.unavailable();
+      if (firstOutcome == false) {
+        // Still the same open socket. Probe it with an established
+        // lightweight request: if it responds, keep waiting for the original
+        // resolution instead of replacing a healthy socket whose lookup is
+        // merely slow.
+        final probeOutcome = await Future.any<Object>([
+          completer.future,
+          _probeSessionLinkSocket(deadline),
+        ]);
+        if (probeOutcome is SessionLinkResolveResult) return probeOutcome;
+        if (probeOutcome == true) {
+          remaining = deadline.difference(DateTime.now());
+          if (remaining <= Duration.zero) {
+            return const SessionLinkResolveResult.unavailable();
+          }
+          try {
+            return await completer.future.timeout(remaining);
+          } on TimeoutException {
+            return const SessionLinkResolveResult.unavailable();
+          }
         }
       }
     } finally {
@@ -3257,34 +3262,34 @@ class BridgeService implements BridgeServiceBase {
       });
     }
 
-    // A connected WebSocket can remain marked open after the app was
-    // suspended even though it no longer delivers messages. A timed-out
-    // resolution request is safe to retry after replacing that stale socket.
     final reconnectUrl = _lastUrl;
     if (_intentionalDisconnect ||
         reconnectUrl == null ||
         !sameBridgeTarget(initialUrl, reconnectUrl)) {
       return const SessionLinkResolveResult.unavailable();
     }
-    if (_connectionEpoch != initialEpoch) {
+    if (_connectionEpoch == initialEpoch && isConnected) {
+      // A connected WebSocket can remain marked open after the app was
+      // suspended even though it no longer delivers messages. A timed-out
+      // resolution request is safe to retry after replacing that stale socket.
+      if (_inFlightNonReplayableToolActions.isNotEmpty) {
+        return const SessionLinkResolveResult.unavailable();
+      }
+      _requeueInFlightInputMessages();
+      _requeueInFlightPendingMessages();
+      // Other resolutions waiting on this socket notice the replacement and
+      // repeat their own request on the new one.
+      connect(reconnectUrl);
+    } else if (!_prepareSessionLinkConnection()) {
+      // The socket closed, or is already being replaced: the request went
+      // with it, so it is repeated on the next connection to this Bridge.
       return const SessionLinkResolveResult.unavailable();
     }
-    if (_inFlightNonReplayableToolActions.isNotEmpty) {
-      return const SessionLinkResolveResult.unavailable();
-    }
-    _requeueInFlightInputMessages();
-    _requeueInFlightPendingMessages();
-    _completePendingSessionLinkResolutions(
-      const SessionLinkResolveResult.unavailable(),
-    );
-    connect(reconnectUrl);
-    final reconnectEpoch = _connectionEpoch;
     if (!await _waitForConnection(deadline)) {
       return const SessionLinkResolveResult.unavailable();
     }
     final connectedUrl = _lastUrl;
     if (_intentionalDisconnect ||
-        _connectionEpoch != reconnectEpoch ||
         connectedUrl == null ||
         !sameBridgeTarget(reconnectUrl, connectedUrl)) {
       return const SessionLinkResolveResult.unavailable();
@@ -3313,6 +3318,21 @@ class BridgeService implements BridgeServiceBase {
     }
     ensureConnected();
     return true;
+  }
+
+  /// Completes with true once the socket of [epoch] is closed or replaced, or
+  /// with false when it is still open after [timeout].
+  Future<bool> _sessionLinkSocketLost(int epoch, Duration timeout) async {
+    bool lost() => !isConnected || _connectionEpoch != epoch;
+    if (lost()) return true;
+    try {
+      await connectionStatus.firstWhere((_) => lost()).timeout(timeout);
+      return true;
+    } on TimeoutException {
+      return false;
+    } on StateError {
+      return lost();
+    }
   }
 
   Future<bool> _probeSessionLinkSocket(DateTime deadline) async {

@@ -18,10 +18,15 @@ class SessionLinkScreen extends StatelessWidget {
     super.key,
     required this.sessionId,
     this.provider = 'claude',
+    this.fallbackSessionId,
   });
 
   final String sessionId;
   final String provider;
+
+  /// The provider's own id for the session, tried when the Bridge no longer
+  /// knows [sessionId].
+  final String? fallbackSessionId;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,7 @@ class SessionLinkScreen extends StatelessWidget {
         bridge: context.read<BridgeService>(),
         sourceSessionId: sessionId,
         provider: provider,
+        fallbackSessionId: fallbackSessionId,
       )..resolve(),
       child: _SessionLinkScreenBody(
         sourceSessionId: sessionId,

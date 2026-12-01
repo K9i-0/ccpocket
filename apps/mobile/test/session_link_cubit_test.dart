@@ -11,6 +11,10 @@ class _SessionLinkBridge extends BridgeService {
   final controller = StreamController<ServerMessage>.broadcast();
   late SessionLinkResolveResult result;
 
+  /// Answers per session id; ids without one get [result].
+  final resultsBySessionId = <String, SessionLinkResolveResult>{};
+  final resolvedSessionIds = <String>[];
+
   @override
   Stream<ServerMessage> get messages => controller.stream;
 
@@ -20,7 +24,8 @@ class _SessionLinkBridge extends BridgeService {
     String provider = 'claude',
     Duration timeout = const Duration(seconds: 10),
   }) async {
-    return result;
+    resolvedSessionIds.add(sessionId);
+    return resultsBySessionId[sessionId] ?? result;
   }
 
   @override
@@ -99,6 +104,101 @@ void main() {
         provider: 'claude',
       ),
     );
+  });
+
+  test(
+    'finds a session the Bridge no longer runs by its provider id',
+    () async {
+      // The runtime id from a notification is gone after a Bridge restart.
+      bridge.resultsBySessionId['runtime-1'] =
+          const SessionLinkResolveResult.resolved(
+            SessionLinkResolutionMessage(
+              requestId: 'request-1',
+              sourceSessionId: 'runtime-1',
+              status: SessionLinkResolutionStatus.unavailable,
+              provider: 'claude',
+            ),
+          );
+      final recentSession = _recentSession();
+      bridge.resultsBySessionId['claude-uuid'] =
+          SessionLinkResolveResult.resolved(
+            SessionLinkResolutionMessage(
+              requestId: 'request-2',
+              sourceSessionId: 'claude-uuid',
+              status: SessionLinkResolutionStatus.recent,
+              provider: 'claude',
+              recentSession: recentSession,
+            ),
+          );
+      final coordinator = _ResumeCoordinator(bridge: bridge);
+      final cubit = SessionLinkCubit(
+        bridge: bridge,
+        sourceSessionId: 'runtime-1',
+        fallbackSessionId: 'claude-uuid',
+        provider: 'claude',
+        resumeCoordinator: coordinator,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.resolve();
+
+      expect(bridge.resolvedSessionIds, ['runtime-1', 'claude-uuid']);
+      expect(cubit.state, const SessionLinkState.resuming());
+      expect(coordinator.resumedSession, recentSession);
+    },
+  );
+
+  test('prefers the running session over its provider id', () async {
+    bridge.result = const SessionLinkResolveResult.resolved(
+      SessionLinkResolutionMessage(
+        requestId: 'request-1',
+        sourceSessionId: 'runtime-1',
+        status: SessionLinkResolutionStatus.live,
+        bridgeSessionId: 'runtime-1',
+        provider: 'claude',
+      ),
+    );
+    final cubit = SessionLinkCubit(
+      bridge: bridge,
+      sourceSessionId: 'runtime-1',
+      fallbackSessionId: 'claude-uuid',
+      provider: 'claude',
+    );
+    addTearDown(cubit.close);
+
+    await cubit.resolve();
+
+    expect(bridge.resolvedSessionIds, ['runtime-1']);
+    expect(
+      cubit.state,
+      const SessionLinkState.openLive(
+        bridgeSessionId: 'runtime-1',
+        provider: 'claude',
+      ),
+    );
+  });
+
+  test('is unavailable when neither id is known', () async {
+    bridge.result = const SessionLinkResolveResult.resolved(
+      SessionLinkResolutionMessage(
+        requestId: 'request-1',
+        sourceSessionId: 'runtime-1',
+        status: SessionLinkResolutionStatus.unavailable,
+        provider: 'claude',
+      ),
+    );
+    final cubit = SessionLinkCubit(
+      bridge: bridge,
+      sourceSessionId: 'runtime-1',
+      fallbackSessionId: 'claude-uuid',
+      provider: 'claude',
+    );
+    addTearDown(cubit.close);
+
+    await cubit.resolve();
+
+    expect(bridge.resolvedSessionIds, ['runtime-1', 'claude-uuid']);
+    expect(cubit.state, const SessionLinkState.unavailable());
   });
 
   test('falls back to the legacy route for an older Bridge', () async {
