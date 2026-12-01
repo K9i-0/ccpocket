@@ -7556,7 +7556,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionInboxWaiting.
   ///
   /// In ja, this message translates to:
-  /// **'他のセッションからのメッセージが待機中（{count}件）'**
+  /// **'他のセッションから{count}件が待機中'**
   String sessionInboxWaiting(int count);
 
   /// No description provided for @sessionInboxHeldByLimit.

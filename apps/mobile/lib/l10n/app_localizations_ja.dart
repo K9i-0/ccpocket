@@ -4057,7 +4057,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String sessionInboxWaiting(int count) {
-    return '他のセッションからのメッセージが待機中（$count件）';
+    return '他のセッションから$count件が待機中';
   }
 
   @override

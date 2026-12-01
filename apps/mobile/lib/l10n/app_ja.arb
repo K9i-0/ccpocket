@@ -1783,7 +1783,7 @@
   },
   "sessionSendNoReply": "返信不要",
   "sessionListChecked": "他のセッションを確認",
-  "sessionInboxWaiting": "他のセッションからのメッセージが待機中（{count}件）",
+  "sessionInboxWaiting": "他のセッションから{count}件が待機中",
   "@sessionInboxWaiting": {
     "placeholders": {
       "count": {
