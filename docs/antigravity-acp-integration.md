@@ -8,33 +8,34 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 
 ## 最重要: 検証時の認証ルール
 
-**エージェントが `agy` にプロンプトを送るときは、APIキー認証を使う。例外は、APIキーでは見えない機能を ccpocket の UI から確かめる場合だけ（下記「例外」）。**
+**ccpocket の開発・検証では、エージェントが Google ログイン（サブスク枠）の `agy` にプロンプトを送ってよい（2026-12-01、所有者の決定）。APIキー認証も引き続き使える。**
 
-Google は、個人向け Google アカウントのログイン（`oauth-personal`。Free / Plus / Pro / Ultra のサブスク枠）で、別のエージェントや自律ループが `agy acp` / `agy -p` を駆動することを禁止している。違反はアカウント停止の対象になる。Claude Code、Codex、サブエージェント、`e2e-verifier` がプロンプトを書いて送る検証は、すべてこの「別エージェントによる駆動」にあたる。
+### 経緯
+
+- 2026-11-18〜11-30: エージェントが送るときは APIキー認証を必須にしていた。当時の規約・FAQ・CLI Issue #1493 の回答が、個人向けログインで別のエージェントが `agy` を駆動することを認めていなかったため。UI 経由の検証だけを例外にしていた（2026-11-20）。
+- 2026-12-01: [Antigravity の追加規約](https://antigravity.google/terms)の第6項が改まった。改変していないハーネスをサポートされたインターフェースで動かすことが許可され、例として「サードパーティ UI で包む（ACP）」「別のハーネスからツールやサブエージェントとして呼ぶ」「CLI のヘッドレスモード」が挙がっている。違反時の影響は Antigravity の利用停止に限られ、Google アカウント全体には及ばないと明記された。
+- 同日、所有者の判断で APIキー必須を外した。公式 FAQ は旧い文言（サードパーティでの `agy` のラップは非サポート）のままだが、開発での利用は所有者のアカウントに閉じ、ユーザーに影響しないため。
+
+### いまのルール
 
 | 誰がプロンプトを書くか | 使ってよい認証 |
 |---|---|
-| エージェント（サブエージェント、E2E、スクリプトの自動生成を含む） | APIキー（`gemini-api-key`）または Google Cloud（`agent-platform`）のみ |
-| エージェントが、APIキーでは見えない機能を ccpocket の UI から人間と同じ操作で確かめる | Google ログインも可（下記「例外」の条件をすべて満たすとき） |
-| 人間が手入力する | どちらでも可 |
+| エージェント（サブエージェント、E2E、スクリプトを含む） | Google ログイン、APIキー（`gemini-api-key`）、Google Cloud（`agent-platform`）のどれでも |
+| 人間が手入力する | どれでも |
 
-### 例外: APIキーでは見えない機能の UI 検証（2026-11-20、所有者の決定）
+- **目的は ccpocket の開発・検証に限る。** `agy` を、別のエージェントの作業を肩代わりさせる推論バックエンドとして使わない（第6項 (b) の「外部エージェントループ向けの生のモデルプロキシ」にあたる）。
+- **既定プロファイルには `authenticate` を送らない。** 普段の `agy` が APIキーモードに切り替わる恐れがあり、戻す経路を確認できていない。
+- **本番 Bridge（8765）で動いているユーザーのセッションには入力を送らない。** 検証はテスト用 Bridge で行う。
+- **Google ログインで動かす方法**: Bridge 経由は `bash scripts/e2e-env.sh bridge --antigravity-login`、`agy` を直接動かすときは `node scripts/antigravity-acp-probe.mjs --login`。
+- **製品の挙動は別件。** ユーザーに影響する変更（`agy -p /usage` による利用枠表示の復活など）は、このルールの対象外で、FAQ の更新などを見てから判断する（下記「利用量」、[ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)）。
+- 規約や FAQ が再び変わったら、このルールを見直す。
 
-APIキー認証では出ない・動かない機能は、APIキーでは検証できない。その検証に限り、エージェントが Google ログインのセッションを操作してよい。
+### APIキーで動かすとき
 
-- **対象**: APIキー認証では確認できない機能だけ。`auto` モード（選択、承認なしの実行、サンドボックス、`auto` でも承認が出るツール）、プラン名、Google ログインでだけ出るモデル、利用枠の表示など。APIキーで確かめられることは、これまでどおり APIキーで確かめる。
-- **方法**: ccpocket のアプリ画面を、人間と同じ手順で操作する（シミュレーターや実機で、入力欄に打ち、ボタンを押す。操作には Marionette / dart-mcp / `agent-device` を使う）。`agy` を直接動かすこと（`scripts/antigravity-acp-probe.mjs`、`agy -p`）と、Bridge に WebSocket で直接つないで入力を送ることは、この例外に入らない。
-- **量**: その機能を確かめるのに必要な最小限のプロンプトにとどめる。ループ、一括実行、長時間の放置、複数セッションの並行はしない。モデルは安いものを選ぶ。
-- **Bridge**: `bash scripts/e2e-env.sh bridge --antigravity-login` で起動したテスト用 Bridge を使う（APIキーの強制を外し、既定プロファイルの Google ログインで動く）。本番 Bridge（8765）で動いているユーザーのセッションには入力を送らない。
-- **既定プロファイルには `authenticate` を送らない**（手順 4 と同じ）。
-- **記録**: 何を確かめるために何通送ったかを、報告に書く。
+課金を分けたいときや、APIキー認証そのものを確かめるときは、次の手順を使う。
 
-これは規約の解釈ではなく、アカウント所有者の判断による運用。Issue #1493 の回答は、エージェントがプロンプトを作って駆動することを consumer OAuth で認めておらず、UI を経由する場合の扱いには触れていない。範囲を広げない。
-
-手順は次のとおり。
-
-0. **Bridge 経由の検証は `bash scripts/e2e-env.sh bridge` のテスト用 Bridge で行う。** このスクリプトは `CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY=1` を立て、`.env.antigravity.local` のキーを `CCPOCKET_ANTIGRAVITY_API_KEY` として渡す。この状態の Bridge は、キーがなければ `agy` を起動せず、モデル一覧が Gemini のみでなければプロンプトを送らない。本番 Bridge（8765）や、このフラグのない Bridge に対して、エージェントが Antigravity セッションへ入力を送ってはいけない（上記「例外」の `--antigravity-login` を除く）。`agy` を直接動かす検証は `scripts/antigravity-acp-probe.mjs` を使う。以下の 1〜4 は、どちらの経路でもコードが強制している内容。
-1. **APIキー用プロファイルで起動する。** `agy acp --app-data-dir <APIキー用の名前>` を使う。既定プロファイル（`~/.gemini/antigravity-cli`）ではエージェントからプロンプトを送らない。
+0. **Bridge 経由の検証は `bash scripts/e2e-env.sh bridge` のテスト用 Bridge で行う。** このスクリプトは `CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY=1` を立て、`.env.antigravity.local` のキーを `CCPOCKET_ANTIGRAVITY_API_KEY` として渡す。この状態の Bridge は、キーがなければ `agy` を起動せず、モデル一覧が Gemini のみでなければプロンプトを送らない。`agy` を直接動かす検証は `scripts/antigravity-acp-probe.mjs` を使う。以下の 1〜4 は、どちらの経路でもコードが強制している内容。
+1. **APIキー用プロファイルで起動する。** `agy acp --app-data-dir <APIキー用の名前>` を使う。既定プロファイル（`~/.gemini/antigravity-cli`）は Google ログイン用で、APIキーには使わない。
 2. **毎回、最初に `authenticate`（`methodId: "gemini-api-key"`）を送る。** まっさらなプロファイルは、何もしないと Google ログインで動く（ログイン情報はプロファイル間で共有される）。
 3. **`session/new` の応答でモデル一覧を確認してから、プロンプトを送る。** APIキーモードでは Gemini のみが返る。`claude-*` や `gpt-oss-*` が含まれていたら Google ログイン側で動いているので、送らずに中止する。
 4. **既定プロファイルには `authenticate` を送らない。** 普段の `agy` が APIキーモードに切り替わる恐れがあり、戻す経路を確認できていない。
@@ -43,7 +44,6 @@ APIキー認証では出ない・動かない機能は、APIキーでは検証�
 
 プロンプトを送らない操作（`initialize`、`session/new`、`session/list`、`session/load`、モードや設定の切替）は、既定プロファイルでも行ってよい。
 
-このルールは初回実装だけでなく、以降の改修・不具合調査・E2E でも同じ。
 
 ## 決定事項
 
@@ -71,6 +71,8 @@ APIキー認証では出ない・動かない機能は、APIキーでは検証�
 - セッション履歴はプロファイルごとに別なので、認証方式を切り替えると、もう一方で作った会話は一覧に出ない。
 
 ## 規約上の位置づけ
+
+> 以下は 2026-11-18 時点の調査結果。規約 §6 は 2026-12-01 に改まった（冒頭「最重要: 検証時の認証ルール」の経緯）。FAQ は同日時点で以下の文言のまま。
 
 - **規約 §6**: 「Using third party software, tools, or services to access the Service (e.g. using OpenClaw with Antigravity OAuth) is a breach of this Agreement.」（[Additional Terms](https://antigravity.google/terms/)）
 - **FAQ**: サードパーティのコーディングエージェントには Gemini Enterprise か Google AI Studio の APIキーを使うよう案内している。`agy` をサードパーティのエージェントやアプリでラップすることは「not supported under consumer plans」。（[FAQ](https://antigravity.google/docs/faq/)）

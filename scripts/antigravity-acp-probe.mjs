@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// エージェント検証用の agy acp ランチャー（APIキー認証を強制する）。
+// エージェント検証用の agy acp ランチャー（既定は APIキー認証を強制する）。
 // ルール: docs/antigravity-acp-integration.md
 // 使い方: node scripts/antigravity-acp-probe.mjs --cwd <作業ディレクトリ> [--trace <出力.ndjson>]
 //           [--model <modelId>（既定 gemini-3.8-flash-high）] [--mode <modeId>] [--allow] [--caps <clientCapabilities に足す JSON>]
+//           [--login（Google ログインの既定プロファイルで動かす。authenticate は送らない。モデルは --model 指定時だけ切り替える）]
 //           [--mcp <session/new・load・resume に渡す mcpServers の JSON 配列>]
 //           [--attach-swarm（プロンプト後に swarm の worker の会話を開く。--attach-method session/load も可）]
 //           [--permission-delay <承認への応答を遅らせるミリ秒>]
@@ -25,18 +26,19 @@ const prompts = argv.flatMap((a, i) => (a === "--prompt" ? [argv[i + 1]] : []));
 const die = (msg) => { console.error(`中止: ${msg}`); process.exit(1); };
 
 const cwd = opt("--cwd") ? resolve(opt("--cwd")) : die("--cwd を指定してください");
-const envText = readFileSync(join(root, ".env.antigravity.local"), "utf8");
-const key = envText.split("\n").find((l) => l.startsWith("GEMINI_API_KEY="))?.slice(15).trim();
-if (!key) die(".env.antigravity.local の GEMINI_API_KEY が空です");
+const login = argv.includes("--login");
+const key = login ? "" : readFileSync(join(root, ".env.antigravity.local"), "utf8")
+  .split("\n").find((l) => l.startsWith("GEMINI_API_KEY="))?.slice(15).trim();
+if (!login && !key) die(".env.antigravity.local の GEMINI_API_KEY が空です");
 
 const traceFile = opt("--trace");
 if (traceFile) writeFileSync(traceFile, "");
 const t0 = Date.now();
 const trace = (o) => traceFile && appendFileSync(traceFile, JSON.stringify({ t: Date.now() - t0, ...o }) + "\n");
 
-const child = spawn("agy", ["acp", "--app-data-dir", PROFILE], {
+const child = spawn("agy", login ? ["acp"] : ["acp", "--app-data-dir", PROFILE], {
   cwd, stdio: ["pipe", "pipe", "pipe"],
-  env: argv.includes("--auth-meta") ? { ...process.env, GEMINI_API_KEY: "" } : { ...process.env, GEMINI_API_KEY: key },
+  env: login ? process.env : argv.includes("--auth-meta") ? { ...process.env, GEMINI_API_KEY: "" } : { ...process.env, GEMINI_API_KEY: key },
 });
 child.stderr.on("data", (d) => trace({ dir: "stderr", text: String(d) }));
 const stop = (code) => { child.stdin.end(); setTimeout(() => { child.kill(); process.exit(code); }, 1000); };
@@ -78,7 +80,8 @@ const init = await request("initialize", {
   clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, ...JSON.parse(opt("--caps") ?? "{}") },
 }, 30000);
 if (init.error) { console.error(`中止: initialize 失敗 ${JSON.stringify(init.error)}`); stop(1); }
-const auth = await request("authenticate", argv.includes("--auth-meta")
+// 既定プロファイルには authenticate を送らない（普段の agy が APIキーモードに切り替わる恐れがある）
+const auth = login ? {} : await request("authenticate", argv.includes("--auth-meta")
   ? { methodId: "gemini-api-key", _meta: { apiKey: key } } : { methodId: "gemini-api-key" }, 30000);
 if (auth.error) { console.error(`中止: authenticate 失敗 ${JSON.stringify(auth.error)}`); stop(1); }
 const existing = opt("--load") ?? opt("--resume");
@@ -89,15 +92,17 @@ const session = existing
 if (session.error) { console.error(`中止: session 開始失敗 ${JSON.stringify(session.error)}`); stop(1); }
 const models = (session.result.models?.availableModels ?? []).map((m) => m.modelId);
 const foreign = models.filter((m) => !m.startsWith("gemini-"));
-if (models.length === 0 || foreign.length > 0) {
+if (!login && (models.length === 0 || foreign.length > 0)) {
   console.error(`中止: APIキーモードを確認できません（Gemini 以外のモデル: ${foreign.join(", ") || "一覧が空"}）。プロンプトは送っていません。`);
   stop(1);
 }
 const sessionId = session.result.sessionId ?? existing;
-console.log(`agy ${init.result.agentInfo?.version} / APIキーモード確認済み（モデル ${models.length} 件、すべて Gemini）`);
+console.log(login
+  ? `agy ${init.result.agentInfo?.version} / Google ログイン（既定プロファイル、モデル ${models.length} 件）`
+  : `agy ${init.result.agentInfo?.version} / APIキーモード確認済み（モデル ${models.length} 件、すべて Gemini）`);
 console.log(`session=${sessionId} model=${session.result.models.currentModelId}`);
 // APIキーモードの既定は gemini-3.1-pro-low（入力 $2 / 出力 $12）なので、指定がなければ安い 3.8 Flash にする
-const model = opt("--model") ?? "gemini-3.8-flash-high";
+const model = opt("--model") ?? (login ? session.result.models?.currentModelId : "gemini-3.8-flash-high");
 const setModel = await request("session/set_model", { sessionId, modelId: model });
 if (setModel.error) { console.error(`中止: モデル ${model} に切り替えられません ${JSON.stringify(setModel.error)}`); stop(1); }
 console.log(`model -> ${model}`);
