@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/features/git/widgets/diff_image_viewer.dart';
 import 'package:ccpocket/utils/diff_parser.dart';
 import 'package:ccpocket/widgets/bubbles/image_preview.dart';
+import 'package:ccpocket/services/file_save_service.dart';
 import 'package:ccpocket/services/photo_library_service.dart';
 import 'package:ccpocket/widgets/media_export_actions.dart';
 import 'package:flutter/foundation.dart';
@@ -20,19 +22,78 @@ void main() {
   setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
+    FileSaveService.debugPickLocation = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(PhotoLibraryService.channel, null);
   });
 
-  Future<void> mount(WidgetTester tester) => tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        appBar: AppBar(actions: [MediaExportActions(bytes: bytes)]),
-      ),
-    ),
-  );
+  Future<void> mount(WidgetTester tester, {String? fileName}) =>
+      tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            appBar: AppBar(
+              actions: [MediaExportActions(bytes: bytes, fileName: fileName)],
+            ),
+          ),
+        ),
+      );
+
+  testWidgets('macOS saves to a file under the source name', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final dir = Directory.systemTemp.createTempSync('ccpocket-save-test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final target = File('${dir.path}/out.png');
+    String? suggested;
+    FileSaveService.debugPickLocation = (name) async {
+      suggested = name;
+      return target.path;
+    };
+    await mount(tester, fileName: 'title_a.png');
+    expect(
+      find.byKey(const ValueKey('media_save_to_photos_button')),
+      findsNothing,
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('media_save_to_file_button')));
+      for (var i = 0; i < 50 && !target.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+    await tester.pump();
+    expect(suggested, 'title_a.png');
+    expect(target.readAsBytesSync(), bytes);
+    expect(find.text('Saved'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('cancelling the save dialog shows nothing', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    String? suggested;
+    FileSaveService.debugPickLocation = (name) async {
+      suggested = name;
+      return null;
+    };
+    await mount(tester);
+    await tester.tap(find.byKey(const ValueKey('media_save_to_file_button')));
+    await tester.pumpAndSettle();
+    expect(suggested, 'image.png');
+    expect(find.text('Saved'), findsNothing);
+    expect(find.text('Could not save the file.'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('iOS has no save-to-file button', (tester) async {
+    await mount(tester);
+    expect(
+      find.byKey(const ValueKey('media_save_to_file_button')),
+      findsNothing,
+    );
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets(
     'saves original bytes and prevents duplicate taps while pending',

@@ -2,7 +2,9 @@ import 'package:ccpocket/features/media_feedback/media_feedback_scope.dart';
 import 'package:ccpocket/features/media_feedback/state/media_feedback_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+import 'package:ccpocket/features/file_peek/widgets/finder_reveal_button.dart';
 import 'package:ccpocket/features/generated_image_preview/generated_image_preview_item.dart';
+import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/features/generated_image_preview/generated_image_preview_screen.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
@@ -60,6 +62,64 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('macOS reveals images that have a path on the Bridge host', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final bridge = BridgeService();
+      addTearDown(bridge.dispose);
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: GeneratedImagePreviewScreen(
+              bridge: bridge,
+              items: [
+                GeneratedImagePreviewItem(
+                  id: 'with-path',
+                  bytes: _transparentPng,
+                  mimeType: 'image/png',
+                  prompt: 'A',
+                  savedPath: '/Users/me/project/out/title_a.png',
+                ),
+                GeneratedImagePreviewItem(
+                  id: 'bytes-only',
+                  bytes: _transparentPng,
+                  mimeType: 'image/png',
+                  prompt: 'B',
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final button = tester.widget<FinderRevealButton>(
+          find.byType(FinderRevealButton),
+        );
+        expect(button.projectPath, '/Users/me/project/out');
+        expect(button.filePath, 'title_a.png');
+        expect(
+          find.byKey(const ValueKey('media_save_to_file_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('generated_image_next_button')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(FinderRevealButton), findsNothing);
+        expect(
+          find.byKey(const ValueKey('media_save_to_file_button')),
+          findsOneWidget,
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
 
     testWidgets('shows the selected image prompt and page counter', (
       tester,

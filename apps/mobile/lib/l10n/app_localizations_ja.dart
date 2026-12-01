@@ -3262,6 +3262,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photosPermissionDenied => '画像・動画を保存するには、設定で写真の追加を許可してください。';
 
   @override
+  String get saveToFile => 'ファイルに保存';
+
+  @override
+  String get savedToFile => '保存しました';
+
+  @override
+  String get saveToFileFailed => 'ファイルを保存できませんでした。';
+
+  @override
   String get browserTitle => 'ファイル';
 
   @override

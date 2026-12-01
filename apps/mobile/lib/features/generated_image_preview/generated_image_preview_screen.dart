@@ -10,6 +10,9 @@ import '../media_feedback/media_feedback_scope.dart';
 import '../media_feedback/state/media_feedback_state.dart';
 import '../media_feedback/widgets/media_feedback_editor.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/bridge_service.dart';
+import '../../utils/platform_helper.dart';
+import '../file_peek/widgets/finder_reveal_button.dart';
 import '../../widgets/workspace_pane_chrome.dart';
 import '../../widgets/media_export_actions.dart';
 import 'generated_image_preview_item.dart';
@@ -21,6 +24,9 @@ class GeneratedImagePreviewScreen extends StatefulWidget {
   final List<GeneratedImagePreviewItem> items;
   final int initialIndex;
   final MediaFeedbackBinding? feedback;
+
+  /// Bridge that served the images; enables "Show in Finder" on macOS.
+  final BridgeService? bridge;
   @visibleForTesting
   final Future<void> Function(ShareParams params)? shareImage;
 
@@ -29,6 +35,7 @@ class GeneratedImagePreviewScreen extends StatefulWidget {
     required this.items,
     this.initialIndex = 0,
     this.feedback,
+    this.bridge,
     this.shareImage,
   }) : assert(items.length > 0);
 
@@ -162,6 +169,8 @@ class _GeneratedImagePreviewScreenState
   Widget build(BuildContext context) {
     final chrome = resolveStandalonePaneChrome(context);
     final currentItem = widget.items[_currentIndex];
+    final bridge = widget.bridge;
+    final revealPath = _finderRevealPath(currentItem.savedPath);
     return Focus(
       autofocus: true,
       onKeyEvent: _handleKeyEvent,
@@ -184,10 +193,18 @@ class _GeneratedImagePreviewScreenState
                     ),
                   ),
                   actions: [
+                    if (isMacOSPlatform && bridge != null && revealPath != null)
+                      FinderRevealButton(
+                        key: ValueKey('finder:${currentItem.id}'),
+                        bridge: bridge,
+                        projectPath: revealPath.directory,
+                        filePath: revealPath.fileName,
+                      ),
                     MediaExportActions(
                       url: currentItem.url,
                       bytes: currentItem.bytes,
                       mimeType: currentItem.mimeType,
+                      fileName: revealPath?.fileName,
                       showShare: false,
                     ),
                     if (_supportsGeneratedImageSharing)
@@ -329,6 +346,19 @@ Future<Uint8List> _downloadGeneratedImage(String url) async {
   } catch (_) {
     throw const _GeneratedImageDownloadException();
   }
+}
+
+/// Splits an absolute path on the Bridge host so the Bridge can resolve it
+/// without knowing the session's project. Relative paths cannot be revealed.
+({String directory, String fileName})? _finderRevealPath(String? savedPath) {
+  if (savedPath == null || !savedPath.startsWith('/')) return null;
+  final separator = savedPath.lastIndexOf('/');
+  final fileName = savedPath.substring(separator + 1);
+  if (fileName.isEmpty) return null;
+  return (
+    directory: separator == 0 ? '/' : savedPath.substring(0, separator),
+    fileName: fileName,
+  );
 }
 
 bool get _supportsGeneratedImageSharing =>

@@ -3223,6 +3223,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photosPermissionDenied => '请在设置中允许添加照片，以保存图片和视频。';
 
   @override
+  String get saveToFile => '保存到文件';
+
+  @override
+  String get savedToFile => '已保存';
+
+  @override
+  String get saveToFileFailed => '无法保存文件。';
+
+  @override
   String get browserTitle => '文件';
 
   @override

@@ -3387,6 +3387,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow adding photos in Settings to save images and videos.';
 
   @override
+  String get saveToFile => 'Save to file';
+
+  @override
+  String get savedToFile => 'Saved';
+
+  @override
+  String get saveToFileFailed => 'Could not save the file.';
+
+  @override
   String get browserTitle => 'Files';
 
   @override

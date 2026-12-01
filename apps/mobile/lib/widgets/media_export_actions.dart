@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/file_save_service.dart';
 import '../services/photo_library_service.dart';
 import 'app_toast.dart';
 
@@ -15,6 +16,9 @@ class MediaExportActions extends StatefulWidget {
   final bool showShare;
   final bool allowSave;
 
+  /// Name suggested in the desktop save dialog, e.g. the source file name.
+  final String? fileName;
+
   const MediaExportActions({
     super.key,
     this.url,
@@ -22,6 +26,7 @@ class MediaExportActions extends StatefulWidget {
     this.mimeType,
     this.showShare = true,
     this.allowSave = true,
+    this.fileName,
   });
 
   @override
@@ -31,7 +36,7 @@ class MediaExportActions extends StatefulWidget {
 class _MediaExportActionsState extends State<MediaExportActions> {
   bool _busy = false;
 
-  Future<void> _export(bool save) async {
+  Future<void> _export(_ExportTarget target) async {
     if (_busy) return;
     final source = widget;
     final box = context.findRenderObject() as RenderBox;
@@ -41,29 +46,43 @@ class _MediaExportActionsState extends State<MediaExportActions> {
     try {
       final bytes =
           source.bytes ?? await PhotoLibraryService.loadBytes(source.url!);
-      if (save) {
+      if (target == _ExportTarget.photos) {
         await PhotoLibraryService.save(bytes: bytes);
         if (mounted) _message(l.savedToPhotos);
-      } else {
-        final mime = source.mimeType ?? imageMimeType(bytes);
-        final extension = switch (mime) {
-          'image/jpeg' => 'jpg',
-          'image/gif' => 'gif',
-          'image/webp' => 'webp',
-          'image/svg+xml' => 'svg',
-          _ => 'png',
-        };
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile.fromData(bytes, mimeType: mime)],
-            fileNameOverrides: ['image.$extension'],
-            sharePositionOrigin: origin,
-          ),
-        );
+        return;
       }
+      final mime = source.mimeType ?? imageMimeType(bytes);
+      final extension = switch (mime) {
+        'image/jpeg' || 'image/jpg' => 'jpg',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+        'image/svg+xml' => 'svg',
+        _ => 'png',
+      };
+      if (target == _ExportTarget.file) {
+        final name = source.fileName;
+        final saved = await FileSaveService.save(
+          bytes: bytes,
+          fileName: name != null && name.isNotEmpty ? name : 'image.$extension',
+          mimeType: mime,
+        );
+        if (saved && mounted) _message(l.savedToFile);
+        return;
+      }
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: mime)],
+          fileNameOverrides: ['image.$extension'],
+          sharePositionOrigin: origin,
+        ),
+      );
     } catch (error) {
       if (mounted) {
-        _message(save ? photoSaveError(l, error) : l.failedToShareImage);
+        _message(switch (target) {
+          _ExportTarget.photos => photoSaveError(l, error),
+          _ExportTarget.file => l.saveToFileFailed,
+          _ExportTarget.share => l.failedToShareImage,
+        });
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -82,15 +101,22 @@ class _MediaExportActionsState extends State<MediaExportActions> {
           IconButton(
             key: const ValueKey('media_save_to_photos_button'),
             tooltip: l.saveToPhotos,
-            onPressed: _busy ? null : () => _export(true),
+            onPressed: _busy ? null : () => _export(_ExportTarget.photos),
             icon: const Icon(Icons.save_alt),
+          ),
+        if (FileSaveService.supported && widget.allowSave)
+          IconButton(
+            key: const ValueKey('media_save_to_file_button'),
+            tooltip: l.saveToFile,
+            onPressed: _busy ? null : () => _export(_ExportTarget.file),
+            icon: const Icon(Icons.download),
           ),
         if (widget.showShare &&
             (kIsWeb || defaultTargetPlatform != TargetPlatform.linux))
           IconButton(
             key: const ValueKey('media_share_button'),
             tooltip: l.share,
-            onPressed: _busy ? null : () => _export(false),
+            onPressed: _busy ? null : () => _export(_ExportTarget.share),
             icon: const Icon(Icons.share),
           ),
         if (_busy)
@@ -103,6 +129,8 @@ class _MediaExportActionsState extends State<MediaExportActions> {
     );
   }
 }
+
+enum _ExportTarget { photos, file, share }
 
 String photoSaveError(AppLocalizations l, Object error) =>
     error is PlatformException && error.code == 'permission_denied'

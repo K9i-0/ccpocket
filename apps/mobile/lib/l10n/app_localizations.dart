@@ -6107,6 +6107,24 @@ abstract class AppLocalizations {
   /// **'画像・動画を保存するには、設定で写真の追加を許可してください。'**
   String get photosPermissionDenied;
 
+  /// No description provided for @saveToFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルに保存'**
+  String get saveToFile;
+
+  /// No description provided for @savedToFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しました'**
+  String get savedToFile;
+
+  /// No description provided for @saveToFileFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを保存できませんでした。'**
+  String get saveToFileFailed;
+
   /// No description provided for @browserTitle.
   ///
   /// In ja, this message translates to:

@@ -3288,6 +3288,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photosPermissionDenied => '이미지와 동영상을 저장하려면 설정에서 사진 추가를 허용하세요.';
 
   @override
+  String get saveToFile => '파일로 저장';
+
+  @override
+  String get savedToFile => '저장했습니다';
+
+  @override
+  String get saveToFileFailed => '파일을 저장하지 못했습니다.';
+
+  @override
   String get browserTitle => '파일';
 
   @override

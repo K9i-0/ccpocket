@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../media_feedback/media_feedback_scope.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/bridge_service.dart';
 import '../../../services/cached_network_image_provider.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../widgets/cached_network_image.dart';
@@ -23,12 +25,14 @@ class GeneratedImageChatGroup extends StatelessWidget {
 
   void _openPreview(BuildContext context, int index) {
     final feedback = MediaFeedbackBinding.maybeOf(context);
+    final bridge = context.read<BridgeService?>();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GeneratedImagePreviewScreen(
           items: items,
           initialIndex: index,
           feedback: feedback,
+          bridge: bridge,
         ),
       ),
     );
