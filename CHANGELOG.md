@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.194.0] - 2026-12-01
+
+### Changed
+
+- Bridge on this Mac: merged into the "Connection & Bridge" settings view on macOS when connected to this Mac (staying a separate page when connected to another machine's Bridge).
+- Live Bridge settings: saving Bridge settings now applies supported options without restarting the Bridge (requires Bridge 1.125.0 or later) and shows whether changes took effect immediately or still need a restart.
+
+### Fixed
+
+- Push notification navigation: tapping a notification for a session not yet open on the device now retries immediately after a reconnect instead of failing when the socket drops during lookup, and falls back to the provider session ID when the Bridge's runtime ID is no longer available (e.g., after a Bridge restart; permission and goal notifications require Bridge 1.125.0 or later).
+
 ## [1.193.0] - 2026-12-01
 
 ### Added
