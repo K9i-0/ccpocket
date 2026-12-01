@@ -2,6 +2,16 @@
 
 All notable changes to `@ccpocket/bridge` will be documented in this file.
 
+## [1.125.0] - 2026-12-01
+
+### Added
+
+- Local Bridge management: saving configuration through `/admin/config` now applies settings live to the running Bridge when they are not tied to the listening socket, authentication, or the shared Codex app-server. `restartRequired` covers only settings that still need a restart, and each setting reports `live`.
+
+### Fixed
+
+- Push notifications: permission and goal notifications now include `providerSessionId` (matching completion notifications) so clients can resolve and resume the session even after the session ends or the Bridge restarts, and session link resolutions are logged with their outcome.
+
 ## [1.124.0] - 2026-12-01
 
 ### Added
