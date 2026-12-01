@@ -3,6 +3,7 @@
 // ルール: docs/antigravity-acp-integration.md
 // 使い方: node scripts/antigravity-acp-probe.mjs --cwd <作業ディレクトリ> [--trace <出力.ndjson>]
 //           [--model <modelId>（既定 gemini-3.8-flash-high）] [--mode <modeId>] [--allow] [--caps <clientCapabilities に足す JSON>]
+//           [--mcp <session/new・load・resume に渡す mcpServers の JSON 配列>]
 //           [--attach-swarm（プロンプト後に swarm の worker の会話を開く。--attach-method session/load も可）]
 //           [--permission-delay <承認への応答を遅らせるミリ秒>]
 //           [--load <sessionId> | --resume <sessionId>] [--wait <プロンプト完了後に待つミリ秒>] --prompt "..." [--prompt "..."]
@@ -81,9 +82,10 @@ const auth = await request("authenticate", argv.includes("--auth-meta")
   ? { methodId: "gemini-api-key", _meta: { apiKey: key } } : { methodId: "gemini-api-key" }, 30000);
 if (auth.error) { console.error(`中止: authenticate 失敗 ${JSON.stringify(auth.error)}`); stop(1); }
 const existing = opt("--load") ?? opt("--resume");
+const mcpServers = JSON.parse(opt("--mcp") ?? "[]");
 const session = existing
-  ? await request(opt("--load") ? "session/load" : "session/resume", { sessionId: existing, cwd, mcpServers: [] }, 60000)
-  : await request("session/new", { cwd, mcpServers: [] }, 60000);
+  ? await request(opt("--load") ? "session/load" : "session/resume", { sessionId: existing, cwd, mcpServers }, 60000)
+  : await request("session/new", { cwd, mcpServers }, 60000);
 if (session.error) { console.error(`中止: session 開始失敗 ${JSON.stringify(session.error)}`); stop(1); }
 const models = (session.result.models?.availableModels ?? []).map((m) => m.modelId);
 const foreign = models.filter((m) => !m.startsWith("gemini-"));
