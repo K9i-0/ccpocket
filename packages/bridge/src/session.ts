@@ -429,8 +429,7 @@ function replyOutcomeSince(
   for (const entry of session.historyEntries) {
     if (entry.seq <= seq) continue;
     const message = entry.message;
-    // A later prompt belongs to the next turn.
-    if (message.type === "user_input" && !message.isMeta) break;
+    // Input that arrives before the turn's result was steered into it.
     if (message.type === "assistant") {
       const reply = message.message.content
         .filter((block) => block.type === "text")
@@ -442,6 +441,8 @@ function replyOutcomeSince(
     } else if (message.type === "result") {
       if (message.subtype === "interrupted") return { kind: "interrupted" };
       if (message.subtype === "error") failed = true;
+      // The turn ends here; what follows belongs to the next one.
+      break;
     } else if (message.type === "error") {
       failed = true;
     }
@@ -477,6 +478,7 @@ export class SessionManager {
   /** Hands the tools to Antigravity; null when it does not take part. */
   private sessionToolRelay: SessionToolRelay | null = null;
   private sessionToolTokens = new Map<string, string>();
+  private userInputsInFlight = new Map<string, number>();
   private sessionProjectRoots: ((session: SessionInfo) => string[]) | null =
     null;
   private sessionDeliveryBlocked: ((sessionId: string) => boolean) | null =
@@ -1087,9 +1089,16 @@ export class SessionManager {
     });
 
     proc.on("status", (status) => {
+      const wasStarting = session.status === "starting";
       session.status = status;
       if (status === "idle") {
         this.evictStaleIdleSessions();
+        // Claude reports no `input_ready` when it finishes starting.
+        if (wasStarting && this.messenger) {
+          queueMicrotask(() => {
+            if (this.sessions.get(id) === session) this.messenger?.poke(id);
+          });
+        }
       }
     });
 
@@ -1136,7 +1145,12 @@ export class SessionManager {
       // The user's queued input goes first; messages from other sessions
       // wait for the next free moment.
       this.drainQueuedInput(session);
-      if (this.sessions.get(id) === session) this.messenger?.onTurnEnd(id);
+      if (this.sessions.get(id) !== session || !this.messenger) return;
+      if (this.hasPendingMessages(id)) {
+        void this.notifySessionTurnEnd(session);
+      } else {
+        this.messenger.onTurnEnd(id);
+      }
     });
 
     proc.on("exit", () => {
@@ -1233,6 +1247,11 @@ export class SessionManager {
           ? this.sessionToolRelay?.register(sessionTools)
           : undefined;
         if (relayed) this.sessionToolTokens.set(id, relayed.token);
+        else if (sessionTools && this.sessionToolRelay) {
+          console.warn(
+            `[session] Session tool relay is not ready; Antigravity session ${id} starts without the session tools`,
+          );
+        }
         proc.start(
           effectiveCwd,
           relayed
@@ -1391,7 +1410,7 @@ export class SessionManager {
     return {
       get: (sessionId) => {
         const session = this.sessions.get(sessionId);
-        return session && this.isSessionPublished(sessionId)
+        return session && this.isMessagingPeer(session)
           ? this.sessionRef(session)
           : undefined;
       },
@@ -1403,7 +1422,7 @@ export class SessionManager {
           .filter(
             (other) =>
               other !== self &&
-              this.isSessionPublished(other.id) &&
+              this.isMessagingPeer(other) &&
               this.projectRootsOf(other).some((root) => roots.has(root)),
           )
           .map((other) => this.sessionRef(other));
@@ -1422,6 +1441,52 @@ export class SessionManager {
         return session ? replyOutcomeSince(session, seq) : { kind: "empty" };
       },
     };
+  }
+
+  /** Listed and still running: an ended process stays listed until removed. */
+  private isMessagingPeer(session: SessionInfo): boolean {
+    return (
+      this.isSessionPublished(session.id) &&
+      session.process.isRunning !== false
+    );
+  }
+
+  /** The turn-end hook, once everything the turn produced is in the history. */
+  private async notifySessionTurnEnd(session: SessionInfo): Promise<void> {
+    if (!this.messenger) return;
+    // Messages with images are recorded asynchronously; reading the reply
+    // before they land would return an earlier text, or none.
+    while (this.hasPendingMessages(session.id)) {
+      await this.waitForPendingMessages(session.id);
+    }
+    if (this.sessions.get(session.id) !== session) return;
+    this.messenger.onTurnEnd(session.id);
+  }
+
+  /**
+   * The user's own input is on its way into the session (it may await before
+   * it is sent): nothing from another session may start a turn meanwhile.
+   */
+  beginUserInput(sessionId: string): void {
+    this.userInputsInFlight.set(
+      sessionId,
+      (this.userInputsInFlight.get(sessionId) ?? 0) + 1,
+    );
+  }
+
+  endUserInput(sessionId: string): void {
+    const count = (this.userInputsInFlight.get(sessionId) ?? 1) - 1;
+    if (count > 0) {
+      this.userInputsInFlight.set(sessionId, count);
+      return;
+    }
+    this.userInputsInFlight.delete(sessionId);
+    this.messenger?.poke(sessionId);
+  }
+
+  /** The user stopped the running turn. */
+  noteUserInterrupt(sessionId: string): void {
+    this.messenger?.onInterrupted(sessionId);
   }
 
   private projectRootsOf(session: SessionInfo): string[] {
@@ -1447,6 +1512,9 @@ export class SessionManager {
   private canStartAgentTurn(session: SessionInfo): boolean {
     if (!this.isSessionPublished(session.id)) return false;
     if (session.status !== "idle" || session.queuedInput) return false;
+    if (this.userInputsInFlight.has(session.id)) return false;
+    // The last turn's output is still being recorded.
+    if (this.hasPendingMessages(session.id)) return false;
     if (this.isUsageLimited(session.id)) return false;
     if (this.sessionDeliveryBlocked?.(session.id)) return false;
     return this.isReadyForNewTurn(session);
@@ -2677,7 +2745,9 @@ export class SessionManager {
   private claudeCarriedOptions(session: SessionInfo): StartOptions {
     const sdkProcess = session.process as SdkProcess;
     const { model, effort, fastMode, ultracode } = sdkProcess.settings;
+    const sessionTools = this.messenger?.toolsFor(session.id);
     return {
+      ...(sessionTools ? { sessionTools } : {}),
       permissionMode: sdkProcess.permissionMode,
       ...(session.sandboxEnabled != null
         ? { sandboxEnabled: session.sandboxEnabled }

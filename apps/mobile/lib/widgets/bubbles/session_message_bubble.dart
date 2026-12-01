@@ -26,8 +26,10 @@ class SessionMessageBubble extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (final message in messages)
+        for (final (index, message) in messages.indexed)
           _SessionMessageCard(
+            // Two messages of one sender may arrive together.
+            key: ValueKey('session_message_bubble_$index'),
             message: message,
             onOpenSender: onOpenSender == null
                 ? null
@@ -42,7 +44,11 @@ class _SessionMessageCard extends StatefulWidget {
   final SessionMessage message;
   final VoidCallback? onOpenSender;
 
-  const _SessionMessageCard({required this.message, this.onOpenSender});
+  const _SessionMessageCard({
+    super.key,
+    required this.message,
+    this.onOpenSender,
+  });
 
   @override
   State<_SessionMessageCard> createState() => _SessionMessageCardState();
@@ -80,7 +86,6 @@ class _SessionMessageCardState extends State<_SessionMessageCard> {
     return Align(
       alignment: Alignment.centerRight,
       child: Container(
-        key: ValueKey('session_message_bubble_${message.senderSessionId}'),
         margin: const EdgeInsets.symmetric(
           vertical: AppSpacing.bubbleMarginV,
           horizontal: AppSpacing.bubbleMarginH,

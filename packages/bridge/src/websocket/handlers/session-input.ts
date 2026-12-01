@@ -16,6 +16,25 @@ export async function handleInput(
   ws: WebSocket,
   echoInput: boolean,
 ): Promise<void> {
+  // Between the busy check and the send this path awaits; a message from
+  // another session must not start a turn in that gap, or this input would
+  // interrupt or steer it.
+  const sessionId = server.resolveSession(msg.sessionId)?.id;
+  // Optional calls: test doubles of the manager do not have these.
+  if (sessionId) server.sessionManager.beginUserInput?.(sessionId);
+  try {
+    await deliverUserInput(server, msg, ws, echoInput);
+  } finally {
+    if (sessionId) server.sessionManager.endUserInput?.(sessionId);
+  }
+}
+
+async function deliverUserInput(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "input" }>,
+  ws: WebSocket,
+  echoInput: boolean,
+): Promise<void> {
   const session = server.resolveSession(msg.sessionId);
   if (!session) {
     const pendingInputs = msg.sessionId
@@ -583,6 +602,7 @@ export async function handleInterrupt(
     });
     return;
   }
+  server.sessionManager.noteUserInterrupt?.(session.id);
   if (msg.retract === true) {
     interruptAndRetract(server, ws, session).catch((err) => {
       console.warn(

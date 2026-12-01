@@ -136,7 +136,8 @@ export function formatSessionMessage(
   from: SessionPeer,
   body: string,
 ): string {
-  const trimmed = body.trim();
+  // A quoted block must not read as one of its own: the app splits on these.
+  const trimmed = body.trim().replace(/^\[ccpocket/gm, "[ ccpocket");
   const text =
     trimmed.length > SESSION_MESSAGE_MAX_LENGTH
       ? `${trimmed.slice(0, SESSION_MESSAGE_MAX_LENGTH)}\n… (cut by ccpocket: the message was longer than ${SESSION_MESSAGE_MAX_LENGTH} characters)`
@@ -193,7 +194,7 @@ interface Envelope {
 interface Mailbox {
   inbox: Envelope[];
   /** The message whose reply the running turn owes. */
-  active?: { envelope: Envelope; deliveredSeq: number };
+  active?: { envelope: Envelope; deliveredSeq: number; interrupted?: boolean };
   /** Turns started by other sessions since the user last wrote here. */
   agentTurns: number;
 }
@@ -345,11 +346,20 @@ export class SessionMessenger {
         this.returnOutcome(
           peerOf(self),
           active.envelope,
-          this.host.replySince(sessionId, active.deliveredSeq),
+          // Not every agent reports an interrupted turn as such.
+          active.interrupted
+            ? { kind: "interrupted" }
+            : this.host.replySince(sessionId, active.deliveredSeq),
         );
       }
     }
     this.tryDeliver(sessionId);
+  }
+
+  /** The user stopped the session's turn: what it wrote so far is no reply. */
+  onInterrupted(sessionId: string): void {
+    const active = this.mailboxes.get(sessionId)?.active;
+    if (active) active.interrupted = true;
   }
 
   /** The user wrote in the session: agent-started turns are counted afresh. */

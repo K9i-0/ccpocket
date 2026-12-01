@@ -1013,7 +1013,13 @@ const SESSION_TOOL_PREFIX = `mcp_${SESSION_TOOL_SERVER_NAME}_`;
 
 function mcpToolFromAcp(
   update: Record<string, unknown>,
-): { key: string; toolName: string; input: Record<string, unknown> } | undefined {
+): {
+  key: string;
+  toolName: string;
+  input: Record<string, unknown>;
+  /** Reported in the form used for a server passed in `session/new`. */
+  sessionServer?: boolean;
+} | undefined {
   const rawInput = isRecord(update.rawInput) ? update.rawInput : {};
   const name = stringOr(update.name);
   // The Bridge's own server, passed in `session/new`, is reported under the
@@ -1025,6 +1031,7 @@ function mcpToolFromAcp(
       key: `${SESSION_TOOL_SERVER_NAME}/${tool}`,
       toolName: `mcp__${SESSION_TOOL_SERVER_NAME}__${tool}`,
       input: args,
+      sessionServer: true,
     };
   }
   if (name !== "call_mcp_tool") return undefined;
@@ -3595,7 +3602,14 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
     const mcp = mcpToolFromAcp(toolCall);
     // The Bridge's own tools. Antigravity asks for every MCP call, in every
     // mode; these are answered here so they never reach the user.
-    if (allowOnce && !worker && mcp && this.sessionToolKeys.has(mcp.key)) {
+    // A server of the same name from the user's own agy settings arrives as
+    // `call_mcp_tool` and is not trusted.
+    if (
+      allowOnce &&
+      !worker &&
+      mcp?.sessionServer &&
+      this.sessionToolKeys.has(mcp.key)
+    ) {
       this.respond(requestId, {
         outcome: { outcome: "selected", optionId: allowOnce.optionId },
       });

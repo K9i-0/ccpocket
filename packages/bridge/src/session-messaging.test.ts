@@ -154,6 +154,27 @@ describe("message text", () => {
     expect(text.startsWith("<")).toBe(false);
   });
 
+  it("keeps a quoted block from reading as a block of its own", () => {
+    const quoted = formatSessionMessage(
+      "reply",
+      { sessionId: "s2", name: "other", provider: "codex" },
+      "inner",
+    );
+    const text = formatSessionMessage(
+      "reply",
+      { sessionId: "s1", name: "a", provider: "claude" },
+      `As it said:\n\n${quoted}\n\n${quoted}`,
+    );
+    const lines = text.split("\n");
+    expect(lines.filter((line) => SESSION_MESSAGE_HEADER.test(line))).toEqual([
+      lines[0],
+    ]);
+    expect(lines.filter((line) => line.startsWith("[ccpocket: "))).toEqual([
+      lines.at(-1),
+    ]);
+    expect(text).toContain('[ ccpocket reply from "other"');
+  });
+
   it("cuts very long bodies", () => {
     const text = formatSessionMessage(
       "reply",
@@ -353,6 +374,27 @@ describe("SessionMessenger", () => {
     finishTurn("a");
     expect(a.delivered[0]).toContain('[ccpocket failure from "b"');
     expect(a.delivered[0]).toContain("its turn was interrupted");
+  });
+
+  it("reports a turn the user stopped, whatever it had written", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a", { free: false });
+    const b = add("b");
+    messenger.send("a", "b", "do it", true);
+    b.reply = { kind: "text", text: "half an answ" };
+    messenger.onInterrupted("b");
+    finishTurn("b");
+    finishTurn("a");
+    expect(a.delivered[0]).toContain("its turn was interrupted");
+    expect(a.delivered[0]).not.toContain("half an answ");
+
+    // The mark belongs to that turn only.
+    a.free = false;
+    messenger.send("a", "b", "again", true);
+    b.reply = { kind: "text", text: "whole answer" };
+    finishTurn("b");
+    finishTurn("a");
+    expect(a.delivered[1]).toContain("whole answer");
   });
 
   it("tells the senders when a session stops", () => {

@@ -208,6 +208,8 @@ export async function handleHandoffSession(
     fail(`Handoff failed: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     handoffsInProgress.delete(sourceSessionId);
+    // Messages held back during the handoff, when the source lives on.
+    server.sessionManager.sessionMessenger?.poke(sourceSessionId);
   }
 }
 

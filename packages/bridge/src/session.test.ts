@@ -1252,7 +1252,7 @@ describe("SessionManager codex path", () => {
       expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(2);
     });
 
-    it("starts a turn in the other session and returns its reply", () => {
+    it("starts a turn in the other session and returns its reply", async () => {
       const { manager, messenger, claudeId, codexId, claude, codex, forwarded } = setup();
       const listed = messenger.listSessions(claudeId).text;
       expect(listed).toContain(`id ${codexId}; codex`);
@@ -1286,7 +1286,9 @@ describe("SessionManager codex path", () => {
       codex.isWaitingForInput = true;
       codex.emit("input_ready");
 
-      // The reply waits for the Claude turn to end.
+      // The result is recorded asynchronously (goal lookup); the reply is
+      // read once it is in the history. It then waits for the Claude turn.
+      await vi.waitFor(() => expect(messenger.inbox(claudeId)).toHaveLength(1));
       expect(claude.dispatchInput).not.toHaveBeenCalled();
       claude.isTurnActive = false;
       claude.emit("status", "idle");
@@ -1336,6 +1338,88 @@ describe("SessionManager codex path", () => {
       codex.emit("status", "idle");
       messenger.poke(codexId);
       expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
+    });
+
+    it("takes the reply from the turn it was asked in, steered input included", async () => {
+      const { manager, messenger, claudeId, codexId, claude, codex } = setup();
+      const say = (text: string) =>
+        codex.emit("message", {
+          type: "assistant",
+          message: { id: text, role: "assistant", model: "x", content: [{ type: "text", text }] },
+        });
+      claude.isTurnActive = true;
+      messenger.send(claudeId, codexId, "Draw it", true);
+      codex.isWaitingForInput = false;
+      codex.emit("status", "running");
+      say("Working on it");
+      // The user steers the turn; its answer still comes after.
+      manager.appendHistory(codexId, { type: "user_input", text: "make it blue" } as ServerMessage);
+      say("Done, in blue");
+      codex.emit("message", { type: "result", subtype: "success" });
+      // The user's next turn is not part of the reply.
+      manager.appendHistory(codexId, { type: "user_input", text: "thanks" } as ServerMessage);
+      say("You are welcome");
+      codex.emit("status", "idle");
+      codex.isWaitingForInput = true;
+      codex.emit("input_ready");
+      await vi.waitFor(() => expect(messenger.inbox(claudeId)).toHaveLength(1));
+
+      claude.isTurnActive = false;
+      claude.emit("input_ready");
+      const reply = claude.dispatchInput.mock.calls[0][0] as string;
+      expect(reply).toContain("Done, in blue");
+      expect(reply).not.toContain("You are welcome");
+    });
+
+    it("holds messages back while the user's own input is on its way", () => {
+      const { manager, messenger, claudeId, codexId, codex } = setup();
+      manager.beginUserInput(codexId);
+      messenger.send(claudeId, codexId, "one", false);
+      expect(codex.sendInputStructured).not.toHaveBeenCalled();
+      manager.endUserInput(codexId);
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
+    });
+
+    it("delivers what arrived while a session was starting", async () => {
+      codexInstances.length = 0;
+      sdkInstances.length = 0;
+      const manager = new SessionManager(() => {});
+      const messenger = manager.enableSessionMessaging();
+      const senderId = manager.create("/tmp/starting");
+      const targetId = manager.create("/tmp/starting");
+      const sender = sdkInstances[0] as any;
+      const target = sdkInstances[1] as any;
+      sender.emit("status", "idle");
+      target.status = "starting";
+      messenger.send(senderId, targetId, "hello", false);
+      expect(target.dispatchInput).not.toHaveBeenCalled();
+      // Claude reports only the status change, no input_ready.
+      target.status = "idle";
+      target.emit("status", "idle");
+      await Promise.resolve();
+      expect(target.dispatchInput).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not offer a session whose process has ended", () => {
+      const { messenger, claudeId, codexId, codex } = setup();
+      codex.isRunning = false;
+      expect(messenger.listSessions(claudeId).text).toMatch(/^No other agent session/);
+      expect(messenger.send(claudeId, codexId, "x", true).isError).toBe(true);
+    });
+
+    it("marks a turn the user interrupted", () => {
+      const { manager, messenger, claudeId, codexId, claude, codex } = setup();
+      claude.isTurnActive = true;
+      messenger.send(claudeId, codexId, "Draw it", true);
+      codex.emit("message", {
+        type: "assistant",
+        message: { id: "m", role: "assistant", model: "x", content: [{ type: "text", text: "half" }] },
+      });
+      manager.noteUserInterrupt(codexId);
+      codex.emit("input_ready");
+      claude.isTurnActive = false;
+      claude.emit("input_ready");
+      expect(claude.dispatchInput.mock.calls[0][0]).toContain("its turn was interrupted");
     });
 
     it("tells a waiting sender when the other session is destroyed", () => {

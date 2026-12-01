@@ -1367,6 +1367,16 @@ describe("AntigravityProcess MCP tools", () => {
       ask(transport, "1", ownCall("t1", "delete_everything"));
       expect(ofType(messages, "permission_request")).toHaveLength(1);
 
+      // A server of that name from the user's own agy settings is not ours.
+      ask(transport, "3", {
+        toolCallId: "t3",
+        name: "call_mcp_tool",
+        kind: "execute",
+        title: "MCP Tool send_message",
+        rawInput: { ServerName: "ccpocket", ToolName: "send_message", Arguments: {} },
+      });
+      expect(ofType(messages, "permission_request")).toHaveLength(2);
+
       // Without the server, the same names are not trusted either.
       const plain = await startSession();
       plain.proc.sendInput("go");

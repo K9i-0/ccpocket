@@ -269,18 +269,26 @@ class ChatInputWithOverlays extends HookWidget {
     final pluginTokens = pluginEntities.map((c) => c.command).toSet();
     // Other sessions of this project, when the Bridge lets agents message
     // each other. Shown above plugins and files after `@`.
-    final activeSessions =
-        context.watch<ActiveSessionsCubit?>()?.state ?? const <SessionInfo>[];
-    final sessionMentions = chatCubit.supportsSessionMessaging
-        ? sessionMentionCandidates(
-            sessions: activeSessions,
+    // Rebuilt only when the set of names changes: the session list is
+    // broadcast on every message of every session.
+    final sessionMentionsKey = chatCubit.supportsSessionMessaging
+        ? context.select<ActiveSessionsCubit?, String>(
+            (cubit) => sessionMentionCandidates(
+              sessions: cubit?.state ?? const <SessionInfo>[],
+              currentSessionId: sessionId,
+              allDescription: '',
+            ).map((c) => c.command).join('\u0001'),
+          )
+        : '';
+    final sessionMentions = sessionMentionsKey.isEmpty
+        ? const <SlashCommand>[]
+        : sessionMentionCandidates(
+            sessions:
+                context.read<ActiveSessionsCubit?>()?.state ??
+                const <SessionInfo>[],
             currentSessionId: sessionId,
             allDescription: AppLocalizations.of(context).sessionMentionAll,
-          )
-        : const <SlashCommand>[];
-    final sessionMentionsKey = sessionMentions
-        .map((c) => '${c.command}\u0000${c.description}')
-        .join('\u0001');
+          );
     final composerTokenConfig = ComposerTokenConfig(
       provider: provider,
       dollarTrigger: dollarEnabled,
