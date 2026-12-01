@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.195.0] - 2026-12-02
+
+### Added
+
+- Desktop: "Save to file" button in the image viewers (generated images, chat attachments, gallery and diff images) opens a save dialog, so images can be downloaded on macOS, Windows and Linux.
+- macOS: "Show in Finder" button in the generated image preview for images that have a file path on this Mac (images embedded by the agent, Codex and Antigravity image generation). Files outside the folders the Bridge allows, such as Codex's own image folder, need that folder added to "Folders allowed for viewing only"; the app now says so instead of showing a generic error.
+
+### Fixed
+
+- Generated images: when one result holds several images, each preview now shows its own saved path instead of the first image's.
+
 ## [1.194.0] - 2026-12-01
 
 ### Changed
