@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.193.0] - 2026-12-01
+
+### Added
+
+- Experimental: session messaging (needs Bridge 1.124.0 or later with the feature turned on; it is off by default). The agents of sessions running in the same project can send each other messages, across Claude, Codex and Antigravity.
+  - A message from another session appears as a card with its sender (message, notice, reply or "no reply"), on the agents' side of the chat. Tap the header to open the sending session.
+  - A message your agent sent appears as a "Sent to …" card instead of a raw tool call, and stays visible with the recommended display mode (it is part of the "subagents" category).
+  - Type `@` in the composer to name another session of the project; your agent addresses it.
+  - Messages waiting for a busy session are listed above the composer and counted on the session card, and can be discarded.
+  - On macOS, turn the feature on under Bridge on this Mac → Settings → Agents → "Session messaging (experimental)".
+- Antigravity: the five-hour and weekly plan usage is shown again in Settings and the session list (needs Bridge 1.124.0 or later).
+
 ## [1.192.1] - 2026-12-01
 
 ### Changed
