@@ -167,7 +167,7 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
 - **送信側**: `send_message` と `list_sessions` の呼び出しは、他のツール呼び出しと分けて専用の表示にする（[session_tool_card.dart](../apps/mobile/lib/widgets/bubbles/session_tool_card.dart)）。
   - `send_message` は「〇〇へ送信」の見出しと本文。宛先が ID で書かれていても、動いているセッションなら名前で出し、タップでそのセッションを開く。`all` は「全セッションへ送信」、`expect_reply: false` には「返信不要」を添える。
   - `list_sessions` は「他のセッションを確認」の1行。
-  - 届いた・待ちに入った、という通常の結果は出さない（カードが同じことを示している）。保留や宛先違いなどの結果は、通常のツール結果として出す。
+  - `send_message` の「届いた・待ちに入った」という通常の結果と、`list_sessions` の結果（エージェント向けの一覧）は出さない。`send_message` の保留や宛先違いなどの結果は、通常のツール結果として出す。
   - Bridge はどのプロバイダーでも `mcp__ccpocket__<名前>` という名前で配信する。Codex の動的ツール（`send_message`）と agy の `mcp_ccpocket_<名前>` は、この名前に直す。
 - **表示モード**: この2つのツールは「サブエージェント」の項目に入れる（swarm の会話と同じ扱い）。おすすめの設定（その他のツールを隠す）でも表示される。Bridge 側の配信フィルター（`performance-mode.ts`）とアプリ側の表示フィルター（`lite_mode_projection.dart`）の両方で同じ分類にしている。受け取った側のカードは、表示モードに関係なく常に出す。
 - **受信箱**: たまっている件数と中身を見せ、捨てられるようにする（Bridge 側は `SessionMessenger.inbox` / `discard` を用意済み。プロトコルとアプリは未実装）。

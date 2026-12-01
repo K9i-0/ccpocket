@@ -9,6 +9,8 @@ bool isSessionToolName(String name) =>
 /// Whether the result of a session tool only repeats what its card shows.
 /// A message that was held back or refused is still worth reading.
 bool isRoutineSessionToolResult(String? toolName, String content) {
+  // The list of sessions is for the agent; the one-line card says it looked.
+  if (toolName == sessionListToolName) return true;
   if (toolName != sessionSendToolName) return false;
   final text = content.trimLeft();
   return text.isEmpty ||

@@ -126,7 +126,13 @@ void main() {
       isRoutineSessionToolResult(sessionSendToolName, 'No session "x"'),
       isFalse,
     );
-    expect(isRoutineSessionToolResult(sessionListToolName, ''), isFalse);
+    expect(
+      isRoutineSessionToolResult(
+        sessionListToolName,
+        '1 other session(s) in this project: …',
+      ),
+      isTrue,
+    );
     expect(isRoutineSessionToolResult('Bash', 'Delivered to x'), isFalse);
   });
 
