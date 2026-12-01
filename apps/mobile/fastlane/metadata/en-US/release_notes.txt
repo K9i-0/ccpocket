@@ -1,7 +1,3 @@
-• Connect from copied link: copy the pairing link in CC Pocket on your Mac, then connect on your phone in one tap via Universal Clipboard.
-• New first-run setup: the first connect screen now leads straight to setting up your Mac / PC, and the setup guide is down from 4 steps to 3, with QR scan and copied-link connect on the last step.
-• Official docs: the setup guide, Settings, and the "server unreachable" dialog now link to the official documentation and troubleshooting guides on ccpocket.k9i.app.
-• Server unreachable: the troubleshooting steps now cover both the Mac app ("Bridge on this Mac") and the CLI Bridge.
-• Notices: short messages such as "Copied" and errors now appear as a small toast under the app bar instead of a snackbar at the bottom, so they no longer cover the chat input, approval bar, or sheets. Tap or swipe up to dismiss.
-• Chat: tapping a file link in an answer that is still streaming now opens the file preview.
-• Bridge updates: after a Bridge is updated by restarting it, "Update available" clears as soon as the app reconnects.
+• Experimental: Session messaging (requires Bridge 1.124.0+ with the feature enabled; off by default): agent sessions in the same project can now message each other across Claude, Codex, and Antigravity. Incoming messages appear as cards with a tappable sender header, sent messages show as cards, type @ to address another session, and waiting messages can be viewed or discarded above the composer.
+• Antigravity plan usage (requires Bridge 1.124.0+): five-hour and weekly plan usage is shown again in Settings and the session list.
+• Notification navigation: tapping a push notification for a session not yet open now retries immediately after a reconnect instead of failing on a dropped socket, and falls back to the provider session ID after a Bridge restart (requires Bridge 1.125.0+ for permission and goal notifications).
