@@ -54,7 +54,8 @@ Client to Bridge:
   client-side entries.
 - `mutate_prompt_history`: favorite, delete, or restore an entry.
 - `import_prompt_history_v1`: replace the Bridge history from the old app-local
-  history during 1.0 migration.
+  history during 1.0 migration. The app no longer sends it (the
+  migration card was removed); the Bridge keeps the handler for older apps.
 
 Bridge to client:
 

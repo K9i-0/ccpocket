@@ -762,10 +762,6 @@
   "promptHistoryOpenProjectEmptyHint": "Open project filtering only works for history recorded by the newer app.",
   "promptHistorySectionTitle": "Prompt History",
   "promptHistorySyncTitle": "Sync prompt history",
-  "promptHistoryReplaceTitle": "Overwrite Bridge with old-format history",
-  "promptHistoryReplaceSubtitle": "Old-format history was managed by the app. The new format is managed by Bridge. This is usually unnecessary if you already migrated on your main device. Use it when a secondary device accidentally initialized Bridge history; it overwrites the connected Bridge history with this device's old-format history.",
-  "promptHistoryReplaceConfirmAction": "Overwrite",
-  "promptHistoryReplaceDismissAction": "Already migrated",
   "promptHistoryNotSyncedYet": "Not synced yet",
   "promptHistoryLatestSync": "Last sync: {time}",
   "@promptHistoryLatestSync": {

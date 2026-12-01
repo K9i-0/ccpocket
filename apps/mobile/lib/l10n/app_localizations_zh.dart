@@ -1939,19 +1939,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get promptHistorySyncTitle => '同步提示词历史';
 
   @override
-  String get promptHistoryReplaceTitle => '用旧格式历史覆盖 Bridge';
-
-  @override
-  String get promptHistoryReplaceSubtitle =>
-      '旧格式历史由应用管理。新格式由 Bridge 管理历史。如果你已在主设备上迁移，通常不需要此操作。仅在备用设备误初始化 Bridge 历史时使用：它会用此设备的旧格式历史覆盖已连接 Bridge 的历史。';
-
-  @override
-  String get promptHistoryReplaceConfirmAction => '覆盖';
-
-  @override
-  String get promptHistoryReplaceDismissAction => '已迁移，隐藏';
-
-  @override
   String get promptHistoryNotSyncedYet => '尚未同步';
 
   @override

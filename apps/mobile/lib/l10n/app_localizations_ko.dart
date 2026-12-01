@@ -1981,19 +1981,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get promptHistorySyncTitle => '프롬프트 기록 동기화';
 
   @override
-  String get promptHistoryReplaceTitle => '이전 방식 기록으로 Bridge 덮어쓰기';
-
-  @override
-  String get promptHistoryReplaceSubtitle =>
-      '이전 방식 기록은 앱에서 관리했습니다. 새 방식은 Bridge에서 기록을 관리합니다. 기본 기기에서 이미 마이그레이션했다면 보통 필요하지 않습니다. 보조 기기에서 Bridge 기록을 실수로 초기화한 경우, 연결된 Bridge 기록을 이 기기의 이전 방식 기록으로 덮어씁니다.';
-
-  @override
-  String get promptHistoryReplaceConfirmAction => '덮어쓰기';
-
-  @override
-  String get promptHistoryReplaceDismissAction => '이미 마이그레이션함';
-
-  @override
   String get promptHistoryNotSyncedYet => '아직 동기화되지 않음';
 
   @override

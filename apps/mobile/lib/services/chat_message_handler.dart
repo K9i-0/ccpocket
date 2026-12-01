@@ -195,7 +195,6 @@ const _unsupportedActions = <String, UnsupportedAction>{
   'cancel_codex_recovery': UnsupportedAction.showUpdateHint,
   'clear_goal': UnsupportedAction.showUpdateHint,
   'mutate_prompt_history': UnsupportedAction.showUpdateHint,
-  'import_prompt_history_v1': UnsupportedAction.showUpdateHint,
   'install_tool_suggestion': UnsupportedAction.showUpdateHint,
   // Git Operations (Phase 1-3)
   'git_stage': UnsupportedAction.showUpdateHint,

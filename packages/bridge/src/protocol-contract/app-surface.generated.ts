@@ -293,12 +293,6 @@ export type AppSent =
       sometimes: "instruction" | "start";
     }
   | {
-      type: "import_prompt_history_v1";
-      from: "ClientMessage.importPromptHistoryV1";
-      always: "clientId" | "entries" | "type";
-      sometimes: "clientName";
-    }
-  | {
       type: "initialize_git";
       from: "ClientMessage.initializeGit";
       always: "projectPath" | "requestId" | "type";

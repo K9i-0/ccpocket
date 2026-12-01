@@ -1966,19 +1966,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get promptHistorySyncTitle => 'プロンプト履歴を同期';
 
   @override
-  String get promptHistoryReplaceTitle => '旧方式履歴でBridgeを上書き';
-
-  @override
-  String get promptHistoryReplaceSubtitle =>
-      '旧方式履歴はアプリ側で管理されていました。新方式ではBridge側で履歴を管理します。メイン端末で移行済みの場合は通常不要です。サブ端末でBridgeの履歴を初期化してしまった場合に、接続中のBridge履歴をこの端末の旧方式履歴で上書きします。';
-
-  @override
-  String get promptHistoryReplaceConfirmAction => '上書き';
-
-  @override
-  String get promptHistoryReplaceDismissAction => '移行済みとして非表示';
-
-  @override
   String get promptHistoryNotSyncedYet => 'まだ同期していません';
 
   @override

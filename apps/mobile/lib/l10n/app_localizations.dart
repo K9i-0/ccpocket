@@ -3725,30 +3725,6 @@ abstract class AppLocalizations {
   /// **'プロンプト履歴を同期'**
   String get promptHistorySyncTitle;
 
-  /// No description provided for @promptHistoryReplaceTitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'旧方式履歴でBridgeを上書き'**
-  String get promptHistoryReplaceTitle;
-
-  /// No description provided for @promptHistoryReplaceSubtitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'旧方式履歴はアプリ側で管理されていました。新方式ではBridge側で履歴を管理します。メイン端末で移行済みの場合は通常不要です。サブ端末でBridgeの履歴を初期化してしまった場合に、接続中のBridge履歴をこの端末の旧方式履歴で上書きします。'**
-  String get promptHistoryReplaceSubtitle;
-
-  /// No description provided for @promptHistoryReplaceConfirmAction.
-  ///
-  /// In ja, this message translates to:
-  /// **'上書き'**
-  String get promptHistoryReplaceConfirmAction;
-
-  /// No description provided for @promptHistoryReplaceDismissAction.
-  ///
-  /// In ja, this message translates to:
-  /// **'移行済みとして非表示'**
-  String get promptHistoryReplaceDismissAction;
-
   /// No description provided for @promptHistoryNotSyncedYet.
   ///
   /// In ja, this message translates to:

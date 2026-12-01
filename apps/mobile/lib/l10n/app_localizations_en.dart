@@ -2049,20 +2049,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promptHistorySyncTitle => 'Sync prompt history';
 
   @override
-  String get promptHistoryReplaceTitle =>
-      'Overwrite Bridge with old-format history';
-
-  @override
-  String get promptHistoryReplaceSubtitle =>
-      'Old-format history was managed by the app. The new format is managed by Bridge. This is usually unnecessary if you already migrated on your main device. Use it when a secondary device accidentally initialized Bridge history; it overwrites the connected Bridge history with this device\'s old-format history.';
-
-  @override
-  String get promptHistoryReplaceConfirmAction => 'Overwrite';
-
-  @override
-  String get promptHistoryReplaceDismissAction => 'Already migrated';
-
-  @override
   String get promptHistoryNotSyncedYet => 'Not synced yet';
 
   @override

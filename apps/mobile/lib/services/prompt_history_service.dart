@@ -239,8 +239,6 @@ class PromptHistoryService {
   static const _defaultCommandsOnlyKey =
       'prompt_history_default_commands_only_v2';
   static const _filtersExpandedKey = 'prompt_history_filters_expanded_v2';
-  static const _legacyMigrationDismissedKey =
-      'prompt_history_legacy_migration_dismissed_v2';
   static const _syncTimeout = Duration(seconds: 8);
 
   final DatabaseService _dbService;
@@ -325,16 +323,6 @@ class PromptHistoryService {
   Future<void> setDefaultFavoritesOnly(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_defaultFavoritesOnlyKey, value);
-  }
-
-  Future<bool> isLegacyMigrationDismissed() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_legacyMigrationDismissedKey) ?? false;
-  }
-
-  Future<void> setLegacyMigrationDismissed(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_legacyMigrationDismissedKey, value);
   }
 
   String? bridgeIdForUrl(String? url) {
@@ -719,43 +707,6 @@ class PromptHistoryService {
     return rows.map((r) => r['project_path'] as String).toList();
   }
 
-  Future<bool> hasLegacyHistory() async {
-    final db = await _db;
-    if (db == null) return false;
-    final rows = await db.rawQuery(
-      'SELECT COUNT(*) AS count FROM prompt_history',
-    );
-    return (rows.first['count'] as int? ?? 0) > 0;
-  }
-
-  Future<List<PromptHistoryServerEntry>> legacyEntriesForImport() async {
-    final db = await _db;
-    if (db == null) return const [];
-    final rows = await db.query('prompt_history');
-    return rows.map((row) {
-      final text = row['text'] as String;
-      final projectPath = row['project_path'] as String? ?? '';
-      final createdAt = _millisToIso(row['created_at'] as int?);
-      final lastUsedAt = _millisToIso(row['last_used_at'] as int?);
-      return PromptHistoryServerEntry(
-        id: _stableId(text, projectPath),
-        text: text,
-        projectPath: projectPath,
-        totalUseCount: row['use_count'] as int? ?? 1,
-        isFavorite: (row['is_favorite'] as int? ?? 0) == 1,
-        createdAt: createdAt,
-        lastUsedAt: lastUsedAt,
-        updatedAt: lastUsedAt,
-        favoriteUpdatedAt: (row['is_favorite'] as int? ?? 0) == 1
-            ? lastUsedAt
-            : null,
-        commandKind: _detectCommandKind(text),
-        clientStats: const {},
-        sessionStats: const {},
-      );
-    }).toList();
-  }
-
   // ---------------------------------------------------------------------------
   // Mutations
   // ---------------------------------------------------------------------------
@@ -839,62 +790,6 @@ class PromptHistoryService {
         ),
       );
     }
-  }
-
-  Future<bool> importLegacyToCurrentBridge({
-    required BridgeService bridgeService,
-  }) async {
-    final entries = await legacyEntriesForImport();
-    if (entries.isEmpty || !bridgeService.isConnected) return false;
-    final bridgeUrl = bridgeService.lastUrl;
-    final bridgeId =
-        bridgeService.promptHistoryBridgeId ?? bridgeIdForUrl(bridgeUrl);
-    final resultFuture = bridgeService.promptHistorySyncResults.first.timeout(
-      _syncTimeout,
-    );
-    bridgeService.send(
-      ClientMessage.importPromptHistoryV1(
-        clientId: await clientDeviceId,
-        clientName: await clientName,
-        entries: entries,
-      ),
-    );
-    try {
-      final result = await resultFuture;
-      if (result.success && bridgeUrl != null && bridgeId != null) {
-        final syncedAt =
-            result.syncedAt ?? DateTime.now().toUtc().toIso8601String();
-        final canonicalBridgeId = result.bridgeInstanceId ?? bridgeId;
-        await _rememberBridgeAlias(
-          aliasBridgeId: bridgeId,
-          canonicalBridgeId: canonicalBridgeId,
-        );
-        await _upsertCacheEntries(
-          bridgeId: canonicalBridgeId,
-          aliasBridgeIds: [bridgeId],
-          bridgeUrl: _redactBridgeUrl(bridgeUrl),
-          bridgeName: canonicalBridgeId,
-          revision: result.revision ?? 0,
-          syncedAt: syncedAt,
-          entries: result.entries,
-        );
-        await _upsertSyncStatus(
-          bridgeId: canonicalBridgeId,
-          aliasBridgeIds: [bridgeId],
-          bridgeUrl: _redactBridgeUrl(bridgeUrl),
-          bridgeName: canonicalBridgeId,
-          lastSyncAt: syncedAt,
-          revision: result.revision ?? 0,
-          entryCount: result.entries
-              .where((entry) => entry.deletedAt == null)
-              .length,
-        );
-        return true;
-      }
-    } catch (e) {
-      logger.warning('[PromptHistory] import result wait failed', e);
-    }
-    return false;
   }
 
   // ---------------------------------------------------------------------------
@@ -1305,11 +1200,6 @@ class PromptHistoryService {
 
   static DateTime _parseIso(String? value) =>
       DateTime.tryParse(value ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
-
-  static String _millisToIso(int? millis) =>
-      DateTime.fromMillisecondsSinceEpoch(millis ?? 0)
-          .toUtc()
-          .toIso8601String();
 
   static String _redactBridgeUrl(String url) {
     final uri = Uri.tryParse(url);

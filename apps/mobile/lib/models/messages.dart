@@ -7022,17 +7022,6 @@ class ClientMessage {
     'updatedAt': ?updatedAt,
   });
 
-  factory ClientMessage.importPromptHistoryV1({
-    required String clientId,
-    String? clientName,
-    required List<PromptHistoryServerEntry> entries,
-  }) => ClientMessage._(<String, dynamic>{
-    'type': 'import_prompt_history_v1',
-    'clientId': clientId,
-    'clientName': ?clientName,
-    'entries': entries.map((entry) => entry.toJson()).toList(),
-  });
-
   factory ClientMessage.archiveSession({
     required String sessionId,
     required String provider,

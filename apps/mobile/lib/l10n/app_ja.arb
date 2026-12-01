@@ -787,10 +787,6 @@
   "promptHistoryOpenProjectEmptyHint": "開いているプロジェクトのフィルターは、新しいアプリで記録した履歴にのみ有効です。",
   "promptHistorySectionTitle": "プロンプト履歴",
   "promptHistorySyncTitle": "プロンプト履歴を同期",
-  "promptHistoryReplaceTitle": "旧方式履歴でBridgeを上書き",
-  "promptHistoryReplaceSubtitle": "旧方式履歴はアプリ側で管理されていました。新方式ではBridge側で履歴を管理します。メイン端末で移行済みの場合は通常不要です。サブ端末でBridgeの履歴を初期化してしまった場合に、接続中のBridge履歴をこの端末の旧方式履歴で上書きします。",
-  "promptHistoryReplaceConfirmAction": "上書き",
-  "promptHistoryReplaceDismissAction": "移行済みとして非表示",
   "promptHistoryNotSyncedYet": "まだ同期していません",
   "promptHistoryLatestSync": "最終同期: {time}",
   "@promptHistoryLatestSync": {
