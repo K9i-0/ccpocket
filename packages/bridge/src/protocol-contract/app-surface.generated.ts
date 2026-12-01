@@ -77,6 +77,12 @@ export type AppSent =
       sometimes: "requestId";
     }
   | {
+      type: "discard_session_messages";
+      from: "ClientMessage.discardSessionMessages";
+      always: "sessionId" | "type";
+      sometimes: "itemId";
+    }
+  | {
       type: "edit_message";
       from: "ClientMessage.editMessage";
       always: "sessionId" | "targetUuid" | "text" | "type";

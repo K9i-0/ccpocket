@@ -1464,6 +1464,34 @@ describe("SessionManager codex path", () => {
       expect(manager.retractableUserInput(claudeId)?.text).toBe("mine");
     });
 
+    it("lists waiting messages in the session summary and lets the user drop them", () => {
+      const { manager, messenger, claudeId, codexId, claude, codex } = setup();
+      const updated: string[] = [];
+      (manager as any).onSessionUpdated = (id: string) => updated.push(id);
+      codex.isWaitingForInput = false;
+      codex.emit("status", "running");
+      expect(manager.summary(codexId)?.sessionInbox).toBeUndefined();
+
+      claude.isTurnActive = true;
+      messenger.send(claudeId, codexId, "Draw it", true);
+      expect(updated).toContain(codexId);
+      const inbox = manager.summary(codexId)!.sessionInbox!;
+      expect(inbox.heldByLimit).toBe(false);
+      expect(inbox.items).toHaveLength(1);
+      expect(inbox.items[0]).toMatchObject({
+        kind: "message",
+        from: { sessionId: claudeId, provider: "claude" },
+        preview: "Draw it",
+      });
+
+      expect(messenger.discard(codexId, inbox.items[0].id)).toBe(1);
+      expect(manager.summary(codexId)?.sessionInbox).toBeUndefined();
+      // The sender learns that no reply will come.
+      claude.isTurnActive = false;
+      claude.emit("input_ready");
+      expect(claude.dispatchInput.mock.calls[0][0]).toContain("discarded your message");
+    });
+
     it("tells a waiting sender when the other session is destroyed", () => {
       const { manager, messenger, claudeId, codexId, claude } = setup();
       claude.isTurnActive = true;

@@ -260,6 +260,13 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                         ),
                       ),
                     ),
+                    if (session.sessionInbox case final inbox?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 6, 4, 6),
+                        child: Center(
+                          child: SessionInboxBadge(count: inbox.items.length),
+                        ),
+                      ),
                     if (queuedInput != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),

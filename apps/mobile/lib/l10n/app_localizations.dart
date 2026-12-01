@@ -7553,6 +7553,54 @@ abstract class AppLocalizations {
   /// **'他のセッションを確認'**
   String get sessionListChecked;
 
+  /// No description provided for @sessionInboxWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'他のセッションからのメッセージが待機中（{count}件）'**
+  String sessionInboxWaiting(int count);
+
+  /// No description provided for @sessionInboxHeldByLimit.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動で始められる回数の上限に達しました。このセッションに入力すると届きます'**
+  String get sessionInboxHeldByLimit;
+
+  /// No description provided for @sessionInboxWaitingForIdle.
+  ///
+  /// In ja, this message translates to:
+  /// **'このセッションが空いたら届きます'**
+  String get sessionInboxWaitingForIdle;
+
+  /// No description provided for @sessionInboxOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'待機中のメッセージを見る'**
+  String get sessionInboxOpen;
+
+  /// No description provided for @sessionInboxSheetTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'待機中のメッセージ'**
+  String get sessionInboxSheetTitle;
+
+  /// No description provided for @sessionInboxDiscard.
+  ///
+  /// In ja, this message translates to:
+  /// **'破棄'**
+  String get sessionInboxDiscard;
+
+  /// No description provided for @sessionInboxDiscardAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて破棄'**
+  String get sessionInboxDiscardAll;
+
+  /// No description provided for @sessionInboxBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'受信 {count}'**
+  String sessionInboxBadge(int count);
+
   /// No description provided for @localBridgeTitle.
   ///
   /// In ja, this message translates to:

@@ -79,6 +79,46 @@ class SessionCardHeaderTapRegion extends StatelessWidget {
   }
 }
 
+/// How many messages from other sessions wait for the session.
+class SessionInboxBadge extends StatelessWidget {
+  final int count;
+
+  const SessionInboxBadge({super.key, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    return Container(
+      key: const ValueKey('session_card_inbox_badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: colorScheme.secondary.withValues(alpha: 0.32),
+          width: 0.6,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.forum_outlined, size: 12, color: colorScheme.secondary),
+          const SizedBox(width: 4),
+          Text(
+            l.sessionInboxBadge(count),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: colorScheme.onSecondaryContainer,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class SessionQueuedInputBadge extends StatelessWidget {
   final QueuedInputItem item;
 

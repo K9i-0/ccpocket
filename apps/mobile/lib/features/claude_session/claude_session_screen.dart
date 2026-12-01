@@ -49,6 +49,7 @@ import '../chat_session/widgets/chat_input_with_overlays.dart';
 import '../chat_session/widgets/chat_message_list.dart';
 import '../chat_session/widgets/fork_confirmation.dart';
 import '../chat_session/widgets/queued_input_panel.dart';
+import '../chat_session/widgets/session_inbox_panel.dart';
 import '../chat_session/widgets/reconnect_banner.dart';
 import '../chat_session/widgets/scroll_to_bottom_button.dart';
 import '../chat_session/widgets/session_file_list_scope.dart';
@@ -1483,6 +1484,7 @@ class _ChatScreenBody extends HookWidget {
                         ? Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              SessionInboxPanel(sessionId: sessionId),
                               if (queuedInput != null)
                                 SessionQueuedInputPanel(
                                   item: queuedInput,

@@ -5553,6 +5553,66 @@ class RecentSession {
 
 // ---- Session info (for multi-session) ----
 
+/// A message from another agent session that waits to be delivered
+/// (docs/session-messaging.md).
+class SessionInboxItem {
+  final String id;
+
+  /// `message`, `notice`, `reply` or `failure`.
+  final String kind;
+  final String senderName;
+  final String senderProvider;
+  final String senderSessionId;
+  final String preview;
+
+  const SessionInboxItem({
+    required this.id,
+    required this.kind,
+    required this.senderName,
+    required this.senderProvider,
+    required this.senderSessionId,
+    required this.preview,
+  });
+
+  static SessionInboxItem? fromJsonOrNull(Object? json) {
+    if (json is! Map) return null;
+    final from = json['from'];
+    final id = json['id'];
+    if (id is! String || from is! Map) return null;
+    return SessionInboxItem(
+      id: id,
+      kind: json['kind'] as String? ?? 'message',
+      senderName: from['name'] as String? ?? '',
+      senderProvider: from['provider'] as String? ?? '',
+      senderSessionId: from['sessionId'] as String? ?? '',
+      preview: json['preview'] as String? ?? '',
+    );
+  }
+}
+
+/// The waiting messages of one session.
+class SessionInbox {
+  final List<SessionInboxItem> items;
+
+  /// Delivery stopped at the limit of turns other sessions may start; it
+  /// goes on once the user writes in the session.
+  final bool heldByLimit;
+
+  const SessionInbox({required this.items, this.heldByLimit = false});
+
+  /// Null for no inbox, or one without messages.
+  static SessionInbox? fromJsonOrNull(Object? json) {
+    if (json is! Map) return null;
+    final raw = json['items'];
+    final items = [
+      if (raw is List)
+        for (final item in raw) ?SessionInboxItem.fromJsonOrNull(item),
+    ];
+    if (items.isEmpty) return null;
+    return SessionInbox(items: items, heldByLimit: json['heldByLimit'] == true);
+  }
+}
+
 class SessionInfo {
   final String id;
   final String? provider;
@@ -5599,6 +5659,9 @@ class SessionInfo {
   final PermissionRequestMessage? pendingPermission;
   final QueuedInputItem? queuedInput;
 
+  /// Messages from other sessions that wait to be delivered to this one.
+  final SessionInbox? sessionInbox;
+
   /// Live background tasks. The turn may be idle while these run.
   final int backgroundTaskCount;
 
@@ -5643,6 +5706,7 @@ class SessionInfo {
     this.antigravitySettings,
     this.pendingPermission,
     this.queuedInput,
+    this.sessionInbox,
     this.backgroundTaskCount = 0,
     this.backgroundAgentCount = 0,
     this.workspace,
@@ -5754,6 +5818,7 @@ class SessionInfo {
           ? null
           : (pendingPermission ?? this.pendingPermission),
       queuedInput: clearQueuedInput ? null : (queuedInput ?? this.queuedInput),
+      sessionInbox: sessionInbox,
       backgroundTaskCount: backgroundTaskCount ?? this.backgroundTaskCount,
       backgroundAgentCount: backgroundAgentCount ?? this.backgroundAgentCount,
       workspace: workspace,
@@ -5828,6 +5893,7 @@ class SessionInfo {
       queuedInput: queueJson != null
           ? QueuedInputItem.fromJson(queueJson)
           : null,
+      sessionInbox: SessionInbox.fromJsonOrNull(json['sessionInbox']),
       backgroundTaskCount: json['backgroundTaskCount'] as int? ?? 0,
       backgroundAgentCount: json['backgroundAgentCount'] as int? ?? 0,
       workspace: switch (json['workspace']) {
@@ -6038,6 +6104,19 @@ class ClientMessage {
       'type': 'steer_queued_input',
       'sessionId': sessionId,
       'itemId': itemId,
+    });
+  }
+
+  /// Drop the messages from other sessions that wait for [sessionId]: one
+  /// ([itemId]) or all of them.
+  factory ClientMessage.discardSessionMessages({
+    required String sessionId,
+    String? itemId,
+  }) {
+    return ClientMessage._(<String, dynamic>{
+      'type': 'discard_session_messages',
+      'sessionId': sessionId,
+      'itemId': ?itemId,
     });
   }
 

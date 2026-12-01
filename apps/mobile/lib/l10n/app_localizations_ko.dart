@@ -4088,6 +4088,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionListChecked => '다른 세션 확인';
 
   @override
+  String sessionInboxWaiting(int count) {
+    return '다른 세션의 메시지가 대기 중($count건)';
+  }
+
+  @override
+  String get sessionInboxHeldByLimit =>
+      '다른 세션이 시작할 수 있는 턴 한도에 도달했습니다. 이 세션에 입력하면 전달됩니다';
+
+  @override
+  String get sessionInboxWaitingForIdle => '이 세션이 비면 전달됩니다';
+
+  @override
+  String get sessionInboxOpen => '대기 중인 메시지 보기';
+
+  @override
+  String get sessionInboxSheetTitle => '대기 중인 메시지';
+
+  @override
+  String get sessionInboxDiscard => '삭제';
+
+  @override
+  String get sessionInboxDiscardAll => '모두 삭제';
+
+  @override
+  String sessionInboxBadge(int count) {
+    return '수신 $count';
+  }
+
+  @override
   String get localBridgeTitle => '이 Mac의 Bridge';
 
   @override

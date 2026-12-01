@@ -60,6 +60,7 @@ import {
   SESSION_MESSAGE_HEADER,
   SessionMessenger,
   type SessionMessengerHost,
+  type SessionInboxState,
   type SessionMessengerOptions,
   type SessionPeer,
   type SessionRef,
@@ -266,6 +267,8 @@ export interface SessionSummary {
     input: Record<string, unknown>;
   };
   queuedInput?: QueuedInputItem;
+  /** Messages from other sessions that wait to be delivered. */
+  sessionInbox?: SessionInboxState;
 }
 
 export const MAX_HISTORY_PER_SESSION = 100;
@@ -1369,10 +1372,14 @@ export class SessionManager {
       antigravity?: boolean;
     },
   ): SessionMessenger {
-    this.messenger ??= new SessionMessenger(
-      this.sessionMessengerHost(),
-      options,
-    );
+    this.messenger ??= new SessionMessenger(this.sessionMessengerHost(), {
+      ...options,
+      onInboxChanged: (sessionId) => {
+        options?.onInboxChanged?.(sessionId);
+        // The waiting messages are part of the session summary.
+        if (this.sessions.has(sessionId)) this.onSessionUpdated?.(sessionId);
+      },
+    });
     if (options?.antigravity !== false && !this.sessionToolRelay) {
       const relay = new SessionToolRelay();
       this.sessionToolRelay = relay;
@@ -1697,6 +1704,9 @@ export class SessionManager {
       sandboxEnabled: session.sandboxEnabled,
       pendingPermission: pendingInput,
       queuedInput: publicQueuedInput(session.queuedInput),
+      ...(this.messenger?.inboxState(session.id)
+        ? { sessionInbox: this.messenger.inboxState(session.id) }
+        : {}),
     };
   }
 

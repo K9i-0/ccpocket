@@ -4208,6 +4208,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionListChecked => 'Checked the other sessions';
 
   @override
+  String sessionInboxWaiting(int count) {
+    return 'Messages from other sessions are waiting ($count)';
+  }
+
+  @override
+  String get sessionInboxHeldByLimit =>
+      'The limit of turns other sessions may start is reached. They are delivered once you write in this session';
+
+  @override
+  String get sessionInboxWaitingForIdle =>
+      'They are delivered when this session is free';
+
+  @override
+  String get sessionInboxOpen => 'Show the waiting messages';
+
+  @override
+  String get sessionInboxSheetTitle => 'Waiting messages';
+
+  @override
+  String get sessionInboxDiscard => 'Discard';
+
+  @override
+  String get sessionInboxDiscardAll => 'Discard all';
+
+  @override
+  String sessionInboxBadge(int count) {
+    return 'Inbox $count';
+  }
+
+  @override
   String get localBridgeTitle => 'Bridge on this Mac';
 
   @override

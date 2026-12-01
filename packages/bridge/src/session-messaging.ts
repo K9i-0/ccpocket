@@ -229,6 +229,16 @@ export interface SessionInboxItem {
   createdAt: string;
 }
 
+/** What waits for a session, for its user. */
+export interface SessionInboxState {
+  items: SessionInboxItem[];
+  /**
+   * True when delivery stopped at the limit of agent-started turns: the
+   * messages go on once the user writes in the session.
+   */
+  heldByLimit: boolean;
+}
+
 export interface SessionMessengerOptions {
   /** Turns other sessions may start in a session before its user writes again. */
   maxAgentTurns?: number;
@@ -324,6 +334,20 @@ export class SessionMessenger {
     for (const target of resolved.targets) {
       const box = this.mailbox(target.sessionId);
       const label = `"${sessionMessageName(target.name)}"`;
+      // One open question per pair: a second one before the answer would
+      // let a runaway sender start turn after turn over there.
+      if (
+        kind === "message" &&
+        (box.active?.envelope.from.sessionId === fromId ||
+          box.inbox.some(
+            (item) => item.kind === "message" && item.from.sessionId === fromId,
+          ))
+      ) {
+        lines.push(
+          `Not sent to ${label}: it has not answered your earlier message yet. Its reply arrives here when it has; do not send again meanwhile.`,
+        );
+        continue;
+      }
       if (box.inbox.length >= this.maxInbox) {
         lines.push(
           `Not sent to ${label}: it already has ${box.inbox.length} messages waiting.`,
@@ -422,6 +446,16 @@ export class SessionMessenger {
       preview: item.body.trim().slice(0, 200),
       createdAt: item.createdAt,
     }));
+  }
+
+  /** The waiting messages of a session, or undefined when there are none. */
+  inboxState(sessionId: string): SessionInboxState | undefined {
+    const box = this.mailboxes.get(sessionId);
+    if (!box || box.inbox.length === 0) return undefined;
+    return {
+      items: this.inbox(sessionId),
+      heldByLimit: box.agentTurns >= this.maxAgentTurns,
+    };
   }
 
   /** Drop waiting messages (all, or one). Senders owed a reply are told. */

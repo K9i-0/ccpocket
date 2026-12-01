@@ -414,6 +414,54 @@ describe("SessionMessenger", () => {
     expect(b.delivered).toHaveLength(1);
   });
 
+  it("takes one message per pair until it is answered", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a", { free: false });
+    add("c", { free: false });
+    const b = add("b");
+    expect(messenger.send("a", "b", "first", true).isError).toBeUndefined();
+
+    // While b works on it, and while a later one would only wait.
+    const again = messenger.send("a", "b", "second", true);
+    expect(again.isError).toBe(true);
+    expect(again.text).toContain("has not answered your earlier message");
+    expect(messenger.inbox("b")).toHaveLength(0);
+    // A notice needs no answer, and another sender is another pair.
+    expect(messenger.send("a", "b", "fyi", false).isError).toBeUndefined();
+    expect(messenger.send("c", "b", "from c", true).isError).toBeUndefined();
+
+    finishTurn("b"); // answers a; the notice is read next
+    finishTurn("b"); // then c's message
+    expect(b.delivered).toHaveLength(3);
+    a.free = true;
+    expect(messenger.send("a", "b", "third", true).isError).toBeUndefined();
+  });
+
+  it("shows what waits and why", () => {
+    const { messenger, add, finishTurn } = setup({ maxAgentTurns: 1 });
+    add("a", { free: false });
+    const b = add("b", { free: false });
+    expect(messenger.inboxState("b")).toBeUndefined();
+
+    messenger.send("a", "b", "Draw the title card", true);
+    expect(messenger.inboxState("b")).toMatchObject({
+      heldByLimit: false,
+      items: [
+        {
+          kind: "message",
+          from: { sessionId: "a", name: "a", provider: "claude" },
+          preview: "Draw the title card",
+        },
+      ],
+    });
+
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(1);
+    expect(messenger.inboxState("b")).toBeUndefined();
+    messenger.send("a", "b", "one more thing", false);
+    expect(messenger.inboxState("b")).toMatchObject({ heldByLimit: true });
+  });
+
   it("refuses more messages than the inbox holds", () => {
     const { messenger, add } = setup({ maxInbox: 1 });
     add("a", { free: false });

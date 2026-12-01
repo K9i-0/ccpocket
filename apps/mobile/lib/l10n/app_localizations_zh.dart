@@ -4009,6 +4009,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionListChecked => '已查看其他会话';
 
   @override
+  String sessionInboxWaiting(int count) {
+    return '来自其他会话的消息正在等待（$count 条）';
+  }
+
+  @override
+  String get sessionInboxHeldByLimit => '已达到其他会话可自动开始回合的上限。在此会话中输入后即可送达';
+
+  @override
+  String get sessionInboxWaitingForIdle => '此会话空闲后送达';
+
+  @override
+  String get sessionInboxOpen => '查看等待中的消息';
+
+  @override
+  String get sessionInboxSheetTitle => '等待中的消息';
+
+  @override
+  String get sessionInboxDiscard => '丢弃';
+
+  @override
+  String get sessionInboxDiscardAll => '全部丢弃';
+
+  @override
+  String sessionInboxBadge(int count) {
+    return '收件 $count';
+  }
+
+  @override
   String get localBridgeTitle => '这台 Mac 的 Bridge';
 
   @override

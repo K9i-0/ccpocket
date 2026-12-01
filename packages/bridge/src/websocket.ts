@@ -1392,6 +1392,15 @@ export class BridgeWebSocketServer {
         await handleCancelQueuedInput(this, msg, ws);
         break;
 
+      case "discard_session_messages": {
+        const session = this.resolveSession(msg.sessionId);
+        // The session list carries the result; nothing to drop is not an error.
+        if (session) {
+          this.sessionManager.sessionMessenger?.discard(session.id, msg.itemId);
+        }
+        break;
+      }
+
       case "steer_queued_input":
         await handleSteerQueuedInput(this, msg, ws);
         break;

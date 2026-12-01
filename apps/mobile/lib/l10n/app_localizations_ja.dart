@@ -4056,6 +4056,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionListChecked => '他のセッションを確認';
 
   @override
+  String sessionInboxWaiting(int count) {
+    return '他のセッションからのメッセージが待機中（$count件）';
+  }
+
+  @override
+  String get sessionInboxHeldByLimit => '自動で始められる回数の上限に達しました。このセッションに入力すると届きます';
+
+  @override
+  String get sessionInboxWaitingForIdle => 'このセッションが空いたら届きます';
+
+  @override
+  String get sessionInboxOpen => '待機中のメッセージを見る';
+
+  @override
+  String get sessionInboxSheetTitle => '待機中のメッセージ';
+
+  @override
+  String get sessionInboxDiscard => '破棄';
+
+  @override
+  String get sessionInboxDiscardAll => 'すべて破棄';
+
+  @override
+  String sessionInboxBadge(int count) {
+    return '受信 $count';
+  }
+
+  @override
   String get localBridgeTitle => 'このMacのBridge';
 
   @override

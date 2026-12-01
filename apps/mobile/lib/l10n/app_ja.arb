@@ -1783,6 +1783,28 @@
   },
   "sessionSendNoReply": "返信不要",
   "sessionListChecked": "他のセッションを確認",
+  "sessionInboxWaiting": "他のセッションからのメッセージが待機中（{count}件）",
+  "@sessionInboxWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInboxHeldByLimit": "自動で始められる回数の上限に達しました。このセッションに入力すると届きます",
+  "sessionInboxWaitingForIdle": "このセッションが空いたら届きます",
+  "sessionInboxOpen": "待機中のメッセージを見る",
+  "sessionInboxSheetTitle": "待機中のメッセージ",
+  "sessionInboxDiscard": "破棄",
+  "sessionInboxDiscardAll": "すべて破棄",
+  "sessionInboxBadge": "受信 {count}",
+  "@sessionInboxBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "localBridgeTitle": "このMacのBridge",
   "localBridgeSettingsSubtitle": "状態・ペアリング・設定",
   "localBridgeStatusRunning": "稼働中",
