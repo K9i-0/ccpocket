@@ -14,7 +14,8 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 
 - 2026-11-18〜11-30: エージェントが送るときは APIキー認証を必須にしていた。当時の規約・FAQ・CLI Issue #1493 の回答が、個人向けログインで別のエージェントが `agy` を駆動することを認めていなかったため。UI 経由の検証だけを例外にしていた（2026-11-20）。
 - 2026-12-01: [Antigravity の追加規約](https://antigravity.google/terms)の第6項が改まった。改変していないハーネスをサポートされたインターフェースで動かすことが許可され、例として「サードパーティ UI で包む（ACP）」「別のハーネスからツールやサブエージェントとして呼ぶ」「CLI のヘッドレスモード」が挙がっている。違反時の影響は Antigravity の利用停止に限られ、Google アカウント全体には及ばないと明記された。
-- 同日、所有者の判断で APIキー必須を外した。公式 FAQ は旧い文言（サードパーティでの `agy` のラップは非サポート）のままだが、開発での利用は所有者のアカウントに閉じ、ユーザーに影響しないため。
+- 同日、所有者の判断で APIキー必須を外した。開発での利用は所有者のアカウントに閉じ、ユーザーに影響しないため。
+- [公式 FAQ](https://antigravity.google/docs/faq) も同日中に規約と同じ内容へ書き換わった（午前の確認時は旧い文言だった）。「改変していない Antigravity CLI のヘッドレスモード（`agy -p`）を、別のハーネスからツールやサブエージェントとして呼ぶことを含めて許可」「生のモデルプロキシへの転用と、利用枠の共有・プール・再販は不可」としている。
 
 ### いまのルール
 
@@ -23,11 +24,12 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 | エージェント（サブエージェント、E2E、スクリプトを含む） | Google ログイン、APIキー（`gemini-api-key`）、Google Cloud（`agent-platform`）のどれでも |
 | 人間が手入力する | どれでも |
 
-- **目的は ccpocket の開発・検証に限る。** `agy` を、別のエージェントの作業を肩代わりさせる推論バックエンドとして使わない（第6項 (b) の「外部エージェントループ向けの生のモデルプロキシ」にあたる）。
+- **目的は ccpocket の開発・検証に限る。**
+- **`agy` を生のモデルプロキシにしない**（第6項 (b)）。禁止されているのは、別のエージェントループや推論バックエンドがモデル呼び出しの口として `agy` を使うこと。`agy` が自分のエージェントループで動き、別のハーネスから依頼を受ける形（ツール・サブエージェントとしての呼び出し）は、同項が許可の例に挙げている。「生のモデルプロキシ」の定義は規約にも FAQ にもない。
 - **既定プロファイルには `authenticate` を送らない。** 普段の `agy` が APIキーモードに切り替わる恐れがあり、戻す経路を確認できていない。
 - **本番 Bridge（8765）で動いているユーザーのセッションには入力を送らない。** 検証はテスト用 Bridge で行う。
 - **Google ログインで動かす方法**: Bridge 経由は `bash scripts/e2e-env.sh bridge --antigravity-login`、`agy` を直接動かすときは `node scripts/antigravity-acp-probe.mjs --login`。
-- **製品の挙動は別件。** ユーザーに影響する変更（`agy -p /usage` による利用枠表示の復活など）は、このルールの対象外で、FAQ の更新などを見てから判断する（下記「利用量」、[ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)）。
+- **製品の挙動は別件。** ユーザーに影響する変更（`agy -p /usage` による利用枠表示の復活など）は、このルールの対象外で、所有者が別に判断する（下記「利用量」、[ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)）。
 - 規約や FAQ が再び変わったら、このルールを見直す。
 
 ### APIキーで動かすとき
@@ -72,7 +74,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 
 ## 規約上の位置づけ
 
-> 以下は 2026-11-18 時点の調査結果。規約 §6 は 2026-12-01 に改まった（冒頭「最重要: 検証時の認証ルール」の経緯）。FAQ は同日時点で以下の文言のまま。
+> 以下は 2026-11-18 時点の調査結果。規約 §6 と FAQ は 2026-12-01 に改まった（冒頭「最重要: 検証時の認証ルール」の経緯）。
 
 - **規約 §6**: 「Using third party software, tools, or services to access the Service (e.g. using OpenClaw with Antigravity OAuth) is a breach of this Agreement.」（[Additional Terms](https://antigravity.google/terms/)）
 - **FAQ**: サードパーティのコーディングエージェントには Gemini Enterprise か Google AI Studio の APIキーを使うよう案内している。`agy` をサードパーティのエージェントやアプリでラップすることは「not supported under consumer plans」。（[FAQ](https://antigravity.google/docs/faq/)）
