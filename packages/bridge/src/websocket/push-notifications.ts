@@ -96,6 +96,25 @@ export function sessionLabel(
   return project;
 }
 
+/**
+ * Identifies the session a notification is about. `sessionId` is the Bridge's
+ * runtime id, which stops resolving once the session ends or the Bridge
+ * restarts; `providerSessionId` still finds the session among the recent ones.
+ */
+function sessionPushData(
+  server: BridgeWebSocketServer,
+  sessionId: string,
+  providerSessionId?: string,
+): Record<string, string> {
+  const session = server.sessionManager.get(sessionId);
+  const providerId = providerSessionId ?? session?.claudeSessionId;
+  return {
+    sessionId,
+    provider: session?.provider ?? "claude",
+    ...(providerId ? { providerSessionId: providerId } : {}),
+  };
+}
+
 export function maybeSendPushNotification(
   server: BridgeWebSocketServer,
   sessionId: string,
@@ -134,8 +153,7 @@ export function maybeSendPushNotification(
     }
 
     const data: Record<string, string> = {
-      sessionId,
-      provider: server.sessionManager.get(sessionId)?.provider ?? "claude",
+      ...sessionPushData(server, sessionId),
       toolUseId: msg.toolUseId,
       toolName: msg.toolName,
     };
@@ -201,7 +219,7 @@ export function maybeSendPushNotification(
         body: copy,
         locale,
         tokenHashes: getActivePushTokenHashes(server, locale),
-        data: { sessionId, provider: "codex" },
+        data: { ...sessionPushData(server, sessionId), provider: "codex" },
       }).catch((err) => {
         console.warn(`[ws] Failed to send ${kind}: ${String(err)}`);
       });
@@ -276,12 +294,10 @@ export function sendCompletionPush(
   const stats = pieces.length > 0 ? ` (${pieces.join(", ")})` : "";
 
   const data: Record<string, string> = {
-    sessionId,
-    provider: server.sessionManager.get(sessionId)?.provider ?? "claude",
+    ...sessionPushData(server, sessionId, msg.sessionId),
     subtype: msg.subtype,
   };
   if (msg.stopReason) data.stopReason = msg.stopReason;
-  if (msg.sessionId) data.providerSessionId = msg.sessionId;
 
   for (const locale of getRegisteredLocales(server)) {
     let title: string;

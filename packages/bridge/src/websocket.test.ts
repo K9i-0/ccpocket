@@ -11206,6 +11206,41 @@ describe("BridgeWebSocketServer resume/get_history flow", () => {
     bridge.close();
   });
 
+  it("names the provider session in a permission push", async () => {
+    const fetchMock = vi.fn(async () => new Response("", { status: 200 }));
+    globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
+    const bridge = new BridgeWebSocketServer({ server: httpServer, firebaseAuth: {
+      uid: "bridge-test", getIdToken: vi.fn(async () => "mock-token"),
+      initialize: vi.fn(async () => {}),
+    } as any });
+    (bridge as any).tokenLocales.set("token-1", "en");
+    // The runtime id stops resolving once the session ends or the Bridge
+    // restarts, so the push also carries the id that outlives it.
+    const bridgeSessionId = (bridge as any).sessionManager.create(
+      "/tmp/project",
+      { sessionId: "claude-live-uuid" },
+    );
+    (bridge as any).broadcastSessionMessage(bridgeSessionId, {
+      type: "permission_request",
+      toolUseId: "tool-1",
+      toolName: "Bash",
+      input: {},
+    });
+
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).data).toMatchObject({
+      sessionId: bridgeSessionId,
+      provider: "claude",
+      providerSessionId: "claude-live-uuid",
+    });
+
+    bridge.close();
+  });
+
   it("sends push notification for successful result and skips stopped result", async () => {
     const fetchMock = vi.fn(async () => new Response("", { status: 200 }));
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;

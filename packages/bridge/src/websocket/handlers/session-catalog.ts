@@ -71,6 +71,9 @@ export async function handleResolveSessionLink(
           session.claudeSessionId === msg.sessionId),
     );
   if (activeSession) {
+    console.log(
+      `[ws] Session link ${msg.sessionId} (${provider}): live ${activeSession.id}`,
+    );
     server.send(ws, {
       type: "session_link_resolution",
       requestId: msg.requestId,
@@ -109,6 +112,9 @@ export async function handleResolveSessionLink(
         | Record<string, unknown>
         | undefined;
     }
+    console.log(
+      `[ws] Session link ${msg.sessionId} (${provider}): ${recentSession ? "recent" : "unavailable"}`,
+    );
     server.send(ws, {
       type: "session_link_resolution",
       requestId: msg.requestId,
