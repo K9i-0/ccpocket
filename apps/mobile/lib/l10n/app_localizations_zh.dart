@@ -3972,6 +3972,35 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String sessionMessageFrom(String name) {
+    return '来自 $name 的消息';
+  }
+
+  @override
+  String sessionMessageNoticeFrom(String name) {
+    return '来自 $name 的通知';
+  }
+
+  @override
+  String sessionMessageReplyFrom(String name) {
+    return '来自 $name 的回复';
+  }
+
+  @override
+  String sessionMessageFailureFrom(String name) {
+    return '$name 未回复';
+  }
+
+  @override
+  String get sessionMessageOpenSender => '打开发送方会话';
+
+  @override
+  String get sessionMessageSenderGone => '发送方会话已结束';
+
+  @override
+  String get sessionMentionAll => '此项目中的其他所有会话';
+
+  @override
   String get localBridgeTitle => '这台 Mac 的 Bridge';
 
   @override

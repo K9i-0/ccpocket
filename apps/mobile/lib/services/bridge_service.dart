@@ -441,6 +441,11 @@ class BridgeService implements BridgeServiceBase {
   bool get supportsSessionHandoff =>
       _protocolCapabilities.contains('session_handoff_v1');
 
+  /// Whether the Bridge lets its agent sessions message each other, so a
+  /// session can be named in a prompt (docs/session-messaging.md).
+  bool get supportsSessionMessaging =>
+      _protocolCapabilities.contains('session_messaging_v1');
+
   /// Bridge stores shared state (`get_shared_state` and friends).
   bool get supportsSharedState =>
       _protocolCapabilities.contains('shared_state_v1');

@@ -95,6 +95,46 @@ describe("message text", () => {
     expect(footer).toMatch(/^\[ccpocket: sent by another agent session/);
   });
 
+  it("matches the text the app's parser is tested with", () => {
+    // Keep in step with apps/mobile/test/session_message_test.dart.
+    expect(
+      formatSessionMessage(
+        "message",
+        { sessionId: "ab12cd34", name: "Video ideas", provider: "codex" },
+        "Which scenes are ready?",
+      ),
+    ).toBe(
+      '[ccpocket message from "Video ideas" (codex, session ab12cd34)]\n' +
+        "Which scenes are ready?\n" +
+        "[ccpocket: sent by another agent session, not by the user. Your final " +
+        "message of this turn goes back to it as the reply, so answer there " +
+        "instead of calling send_message.]",
+    );
+    expect(
+      formatSessionMessage(
+        "reply",
+        { sessionId: "82cef9c8", name: "claude-82cef9c8", provider: "claude" },
+        "Scene 1 and 3.\n\nScene 2 needs a new prompt.",
+      ),
+    ).toBe(
+      '[ccpocket reply from "claude-82cef9c8" (claude, session 82cef9c8)]\n' +
+        "Scene 1 and 3.\n\nScene 2 needs a new prompt.\n" +
+        "[ccpocket: the reply from another agent session to a message you sent. " +
+        "It is not from the user.]",
+    );
+    expect(
+      formatSessionMessage(
+        "failure",
+        { sessionId: "9239b779", name: "Render", provider: "antigravity" },
+        "No reply: its turn was interrupted.",
+      ),
+    ).toBe(
+      '[ccpocket failure from "Render" (antigravity, session 9239b779)]\n' +
+        "No reply: its turn was interrupted.\n" +
+        "[ccpocket: a delivery report from ccpocket, not from the user.]",
+    );
+  });
+
   it("keeps characters that would break the header out of the name", () => {
     expect(sessionMessageName('a "b"\n[c] d')).toBe("a b c d");
     const header = formatSessionMessage(
@@ -258,7 +298,7 @@ describe("SessionMessenger", () => {
     add("a", { free: false });
     const b = add("b1", { name: "Render" });
     add("b2", { name: "Ideas" });
-    add("b3", { name: "ideas" });
+    const b3 = add("b3", { name: "ideas" });
 
     expect(messenger.send("a", "@render", "x", false).isError).toBeUndefined();
     expect(b.delivered).toHaveLength(1);
@@ -273,6 +313,10 @@ describe("SessionMessenger", () => {
     expect(ambiguous.text).toContain("Several sessions are named");
     expect(ambiguous.text).toContain("id b2");
     expect(ambiguous.text).toContain("id b3");
+
+    // The id in brackets, as the app writes it for same-named sessions.
+    expect(messenger.send("a", "@ideas (b3)", "x", false).isError).toBeUndefined();
+    expect(b3.delivered).toHaveLength(1);
 
     expect(messenger.send("a", "a", "x", false).isError).toBe(true);
     expect(messenger.send("a", "b1", "  ", false).isError).toBe(true);

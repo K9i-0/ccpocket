@@ -104,6 +104,10 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
   /// Whether the Bridge accepts per-message steer/queue delivery.
   bool get supportsInputDelivery => _bridge.supportsInputDelivery;
 
+  /// Whether another session can be named in a prompt for the agent to
+  /// message (docs/session-messaging.md).
+  bool get supportsSessionMessaging => _bridge.supportsSessionMessaging;
+
   /// Whether the user chooses between steering and queueing a message sent
   /// while a turn runs.
   bool get supportsInputDeliveryChoice =>

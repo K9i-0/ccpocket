@@ -7499,6 +7499,48 @@ abstract class AppLocalizations {
   /// **'{agent}への引き継ぎメモを依頼'**
   String handoffCardNoteRequest(String agent);
 
+  /// No description provided for @sessionMessageFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}からのメッセージ'**
+  String sessionMessageFrom(String name);
+
+  /// No description provided for @sessionMessageNoticeFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}からの連絡'**
+  String sessionMessageNoticeFrom(String name);
+
+  /// No description provided for @sessionMessageReplyFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}からの返信'**
+  String sessionMessageReplyFrom(String name);
+
+  /// No description provided for @sessionMessageFailureFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}から返信なし'**
+  String sessionMessageFailureFrom(String name);
+
+  /// No description provided for @sessionMessageOpenSender.
+  ///
+  /// In ja, this message translates to:
+  /// **'送信元のセッションを開く'**
+  String get sessionMessageOpenSender;
+
+  /// No description provided for @sessionMessageSenderGone.
+  ///
+  /// In ja, this message translates to:
+  /// **'送信元のセッションは終了しています'**
+  String get sessionMessageSenderGone;
+
+  /// No description provided for @sessionMentionAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'このプロジェクトの他の全セッション'**
+  String get sessionMentionAll;
+
   /// No description provided for @localBridgeTitle.
   ///
   /// In ja, this message translates to:

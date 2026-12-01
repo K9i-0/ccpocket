@@ -13,7 +13,10 @@ import '../../utils/command_parser.dart';
 import '../../utils/platform_helper.dart';
 import '../adaptive_context_menu.dart';
 import '../markdown/ccpocket_markdown.dart';
+import '../../router/open_running_session.dart';
+import '../../utils/session_message.dart';
 import 'handoff_bubble.dart';
+import 'session_message_bubble.dart';
 import '../app_toast.dart';
 
 enum _UserMessageAction { rewind, restoreFiles }
@@ -166,6 +169,18 @@ class _UserBubbleState extends State<UserBubble> {
     final handoff = HandoffMessage.parse(widget.text);
     if (handoff != null) {
       return HandoffBubble(handoff: handoff, text: widget.text);
+    }
+    // Sent by another agent session through the Bridge.
+    final sessionMessages = SessionMessage.parseAll(widget.text);
+    if (sessionMessages != null) {
+      return SessionMessageBubble(
+        messages: sessionMessages,
+        onOpenSender: (message) => openRunningSession(
+          context,
+          sessionId: message.senderSessionId,
+          provider: message.senderProvider,
+        ),
+      );
     }
     final onEdit = widget.onEdit == null ? null : _startEditing;
     // Detect command message with XML tags

@@ -4051,6 +4051,35 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String sessionMessageFrom(String name) {
+    return '$name의 메시지';
+  }
+
+  @override
+  String sessionMessageNoticeFrom(String name) {
+    return '$name의 알림';
+  }
+
+  @override
+  String sessionMessageReplyFrom(String name) {
+    return '$name의 답장';
+  }
+
+  @override
+  String sessionMessageFailureFrom(String name) {
+    return '$name의 답장 없음';
+  }
+
+  @override
+  String get sessionMessageOpenSender => '보낸 세션 열기';
+
+  @override
+  String get sessionMessageSenderGone => '보낸 세션이 종료되었습니다';
+
+  @override
+  String get sessionMentionAll => '이 프로젝트의 다른 모든 세션';
+
+  @override
   String get localBridgeTitle => '이 Mac의 Bridge';
 
   @override

@@ -495,7 +495,11 @@ export class SessionMessenger {
     if (wanted === fromId) {
       return { error: "That is this session. Pick another one." };
     }
-    const byId = peers.filter((peer) => peer.sessionId === wanted);
+    // "Name (id)" is what the app inserts for sessions that share a name.
+    const trailingId = wanted.match(/\(([A-Za-z0-9-]+)\)\s*$/)?.[1];
+    const byId = peers.filter(
+      (peer) => peer.sessionId === wanted || peer.sessionId === trailingId,
+    );
     if (byId.length === 1) return { targets: byId };
     const lower = wanted.toLowerCase();
     const byName = peers.filter(

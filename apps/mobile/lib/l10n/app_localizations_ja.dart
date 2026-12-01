@@ -4019,6 +4019,35 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String sessionMessageFrom(String name) {
+    return '$nameからのメッセージ';
+  }
+
+  @override
+  String sessionMessageNoticeFrom(String name) {
+    return '$nameからの連絡';
+  }
+
+  @override
+  String sessionMessageReplyFrom(String name) {
+    return '$nameからの返信';
+  }
+
+  @override
+  String sessionMessageFailureFrom(String name) {
+    return '$nameから返信なし';
+  }
+
+  @override
+  String get sessionMessageOpenSender => '送信元のセッションを開く';
+
+  @override
+  String get sessionMessageSenderGone => '送信元のセッションは終了しています';
+
+  @override
+  String get sessionMentionAll => 'このプロジェクトの他の全セッション';
+
+  @override
   String get localBridgeTitle => 'このMacのBridge';
 
   @override

@@ -4171,6 +4171,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sessionMessageFrom(String name) {
+    return 'Message from $name';
+  }
+
+  @override
+  String sessionMessageNoticeFrom(String name) {
+    return 'Notice from $name';
+  }
+
+  @override
+  String sessionMessageReplyFrom(String name) {
+    return 'Reply from $name';
+  }
+
+  @override
+  String sessionMessageFailureFrom(String name) {
+    return 'No reply from $name';
+  }
+
+  @override
+  String get sessionMessageOpenSender => 'Open the sending session';
+
+  @override
+  String get sessionMessageSenderGone => 'The sending session has ended';
+
+  @override
+  String get sessionMentionAll => 'Every other session in this project';
+
+  @override
   String get localBridgeTitle => 'Bridge on this Mac';
 
   @override

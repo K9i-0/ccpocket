@@ -1739,6 +1739,41 @@
       }
     }
   },
+  "sessionMessageFrom": "{name}からのメッセージ",
+  "@sessionMessageFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionMessageNoticeFrom": "{name}からの連絡",
+  "@sessionMessageNoticeFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionMessageReplyFrom": "{name}からの返信",
+  "@sessionMessageReplyFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionMessageFailureFrom": "{name}から返信なし",
+  "@sessionMessageFailureFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionMessageOpenSender": "送信元のセッションを開く",
+  "sessionMessageSenderGone": "送信元のセッションは終了しています",
+  "sessionMentionAll": "このプロジェクトの他の全セッション",
   "localBridgeTitle": "このMacのBridge",
   "localBridgeSettingsSubtitle": "状態・ペアリング・設定",
   "localBridgeStatusRunning": "稼働中",

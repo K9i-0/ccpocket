@@ -17,6 +17,7 @@ import '../../../utils/skill_invocation.dart';
 import '../../../models/skill_trigger_style.dart';
 import '../../../utils/command_completion_matcher.dart';
 import '../../../utils/file_mention_matcher.dart';
+import '../../../utils/session_mentions.dart';
 import '../../../utils/ordered_list_editing.dart';
 import '../../../utils/platform_helper.dart';
 import '../../../hooks/use_list_auto_complete.dart';
@@ -266,6 +267,20 @@ class ChatInputWithOverlays extends HookWidget {
         .where((c) => c.category == SlashCommandCategory.plugin)
         .toList();
     final pluginTokens = pluginEntities.map((c) => c.command).toSet();
+    // Other sessions of this project, when the Bridge lets agents message
+    // each other. Shown above plugins and files after `@`.
+    final activeSessions =
+        context.watch<ActiveSessionsCubit?>()?.state ?? const <SessionInfo>[];
+    final sessionMentions = chatCubit.supportsSessionMessaging
+        ? sessionMentionCandidates(
+            sessions: activeSessions,
+            currentSessionId: sessionId,
+            allDescription: AppLocalizations.of(context).sessionMentionAll,
+          )
+        : const <SlashCommand>[];
+    final sessionMentionsKey = sessionMentions
+        .map((c) => '${c.command}\u0000${c.description}')
+        .join('\u0001');
     final composerTokenConfig = ComposerTokenConfig(
       provider: provider,
       dollarTrigger: dollarEnabled,
@@ -422,15 +437,20 @@ class ChatInputWithOverlays extends HookWidget {
             }
             hideCompletion(_CompletionOverlay.file, filePortalController);
           } else if (mentionQuery != null &&
-              (projectFiles.isNotEmpty || pluginEntities.isNotEmpty)) {
+              (projectFiles.isNotEmpty ||
+                  pluginEntities.isNotEmpty ||
+                  sessionMentions.isNotEmpty)) {
             hideCompletion(_CompletionOverlay.slash, slashPortalController);
             hideCompletion(_CompletionOverlay.dollar, dollarPortalController);
             final q = mentionQuery.toLowerCase();
-            final filteredPluginItems = rankCommandCompletions(
-              pluginEntities,
-              '@$q',
-              (command) => command.command,
-            );
+            final filteredPluginItems = [
+              ...filterSessionMentions(sessionMentions, q),
+              ...rankCommandCompletions(
+                pluginEntities,
+                '@$q',
+                (command) => command.command,
+              ),
+            ];
             final scored =
                 projectFiles
                     .map((f) => (file: f, score: scoreFileMentionPath(f, q)))
@@ -470,7 +490,14 @@ class ChatInputWithOverlays extends HookWidget {
           inputController.removeListener(onChange);
         };
       },
-      [completionItems, isCodex, dollarEnabled, projectFiles, inputController],
+      [
+        completionItems,
+        isCodex,
+        dollarEnabled,
+        projectFiles,
+        inputController,
+        sessionMentionsKey,
+      ],
     );
 
     // Update canDedent on cursor/text changes
