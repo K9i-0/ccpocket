@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ccpocket/features/session_link/session_link_screen.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
+import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/router/app_router.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 class _SessionLinkBridge extends BridgeService {
   var resolution = Completer<SessionLinkResolveResult>();
+  final resolvedSessionIds = <String>[];
 
   @override
   Future<SessionLinkResolveResult> resolveSessionLink(
@@ -19,6 +21,7 @@ class _SessionLinkBridge extends BridgeService {
     String provider = 'claude',
     Duration timeout = const Duration(seconds: 10),
   }) {
+    resolvedSessionIds.add(sessionId);
     return resolution.future;
   }
 }
@@ -97,6 +100,48 @@ void main() {
       find.byKey(const ValueKey('session_link_unavailable_toast')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a link the Bridge does not know is retried by its provider id', (
+    tester,
+  ) async {
+    final bridge = _SessionLinkBridge();
+    addTearDown(bridge.dispose);
+    final router = _TestRouter();
+    await tester.pumpWidget(
+      RepositoryProvider<BridgeService>.value(
+        value: bridge,
+        child: MaterialApp.router(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router.config(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    unawaited(
+      router.push(
+        SessionLinkRoute(
+          sessionId: 'runtime-1',
+          fallbackSessionId: 'claude-uuid',
+        ),
+      ),
+    );
+    await tester.pump();
+    bridge.resolution.complete(
+      const SessionLinkResolveResult.resolved(
+        SessionLinkResolutionMessage(
+          requestId: 'request-1',
+          sourceSessionId: 'runtime-1',
+          status: SessionLinkResolutionStatus.unavailable,
+          provider: 'claude',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(bridge.resolvedSessionIds, ['runtime-1', 'claude-uuid']);
   });
 
   testWidgets('a failure is not reported once another link has been opened', (
