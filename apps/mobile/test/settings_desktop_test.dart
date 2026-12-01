@@ -1031,16 +1031,24 @@ void main() {
       required _TestBridgeService bridge,
       required FakeLocalBridge fakeLocal,
       required SettingsCategory initialCategory,
+      Size size = const Size(960, 900),
+      List<MachineWithStatus> machines = const [],
+      String? activeMachineId,
     }) async {
-      tester.view.physicalSize = const Size(960, 900);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final settingsCubit = _SeededSettingsCubit(prefs, activeMachineId: null);
+      final settingsCubit = _SeededSettingsCubit(
+        prefs,
+        activeMachineId: activeMachineId,
+      );
       final machineCubit = _createMachineManagerCubit(
-        MachineManagerService(prefs, _FakeSecureStorage()),
+        machines.isEmpty
+            ? MachineManagerService(prefs, _FakeSecureStorage())
+            : _StaticMachineManagerService(machines),
       );
       addTearDown(() async {
         await settingsCubit.close();
@@ -1154,6 +1162,96 @@ void main() {
         );
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'is part of the Connection page while connected to the Bridge on this Mac',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        await pumpSettings(
+          tester,
+          bridge: _TestBridgeService(
+            connected: true,
+            fakeLastUrl: 'ws://127.0.0.1:8765?token=abc',
+            fakeBridgeVersion: recommendedBridgeVersion,
+            fakeAllowedDirs: const ['/Users/dev/work'],
+          ),
+          fakeLocal: FakeLocalBridge(),
+          initialCategory: SettingsCategory.connection,
+          size: const Size(960, 2600),
+          activeMachineId: 'local-mac',
+          machines: [
+            MachineWithStatus(
+              machine: const Machine(
+                id: 'local-mac',
+                name: 'My Mac',
+                host: '127.0.0.1',
+                port: 8765,
+              ),
+              status: MachineStatus.online,
+              versionInfo: BridgeVersionInfo(version: recommendedBridgeVersion),
+            ),
+          ],
+        );
+
+        expect(
+          find.byKey(const ValueKey('settings_category_localBridge')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('settings_bridge_machine_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_merged_view')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_status_card')),
+          findsOneWidget,
+        );
+        // One list of tools and one place for the folders.
+        expect(
+          find.byKey(const ValueKey('local_bridge_tools_card')),
+          findsOneWidget,
+        );
+        expect(find.byType(ConnectedBridgeToolsCard), findsNothing);
+        expect(find.text('/Users/dev/work'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('local_bridge_connect_here_button')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'offers to start the Bridge inside the Connection page, also in one pane',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        await pumpSettings(
+          tester,
+          bridge: _TestBridgeService(connected: false),
+          fakeLocal: FakeLocalBridge()..running = false,
+          initialCategory: SettingsCategory.connection,
+          // Narrower than the two-pane breakpoint.
+          size: const Size(560, 900),
+        );
+
+        expect(
+          find.byKey(const ValueKey('local_bridge_merged_view')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_unavailable_title')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('local_bridge_status_card')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
       },
     );
 

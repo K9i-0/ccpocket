@@ -303,18 +303,6 @@ class ConnectionSettingsSection extends StatelessWidget {
               ),
           ],
         ),
-        if (merged)
-          SettingsItem(
-            key: GlobalObjectKey(localCubit!),
-            id: SettingsEntryIds.localBridge,
-            framed: true,
-            child: LocalBridgeView(
-              inline: true,
-              portLocked: isLocalLoopback,
-              connectedHere: isLocalLoopback && visibility.bridgeConnected,
-              onClose: onCloseSettings,
-            ),
-          ),
         if (visibility.bridgeConnected && visibility.hasBridgeUrl)
           SettingsItem(
             id: SettingsEntryIds.bridgeDiagnostics,
@@ -341,6 +329,20 @@ class ConnectionSettingsSection extends StatelessWidget {
             id: SettingsEntryIds.promptHistory,
             framed: true,
             child: PromptHistorySectionSlot(bridgeService: bridge),
+          ),
+        // Last: it is the longest part of the page, and the only one about
+        // running the Bridge rather than this app's connection to it.
+        if (merged)
+          SettingsItem(
+            key: GlobalObjectKey(localCubit!),
+            id: SettingsEntryIds.localBridge,
+            framed: true,
+            child: LocalBridgeView(
+              inline: true,
+              portLocked: isLocalLoopback,
+              connectedHere: isLocalLoopback && visibility.bridgeConnected,
+              onClose: onCloseSettings,
+            ),
           ),
       ],
     );

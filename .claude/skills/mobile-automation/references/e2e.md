@@ -8,6 +8,7 @@ Bridge Server を経由して実際のClaude Code / Codexセッションでの�
 # Step 1: テスト用 Bridge 起動（チェックアウトのルートで）
 bash scripts/e2e-env.sh bridge
 # 8766, 8769-8799 から空きポートを選び、前景実行する（exec）。
+# ピン・共有状態・設定ファイル（BRIDGE_CONFIG_FILE）は一時フォルダに分かれ、本番の ~/.ccpocket を書き換えない。
 # 長時間実行を管理できるツールで起動し、その実行セッションIDと、出力1行目のポートを控える。
 # 同時に別エージェントが同じポートを取ると EADDRINUSE で終了するので、再実行して次のポートを使う。
 # Antigravity は既定で APIキー認証で動く。Google ログインで動かすときは `--antigravity-login` を付ける
