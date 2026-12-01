@@ -1201,6 +1201,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '플랜 잔여량은 Antigravity에서 확인하세요. 컨텍스트 사용량은 각 세션에 표시됩니다.';
 
   @override
+  String get antigravityUsageRefreshHint => '새로고침을 누르면 플랜 잔여량(5시간·주간)을 가져옵니다.';
+
+  @override
   String get antigravityUsageApiKeyNote =>
       'API 키 사용에는 플랜 한도가 없습니다. 컨텍스트 사용량은 각 세션에 표시됩니다.';
 

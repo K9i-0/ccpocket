@@ -439,6 +439,7 @@
   "antigravityAuthLogin": "Google sign-in",
   "antigravityAuthApiKey": "API key",
   "antigravityUsagePlanNote": "Check remaining plan limits in Antigravity. Context usage is shown in each session.",
+  "antigravityUsageRefreshHint": "Tap refresh to read how much of the plan is left (5-hour and weekly).",
   "antigravityUsageApiKeyNote": "API key usage has no plan limits. Context usage is shown in each session.",
   "showAntigravityTabSubtitle": "Shown only when the Bridge machine has the Antigravity CLI (agy).",
   "permissionAcceptEditsDescription": "Auto-approve file edits",

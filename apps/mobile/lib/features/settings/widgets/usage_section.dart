@@ -116,7 +116,9 @@ class _UsageSectionState extends State<UsageSection> {
 
     _lastFetchAt = now;
     setState(() => _loading = true);
-    widget.bridgeService.requestUsage();
+    // Antigravity's quota comes from its CLI, which is only asked when a
+    // person taps refresh; otherwise the Bridge returns its last reading.
+    widget.bridgeService.requestUsage(refreshAntigravity: force);
     widget.bridgeService.requestAntigravityCatalog();
   }
 
@@ -246,6 +248,7 @@ class _UsageSectionState extends State<UsageSection> {
             child: _AntigravityAccount(
               settings: antigravity,
               embedded: widget.embedded,
+              canReadUsage: widget.bridgeService.supportsAntigravityUsage,
               hasUsage: visibleProviders.any(
                 (info) => info.provider == Provider.antigravity.value,
               ),
@@ -262,11 +265,15 @@ class _AntigravityAccount extends StatelessWidget {
   const _AntigravityAccount({
     required this.settings,
     required this.embedded,
+    required this.canReadUsage,
     required this.hasUsage,
   });
 
   final AntigravitySettings settings;
   final bool embedded;
+
+  /// The Bridge reads the plan quota; older ones leave it to Antigravity.
+  final bool canReadUsage;
 
   /// The quota bars are shown above; no hint is needed then.
   final bool hasUsage;
@@ -321,6 +328,8 @@ class _AntigravityAccount extends StatelessWidget {
             Text(
               settings.authMode == 'api_key'
                   ? l.antigravityUsageApiKeyNote
+                  : canReadUsage
+                  ? l.antigravityUsageRefreshHint
                   : l.antigravityUsagePlanNote,
               key: const ValueKey('usage_antigravity_hint'),
               style: TextStyle(

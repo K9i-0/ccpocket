@@ -171,6 +171,8 @@ export const ANTIGRAVITY_PROTOCOL_CAPABILITIES = [
   // Catalog, model family and thinking level, question forms, plan review,
   // context usage and the bypass mode.
   "antigravity_v2",
+  // `get_usage` reports the plan quota (five-hour and weekly).
+  "antigravity_usage_v1",
 ];
 /**
  * How long a catalog read is reused. Every read opens an empty conversation

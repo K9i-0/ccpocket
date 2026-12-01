@@ -217,6 +217,11 @@ class BridgeService implements BridgeServiceBase {
   bool get supportsAntigravityCatalog =>
       _protocolCapabilities.contains('antigravity_v2');
 
+  /// The Bridge reads Antigravity's plan quota for [requestUsage]. Bridges
+  /// 1.122.1 to 1.123.1 do not.
+  bool get supportsAntigravityUsage =>
+      _protocolCapabilities.contains('antigravity_usage_v1');
+
   /// What a new Antigravity session offers, as last reported by the Bridge.
   AntigravitySettings? get antigravityCatalog => _antigravityCatalog;
   AntigravitySettings? _antigravityCatalog;

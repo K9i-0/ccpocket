@@ -46,7 +46,6 @@ class _FakeBridgeService extends BridgeService {
   bool _connected;
   final UsageResultMessage? cachedUsage;
   final String? fakeLastUrl;
-  final AntigravitySettings? fakeAntigravityCatalog;
   bool disconnectCalled = false;
 
   _FakeBridgeService({
@@ -54,13 +53,20 @@ class _FakeBridgeService extends BridgeService {
     this.cachedUsage,
     this.fakeLastUrl,
     this.fakeAntigravityCatalog,
+    this.antigravityUsageSupported = false,
   }) : _connected = connected;
+
+  final AntigravitySettings? fakeAntigravityCatalog;
+  final bool antigravityUsageSupported;
+
+  @override
+  AntigravitySettings? get antigravityCatalog => fakeAntigravityCatalog;
 
   @override
   bool get supportsAntigravityCatalog => fakeAntigravityCatalog != null;
 
   @override
-  AntigravitySettings? get antigravityCatalog => fakeAntigravityCatalog;
+  bool get supportsAntigravityUsage => antigravityUsageSupported;
 
   @override
   void requestAntigravityCatalog() {}
@@ -1243,9 +1249,9 @@ void main() {
       bridge.dispose();
     });
 
-    testWidgets(
-      'shows Antigravity plan note without asking for CLI usage on refresh',
-      (tester) async {
+    for (final supported in [true, false]) {
+      testWidgets('Antigravity hint follows the Bridge (reads usage: '
+          '$supported)', (tester) async {
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
         final settingsCubit = _SeededSettingsCubit(
@@ -1259,9 +1265,9 @@ void main() {
           fakeLastUrl: 'ws://127.0.0.1:8765',
           fakeAntigravityCatalog: const AntigravitySettings(
             authMode: 'login',
-            tierName: 'Google AI Ultra',
-            agentVersion: '1.5.18',
+            tierName: 'Google AI Pro',
           ),
+          antigravityUsageSupported: supported,
         );
 
         await tester.pumpWidget(
@@ -1273,26 +1279,25 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final l = AppLocalizations.of(tester.element(find.byType(Scaffold)));
-        final card = find.byKey(const ValueKey('usage_card_antigravity'));
+        final hint = find.byKey(const ValueKey('usage_antigravity_hint'));
         await tester.scrollUntilVisible(
-          card,
+          hint,
           300,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(card, findsOneWidget);
-        expect(find.text(l.antigravityUsagePlanNote), findsOneWidget);
-
-        await tester.tap(find.byIcon(Icons.refresh).first);
-        await tester.pump();
-        expect(bridge.usageRefreshes, isNotEmpty);
-        expect(bridge.usageRefreshes.any((refresh) => refresh), isFalse);
+        final l = AppLocalizations.of(tester.element(hint));
+        expect(
+          tester.widget<Text>(hint).data,
+          supported
+              ? l.antigravityUsageRefreshHint
+              : l.antigravityUsagePlanNote,
+        );
 
         await settingsCubit.close();
         await machineManagerCubit.close();
         bridge.dispose();
-      },
-    );
+      });
+    }
 
     testWidgets('shows weekly-only Codex usage without a five-hour row', (
       tester,
