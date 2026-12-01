@@ -1396,6 +1396,11 @@ export class SessionManager {
     this.sessionToolTokens.delete(sessionId);
   }
 
+  /** Antigravity sessions started from now on get the session tools. */
+  get relaysSessionToolsToAntigravity(): boolean {
+    return this.sessionToolRelay !== null;
+  }
+
   get sessionMessenger(): SessionMessenger | null {
     return this.messenger;
   }

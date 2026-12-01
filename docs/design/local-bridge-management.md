@@ -100,8 +100,31 @@ phase of the Runner target, re-signed by `macos-release.yml`).
   variables that are unset, so every existing reader of `process.env` is
   unchanged. The source of each value (`env` / `file` / `default`) is captured
   at that moment; the UI locks settings whose source is `env`.
-- All settings apply on restart. `restartRequired` is true when the saved file
-  differs from what the running Bridge loaded (ignoring env-overridden keys).
+- Saving through `PUT /admin/config` applies most settings to the running
+  Bridge (`applyLiveBridgeSettings`, since Bridge 1.125.0). Each setting in
+  `GET /admin/config` carries `live`; a missing field (older Bridge) means the
+  setting waits for a restart.
+  - Restart only: `port`, `host`, `insecureNoAuth`, `codexAppServerMode`,
+    `codexSharedAppServerUrl`, and replacing the Bridge API key. They are the
+    listening socket, authentication of the connections that are already
+    open, and the app-server that running Codex sessions share.
+  - Live, for everything from the save on: `publicWsUrl`, `allowedDirs`
+    (clients get a new `session_list`), `readOnlyDirs`,
+    `fileDownloadAllowAllPaths`, `codexAssistModel`,
+    `codexAssistReasoningEffort`.
+  - Live, for sessions started after the save: `allowClaudeOAuth`,
+    `notifyGoalTurnCompleted`, `antigravityApiKey` (replaced in memory, never
+    written back to the environment), `sessionMessaging`.
+  - Session messaging only turns on live. Turning it off, or excluding
+    Antigravity while its relay runs, would have to take tools away from
+    running sessions, so that stays pending until a restart.
+- `restartRequired` is true when the saved file differs from what the running
+  Bridge has taken (ignoring env-overridden keys). A live setting that was
+  applied is recorded as taken, so the flag covers exactly the rest: restart-only
+  settings, a refused change, and edits made to the file by hand.
+- Settings whose source is `env` are never changed live. In safe mode nothing
+  is applied live: the saved settings are the ones that kept the Bridge from
+  starting.
 - `antigravityApiKey` lives in the same `0600` file and is never returned by
   the API (`configured` / `fileConfigured` booleans only). The Bridge API key
   stays in `~/.ccpocket/bridge-api-key`.

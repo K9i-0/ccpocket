@@ -91,6 +91,9 @@ cmd_bridge() {
   # the test Bridge away from the production files in ~/.ccpocket.
   export CCPOCKET_PINS_FILE="${CCPOCKET_PINS_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-pins-$port.json}"
   export CCPOCKET_SHARED_STATE_FILE="${CCPOCKET_SHARED_STATE_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-shared-state-$port.json}"
+  # Settings saved through /admin/config (the Mac app's management screen)
+  # must not overwrite the production Bridge's file either.
+  export BRIDGE_CONFIG_FILE="${BRIDGE_CONFIG_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-bridge-config-$port.json}"
   if [[ "${1:-}" == "--antigravity-login" ]]; then
     # Agents may drive the Google login for ccpocket development and
     # verification (owner's decision, 2026-12-01).

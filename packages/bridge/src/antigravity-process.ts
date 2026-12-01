@@ -127,6 +127,15 @@ export function getAntigravityConfig(): AntigravityConfig {
   return capturedConfig;
 }
 
+/**
+ * Replace the API key new Antigravity sessions use (`undefined`: the Google
+ * login). Running sessions keep the one they started with.
+ */
+export function setAntigravityApiKey(apiKey: string | undefined): void {
+  const { apiKey: _previous, ...rest } = getAntigravityConfig();
+  capturedConfig = apiKey ? { ...rest, apiKey } : rest;
+}
+
 /** Start failure with the error code clients can act on. */
 export class AntigravityStartError extends Error {
   constructor(

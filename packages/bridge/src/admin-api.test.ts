@@ -6,7 +6,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleAdminRequest, isSupervised } from "./admin-api.js";
 import type { ApiKeySource } from "./bridge-auth.js";
-import { applyBridgeConfig } from "./bridge-config.js";
+import {
+  applyBridgeConfig,
+  applyLiveBridgeSettings,
+} from "./bridge-config.js";
 import { LogBuffer } from "./log-buffer.js";
 
 const PAIRING_FIXTURE = "fixture-pairing-value";
@@ -20,6 +23,8 @@ afterEach(() => {
 async function startAdmin(opts: {
   env?: NodeJS.ProcessEnv;
   apiKeySource?: ApiKeySource;
+  live?: boolean;
+  safeMode?: boolean;
 } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "bridge-admin-"));
   const configPath = join(dir, "config.json");
@@ -28,6 +33,7 @@ async function startAdmin(opts: {
   const logs = new LogBuffer();
   logs.add("info", "hello", 1);
   const env = opts.env ?? {};
+  const appliedConfig = applyBridgeConfig({}, env, "/home/u");
   server = createServer((req, res) => {
     if (
       !handleAdminRequest(req, res, {
@@ -35,7 +41,15 @@ async function startAdmin(opts: {
         port: 8765,
         version: "1.2.3",
         startedAt: 5,
-        appliedConfig: applyBridgeConfig({}, {}, "/home/u"),
+        appliedConfig,
+        ...(opts.live
+          ? {
+              applyLiveConfig: (saved) => {
+                applyLiveBridgeSettings(appliedConfig, saved, () => true, env, "/home/u");
+              },
+            }
+          : {}),
+        ...(opts.safeMode ? { safeMode: true } : {}),
         apiKeySource: opts.apiKeySource ?? "stored",
         logs,
         counts: () => ({ sessions: 2, clients: 1 }),
@@ -162,6 +176,40 @@ describe("handleAdminRequest", () => {
       settings: { allowedDirs: null, antigravityApiKey: null },
     });
     expect(cleared.json().restartRequired).toBe(false);
+  });
+
+  it("applies live settings on save and asks for a restart only for the rest", async () => {
+    const env: NodeJS.ProcessEnv = {};
+    const { call } = await startAdmin({ env, live: true });
+    const live = await call("PUT", "/admin/config", {
+      settings: { allowedDirs: ["/tmp/x"], allowClaudeOAuth: true },
+    });
+    expect(live.json().restartRequired).toBe(false);
+    expect(env.BRIDGE_ALLOWED_DIRS).toBe("/tmp/x");
+    expect(env.BRIDGE_ALLOW_CLAUDE_OAUTH).toBe("1");
+    const dirs = live.json().settings.find((s: any) => s.key === "allowedDirs");
+    expect(dirs).toMatchObject({ value: ["/tmp/x"], source: "file", live: true });
+    expect((await call("GET", "/admin/status")).json().restartRequired).toBe(false);
+
+    const mixed = await call("PUT", "/admin/config", {
+      settings: { port: 9001, allowClaudeOAuth: null },
+    });
+    expect(mixed.json().restartRequired).toBe(true);
+    expect(env.BRIDGE_ALLOW_CLAUDE_OAUTH).toBeUndefined();
+    expect(env.BRIDGE_PORT).toBeUndefined();
+  });
+
+  it("applies nothing live in safe mode", async () => {
+    const env: NodeJS.ProcessEnv = {};
+    const { call } = await startAdmin({ env, live: true, safeMode: true });
+    const saved = await call("PUT", "/admin/config", {
+      settings: { allowedDirs: ["/tmp/x"] },
+    });
+    expect(saved.json().restartRequired).toBe(true);
+    expect(env.BRIDGE_ALLOWED_DIRS).toBeUndefined();
+    expect(
+      saved.json().settings.find((s: any) => s.key === "allowedDirs").live,
+    ).toBe(false);
   });
 
   it("rejects invalid settings without writing", async () => {

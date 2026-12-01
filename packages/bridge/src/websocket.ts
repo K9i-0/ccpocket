@@ -733,17 +733,10 @@ export class BridgeWebSocketServer {
     );
     this.sessionManager.setAssistantImageResolver(this.assistantImageResolver);
     if (process.env.BRIDGE_SESSION_MESSAGING === "1") {
-      // Off by default: every agent gets two more tools, and one session can
-      // start a turn in another (docs/session-messaging.md).
-      this.sessionManager.enableSessionMessaging({
+      this.enableSessionMessaging({
         antigravity:
           process.env.BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY !== "1",
       });
-      this.sessionManager.setSessionProjectRoots(
-        (session) => workspaceForRuntimeSession(this, session)?.rootPaths ?? [],
-      );
-      this.sessionManager.setSessionDeliveryBlocked(isHandoffInProgress);
-      console.log("[ws] Session messaging is on");
     }
     this.sessionManager.setAntigravityCompactionHandler(
       (claudeSessionId, record) => {
@@ -2196,6 +2189,40 @@ export class BridgeWebSocketServer {
   ): SessionInfo | undefined {
     if (sessionId) return this.sessionManager.get(sessionId);
     return getFirstSession(this);
+  }
+
+  /**
+   * Let the sessions started from now on message each other. Off by default:
+   * every agent gets two more tools, and one session can start a turn in
+   * another (docs/session-messaging.md). Calling it again can add Antigravity
+   * but never takes anything away: that needs a restart.
+   */
+  enableSessionMessaging(options: { antigravity: boolean }): void {
+    const wasOn = this.sessionManager.sessionMessenger !== null;
+    this.sessionManager.enableSessionMessaging(options);
+    if (wasOn) return;
+    this.sessionManager.setSessionProjectRoots(
+      (session) => workspaceForRuntimeSession(this, session)?.rootPaths ?? [],
+    );
+    this.sessionManager.setSessionDeliveryBlocked(isHandoffInProgress);
+    console.log("[ws] Session messaging is on");
+  }
+
+  /**
+   * Change session messaging to [desired] if that only turns things on.
+   * Returns whether the running state now matches.
+   */
+  applySessionMessaging(desired: {
+    enabled: boolean;
+    antigravity: boolean;
+  }): boolean {
+    const manager = this.sessionManager;
+    if (!desired.enabled) return manager.sessionMessenger === null;
+    if (!desired.antigravity && manager.relaysSessionToolsToAntigravity) {
+      return false;
+    }
+    this.enableSessionMessaging({ antigravity: desired.antigravity });
+    return true;
   }
 
   sendSessionList(ws: WebSocket): void {

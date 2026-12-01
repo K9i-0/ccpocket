@@ -346,8 +346,13 @@ export interface BridgeConfigSettingView {
   /** Value in use. Secrets are never returned: see [configured]. */
   value: BridgeSettingValue | null;
   source: BridgeSettingSource;
-  /** Value saved in the config file; applies after a restart unless env wins. */
+  /** Value saved in the config file; applies unless env wins. */
   fileValue: BridgeSettingValue | null;
+  /**
+   * Saving a new value changes the running Bridge. Otherwise the value waits
+   * for a restart. Clients treat a missing field (older Bridge) as `false`.
+   */
+  live: boolean;
   /** `secret` settings only: whether a value is in use / saved. */
   configured?: boolean;
   fileConfigured?: boolean;
@@ -373,6 +378,7 @@ export function describeBridgeConfig(
   applied: AppliedBridgeConfig,
   currentFileSettings: BridgeSettings,
   path = bridgeConfigPath(),
+  liveApply = true,
 ): BridgeConfigView {
   let restartRequired = false;
   const settings = BRIDGE_SETTINGS.map((def): BridgeConfigSettingView => {
@@ -391,6 +397,7 @@ export function describeBridgeConfig(
       type: def.type,
       ...(def.values ? { values: def.values } : {}),
       source: running.source,
+      live: liveApply && LIVE_BRIDGE_SETTINGS.has(def.key),
     };
     if (def.type === "secret") {
       return {
@@ -404,6 +411,92 @@ export function describeBridgeConfig(
     return { ...base, value: running.value, fileValue: saved ?? null };
   });
   return { version: BRIDGE_CONFIG_VERSION, path, settings, restartRequired };
+}
+
+/**
+ * Settings the running Bridge takes when they are saved. The others are read
+ * once at startup (the listening socket, authentication, the Codex app-server
+ * every Codex session shares) and wait for a restart.
+ */
+export const LIVE_BRIDGE_SETTINGS: ReadonlySet<string> = new Set([
+  "publicWsUrl",
+  "allowedDirs",
+  "readOnlyDirs",
+  "fileDownloadAllowAllPaths",
+  "allowClaudeOAuth",
+  "codexAssistModel",
+  "codexAssistReasoningEffort",
+  "sessionMessaging",
+  "sessionMessagingExcludeAntigravity",
+  "notifyGoalTurnCompleted",
+  "antigravityApiKey",
+]);
+
+export interface LiveBridgeSettingChange {
+  key: string;
+  /** The saved value, else the default; `null` when there is neither. */
+  value: BridgeSettingValue | null;
+  /** [value] in the environment variable format; `undefined` unsets it. */
+  envValue: string | undefined;
+  /** What another setting is about to be (saved, default, or env-locked). */
+  effective: (key: string) => BridgeSettingValue | null;
+}
+
+/**
+ * Apply saved settings that differ from what the running Bridge loaded.
+ *
+ * [applyChange] changes the running state that is not read from the
+ * environment on use; it returns false (or throws) when the Bridge cannot take
+ * the value without a restart. An applied setting is recorded in [applied], so
+ * `restartRequired` stays true exactly for what was not applied. Settings
+ * given by an environment variable at startup are left alone.
+ *
+ * Returns the keys that were applied.
+ */
+export function applyLiveBridgeSettings(
+  applied: AppliedBridgeConfig,
+  saved: BridgeSettings,
+  applyChange: (change: LiveBridgeSettingChange) => boolean,
+  env: NodeJS.ProcessEnv = process.env,
+  home = homedir(),
+): string[] {
+  const effective = (key: string): BridgeSettingValue | null => {
+    const def = SETTINGS_BY_KEY.get(key);
+    if (!def) return null;
+    const running = applied.settings[key];
+    if (running?.source === "env") return running.value;
+    return saved[key] ?? defaultValue(def, home);
+  };
+  const appliedKeys: string[] = [];
+  for (const def of BRIDGE_SETTINGS) {
+    if (!LIVE_BRIDGE_SETTINGS.has(def.key)) continue;
+    if (applied.settings[def.key].source === "env") continue;
+    const next = saved[def.key];
+    if (sameValue(applied.fileSettings[def.key], next)) continue;
+    const envValue = next === undefined ? undefined : toEnvValue(def, next);
+    const value = next ?? defaultValue(def, home);
+    try {
+      if (!applyChange({ key: def.key, value, envValue, effective })) continue;
+    } catch (err) {
+      console.warn(
+        `[bridge] Could not apply "${def.key}" without a restart: ${String(err)}`,
+      );
+      continue;
+    }
+    // Secrets never go back into the environment child processes inherit.
+    if (def.type !== "secret") {
+      if (envValue === undefined) delete env[def.env];
+      else env[def.env] = envValue;
+    }
+    if (next === undefined) delete applied.fileSettings[def.key];
+    else applied.fileSettings[def.key] = next;
+    applied.settings[def.key] = {
+      value,
+      source: next === undefined ? "default" : "file",
+    };
+    appliedKeys.push(def.key);
+  }
+  return appliedKeys;
 }
 
 export type BridgeConfigUpdate =

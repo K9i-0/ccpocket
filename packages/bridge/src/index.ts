@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import {
   getAntigravityConfig,
   isAntigravityCliAvailable,
+  setAntigravityApiKey,
 } from "./antigravity-process.js";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -27,7 +28,13 @@ import { fetchAllUsage } from "./usage.js";
 import { runDoctor } from "./doctor.js";
 import { getCachedToolsReport } from "./tools.js";
 import { handleAdminRequest, SAFE_MODE_ENV } from "./admin-api.js";
-import { applyBridgeConfig, readBridgeConfigFile } from "./bridge-config.js";
+import {
+  applyBridgeConfig,
+  applyLiveBridgeSettings,
+  readBridgeConfigFile,
+  type BridgeSettings,
+  type LiveBridgeSettingChange,
+} from "./bridge-config.js";
 import { LogBuffer } from "./log-buffer.js";
 import { DebugTraceStore } from "./debug-trace-store.js";
 import { RecordingStore } from "./recording-store.js";
@@ -241,6 +248,54 @@ export async function startServer() {
   const startedAt = Date.now();
   let wsServer: BridgeWebSocketServer | null = null;
 
+  // Settings saved through /admin/config that the running Bridge can take.
+  // The ones that are only an environment variable read on use need nothing
+  // here: applyLiveBridgeSettings updates the variable.
+  function applyLiveSetting(change: LiveBridgeSettingChange): boolean {
+    const server = wsServer;
+    if (!server) return false;
+    switch (change.key) {
+      case "allowedDirs":
+        server.allowedDirs = parseAllowedDirectories(
+          change.envValue,
+          process.platform,
+          [homedir()],
+        );
+        // Clients show the list and offer folders from it.
+        server.broadcastSessionList();
+        return true;
+      case "readOnlyDirs":
+        server.readOnlyDirs = parseReadOnlyDirectories(
+          change.envValue,
+          process.platform,
+        );
+        return true;
+      case "fileDownloadAllowAllPaths":
+        server.fileDownloadAllowAllPaths = change.value === true;
+        return true;
+      case "antigravityApiKey":
+        setAntigravityApiKey(
+          typeof change.value === "string" ? change.value : undefined,
+        );
+        return true;
+      case "sessionMessaging":
+      case "sessionMessagingExcludeAntigravity":
+        return server.applySessionMessaging({
+          enabled: change.effective("sessionMessaging") === true,
+          antigravity:
+            change.effective("sessionMessagingExcludeAntigravity") !== true,
+        });
+      default:
+        return true;
+    }
+  }
+  function applyLiveConfig(saved: BridgeSettings): void {
+    const keys = applyLiveBridgeSettings(appliedConfig, saved, applyLiveSetting);
+    if (keys.length > 0) {
+      console.log(`[bridge] Applied without a restart: ${keys.join(", ")}`);
+    }
+  }
+
   const httpServer = createServer((req, res) => {
     const defaultBodyDeadline = setTimeout(
       () => req.destroy(),
@@ -292,6 +347,7 @@ export async function startServer() {
           sessions: wsServer?.sessionCount ?? 0,
           clients: wsServer?.clientCount ?? 0,
         }),
+        applyLiveConfig,
         restart: () => void shutdown(),
       })
     ) {

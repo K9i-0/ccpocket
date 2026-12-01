@@ -14,6 +14,7 @@ import {
   readBridgeConfigFile,
   writeBridgeConfigFile,
   type AppliedBridgeConfig,
+  type BridgeSettings,
 } from "./bridge-config.js";
 import type { LogBuffer } from "./log-buffer.js";
 
@@ -55,6 +56,11 @@ export interface AdminContext {
   safeMode?: boolean;
   logs: LogBuffer;
   counts: () => { sessions: number; clients: number };
+  /**
+   * Apply what the running Bridge can take from the saved settings, and
+   * record it in [appliedConfig]. Not called in safe mode.
+   */
+  applyLiveConfig?: (saved: BridgeSettings) => void;
   /** Exit so the supervisor starts a fresh Bridge. */
   restart: () => void;
   env?: NodeJS.ProcessEnv;
@@ -120,6 +126,7 @@ async function route(
       ctx.appliedConfig,
       (await readBridgeConfigFile(configPath)).settings,
       configPath,
+      !ctx.safeMode && ctx.applyLiveConfig !== undefined,
     );
 
   switch (key) {
@@ -163,6 +170,9 @@ async function route(
       }
       await writeBridgeConfigFile(merged.settings, configPath);
       console.log("[bridge] Settings saved from the local management API");
+      // Safe mode runs on defaults on purpose: the saved settings are the
+      // ones that kept the Bridge from starting.
+      if (!ctx.safeMode) ctx.applyLiveConfig?.(merged.settings);
       sendJson(res, 200, await configView());
       return;
     }

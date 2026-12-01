@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   applyBridgeConfig,
+  applyLiveBridgeSettings,
   bridgeConfigPath,
   describeBridgeConfig,
   mergeBridgeSettings,
@@ -233,5 +234,123 @@ describe("mergeBridgeSettings", () => {
         },
       ),
     ).toMatchObject({ ok: true });
+  });
+});
+
+describe("applyLiveBridgeSettings", () => {
+  it("applies live settings, updates the environment and clears restartRequired", () => {
+    const env: NodeJS.ProcessEnv = {};
+    const applied = applyBridgeConfig(
+      { fileDownloadAllowAllPaths: true, codexAssistModel: "old" },
+      env,
+      "/home/u",
+    );
+    const saved = {
+      allowedDirs: ["/a", "/b"],
+      publicWsUrl: "wss://example.test/ws",
+      notifyGoalTurnCompleted: true,
+    };
+    const changes: Array<[string, unknown, string | undefined]> = [];
+    const keys = applyLiveBridgeSettings(
+      applied,
+      saved,
+      (change) => {
+        changes.push([change.key, change.value, change.envValue]);
+        return true;
+      },
+      env,
+      "/home/u",
+    );
+
+    expect(keys.sort()).toEqual([
+      "allowedDirs",
+      "codexAssistModel",
+      "fileDownloadAllowAllPaths",
+      "notifyGoalTurnCompleted",
+      "publicWsUrl",
+    ]);
+    expect(env).toEqual({
+      BRIDGE_ALLOWED_DIRS: "/a,/b",
+      BRIDGE_PUBLIC_WS_URL: "wss://example.test/ws",
+      BRIDGE_NOTIFY_GOAL_TURN_COMPLETED: "true",
+    });
+    // Removed settings fall back to the default.
+    expect(changes).toContainEqual(["fileDownloadAllowAllPaths", false, undefined]);
+    expect(changes).toContainEqual(["codexAssistModel", null, undefined]);
+    expect(applied.settings.allowedDirs).toEqual({
+      value: ["/a", "/b"],
+      source: "file",
+    });
+    expect(applied.settings.codexAssistModel).toEqual({
+      value: null,
+      source: "default",
+    });
+    const view = describeBridgeConfig(applied, saved, "/c.json");
+    expect(view.restartRequired).toBe(false);
+    expect(view.settings.find((s) => s.key === "allowedDirs")?.live).toBe(true);
+    expect(view.settings.find((s) => s.key === "port")?.live).toBe(false);
+  });
+
+  it("leaves restart-only, refused and env-locked settings pending", () => {
+    const env: NodeJS.ProcessEnv = { BRIDGE_ALLOWED_DIRS: "/locked" };
+    const applied = applyBridgeConfig({ sessionMessaging: true }, env, "/home/u");
+    const saved = { port: 9001, allowedDirs: ["/other"], readOnlyDirs: ["/ro"] };
+    const seen: string[] = [];
+    const keys = applyLiveBridgeSettings(
+      applied,
+      saved,
+      (change) => {
+        seen.push(change.key);
+        if (change.key === "readOnlyDirs") throw new Error("bad path");
+        // Turning session messaging off needs a restart.
+        return change.key !== "sessionMessaging";
+      },
+      env,
+      "/home/u",
+    );
+
+    expect(keys).toEqual([]);
+    expect(seen.sort()).toEqual(["readOnlyDirs", "sessionMessaging"]);
+    expect(env).toEqual({
+      BRIDGE_ALLOWED_DIRS: "/locked",
+      BRIDGE_SESSION_MESSAGING: "1",
+    });
+    expect(describeBridgeConfig(applied, saved, "/c.json").restartRequired).toBe(true);
+    // Still pending on the next save, not silently dropped.
+    expect(applied.fileSettings).toEqual({ sessionMessaging: true });
+  });
+
+  it("keeps secrets out of the environment and exposes the other settings", () => {
+    const env: NodeJS.ProcessEnv = {
+      BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY: "1",
+    };
+    const applied = applyBridgeConfig({}, env, "/home/u");
+    const saved = { antigravityApiKey: "fixture-key", sessionMessaging: true };
+    const seen: Record<string, unknown> = {};
+    applyLiveBridgeSettings(
+      applied,
+      saved,
+      (change) => {
+        seen[change.key] = change.value;
+        if (change.key === "sessionMessaging") {
+          seen.exclude = change.effective("sessionMessagingExcludeAntigravity");
+          seen.dirs = change.effective("allowedDirs");
+        }
+        return true;
+      },
+      env,
+      "/home/u",
+    );
+    expect(seen).toMatchObject({
+      antigravityApiKey: "fixture-key",
+      sessionMessaging: true,
+      exclude: true,
+      dirs: ["/home/u"],
+    });
+    expect(env.CCPOCKET_ANTIGRAVITY_API_KEY).toBeUndefined();
+    expect(env.BRIDGE_SESSION_MESSAGING).toBe("1");
+    const view = describeBridgeConfig(applied, saved, "/c.json");
+    expect(view.restartRequired).toBe(false);
+    expect(JSON.stringify(view)).not.toContain("fixture-key");
   });
 });
