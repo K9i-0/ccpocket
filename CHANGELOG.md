@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.196.1] - 2026-12-02
+
+### Changed
+
+- New app icon for Sozoro: three glowing rings, like stepping stones, in the same orange and emerald as before. It also appears in notifications on Android.
+
 ## [1.196.0] - 2026-12-02
 
 ### Changed
