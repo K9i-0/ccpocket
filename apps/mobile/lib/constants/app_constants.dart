@@ -64,8 +64,7 @@ class AppConstants {
   static const String tailscaleUrl = 'https://tailscale.com/';
 
   /// App Store URL (iOS)
-  static const String appStoreUrl =
-      'https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790';
+  static const String appStoreUrl = 'https://apps.apple.com/app/id6759188790';
 
   /// Play Store URL (Android)
   static const String playStoreUrl =

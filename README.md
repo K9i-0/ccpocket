@@ -35,7 +35,7 @@ npx sozoro-bridge@latest
 
 | Platform | Install |
 |----------|---------|
-| **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
+| **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
 | **macOS** | Download directly from [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) (or install via Homebrew Cask: `brew install --cask cc-pocket`). All releases are also on [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos). Apple silicon only (Intel Macs: 1.179.0 is the last supported version). |
 | **Linux (experimental)** | Download the latest `.tar.gz` from [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux). Look for releases tagged `linux/v*`. Alternatively, install the community-maintained [AUR package](https://aur.archlinux.org/packages/cc-pocket-bin) with `yay -S cc-pocket-bin`. |

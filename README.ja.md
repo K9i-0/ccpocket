@@ -34,7 +34,7 @@ npx sozoro-bridge@latest
 
 | プラットフォーム | インストール |
 |------------------|--------------|
-| **iOS / iPadOS** | <a href="https://apps.apple.com/jp/app/cc-pocket-%E3%81%A9%E3%81%93%E3%81%A7%E3%82%82%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0/id6759188790"><img height="40" alt="App Storeからダウンロード" src="docs/images/app-store-badge.svg" /></a> |
+| **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="App Storeからダウンロード" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play で手に入れよう" src="docs/images/google-play-badge-ja.svg" /></a> |
 | **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ja) から最新の `.dmg` を直接ダウンロードできます（Homebrew Cask: `brew install --cask cc-pocket` にも対応）。全リリースは [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) にもあります。Apple シリコン専用です（Intel Mac は 1.179.0 が最後の対応バージョンです）。 |
 | **Linux（実験的）** | 最新の `.tar.gz` は [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) からダウンロードできます。`linux/v*` タグのリリースを探してください。コミュニティ管理の [AUR パッケージ](https://aur.archlinux.org/packages/cc-pocket-bin)を `yay -S cc-pocket-bin` でインストールすることもできます。 |

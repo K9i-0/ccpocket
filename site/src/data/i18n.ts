@@ -5,7 +5,7 @@ export type Lang = 'en' | 'ja' | 'zh' | 'ko';
 export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'ja', 'zh', 'ko'];
 
 export const APP_LINKS = {
-  appStore: 'https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790',
+  appStore: 'https://apps.apple.com/app/id6759188790',
   googlePlay: 'https://play.google.com/store/apps/details?id=com.k9i.ccpocket',
   github: 'https://github.com/K9i-0/sozoro',
   releases: 'https://github.com/K9i-0/sozoro/releases',

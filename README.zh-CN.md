@@ -34,7 +34,7 @@ npx sozoro-bridge@latest
 
 | 平台 | 安装 |
 |------|------|
-| **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
+| **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
 | **macOS** | 直接从 [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=zh) 下载最新 `.dmg`（也支持 Homebrew Cask：`brew install --cask cc-pocket`）。历史版本也可在 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) 查看。仅支持 Apple 芯片（Intel Mac 最后支持的版本为 1.179.0）。 |
 | **Linux（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) 下载最新 `.tar.gz`。请查找带有 `linux/v*` 标签的发行版。也可以使用 `yay -S cc-pocket-bin` 安装由社区维护的 [AUR 软件包](https://aur.archlinux.org/packages/cc-pocket-bin)。 |

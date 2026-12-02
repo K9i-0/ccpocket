@@ -34,7 +34,7 @@ npx sozoro-bridge@latest
 
 | 플랫폼 | 설치 |
 |--------|------|
-| **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store에서 다운로드" src="docs/images/app-store-badge.svg" /></a> |
+| **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="App Store에서 다운로드" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play에서 받기" src="docs/images/google-play-badge-en.svg" /></a> |
 | **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ko)에서 최신 `.dmg`를 바로 다운로드할 수 있습니다(Homebrew Cask: `brew install --cask cc-pocket` 지원). 전체 릴리스는 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos)에서도 확인할 수 있습니다. Apple Silicon 전용입니다(Intel Mac은 1.179.0이 마지막 지원 버전입니다). |
 | **Linux(실험적)** | 최신 `.tar.gz`는 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux)에서 다운로드할 수 있습니다. `linux/v*` 태그가 붙은 릴리스를 찾으세요. 커뮤니티에서 관리하는 [AUR 패키지](https://aur.archlinux.org/packages/cc-pocket-bin)를 `yay -S cc-pocket-bin`으로 설치할 수도 있습니다. |
