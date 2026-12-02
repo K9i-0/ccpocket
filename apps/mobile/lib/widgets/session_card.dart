@@ -153,15 +153,9 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
     );
     final isDuplicateMessage =
         hasName && isDuplicateSessionPreview(sessionName, displayMessage);
-    final showInlineMessageInHeader =
-        !hasName &&
-        !hasPermission &&
-        statusDetail == null &&
-        displayMessage.isNotEmpty;
+    final showInlineMessageInHeader = !hasName && displayMessage.isNotEmpty;
     final showSecondaryMessage =
-        displayMessage.isNotEmpty &&
-        !showInlineMessageInHeader &&
-        !isDuplicateMessage;
+        hasName && displayMessage.isNotEmpty && !isDuplicateMessage;
     final colorScheme = Theme.of(context).colorScheme;
     final card = Card(
       margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 0),
@@ -191,9 +185,6 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
               statusDetail: statusDetail,
               statusColor: statusColor,
               isReadyUnseen: isReadyUnseen,
-              subagentBadgeCount: subagentBadgeCount,
-              backgroundBadgeCount: backgroundBadgeCount,
-              backgroundWorkColor: backgroundWorkColor,
               inboxCount: session.sessionInbox?.items.length,
               queuedInput: queuedInput,
               isPinned: widget.isPinned,
@@ -330,6 +321,10 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                     providerStyle: providerStyle,
                     isCodexSession: isCodexSession,
                     elapsed: elapsed,
+                    subagentBadgeCount: subagentBadgeCount,
+                    backgroundBadgeCount: backgroundBadgeCount,
+                    backgroundWorkColor: backgroundWorkColor,
+                    isCompacting: session.status == 'compacting',
                   ),
                 ],
               ),
@@ -367,9 +362,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
   final String? statusDetail;
   final Color statusColor;
   final bool isReadyUnseen;
-  final int subagentBadgeCount;
-  final int backgroundBadgeCount;
-  final Color backgroundWorkColor;
   final int? inboxCount;
   final QueuedInputItem? queuedInput;
   final bool isPinned;
@@ -385,9 +377,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
     required this.statusDetail,
     required this.statusColor,
     required this.isReadyUnseen,
-    required this.subagentBadgeCount,
-    required this.backgroundBadgeCount,
-    required this.backgroundWorkColor,
     required this.inboxCount,
     required this.queuedInput,
     required this.isPinned,
@@ -402,8 +391,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final isNeedsYou = visualStatus.primary == SessionPrimaryStatus.needsYou;
     final hasPrimaryText = sessionName != null || inlineMessage != null;
-    final showStatusLabel = isNeedsYou || !hasPrimaryText;
-    final showStatusDetail = statusDetail != null;
     final alignTop = inlineMessage != null;
     final bottomPad = hasBottomSection ? 7.0 : 4.0;
 
@@ -442,36 +429,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 7),
-                  if (showStatusLabel) ...[
-                    Text(
-                      visualStatus.label,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: isReadyUnseen || isNeedsYou
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        color: statusColor,
-                      ),
-                    ),
-                    if (showStatusDetail || hasPrimaryText)
-                      const SizedBox(width: 5),
-                  ],
-                  if (showStatusDetail) ...[
-                    Flexible(
-                      flex: hasPrimaryText ? 0 : 1,
-                      child: Text(
-                        statusDetail!,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: statusColor.withValues(alpha: 0.88),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (hasPrimaryText) const SizedBox(width: 6),
-                  ],
                   if (sessionName != null)
                     Flexible(
                       child: Text(
@@ -499,27 +456,22 @@ class _RunningSessionCardHeader extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    )
+                  else if (!hasPrimaryText)
+                    Flexible(
+                      child: Text(
+                        statusDetail ?? visualStatus.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isReadyUnseen || isNeedsYou
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          color: statusColor,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  if (subagentBadgeCount > 0) ...[
-                    const SizedBox(width: 5),
-                    SessionCountBadge(
-                      key: const ValueKey('session_card_subagent_badge'),
-                      icon: Icons.hub_outlined,
-                      count: subagentBadgeCount,
-                      label: l.sessionCardBackgroundAgents(subagentBadgeCount),
-                      color: backgroundWorkColor,
-                    ),
-                  ],
-                  if (backgroundBadgeCount > 0) ...[
-                    const SizedBox(width: 3),
-                    SessionCountBadge(
-                      key: const ValueKey('session_card_background_badge'),
-                      icon: Icons.layers_outlined,
-                      count: backgroundBadgeCount,
-                      label: l.sessionCardBackgroundTasks(backgroundBadgeCount),
-                      color: backgroundWorkColor,
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -570,6 +522,10 @@ class _RunningSessionCardFooter extends StatelessWidget {
   final ProviderStyle providerStyle;
   final bool isCodexSession;
   final String elapsed;
+  final int subagentBadgeCount;
+  final int backgroundBadgeCount;
+  final Color backgroundWorkColor;
+  final bool isCompacting;
 
   const _RunningSessionCardFooter({
     required this.session,
@@ -577,11 +533,16 @@ class _RunningSessionCardFooter extends StatelessWidget {
     required this.providerStyle,
     required this.isCodexSession,
     required this.elapsed,
+    required this.subagentBadgeCount,
+    required this.backgroundBadgeCount,
+    required this.backgroundWorkColor,
+    required this.isCompacting,
   });
 
   @override
   Widget build(BuildContext context) {
     final appColors = Theme.of(context).extension<AppColors>()!;
+    final l = AppLocalizations.of(context);
     final isWorktree = session.worktreePath != null;
     final showBranch = SessionBranchChip.shouldShow(
       session.gitBranch,
@@ -613,16 +574,23 @@ class _RunningSessionCardFooter extends StatelessWidget {
             planMode: session.resolvedPlanMode,
             contextPercent: session.antigravitySettings?.contextUsage?.percent,
           );
+    final hasRightBadges =
+        isCompacting || subagentBadgeCount > 0 || backgroundBadgeCount > 0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final branchMaxWidth = (constraints.maxWidth * 0.38).clamp(48.0, 144.0);
+        final branchMaxWidth =
+            (constraints.maxWidth * (hasRightBadges ? 0.28 : 0.38)).clamp(
+              44.0,
+              144.0,
+            );
         return Row(
           children: [
             Expanded(
               child: Row(
                 children: [
                   Flexible(
+                    flex: hasSettings ? 2 : 1,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 136),
                       child: SessionProjectBadge(
@@ -635,7 +603,7 @@ class _RunningSessionCardFooter extends StatelessWidget {
                   if (hasSettings) ...[
                     const SizedBox(width: 6),
                     Flexible(
-                      flex: 2,
+                      flex: 3,
                       child: isCodexSession
                           ? CodexEnvironmentSummary(
                               leadingLabel: codexLeadingLabel,
@@ -670,6 +638,41 @@ class _RunningSessionCardFooter extends StatelessWidget {
                 ],
               ),
             ),
+            if (isCompacting) ...[
+              const SizedBox(width: 6),
+              Tooltip(
+                message: 'Cleaning up context',
+                child: Semantics(
+                  label: 'Cleaning up context',
+                  child: Icon(
+                    Icons.compress,
+                    key: const ValueKey('session_card_compacting_icon'),
+                    size: 13,
+                    color: backgroundWorkColor,
+                  ),
+                ),
+              ),
+            ],
+            if (subagentBadgeCount > 0) ...[
+              const SizedBox(width: 5),
+              SessionCountBadge(
+                key: const ValueKey('session_card_subagent_badge'),
+                icon: Icons.hub_outlined,
+                count: subagentBadgeCount,
+                label: l.sessionCardBackgroundAgents(subagentBadgeCount),
+                color: backgroundWorkColor,
+              ),
+            ],
+            if (backgroundBadgeCount > 0) ...[
+              const SizedBox(width: 4),
+              SessionCountBadge(
+                key: const ValueKey('session_card_background_badge'),
+                icon: Icons.layers_outlined,
+                count: backgroundBadgeCount,
+                label: l.sessionCardBackgroundTasks(backgroundBadgeCount),
+                color: backgroundWorkColor,
+              ),
+            ],
             if (showBranch) ...[
               const SizedBox(width: 6),
               SessionBranchChip(

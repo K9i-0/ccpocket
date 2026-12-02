@@ -220,6 +220,7 @@ class RecentSessionCard extends StatelessWidget {
                               children: [
                                 if (!hideProjectBadge) ...[
                                   Flexible(
+                                    flex: hasCodexSummary ? 2 : 1,
                                     child: ConstrainedBox(
                                       constraints: const BoxConstraints(
                                         maxWidth: 136,
@@ -236,7 +237,7 @@ class RecentSessionCard extends StatelessWidget {
                                 ],
                                 if (hasCodexSummary)
                                   Flexible(
-                                    flex: 2,
+                                    flex: 3,
                                     child: CodexEnvironmentSummary(
                                       model: session.codexModel,
                                       reasoningEffort:

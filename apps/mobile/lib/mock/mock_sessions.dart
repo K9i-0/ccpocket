@@ -805,50 +805,121 @@ SessionInfo mockSessionCodexPlanApproval() => SessionInfo(
   ),
 );
 
-/// Three running sessions covering Claude, Codex, and Antigravity side-by-side
-/// so all three provider accents can be compared above the fold.
+/// Running sessions covering Claude, Codex, and Antigravity with session
+/// names, settings, background/subagent counts, and approval states.
 List<SessionInfo> mockSessionsAllProviders() => [
+  SessionInfo(
+    id: 'mock-provider-antigravity',
+    provider: 'antigravity',
+    projectPath: '/Users/dev/projects/ccpocket',
+    name: 'Mac Environment AI Automation Tool Research',
+    status: 'running',
+    permissionMode: 'auto',
+    createdAt: DateTime.now()
+        .subtract(const Duration(minutes: 6))
+        .toIso8601String(),
+    lastActivityAt: DateTime.now()
+        .subtract(const Duration(seconds: 4))
+        .toIso8601String(),
+    gitBranch: 'main',
+    lastMessage: '2つの候補を調査しました。結論から言うと、これらは競合ではなく役割が明確に異なる補完関係にあります。',
+    antigravitySettings: const AntigravitySettings(
+      model: 'gemini-4-neon-high',
+      baseModel: 'gemini-4-neon',
+      thoughtLevel: 'High',
+      models: [
+        AntigravityModel(
+          id: 'gemini-4-neon-high',
+          name: 'Gemini 4 Neon · High',
+        ),
+      ],
+      contextUsage: AntigravityContextUsage(used: 60000, size: 1000000),
+    ),
+  ),
   SessionInfo(
     id: 'mock-provider-claude',
     provider: 'claude',
-    projectPath: '/Users/dev/projects/docs-site',
+    projectPath: '/Users/dev/projects/ccpocket',
+    name: 'App Release Process',
     status: 'running',
+    model: 'claude-opus-4-6',
+    claudeEffort: 'high',
+    permissionMode: 'plan',
+    backgroundTaskCount: 3,
+    backgroundAgentCount: 2,
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 12))
         .toIso8601String(),
     lastActivityAt: DateTime.now()
-        .subtract(const Duration(minutes: 1))
+        .subtract(const Duration(seconds: 12))
         .toIso8601String(),
-    gitBranch: 'docs/api-refresh',
-    lastMessage: 'Checking the setup guide and updating release copy.',
+    gitBranch: 'feat/compact-cards',
+    lastMessage: 'Bridge のテスト（82ファイル / 2777テスト）がすべて通過しました。型チェックとビルドの完了を待っています。',
   ),
   SessionInfo(
     id: 'mock-provider-codex',
     provider: 'codex',
     projectPath: '/Users/dev/projects/web-store',
+    name: 'Stripe Checkout Redesign',
     status: 'running',
+    backgroundTaskCount: 2,
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 9))
         .toIso8601String(),
     lastActivityAt: DateTime.now()
         .subtract(const Duration(minutes: 2))
         .toIso8601String(),
-    gitBranch: 'feat/checkout-redesign',
+    gitBranch: 'feat/checkout',
+    worktreePath: '/Users/dev/projects/web-store/.worktrees/checkout',
+    codexModel: 'gpt-5.4',
+    codexModelReasoningEffort: 'high',
+    codexServiceTier: 'fast',
     codexSandboxMode: 'workspace-write',
+    queuedInput: const QueuedInputItem(
+      itemId: 'mock-provider-queued',
+      text: 'Run visual regression checks next',
+      createdAt: '2026-12-03T06:00:00.000Z',
+    ),
     lastMessage: 'Refactoring the checkout flow and running unit tests.',
   ),
   SessionInfo(
-    id: 'mock-provider-antigravity',
-    provider: 'antigravity',
-    projectPath: '/Users/dev/projects/mobile-app',
-    status: 'running',
+    id: 'mock-provider-ready-bg',
+    provider: 'claude',
+    projectPath: '/Users/dev/projects/api-server',
+    name: 'Investigate WebSocket Reconnect',
+    status: 'idle',
+    model: 'claude-sonnet-4-6',
+    backgroundTaskCount: 2,
+    backgroundAgentCount: 2,
     createdAt: DateTime.now()
-        .subtract(const Duration(minutes: 6))
+        .subtract(const Duration(minutes: 18))
         .toIso8601String(),
     lastActivityAt: DateTime.now()
-        .subtract(const Duration(seconds: 40))
+        .subtract(const Duration(minutes: 1))
         .toIso8601String(),
-    gitBranch: 'fix/ws-reconnect',
-    lastMessage: 'Verifying ACP session reconnect and model options.',
+    gitBranch: 'main',
+    lastMessage: 'Primary patch is ready; subagents are finishing log audits.',
+  ),
+  SessionInfo(
+    id: 'mock-provider-approval',
+    provider: 'codex',
+    projectPath: '/Users/dev/projects/api-server',
+    name: 'API Rate Limits',
+    status: 'waiting_approval',
+    codexModel: 'gpt-5.4',
+    codexSandboxMode: 'workspace-write',
+    createdAt: DateTime.now()
+        .subtract(const Duration(minutes: 4))
+        .toIso8601String(),
+    lastActivityAt: DateTime.now()
+        .subtract(const Duration(seconds: 30))
+        .toIso8601String(),
+    gitBranch: 'feat/rate-limits',
+    lastMessage: 'Running the API test suite before merging.',
+    pendingPermission: const PermissionRequestMessage(
+      toolUseId: 'tool-provider-bash',
+      toolName: 'Bash',
+      input: {'command': 'pnpm test -- api/rate-limit'},
+    ),
   ),
 ];

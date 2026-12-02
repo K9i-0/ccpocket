@@ -625,7 +625,7 @@ void main() {
       );
     });
 
-    testWidgets('places the background badge by the status, not the actions', (
+    testWidgets('places the background badge in the footer row, not header', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -643,22 +643,19 @@ void main() {
         ),
       );
 
-      double x(Finder f) => tester.getCenter(f).dx;
-      final status = x(find.text('Working'));
-      final badge = x(
+      final badgeRect = tester.getRect(
         find.byKey(const ValueKey('session_card_background_badge')),
       );
-      final pin = x(
+      final projectRect = tester.getRect(find.text('my-app'));
+      final pinRect = tester.getRect(
         find.byKey(
           const ValueKey('running_session_pin_bg-claude-running_button'),
         ),
       );
-      final stop = x(find.byKey(const ValueKey('running_session_stop_button')));
-      expect(status < badge, isTrue);
-      expect(badge < pin, isTrue);
-      expect(pin < stop, isTrue);
-      // The badge sits next to the status, leaving the gap before the pin.
-      expect(pin - badge, greaterThan(badge - status));
+      // The background count sits on the footer row alongside the project
+      // badge rather than crowding the header row.
+      expect((badgeRect.center.dy - projectRect.center.dy).abs(), lessThan(4));
+      expect(badgeRect.top, greaterThan(pinRect.bottom));
     });
 
     testWidgets('a Codex session with leftover terminals stays Ready', (
@@ -762,7 +759,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Needs You'), findsOneWidget);
+      expect(find.byTooltip('Needs You: Approve Bash'), findsOneWidget);
+      expect(find.text('Needs You'), findsNothing);
       expect(find.byKey(const ValueKey('session_card_queue_badge')), findsOne);
       expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
     });
@@ -1105,7 +1103,8 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('Needs You'), findsOneWidget);
+      expect(find.byTooltip('Needs You: Review plan'), findsOneWidget);
+      expect(find.text('Needs You'), findsNothing);
       expect(find.text('Review plan'), findsOneWidget);
       expect(find.text('Plan'), findsNothing);
       expect(
@@ -1115,6 +1114,40 @@ void main() {
       expect(find.byKey(const ValueKey('approve_button')), findsOneWidget);
       expect(find.byKey(const ValueKey('reject_button')), findsOneWidget);
     });
+
+    testWidgets(
+      'omits Needs You text on named approval card and keeps tooltip',
+      (tester) async {
+        final session = SessionInfo(
+          id: 'named-approval',
+          provider: 'claude',
+          projectPath: '/home/user/ccpocket',
+          name: 'API Rate Limits',
+          status: 'waiting_approval',
+          lastMessage: 'Running the API test suite before merging.',
+          createdAt: DateTime.now().toIso8601String(),
+          lastActivityAt: DateTime.now().toIso8601String(),
+          pendingPermission: const PermissionRequestMessage(
+            toolUseId: 'tool-named-bash',
+            toolName: 'Bash',
+            input: {'command': 'flutter test'},
+          ),
+        );
+
+        await tester.pumpWidget(
+          _wrap(RunningSessionCard(session: session, onTap: () {})),
+        );
+
+        expect(find.text('API Rate Limits'), findsOneWidget);
+        expect(
+          find.text('Running the API test suite before merging.'),
+          findsOneWidget,
+        );
+        expect(find.text('Needs You'), findsNothing);
+        expect(find.text('Approve Bash'), findsNothing);
+        expect(find.byTooltip('Needs You: Approve Bash'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows a compact open action for codex tool suggestions', (
       tester,
