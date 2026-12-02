@@ -146,16 +146,29 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
       session.agentNickname,
       session.agentRole,
     );
+    final sessionName = session.name?.trim();
+    final hasName = sessionName != null && sessionName.isNotEmpty;
     final displayMessage = formatCommandText(
       session.lastMessage.replaceAll(RegExp(r'\s+'), ' ').trim(),
     );
+    final isDuplicateMessage =
+        hasName && isDuplicateSessionPreview(sessionName, displayMessage);
+    final showInlineMessageInHeader =
+        !hasName &&
+        !hasPermission &&
+        statusDetail == null &&
+        displayMessage.isNotEmpty;
+    final showSecondaryMessage =
+        displayMessage.isNotEmpty &&
+        !showInlineMessageInHeader &&
+        !isDuplicateMessage;
     final colorScheme = Theme.of(context).colorScheme;
     final card = Card(
       margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 0),
       elevation: 0,
       color: colorScheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           color: widget.isSelected
               ? statusColor.withValues(alpha: 0.95)
@@ -170,143 +183,23 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Clean flat status header separated by a subtle hairline divider
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
-                    width: 0.5,
-                  ),
-                ),
-              ),
-              // The header actions own tap regions that reach the header's
-              // edges, so the padding lives on the status side and inside the
-              // regions instead of on the container.
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 0, 6),
-                        child: Row(
-                          children: [
-                            SessionStatusDot(
-                              color: statusColor,
-                              animate: visualStatus.animate,
-                              glow: isReadyUnseen,
-                              inPlanMode:
-                                  visualStatus.showPlanBadge &&
-                                  visualStatus.animate,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              visualStatus.label,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: isReadyUnseen
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                                color: statusColor,
-                              ),
-                            ),
-                            if (statusDetail != null) ...[
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  statusDetail,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: statusColor.withValues(alpha: 0.82),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                            if (subagentBadgeCount > 0) ...[
-                              const SizedBox(width: 6),
-                              SessionCountBadge(
-                                key: const ValueKey(
-                                  'session_card_subagent_badge',
-                                ),
-                                icon: Icons.hub_outlined,
-                                count: subagentBadgeCount,
-                                label: AppLocalizations.of(context)
-                                    .sessionCardBackgroundAgents(
-                                      subagentBadgeCount,
-                                    ),
-                                color: backgroundWorkColor,
-                              ),
-                            ],
-                            if (backgroundBadgeCount > 0) ...[
-                              const SizedBox(width: 4),
-                              SessionCountBadge(
-                                key: const ValueKey(
-                                  'session_card_background_badge',
-                                ),
-                                icon: Icons.layers_outlined,
-                                count: backgroundBadgeCount,
-                                label: AppLocalizations.of(context)
-                                    .sessionCardBackgroundTasks(
-                                      backgroundBadgeCount,
-                                    ),
-                                color: backgroundWorkColor,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (session.sessionInbox case final inbox?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 6, 4, 6),
-                        child: Center(
-                          child: SessionInboxBadge(count: inbox.items.length),
-                        ),
-                      ),
-                    if (queuedInput != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Center(
-                          child: SessionQueuedInputBadge(item: queuedInput),
-                        ),
-                      ),
-                    SessionCardHeaderTapRegion(
-                      key: ValueKey('running_session_pin_${session.id}_hit'),
-                      onTap: widget.onTogglePinned,
-                      // Keep the queue badge's 4px gap; otherwise reach
-                      // into the empty space left of the pin.
-                      padding: EdgeInsets.fromLTRB(
-                        queuedInput != null ? 4 : 10,
-                        6,
-                        widget.onStop != null ? 3 : 12,
-                        6,
-                      ),
-                      child: PinToggleButton(
-                        key: ValueKey(
-                          'running_session_pin_${session.id}_button',
-                        ),
-                        isPinned: widget.isPinned,
-                        onPressed: widget.onTogglePinned,
-                        pinTooltip: AppLocalizations.of(context).pin,
-                        unpinTooltip: AppLocalizations.of(context).unpin,
-                      ),
-                    ),
-                    if (widget.onStop != null)
-                      SessionCardHeaderTapRegion(
-                        key: const ValueKey('running_session_stop_hit'),
-                        onTap: widget.onStop,
-                        padding: const EdgeInsets.fromLTRB(3, 6, 12, 6),
-                        child: RunningSessionStopButton(
-                          onPressed: widget.onStop!,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            _RunningSessionCardHeader(
+              sessionId: session.id,
+              sessionName: hasName ? sessionName : null,
+              inlineMessage: showInlineMessageInHeader ? displayMessage : null,
+              visualStatus: visualStatus,
+              statusDetail: statusDetail,
+              statusColor: statusColor,
+              isReadyUnseen: isReadyUnseen,
+              subagentBadgeCount: subagentBadgeCount,
+              backgroundBadgeCount: backgroundBadgeCount,
+              backgroundWorkColor: backgroundWorkColor,
+              inboxCount: session.sessionInbox?.items.length,
+              queuedInput: queuedInput,
+              isPinned: widget.isPinned,
+              onTogglePinned: widget.onTogglePinned,
+              onStop: widget.onStop,
+              hasBottomSection: hasPermission,
             ),
             // Approval area (shown when waiting for permission)
             if (hasPermission)
@@ -405,199 +298,38 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                             widget.onReject?.call(permission.toolUseId),
                       ),
                     },
-            // Content (same structure as RecentSessionCard)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 11),
+              padding: EdgeInsets.fromLTRB(12, hasPermission ? 8 : 1, 12, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title row: session name + project badge + elapsed
-                  Row(
-                    children: [
-                      // Left-aligned group: badge/name
-                      Expanded(
-                        child: Row(
-                          children: [
-                            if (session.name != null &&
-                                session.name!.isNotEmpty) ...[
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.onSurface.withValues(
-                                      alpha: 0.05,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: colorScheme.outlineVariant
-                                          .withValues(alpha: 0.45),
-                                      width: 0.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    session.name!,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                            Hero(
-                              tag: 'project_name_${session.id}',
-                              child: Material(
-                                color: Colors.transparent,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: providerStyle.background,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: providerStyle.border,
-                                      width: 0.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    projectName,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 12,
-                                      color: providerStyle.foreground,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
                   if (agentLabel != null) ...[
-                    const SizedBox(height: 6),
                     SessionAgentLabel(label: agentLabel),
+                    const SizedBox(height: 3),
                   ],
-                  // Last message
-                  if (displayMessage.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                  if (showSecondaryMessage) ...[
                     Text(
                       displayMessage,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.38,
-                        color: colorScheme.onSurface,
+                        fontSize: 12.5,
+                        height: 1.32,
+                        color: hasName
+                            ? colorScheme.onSurfaceVariant
+                            : colorScheme.onSurface,
                       ),
-                      maxLines: 2,
+                      maxLines: hasName ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 5),
+                  ] else if (!hasPermission) ...[
+                    const SizedBox(height: 2),
                   ],
-                  const SizedBox(height: 6),
-                  if (isCodexSession)
-                    CodexEnvironmentSummary(
-                      leadingLabel:
-                          (session.status == 'running' ||
-                                  session.status == 'starting') &&
-                              session.resolvedPlanMode
-                          ? 'Planning'
-                          : null,
-                      model: session.codexModel,
-                      reasoningEffort: session.codexModelReasoningEffort,
-                      serviceTier: session.codexServiceTier,
-                      approvalPolicy: session.codexApprovalPolicy,
-                      approvalsReviewer: session.codexApprovalsReviewer,
-                      sandboxMode: session.codexSandboxMode,
-                      showDefaultReasoning: true,
-                      compact: true,
-                    )
-                  else
-                    Text(
-                      buildSessionSettingsSummary(
-                        isCodex: false,
-                        // Antigravity reports a display name for its model.
-                        model:
-                            session.antigravitySettings?.modelSummary ??
-                            session.model,
-                        contextPercent:
-                            session.antigravitySettings?.contextUsage?.percent,
-                        effort: session.claudeEffort,
-                        fastMode: session.claudeFastMode,
-                        ultracode: session.claudeUltracode,
-                        permissionMode: session.effectivePermissionMode,
-                        executionMode: session.resolvedExecutionMode.value,
-                        planMode: session.resolvedPlanMode,
-                      ),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: appColors.subtleText,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  // Meta Row: branch + worktree (left) + elapsed (right)
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            if (session.gitBranch.isNotEmpty) ...[
-                              Icon(
-                                Icons.fork_right,
-                                size: 13,
-                                color: appColors.subtleText,
-                              ),
-                              const SizedBox(width: 2),
-                              Flexible(
-                                child: Text(
-                                  session.gitBranch,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: appColors.subtleText,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                            if (session.worktreePath != null) ...[
-                              const SizedBox(width: 12),
-                              Icon(
-                                Icons.account_tree_outlined,
-                                size: 12,
-                                color: appColors.subtleText,
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                'worktree',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: appColors.subtleText,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        elapsed,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: appColors.subtleText,
-                        ),
-                      ),
-                    ],
+                  _RunningSessionCardFooter(
+                    session: session,
+                    projectName: projectName,
+                    providerStyle: providerStyle,
+                    isCodexSession: isCodexSession,
+                    elapsed: elapsed,
                   ),
                 ],
               ),
@@ -617,12 +349,349 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
     try {
       final dt = DateTime.parse(isoDate).toLocal();
       final diff = DateTime.now().difference(dt);
-      if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-      if (diff.inHours < 24) return '${diff.inHours}h ago';
-      return '${diff.inDays}d ago';
+      if (diff.inSeconds < 60) return '${diff.inSeconds}s';
+      if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+      if (diff.inHours < 24) return '${diff.inHours}h';
+      return '${diff.inDays}d';
     } catch (_) {
       return '';
     }
+  }
+}
+
+class _RunningSessionCardHeader extends StatelessWidget {
+  final String sessionId;
+  final String? sessionName;
+  final String? inlineMessage;
+  final SessionVisualStatus visualStatus;
+  final String? statusDetail;
+  final Color statusColor;
+  final bool isReadyUnseen;
+  final int subagentBadgeCount;
+  final int backgroundBadgeCount;
+  final Color backgroundWorkColor;
+  final int? inboxCount;
+  final QueuedInputItem? queuedInput;
+  final bool isPinned;
+  final VoidCallback? onTogglePinned;
+  final VoidCallback? onStop;
+  final bool hasBottomSection;
+
+  const _RunningSessionCardHeader({
+    required this.sessionId,
+    required this.sessionName,
+    required this.inlineMessage,
+    required this.visualStatus,
+    required this.statusDetail,
+    required this.statusColor,
+    required this.isReadyUnseen,
+    required this.subagentBadgeCount,
+    required this.backgroundBadgeCount,
+    required this.backgroundWorkColor,
+    required this.inboxCount,
+    required this.queuedInput,
+    required this.isPinned,
+    required this.onTogglePinned,
+    required this.onStop,
+    required this.hasBottomSection,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    final isNeedsYou = visualStatus.primary == SessionPrimaryStatus.needsYou;
+    final hasPrimaryText = sessionName != null || inlineMessage != null;
+    final showStatusLabel = isNeedsYou || !hasPrimaryText;
+    final showStatusDetail = statusDetail != null;
+    final alignTop = inlineMessage != null;
+    final bottomPad = hasBottomSection ? 7.0 : 4.0;
+
+    final statusTooltip = statusDetail != null
+        ? '${visualStatus.label}: $statusDetail'
+        : visualStatus.label;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 4, bottomPad),
+              child: Row(
+                crossAxisAlignment: alignTop
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: alignTop ? 3 : 0),
+                    child: Tooltip(
+                      message: statusTooltip,
+                      child: Semantics(
+                        label: statusTooltip,
+                        child: SessionStatusDot(
+                          key: ValueKey('session_card_status_dot_$sessionId'),
+                          color: statusColor,
+                          animate: visualStatus.animate,
+                          glow: isReadyUnseen,
+                          inPlanMode:
+                              visualStatus.showPlanBadge &&
+                              visualStatus.animate,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  if (showStatusLabel) ...[
+                    Text(
+                      visualStatus.label,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: isReadyUnseen || isNeedsYou
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: statusColor,
+                      ),
+                    ),
+                    if (showStatusDetail || hasPrimaryText)
+                      const SizedBox(width: 5),
+                  ],
+                  if (showStatusDetail) ...[
+                    Flexible(
+                      flex: hasPrimaryText ? 0 : 1,
+                      child: Text(
+                        statusDetail!,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: statusColor.withValues(alpha: 0.88),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (hasPrimaryText) const SizedBox(width: 6),
+                  ],
+                  if (sessionName != null)
+                    Flexible(
+                      child: Text(
+                        sessionName!,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          height: 1.25,
+                          color: colorScheme.onSurface,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )
+                  else if (inlineMessage != null)
+                    Flexible(
+                      child: Text(
+                        inlineMessage!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          height: 1.32,
+                          color: colorScheme.onSurface,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  if (subagentBadgeCount > 0) ...[
+                    const SizedBox(width: 5),
+                    SessionCountBadge(
+                      key: const ValueKey('session_card_subagent_badge'),
+                      icon: Icons.hub_outlined,
+                      count: subagentBadgeCount,
+                      label: l.sessionCardBackgroundAgents(subagentBadgeCount),
+                      color: backgroundWorkColor,
+                    ),
+                  ],
+                  if (backgroundBadgeCount > 0) ...[
+                    const SizedBox(width: 3),
+                    SessionCountBadge(
+                      key: const ValueKey('session_card_background_badge'),
+                      icon: Icons.layers_outlined,
+                      count: backgroundBadgeCount,
+                      label: l.sessionCardBackgroundTasks(backgroundBadgeCount),
+                      color: backgroundWorkColor,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (inboxCount != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(0, 6, 4, bottomPad),
+              child: Center(child: SessionInboxBadge(count: inboxCount!)),
+            ),
+          if (queuedInput != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(0, 6, 0, bottomPad),
+              child: Center(child: SessionQueuedInputBadge(item: queuedInput!)),
+            ),
+          SessionCardHeaderTapRegion(
+            key: ValueKey('running_session_pin_${sessionId}_hit'),
+            onTap: onTogglePinned,
+            padding: EdgeInsets.fromLTRB(
+              queuedInput != null ? 4 : 6,
+              6,
+              onStop != null ? 3 : 10,
+              bottomPad,
+            ),
+            child: PinToggleButton(
+              key: ValueKey('running_session_pin_${sessionId}_button'),
+              isPinned: isPinned,
+              onPressed: onTogglePinned,
+              pinTooltip: l.pin,
+              unpinTooltip: l.unpin,
+            ),
+          ),
+          if (onStop != null)
+            SessionCardHeaderTapRegion(
+              key: const ValueKey('running_session_stop_hit'),
+              onTap: onStop,
+              padding: EdgeInsets.fromLTRB(3, 6, 10, bottomPad),
+              child: RunningSessionStopButton(onPressed: onStop!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RunningSessionCardFooter extends StatelessWidget {
+  final SessionInfo session;
+  final String projectName;
+  final ProviderStyle providerStyle;
+  final bool isCodexSession;
+  final String elapsed;
+
+  const _RunningSessionCardFooter({
+    required this.session,
+    required this.projectName,
+    required this.providerStyle,
+    required this.isCodexSession,
+    required this.elapsed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = Theme.of(context).extension<AppColors>()!;
+    final isWorktree = session.worktreePath != null;
+    final showBranch = SessionBranchChip.shouldShow(
+      session.gitBranch,
+      isWorktree: isWorktree,
+    );
+    final codexLeadingLabel =
+        (session.status == 'running' || session.status == 'starting') &&
+            session.resolvedPlanMode
+        ? 'Planning'
+        : null;
+    final claudeOrAgModel =
+        session.antigravitySettings?.modelSummary ?? session.model;
+    final hasSettings = isCodexSession
+        ? CodexEnvironmentSummary.hasCompactContent(
+            leadingLabel: codexLeadingLabel,
+            model: session.codexModel,
+            serviceTier: session.codexServiceTier,
+            approvalPolicy: session.codexApprovalPolicy,
+            approvalsReviewer: session.codexApprovalsReviewer,
+            sandboxMode: session.codexSandboxMode,
+          )
+        : SessionSettingsCompactSummary.hasVisibleContent(
+            model: claudeOrAgModel,
+            effort: session.claudeEffort,
+            fastMode: session.claudeFastMode,
+            ultracode: session.claudeUltracode,
+            permissionMode: session.effectivePermissionMode,
+            executionMode: session.resolvedExecutionMode.value,
+            planMode: session.resolvedPlanMode,
+            contextPercent: session.antigravitySettings?.contextUsage?.percent,
+          );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final branchMaxWidth = (constraints.maxWidth * 0.38).clamp(48.0, 144.0);
+        return Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 136),
+                      child: SessionProjectBadge(
+                        projectName: projectName,
+                        providerStyle: providerStyle,
+                        heroTag: 'project_name_${session.id}',
+                      ),
+                    ),
+                  ),
+                  if (hasSettings) ...[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      flex: 2,
+                      child: isCodexSession
+                          ? CodexEnvironmentSummary(
+                              leadingLabel: codexLeadingLabel,
+                              model: session.codexModel,
+                              reasoningEffort:
+                                  session.codexModelReasoningEffort,
+                              serviceTier: session.codexServiceTier,
+                              approvalPolicy: session.codexApprovalPolicy,
+                              approvalsReviewer: session.codexApprovalsReviewer,
+                              sandboxMode: session.codexSandboxMode,
+                              showDefaultReasoning: false,
+                              compact: true,
+                              iconOnlyMeta: true,
+                              singleLine: true,
+                            )
+                          : SessionSettingsCompactSummary(
+                              model: claudeOrAgModel,
+                              contextPercent: session
+                                  .antigravitySettings
+                                  ?.contextUsage
+                                  ?.percent,
+                              effort: session.claudeEffort,
+                              fastMode: session.claudeFastMode,
+                              ultracode: session.claudeUltracode,
+                              permissionMode: session.effectivePermissionMode,
+                              executionMode:
+                                  session.resolvedExecutionMode.value,
+                              planMode: session.resolvedPlanMode,
+                            ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (showBranch) ...[
+              const SizedBox(width: 6),
+              SessionBranchChip(
+                branch: session.gitBranch,
+                isWorktree: isWorktree,
+                maxWidth: branchMaxWidth,
+              ),
+            ],
+            if (elapsed.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              Text(
+                elapsed,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: appColors.subtleText,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 }

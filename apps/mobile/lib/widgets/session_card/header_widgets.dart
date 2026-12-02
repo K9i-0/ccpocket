@@ -2,6 +2,136 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/messages.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/provider_style.dart';
+
+/// Whether [branch] is a standard default branch name that can be omitted from
+/// compact session card footers when not running inside a worktree.
+bool isDefaultGitBranch(String branch) {
+  final normalized = branch.trim();
+  return normalized.isEmpty || normalized == 'main' || normalized == 'master';
+}
+
+/// Whether [preview] repeats [name] so showing both would waste a line.
+bool isDuplicateSessionPreview(String? name, String preview) {
+  if (name == null) return false;
+  final normalizedName = name
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .toLowerCase();
+  if (normalizedName.isEmpty) return false;
+  final normalizedPreview = preview
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .toLowerCase();
+  if (normalizedPreview.isEmpty) return false;
+  return normalizedName == normalizedPreview;
+}
+
+/// Compact provider-colored project badge shared by running and recent cards.
+class SessionProjectBadge extends StatelessWidget {
+  final String projectName;
+  final ProviderStyle providerStyle;
+  final String? heroTag;
+
+  const SessionProjectBadge({
+    super.key,
+    required this.projectName,
+    required this.providerStyle,
+    this.heroTag,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: providerStyle.background,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: providerStyle.border, width: 0.5),
+      ),
+      child: Text(
+        projectName,
+        style: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 11,
+          height: 1.25,
+          color: providerStyle.foreground,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+    if (heroTag == null) return badge;
+    return Hero(
+      tag: heroTag!,
+      child: Material(color: Colors.transparent, child: badge),
+    );
+  }
+}
+
+/// Compact branch / worktree indicator.
+///
+/// Omits default branches (`main` / `master`) unless [isWorktree] is true, and
+/// conveys worktree state via icon rather than a separate "worktree" label.
+class SessionBranchChip extends StatelessWidget {
+  final String branch;
+  final bool isWorktree;
+  final double maxWidth;
+
+  const SessionBranchChip({
+    super.key,
+    required this.branch,
+    this.isWorktree = false,
+    this.maxWidth = 128,
+  });
+
+  static bool shouldShow(String branch, {bool isWorktree = false}) =>
+      isWorktree || !isDefaultGitBranch(branch);
+
+  @override
+  Widget build(BuildContext context) {
+    if (!shouldShow(branch, isWorktree: isWorktree)) {
+      return const SizedBox.shrink();
+    }
+    final appColors = Theme.of(context).extension<AppColors>()!;
+    final label = branch.trim();
+    final tooltip = isWorktree
+        ? (label.isEmpty ? 'Worktree' : 'Worktree: $label')
+        : label;
+
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        label: tooltip,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isWorktree ? Icons.account_tree_outlined : Icons.fork_right,
+                size: 12,
+                color: appColors.subtleText,
+              ),
+              if (label.isNotEmpty) ...[
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(fontSize: 11, color: appColors.subtleText),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Count of work left running after the turn (agents, shells, monitors,
 /// terminals). Kept small so it does not compete with the status label.
@@ -91,7 +221,7 @@ class SessionInboxBadge extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Container(
       key: const ValueKey('session_card_inbox_badge'),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
       decoration: BoxDecoration(
         color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(999),
@@ -103,12 +233,12 @@ class SessionInboxBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.forum_outlined, size: 12, color: colorScheme.secondary),
-          const SizedBox(width: 4),
+          Icon(Icons.forum_outlined, size: 11, color: colorScheme.secondary),
+          const SizedBox(width: 3),
           Text(
             l.sessionInboxBadge(count),
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
               color: colorScheme.onSecondaryContainer,
             ),
@@ -139,7 +269,7 @@ class SessionQueuedInputBadge extends StatelessWidget {
         message: semanticsLabel,
         child: Container(
           key: const ValueKey('session_card_queue_badge'),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
           decoration: BoxDecoration(
             color: colorScheme.primaryContainer.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(999),
@@ -153,14 +283,14 @@ class SessionQueuedInputBadge extends StatelessWidget {
             children: [
               Icon(
                 Icons.chat_bubble_outline,
-                size: 12,
+                size: 11,
                 color: colorScheme.primary,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 3),
               Text(
                 l.sessionCardQueuedInput,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: colorScheme.onPrimaryContainer,
                 ),
@@ -189,11 +319,11 @@ class RunningSessionStopButton extends StatelessWidget {
       onPressed: onPressed,
       tooltip: l.stopSession,
       icon: const Icon(Icons.stop_circle_outlined),
-      iconSize: 18,
-      visualDensity: VisualDensity.compact,
+      iconSize: 17,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 32, height: 28),
+      constraints: const BoxConstraints.tightFor(width: 28, height: 24),
       style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: colorScheme.error,
         backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.26),
       ),

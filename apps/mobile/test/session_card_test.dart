@@ -305,7 +305,7 @@ void main() {
         ),
       );
 
-      expect(cardRect.right - pinRect.right, 12);
+      expect(cardRect.right - pinRect.right, 10);
     });
 
     testWidgets('extends pin and stop taps to the header edges', (
@@ -343,7 +343,7 @@ void main() {
       // The visible buttons keep their size and spacing.
       expect(pinRect.size, const Size(28, 18));
       expect(stopRect.left - pinRect.right, 6);
-      expect(cardRect.right - stopRect.right, 12);
+      expect(cardRect.right - stopRect.right, 10);
 
       final pinHit = tester.getRect(
         find.byKey(const ValueKey('running_session_pin_hit-area_hit')),
@@ -358,9 +358,9 @@ void main() {
       expect(pinHit.bottom, stopHit.bottom);
 
       // Taps just outside the visible buttons and at the header edges.
-      await tester.tapAt(pinRect.topLeft + const Offset(-8, -4));
+      await tester.tapAt(pinRect.topLeft + const Offset(-4, -4));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tapAt(pinRect.bottomRight + const Offset(2, 4));
+      await tester.tapAt(pinRect.bottomRight + const Offset(2, 2));
       await tester.pump(const Duration(milliseconds: 500));
       expect(toggles, 2);
       // The card clips its rounded corner, so probe the right and top edges
@@ -369,7 +369,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tapAt(Offset(stopHit.center.dx, stopHit.top + 2));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tapAt(stopRect.bottomLeft + const Offset(-2, 4));
+      await tester.tapAt(stopRect.bottomLeft + const Offset(-2, 1));
       expect(stops, 3);
       expect(opens, 0);
     });
@@ -788,7 +788,7 @@ void main() {
       expect(find.text('Working'), findsOneWidget);
     });
 
-    testWidgets('shows codex settings summary for codex provider', (
+    testWidgets('shows compact codex settings summary for codex provider', (
       tester,
     ) async {
       final session = SessionInfo(
@@ -807,12 +807,45 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('gpt-5.3-codex Default'), findsOneWidget);
-      expect(find.text('On Request'), findsOneWidget);
-      expect(find.text('Sandbox'), findsOneWidget);
-      expect(find.byIcon(Icons.tune), findsOneWidget);
-      expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+      expect(find.text('gpt-5.3-codex'), findsOneWidget);
+      // Default reasoning, standard approval policy, and sandbox-on are omitted
+      // in the compact card footer to save horizontal and vertical space.
+      expect(find.text('gpt-5.3-codex Default'), findsNothing);
+      expect(find.text('On Request'), findsNothing);
+      expect(find.text('Sandbox'), findsNothing);
+      expect(find.byIcon(Icons.tune), findsNothing);
+      expect(find.byIcon(Icons.shield_outlined), findsNothing);
     });
+
+    testWidgets(
+      'shows warning icons for non-default codex approval and sandbox-off',
+      (tester) async {
+        final session = SessionInfo(
+          id: 'codex-danger',
+          provider: 'codex',
+          projectPath: '/home/user/my-app',
+          status: 'running',
+          createdAt: DateTime.now().toIso8601String(),
+          lastActivityAt: DateTime.now().toIso8601String(),
+          codexModel: 'gpt-5.3-codex',
+          codexModelReasoningEffort: 'high',
+          codexSandboxMode: 'danger-full-access',
+          codexApprovalPolicy: 'never',
+        );
+
+        await tester.pumpWidget(
+          _wrap(RunningSessionCard(session: session, onTap: () {})),
+        );
+
+        expect(find.text('gpt-5.3-codex High'), findsOneWidget);
+        expect(find.byIcon(Icons.flash_on), findsOneWidget);
+        expect(find.byTooltip('Never Ask'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+        expect(find.byTooltip('Sandbox Off'), findsOneWidget);
+        expect(find.text('Never Ask'), findsNothing);
+        expect(find.text('Sandbox Off'), findsNothing);
+      },
+    );
 
     testWidgets(
       'selected running session uses border emphasis without selection fill',
@@ -869,7 +902,7 @@ void main() {
       );
 
       expect(find.text('Planning'), findsOneWidget);
-      expect(find.text('gpt-5.4 Default'), findsOneWidget);
+      expect(find.text('gpt-5.4'), findsOneWidget);
     });
 
     testWidgets('shows agent metadata for codex sub-agent sessions', (
@@ -894,31 +927,35 @@ void main() {
       expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
     });
 
-    testWidgets('shows settings summary for claude provider with model', (
-      tester,
-    ) async {
-      final session = SessionInfo(
-        id: 'claude-running',
-        provider: 'claude',
-        projectPath: '/home/user/my-app',
-        status: 'running',
-        createdAt: DateTime.now().toIso8601String(),
-        lastActivityAt: DateTime.now().toIso8601String(),
-        permissionMode: 'plan',
-        model: 'claude-sonnet-4-20250514',
-      );
+    testWidgets(
+      'shows compact settings summary for claude provider with model',
+      (tester) async {
+        final session = SessionInfo(
+          id: 'claude-running',
+          provider: 'claude',
+          projectPath: '/home/user/my-app',
+          status: 'running',
+          createdAt: DateTime.now().toIso8601String(),
+          lastActivityAt: DateTime.now().toIso8601String(),
+          permissionMode: 'plan',
+          model: 'claude-sonnet-4-20250514',
+        );
 
-      await tester.pumpWidget(
-        _wrap(RunningSessionCard(session: session, onTap: () {})),
-      );
+        await tester.pumpWidget(
+          _wrap(RunningSessionCard(session: session, onTap: () {})),
+        );
 
-      expect(
-        find.text('claude-sonnet-4-20250514  default  plan-on'),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('claude-sonnet-4-20250514'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('session_card_mode_plan_icon')),
+          findsOneWidget,
+        );
+        expect(find.byTooltip('Plan mode'), findsOneWidget);
+        expect(find.textContaining('default'), findsNothing);
+      },
+    );
 
-    testWidgets('shows claude effort and fast mode in the summary', (
+    testWidgets('shows claude effort and fast mode icon in the summary', (
       tester,
     ) async {
       final session = SessionInfo.fromJson({
@@ -941,13 +978,15 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
+      expect(find.text('claude-opus-5-5 · X High'), findsOneWidget);
       expect(
-        find.text('claude-opus-5-5 · X High · Fast  default'),
+        find.byKey(const ValueKey('session_card_fast_mode_icon')),
         findsOneWidget,
       );
+      expect(find.byTooltip('Fast'), findsOneWidget);
     });
 
-    testWidgets('shows bypass-all for claude bypassPermissions mode', (
+    testWidgets('shows full-access icon for claude bypassPermissions mode', (
       tester,
     ) async {
       final session = SessionInfo(
@@ -964,10 +1003,16 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('full-access'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('session_card_mode_full_access_icon')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Full access'), findsOneWidget);
     });
 
-    testWidgets('shows only mode when claude model is null', (tester) async {
+    testWidgets('shows plan mode icon when claude model is null', (
+      tester,
+    ) async {
       final session = SessionInfo(
         id: 'claude-no-model',
         provider: 'claude',
@@ -982,26 +1027,61 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('default  plan-on'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('session_card_mode_plan_icon')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('hides lastMessage row when empty', (tester) async {
+    testWidgets('omits default main branch and hides status label when named', (
+      tester,
+    ) async {
       final session = SessionInfo(
-        id: 'test-id',
+        id: 'named-main',
         projectPath: '/home/user/my-app',
+        name: 'App Release Process',
         status: 'running',
         createdAt: DateTime.now().toIso8601String(),
         lastActivityAt: DateTime.now().toIso8601String(),
         gitBranch: 'main',
+        lastMessage: 'Bridge tests passed.',
       );
 
       await tester.pumpWidget(
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      // Git branch should show
+      expect(find.text('App Release Process'), findsOneWidget);
+      expect(find.text('Bridge tests passed.'), findsOneWidget);
+      // Working label is conveyed by the animated status dot when named.
+      expect(find.text('Working'), findsNothing);
+      expect(find.byTooltip('Working'), findsOneWidget);
+      // Default branch is omitted when not in a worktree.
+      expect(find.text('main'), findsNothing);
+      expect(find.byIcon(Icons.fork_right), findsNothing);
+    });
+
+    testWidgets('shows worktree icon without label when running in worktree', (
+      tester,
+    ) async {
+      final session = SessionInfo(
+        id: 'worktree-running',
+        projectPath: '/home/user/my-app',
+        name: 'Worktree task',
+        status: 'running',
+        createdAt: DateTime.now().toIso8601String(),
+        lastActivityAt: DateTime.now().toIso8601String(),
+        gitBranch: 'main',
+        worktreePath: '/home/user/my-app/.worktrees/wt1',
+      );
+
+      await tester.pumpWidget(
+        _wrap(RunningSessionCard(session: session, onTap: () {})),
+      );
+
+      expect(find.byIcon(Icons.account_tree_outlined), findsOneWidget);
       expect(find.text('main'), findsOneWidget);
-      // No lastMessage text rendered (empty by default)
+      expect(find.text('worktree'), findsNothing);
     });
 
     testWidgets('shows codex plan approval area for ExitPlanMode permission', (
@@ -2109,7 +2189,7 @@ void main() {
       expect(find.text('last prompt text'), findsNothing);
     });
 
-    testWidgets('shows codex settings summary for codex provider', (
+    testWidgets('shows compact codex settings summary for codex provider', (
       tester,
     ) async {
       final session = RecentSession(
@@ -2132,12 +2212,35 @@ void main() {
         _wrap(RecentSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('gpt-5-codex Default'), findsOneWidget);
+      expect(find.text('gpt-5-codex'), findsOneWidget);
       expect(find.byIcon(Icons.auto_mode_outlined), findsNothing);
       expect(find.text('Auto Review'), findsNothing);
       expect(find.text('On Request'), findsNothing);
-      expect(find.text('Sandbox Off'), findsOneWidget);
+      expect(find.text('Sandbox Off'), findsNothing);
       expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+      expect(find.byTooltip('Sandbox Off'), findsOneWidget);
+    });
+
+    testWidgets('omits duplicate body when session name matches prompt', (
+      tester,
+    ) async {
+      final session = RecentSession(
+        sessionId: 'recent-duplicate-name',
+        name: 'Ccpocket Rename Ideas',
+        firstPrompt: 'Ccpocket Rename Ideas',
+        created: DateTime.now().toIso8601String(),
+        modified: DateTime.now().toIso8601String(),
+        gitBranch: 'main',
+        projectPath: '/home/user/ccpocket',
+        isSidechain: false,
+      );
+
+      await tester.pumpWidget(
+        _wrap(RecentSessionCard(session: session, onTap: () {})),
+      );
+
+      expect(find.text('Ccpocket Rename Ideas'), findsOneWidget);
+      expect(find.text('main'), findsNothing);
     });
 
     testWidgets('calls onLongPress callback', (tester) async {

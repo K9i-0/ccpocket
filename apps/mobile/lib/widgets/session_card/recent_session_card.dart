@@ -57,7 +57,9 @@ class RecentSessionCard extends StatelessWidget {
       session.agentNickname,
       session.agentRole,
     );
-    final dateStr = _formatDateRange(session.created, session.modified);
+    final dateStr = _formatCompactDate(
+      session.modified.isNotEmpty ? session.modified : session.created,
+    );
     final query = highlightQuery?.trim() ?? '';
     final highlightStyle = TextStyle(
       backgroundColor: colorScheme.tertiaryContainer,
@@ -66,13 +68,34 @@ class RecentSessionCard extends StatelessWidget {
     final matchRow = query.isEmpty
         ? null
         : _searchMatchRow(context, query, highlightStyle);
+    final sessionName = session.name?.trim();
+    final hasName = sessionName != null && sessionName.isNotEmpty;
+    final hasDraft = draftText != null && draftText!.isNotEmpty;
+    final displayBody = _displayTextForMode(session, displayMode);
+    final isDuplicateBody =
+        hasName &&
+        !hasDraft &&
+        isDuplicateSessionPreview(sessionName, displayBody);
+    final showSecondaryBody =
+        hasName && (hasDraft || (!isDuplicateBody && displayBody.isNotEmpty));
+    final showBranch = SessionBranchChip.shouldShow(session.gitBranch);
+    final hasCodexSummary =
+        isCodex &&
+        CodexEnvironmentSummary.hasCompactContent(
+          model: session.codexModel,
+          serviceTier: session.codexServiceTier,
+          approvalPolicy: session.codexApprovalPolicy,
+          approvalsReviewer: session.codexApprovalsReviewer,
+          sandboxMode: session.codexSandboxMode,
+          showApprovalMode: false,
+        );
 
     final card = Card(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+      margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 0),
       elevation: 0,
       color: colorScheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           color: isSelected
               ? colorScheme.primary.withValues(alpha: 0.9)
@@ -87,85 +110,61 @@ class RecentSessionCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title Row
+                  // Title Row (or primary body when unnamed)
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: hasName
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Row(
-                          children: [
-                            if (session.name != null &&
-                                session.name!.isNotEmpty) ...[
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.onSurface.withValues(
-                                      alpha: 0.05,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: colorScheme.outlineVariant
-                                          .withValues(alpha: 0.45),
-                                      width: 0.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    session.name!,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                        child: hasName
+                            ? Text.rich(
+                                TextSpan(
+                                  children: highlightSearchSpans(
+                                    sessionName,
+                                    query,
+                                    highlightStyle,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                            if (!hideProjectBadge) ...[
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: providerStyle.background,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: providerStyle.border,
-                                      width: 0.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    projectNameOverride ?? session.projectName,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 12,
-                                      color: providerStyle.foreground,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.25,
+                                  color: colorScheme.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : hasDraft
+                            ? _RecentDraftRow(
+                                draftText: draftText!,
+                                maxLines: 2,
+                              )
+                            : Text.rich(
+                                TextSpan(
+                                  children: highlightSearchSpans(
+                                    displayBody,
+                                    query,
+                                    highlightStyle,
                                   ),
                                 ),
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  height: 1.32,
+                                  color: colorScheme.onSurface,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
-                          ],
-                        ),
                       ),
                       // Sessions that cannot be pinned (Antigravity) show no
                       // pin at all rather than a dead button.
                       if (onTogglePinned != null || isPinned) ...[
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         PinToggleButton(
                           key: ValueKey(
                             'recent_session_pin_${session.sessionId}_button',
@@ -179,114 +178,108 @@ class RecentSessionCard extends StatelessWidget {
                     ],
                   ),
                   if (agentLabel != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 3),
                     SessionAgentLabel(label: agentLabel),
                   ],
-                  const SizedBox(height: 8),
-
-                  // Body Content
-                  if (draftText != null && draftText!.isNotEmpty) ...[
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2, right: 6),
-                          child: Icon(
-                            Icons.edit_note,
-                            size: 16,
-                            color: appColors.subtleText,
+                  if (showSecondaryBody) ...[
+                    const SizedBox(height: 3),
+                    if (hasDraft)
+                      _RecentDraftRow(draftText: draftText!, maxLines: 1)
+                    else
+                      Text.rich(
+                        TextSpan(
+                          children: highlightSearchSpans(
+                            displayBody,
+                            query,
+                            highlightStyle,
                           ),
                         ),
-                        Expanded(
-                          child: Text(
-                            draftText!,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontStyle: FontStyle.italic,
-                              color: appColors.subtleText,
-                              height: 1.4,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.32,
+                          color: colorScheme.onSurfaceVariant,
                         ),
-                      ],
-                    ),
-                  ] else
-                    Text.rich(
-                      TextSpan(
-                        children: highlightSearchSpans(
-                          _displayTextForMode(session, displayMode),
-                          query,
-                          highlightStyle,
-                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        height: 1.4,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  ],
                   if (matchRow != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     matchRow,
                   ],
-
-                  if (isCodex) ...[
-                    const SizedBox(height: 6),
-                    CodexEnvironmentSummary(
-                      model: session.codexModel,
-                      reasoningEffort: session.codexModelReasoningEffort,
-                      serviceTier: session.codexServiceTier,
-                      approvalPolicy: session.codexApprovalPolicy,
-                      approvalsReviewer: session.codexApprovalsReviewer,
-                      sandboxMode: session.codexSandboxMode,
-                      showDefaultReasoning: true,
-                      showApprovalMode: false,
-                      compact: true,
-                    ),
-                  ],
-
-                  const SizedBox(height: 8),
-
-                  // Meta Row: branch (left) + date (right)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            if (session.gitBranch.isNotEmpty) ...[
-                              Icon(
-                                Icons.fork_right,
-                                size: 14,
-                                color: appColors.subtleText,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  session.gitBranch,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: appColors.subtleText,
+                  const SizedBox(height: 5),
+                  // Compact Footer: project badge + codex meta + branch + date
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final branchMaxWidth = (constraints.maxWidth * 0.38)
+                          .clamp(48.0, 144.0);
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                if (!hideProjectBadge) ...[
+                                  Flexible(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 136,
+                                      ),
+                                      child: SessionProjectBadge(
+                                        projectName:
+                                            projectNameOverride ??
+                                            session.projectName,
+                                        providerStyle: providerStyle,
+                                      ),
+                                    ),
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+                                  if (hasCodexSummary) const SizedBox(width: 6),
+                                ],
+                                if (hasCodexSummary)
+                                  Flexible(
+                                    flex: 2,
+                                    child: CodexEnvironmentSummary(
+                                      model: session.codexModel,
+                                      reasoningEffort:
+                                          session.codexModelReasoningEffort,
+                                      serviceTier: session.codexServiceTier,
+                                      approvalPolicy:
+                                          session.codexApprovalPolicy,
+                                      approvalsReviewer:
+                                          session.codexApprovalsReviewer,
+                                      sandboxMode: session.codexSandboxMode,
+                                      showDefaultReasoning: false,
+                                      showApprovalMode: false,
+                                      compact: true,
+                                      iconOnlyMeta: true,
+                                      singleLine: true,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (showBranch) ...[
+                            const SizedBox(width: 6),
+                            SessionBranchChip(
+                              branch: session.gitBranch,
+                              maxWidth: branchMaxWidth,
+                            ),
                           ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        dateStr,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: appColors.subtleText,
-                        ),
-                      ),
-                    ],
+                          if (dateStr.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              dateStr,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: appColors.subtleText,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -401,62 +394,58 @@ class RecentSessionCard extends StatelessWidget {
     return formatCommandText(raw);
   }
 
-  String _formatDateRange(String createdIso, String modifiedIso) {
-    if (modifiedIso.isEmpty) return _formatDate(createdIso);
-    final modified = _formatDate(modifiedIso);
-    if (createdIso.isEmpty || createdIso == modifiedIso) return modified;
-    try {
-      final first = DateTime.parse(createdIso).toLocal();
-      final last = DateTime.parse(modifiedIso).toLocal();
-      // Same minute → single timestamp
-      if (first.year == last.year &&
-          first.month == last.month &&
-          first.day == last.day &&
-          first.hour == last.hour &&
-          first.minute == last.minute) {
-        return modified;
-      }
-      final firstTime =
-          '${first.hour.toString().padLeft(2, '0')}:${first.minute.toString().padLeft(2, '0')}';
-      final lastTime =
-          '${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')}';
-      // Same day → "Today 10:00–12:30"
-      if (first.year == last.year &&
-          first.month == last.month &&
-          first.day == last.day) {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final yesterday = today.subtract(const Duration(days: 1));
-        final dtDate = DateTime(first.year, first.month, first.day);
-        if (dtDate == today) return 'Today $firstTime–$lastTime';
-        if (dtDate == yesterday) return 'Yesterday $firstTime–$lastTime';
-        return '${first.month}/${first.day} $firstTime–$lastTime';
-      }
-      // Different days → "1/10 10:00–1/11 12:30"
-      return '${first.month}/${first.day} $firstTime–${last.month}/${last.day} $lastTime';
-    } catch (_) {
-      return modified;
-    }
-  }
-
-  String _formatDate(String isoDate) {
+  String _formatCompactDate(String isoDate) {
     if (isoDate.isEmpty) return '';
     try {
       final dt = DateTime.parse(isoDate).toLocal();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final yesterday = today.subtract(const Duration(days: 1));
       final dtDate = DateTime(dt.year, dt.month, dt.day);
 
-      final time =
-          '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
-      if (dtDate == today) return 'Today $time';
-      if (dtDate == yesterday) return 'Yesterday $time';
-      return '${dt.month}/${dt.day} $time';
+      if (dtDate == today) {
+        return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      }
+      if (dt.year != now.year) {
+        return '${dt.year}/${dt.month}/${dt.day}';
+      }
+      return '${dt.month}/${dt.day}';
     } catch (_) {
       return '';
     }
+  }
+}
+
+class _RecentDraftRow extends StatelessWidget {
+  final String draftText;
+  final int maxLines;
+
+  const _RecentDraftRow({required this.draftText, required this.maxLines});
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = Theme.of(context).extension<AppColors>()!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1, right: 5),
+          child: Icon(Icons.edit_note, size: 15, color: appColors.subtleText),
+        ),
+        Expanded(
+          child: Text(
+            draftText,
+            style: TextStyle(
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+              color: appColors.subtleText,
+              height: 1.32,
+            ),
+            maxLines: maxLines,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
   }
 }
 
