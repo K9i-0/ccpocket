@@ -53,11 +53,11 @@ String? _errorHint(
     'codex_auth_required' => 'Check OPENAI_API_KEY on the Bridge machine',
     'codex_cli_not_found' =>
       'Install Codex CLI on the Bridge machine, then restart Bridge',
-    'antigravity_auth_required' => 'Run "agy" on the Bridge machine and sign in, or set SOZORO_ANTIGRAVITY_API_KEY for the Bridge',
+    'antigravity_auth_required' => 'Run "agy" on the Bridge machine and sign in, or set SOZORO_ANTIGRAVITY_API_KEY (CCPOCKET_ANTIGRAVITY_API_KEY for Bridge 1.125.0 and older)',
     'antigravity_cli_not_found' => 'Install the Antigravity CLI (agy) on the Bridge machine, then start the session again',
     'path_not_allowed' => 'Update BRIDGE_ALLOWED_DIRS on the Bridge server',
     'git_not_available' => l.gitUnavailableHint,
-    'bridge_update_required' => 'npm update -g sozoro-bridge',
+    'bridge_update_required' => 'npm install -g sozoro-bridge@latest (or @ccpocket/bridge@latest if you installed it under that name)',
     'incompatible_protocol' => switch (_protocolUpdateTarget(message)) {
       ProtocolUpdateTarget.app => l.protocolUpdateAppBody,
       ProtocolUpdateTarget.bridge => l.protocolUpdateBridgeBody,
@@ -80,7 +80,7 @@ String? _copyableCommand(String? errorCode, ErrorMessage message) {
   return switch (errorCode) {
     'auth_login_required' || 'auth_token_expired' => 'claude auth login',
     'claude_oauth_opt_in_required' => 'BRIDGE_ALLOW_CLAUDE_OAUTH=1',
-    'bridge_update_required' => 'npm update -g sozoro-bridge',
+    'bridge_update_required' => 'npm install -g sozoro-bridge@latest',
     'incompatible_protocol'
         when _protocolUpdateTarget(message) != ProtocolUpdateTarget.app =>
       bridgeStableMajorSetupCommand,

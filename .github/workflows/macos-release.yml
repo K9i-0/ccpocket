@@ -662,7 +662,7 @@ jobs:
       contents: read
     environment:
       name: ccpocket-site-production
-      url: https://ccpocket.k9i.app
+      url: https://sozoro.k9i.app
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
