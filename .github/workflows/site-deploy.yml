@@ -54,7 +54,7 @@ jobs:
         run: npm run verify
 
   deploy:
-    name: Deploy ccpocket.k9i.app
+    name: Deploy sozoro.k9i.app
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: ccpocket-site-production
-      url: https://ccpocket.k9i.app
+      url: https://sozoro.k9i.app
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -191,20 +191,43 @@ jobs:
         run: |
           set -euo pipefail
 
+          NEW_ORIGIN="https://sozoro.k9i.app"
+          OLD_ORIGIN="https://ccpocket.k9i.app"
+          DMG_LOCATION='^location: https://github\.com/K9i-0/(ccpocket|sozoro)/releases/download/.*\.dmg'
+
+          head_of() {
+            curl --silent --show-error --head \
+              --retry 5 --retry-delay 5 --retry-all-errors "$1"
+          }
+
+          # Canonical host: pages and the Sparkle feed are served directly.
           for path in / /features/ /download/ /mac /changelog/ /docs/ /ja/docs/ /docs/getting-started/ /ja/docs/getting-started/ /sparkle/appcast.xml; do
             curl --fail --silent --show-error \
               --retry 5 --retry-delay 5 --retry-all-errors \
-              "https://ccpocket.k9i.app${path}" > /dev/null
+              "${NEW_ORIGIN}${path}" > /dev/null
           done
 
-          download_headers="$(curl --silent --show-error --head \
-            --retry 5 --retry-delay 5 --retry-all-errors \
-            "https://ccpocket.k9i.app/download/macos")"
+          download_headers="$(head_of "${NEW_ORIGIN}/download/macos")"
           echo "$download_headers" | grep -qiE '^HTTP/[0-9.]+ 302'
-          echo "$download_headers" | grep -qiE '^location: https://github\.com/K9i-0/ccpocket/releases/download/.*\.dmg'
+          echo "$download_headers" | grep -qiE "$DMG_LOCATION"
 
-          install_headers="$(curl --silent --show-error --head \
-            --retry 5 --retry-delay 5 --retry-all-errors \
-            "https://ccpocket.k9i.app/install?lang=ja")"
+          install_headers="$(head_of "${NEW_ORIGIN}/install?lang=ja")"
           echo "$install_headers" | grep -qiE '^HTTP/[0-9.]+ 301'
           echo "$install_headers" | grep -qiE '^location: /\?lang=ja'
+
+          # Old host: pages move to the canonical host with path and query kept.
+          legacy_page_headers="$(head_of "${OLD_ORIGIN}/docs/getting-started/?lang=ja")"
+          echo "$legacy_page_headers" | grep -qiE '^HTTP/[0-9.]+ 301'
+          echo "$legacy_page_headers" | grep -qiE '^location: https://sozoro\.k9i\.app/docs/getting-started/\?lang=ja'
+
+          # Old host: endpoints that shipped apps and the Homebrew cask read
+          # are still answered directly, without a redirect to the new host.
+          legacy_feed_headers="$(head_of "${OLD_ORIGIN}/sparkle/appcast.xml")"
+          echo "$legacy_feed_headers" | grep -qiE '^HTTP/[0-9.]+ 200'
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            "${OLD_ORIGIN}/sparkle/appcast.xml" | grep -c '<rss' > /dev/null
+
+          legacy_download_headers="$(head_of "${OLD_ORIGIN}/download/macos")"
+          echo "$legacy_download_headers" | grep -qiE '^HTTP/[0-9.]+ 302'
+          echo "$legacy_download_headers" | grep -qiE "$DMG_LOCATION"

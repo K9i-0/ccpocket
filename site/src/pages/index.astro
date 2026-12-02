@@ -10,12 +10,12 @@ const version = latestRelease.version;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'CC Pocket',
+  name: 'Sozoro',
   applicationCategory: 'DeveloperApplication',
   operatingSystem:
     'iOS, iPadOS, Android, macOS, Linux (experimental), Windows (experimental)',
   softwareVersion: version,
-  url: 'https://ccpocket.k9i.app/',
+  url: new URL('/', Astro.site).href,
   description:
     'A self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity.',
   license: 'https://opensource.org/license/mit',
@@ -24,8 +24,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="CC Pocket — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity"
-  description="The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source."
+  title="Sozoro — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity"
+  description="The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source. Formerly CC Pocket."
   titleKey="homeMetaTitle"
   descriptionKey="homeMetaDesc"
   canonicalPath="/"
@@ -50,6 +50,7 @@ const jsonLd = {
         <p class="hero-desc" data-i18n="homeHeroDesc">
           One Agentic Development Environment for Codex, Claude, and Antigravity—running on your own machine. Start tasks, approve actions in a tap, review diffs, and keep moving across iPhone, Android, iPad, and Mac.
         </p>
+        <p class="hero-formerly" data-i18n="homeFormerly">Formerly CC Pocket</p>
 
         <SmartDownloadCta version={version} />
 
@@ -90,7 +91,7 @@ const jsonLd = {
               src="/assets/approvals.webp"
               width="804"
               height="1748"
-              alt="CC Pocket session list showing inline command and plan approvals"
+              alt="Sozoro session list showing inline command and plan approvals"
             />
           </button>
           <button type="button" class="phone-frame phone-front" data-zoom aria-label="Enlarge chat screenshot">
@@ -99,7 +100,7 @@ const jsonLd = {
               width="804"
               height="1748"
               fetchpriority="high"
-              alt="CC Pocket conversation with live tool output and test results"
+              alt="Sozoro conversation with live tool output and test results"
             />
           </button>
         </div>
@@ -115,7 +116,7 @@ const jsonLd = {
           <p class="eyebrow" data-i18n="archLabel">How it works</p>
           <h2 class="h2" data-i18n="archTitle">Your code never leaves your machine.</h2>
           <p class="lead" data-i18n="archDesc">
-            CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.
+            Sozoro connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.
           </p>
         </div>
         <a class="text-link" href="/docs/security/" data-docs-link="security">
@@ -222,7 +223,7 @@ const jsonLd = {
               </div>
             </div>
             <button type="button" class="bento-shot-wide" data-zoom aria-label="Enlarge 3-pane workspace screenshot">
-              <img src="/assets/workspace-en.webp" width="1600" height="1200" loading="lazy" alt="Three-pane CC Pocket workspace showing sessions, chat, and Git changes" />
+              <img src="/assets/workspace-en.webp" width="1600" height="1200" loading="lazy" alt="Three-pane Sozoro workspace showing sessions, chat, and Git changes" />
             </button>
           </div>
         </article>
@@ -272,9 +273,9 @@ const jsonLd = {
         <div class="steps-grid">
           <div class="step-card">
             <span class="step-num">01</span>
-            <h3 class="h3" data-i18n="quickMacStep1Title">Download CC Pocket for Mac</h3>
+            <h3 class="h3" data-i18n="quickMacStep1Title">Download Sozoro for Mac</h3>
             <p data-i18n="quickMacStep1Desc">
-              Open the macOS .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.
+              Open the macOS .dmg and drag Sozoro into Applications. Built-in Bridge Server included.
             </p>
             <div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 10px;">
               <a class="btn btn-sm btn-primary" href="/download/macos" style="width: fit-content;">
@@ -301,7 +302,7 @@ const jsonLd = {
             <span class="step-num">03</span>
             <h3 class="h3" data-i18n="quickMacStep3Title">Scan from your phone</h3>
             <p data-i18n="quickMacStep3Desc">
-              Install CC Pocket on iPhone or Android and scan the QR code—or paste the copied link via Universal Clipboard.
+              Install Sozoro on iPhone or Android and scan the QR code—or paste the copied link via Universal Clipboard.
             </p>
             <div style="margin-top: auto; padding-top: 8px;">
               <a class="text-link" href="/mac/">
@@ -391,9 +392,9 @@ const jsonLd = {
           </p>
         </details>
         <details class="faq-item">
-          <summary data-i18n="faq4Q">Is CC Pocket free?</summary>
+          <summary data-i18n="faq4Q">Is Sozoro free?</summary>
           <p data-i18n="faq4A">
-            Yes. CC Pocket is free and MIT open source, with optional in-app Supporter contributions. You bring your own Codex, Claude, or Antigravity plan or API keys.
+            Yes. Sozoro is free and MIT open source, with optional in-app Supporter contributions. You bring your own Codex, Claude, or Antigravity plan or API keys.
           </p>
         </details>
       </div>

@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SITE_ORIGIN = 'https://ccpocket.k9i.app';
+export const SITE_ORIGIN = 'https://sozoro.k9i.app';
+export const LEGACY_SITE_ORIGIN = 'https://ccpocket.k9i.app';
 export const LEGACY_PAGES_ORIGIN = 'https://k9i-0.github.io/ccpocket';
 export const ALLOWED_DMG_URL_PREFIX =
   'https://github.com/K9i-0/sozoro/releases/download/';
@@ -176,6 +177,7 @@ export function rewriteLegacyOriginUrls(text) {
     .replaceAll(`${LEGACY_PAGES_ORIGIN}/mac/`, `${SITE_ORIGIN}/mac`)
     .replaceAll(`${LEGACY_PAGES_ORIGIN}/mac`, `${SITE_ORIGIN}/mac`)
     .replaceAll(`${LEGACY_PAGES_ORIGIN}/`, `${SITE_ORIGIN}/`)
+    .replaceAll(`${LEGACY_SITE_ORIGIN}/`, `${SITE_ORIGIN}/`)
     .replaceAll('href="../install/"', 'href="/"')
     .replaceAll('href="../mac/"', 'href="/mac"');
 }
@@ -250,7 +252,7 @@ export function prepareAssets({
   fs.writeFileSync(path.join(publicDir, 'latest-release.json'), releaseJson);
   fs.writeFileSync(path.join(dataDir, 'latest-release.json'), releaseJson);
 
-  // 5. Generate robots.txt and sitemap.xml for ccpocket.k9i.app
+  // 5. Generate robots.txt and sitemap.xml for the canonical origin
   fs.writeFileSync(
     path.join(publicDir, 'robots.txt'),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
@@ -267,6 +269,6 @@ const isDirectExecution =
 if (isDirectExecution) {
   const { release, publicDir } = prepareAssets();
   console.log(
-    `Prepared ccpocket-site assets in ${publicDir} (macOS v${release.version}+${release.build})`,
+    `Prepared site assets in ${publicDir} (macOS v${release.version}+${release.build})`,
   );
 }

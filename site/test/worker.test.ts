@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import worker from '../src/index.js';
+import worker, { CANONICAL_ORIGIN, LEGACY_HOST } from '../src/index.js';
 import { parseLatestRelease, validateDmgUrl } from '../src/release.js';
 
 const VALID_DMG_URL =
@@ -79,7 +79,7 @@ describe('Worker routing', () => {
 
     for (const pathname of ['/download/macos', '/download/macos/']) {
       const response = await worker.fetch(
-        new Request(`https://ccpocket.k9i.app${pathname}`),
+        new Request(`https://sozoro.k9i.app${pathname}`),
         env,
       );
       expect(response.status).toBe(302);
@@ -93,14 +93,14 @@ describe('Worker routing', () => {
     const env = createEnv();
 
     const headRes = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/download/macos', { method: 'HEAD' }),
+      new Request('https://sozoro.k9i.app/download/macos', { method: 'HEAD' }),
       env,
     );
     expect(headRes.status).toBe(302);
     expect(headRes.headers.get('Location')).toBe(VALID_DMG_URL);
 
     const postRes = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/download/macos', { method: 'POST' }),
+      new Request('https://sozoro.k9i.app/download/macos', { method: 'POST' }),
       env,
     );
     expect(postRes.status).toBe(405);
@@ -121,7 +121,7 @@ describe('Worker routing', () => {
     });
 
     const response = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/download/macos'),
+      new Request('https://sozoro.k9i.app/download/macos'),
       env,
     );
     expect(response.status).toBe(503);
@@ -132,7 +132,7 @@ describe('Worker routing', () => {
   it('returns 503 when latest-release.json is missing', async () => {
     const env: Env = { ASSETS: createMockAssets({}) };
     const response = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/download/macos'),
+      new Request('https://sozoro.k9i.app/download/macos'),
       env,
     );
     expect(response.status).toBe(503);
@@ -143,21 +143,21 @@ describe('Worker routing', () => {
     const env = createEnv();
 
     const withLang = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/install?lang=ja'),
+      new Request('https://sozoro.k9i.app/install?lang=ja'),
       env,
     );
     expect(withLang.status).toBe(301);
     expect(withLang.headers.get('Location')).toBe('/?lang=ja');
 
     const trailingSlash = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/install/?lang=ko&utm=test'),
+      new Request('https://sozoro.k9i.app/install/?lang=ko&utm=test'),
       env,
     );
     expect(trailingSlash.status).toBe(301);
     expect(trailingSlash.headers.get('Location')).toBe('/?lang=ko&utm=test');
 
     const plain = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/install'),
+      new Request('https://sozoro.k9i.app/install'),
       env,
     );
     expect(plain.status).toBe(301);
@@ -167,7 +167,7 @@ describe('Worker routing', () => {
   it('serves LP directly at / with 200 and security headers', async () => {
     const env = createEnv();
     const response = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/?lang=ja'),
+      new Request('https://sozoro.k9i.app/?lang=ja'),
       env,
     );
     expect(response.status).toBe(200);
@@ -182,9 +182,9 @@ describe('Worker routing', () => {
     const env = createEnv();
 
     for (const url of [
-      'https://ccpocket.k9i.app/mac',
-      'https://ccpocket.k9i.app/mac/',
-      'https://ccpocket.k9i.app/mac?lang=ja',
+      'https://sozoro.k9i.app/mac',
+      'https://sozoro.k9i.app/mac/',
+      'https://sozoro.k9i.app/mac?lang=ja',
     ]) {
       const response = await worker.fetch(new Request(url), env);
       expect(response.status).toBe(200);
@@ -196,7 +196,7 @@ describe('Worker routing', () => {
   it('serves /sparkle/appcast.xml with XML content type and 60s cache', async () => {
     const env = createEnv();
     const response = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/sparkle/appcast.xml'),
+      new Request('https://sozoro.k9i.app/sparkle/appcast.xml'),
       env,
     );
     expect(response.status).toBe(200);
@@ -210,7 +210,7 @@ describe('Worker routing', () => {
   it('passes through other static assets with security headers', async () => {
     const env = createEnv();
     const okRes = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/architecture/'),
+      new Request('https://sozoro.k9i.app/architecture/'),
       env,
     );
     expect(okRes.status).toBe(200);
@@ -218,10 +218,115 @@ describe('Worker routing', () => {
     expect(okRes.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
     const notFound = await worker.fetch(
-      new Request('https://ccpocket.k9i.app/does-not-exist'),
+      new Request('https://sozoro.k9i.app/does-not-exist'),
       env,
     );
     expect(notFound.status).toBe(404);
     expect(notFound.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+});
+
+describe('legacy host ccpocket.k9i.app', () => {
+  const legacy = `https://${LEGACY_HOST}`;
+
+  it('redirects pages to the canonical origin with 301, keeping path and query', async () => {
+    const env = createEnv();
+    const cases: Array<[string, string]> = [
+      ['/', '/'],
+      ['/?lang=ja', '/?lang=ja'],
+      ['/mac?lang=ko&utm=test', '/mac?lang=ko&utm=test'],
+      ['/docs/getting-started/', '/docs/getting-started/'],
+      ['/ja/docs/troubleshooting/?a=1', '/ja/docs/troubleshooting/?a=1'],
+      ['/install?lang=ja', '/install?lang=ja'],
+      ['/latest-release.json', '/latest-release.json'],
+      ['/images/install-social.png', '/images/install-social.png'],
+      ['/sparkle/', '/sparkle/'],
+      ['/does-not-exist', '/does-not-exist'],
+    ];
+    for (const [from, to] of cases) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.fetch(
+          new Request(`${legacy}${from}`, { method }),
+          env,
+        );
+        expect(response.status, `${method} ${from}`).toBe(301);
+        expect(response.headers.get('Location'), `${method} ${from}`).toBe(
+          `${CANONICAL_ORIGIN}${to}`,
+        );
+        expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+        expect(await response.text()).toBe('');
+      }
+    }
+    expect(CANONICAL_ORIGIN).toBe('https://sozoro.k9i.app');
+  });
+
+  it('keeps the method of non-read requests with 308', async () => {
+    const response = await worker.fetch(
+      new Request(`${legacy}/docs/`, { method: 'POST' }),
+      createEnv(),
+    );
+    expect(response.status).toBe(308);
+    expect(response.headers.get('Location')).toBe(`${CANONICAL_ORIGIN}/docs/`);
+  });
+
+  it('still serves /sparkle/appcast.xml directly for shipped macOS apps', async () => {
+    const env = createEnv();
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(
+        new Request(`${legacy}/sparkle/appcast.xml`, { method }),
+        env,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Location')).toBeNull();
+      expect(response.headers.get('Content-Type')).toBe(
+        'application/xml; charset=utf-8',
+      );
+      expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
+      if (method === 'GET') {
+        expect(await response.text()).toContain('<rss version="2.0">');
+      }
+    }
+  });
+
+  it('still answers /download/macos directly with a 302 to the DMG', async () => {
+    const env = createEnv();
+    for (const pathname of ['/download/macos', '/download/macos/']) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.fetch(
+          new Request(`${legacy}${pathname}`, { method }),
+          env,
+        );
+        expect(response.status).toBe(302);
+        expect(response.headers.get('Location')).toBe(VALID_DMG_URL);
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
+      }
+    }
+    const post = await worker.fetch(
+      new Request(`${legacy}/download/macos`, { method: 'POST' }),
+      env,
+    );
+    expect(post.status).toBe(405);
+  });
+
+  it('does not redirect workers.dev, localhost, or look-alike hosts', async () => {
+    const env = createEnv();
+    for (const origin of [
+      'https://ccpocket-site.example.workers.dev',
+      'http://localhost:8787',
+      'http://127.0.0.1:8787',
+      'https://sozoro.k9i.app',
+      'https://ccpocket.k9i.app.example.com',
+    ]) {
+      const page = await worker.fetch(new Request(`${origin}/mac?lang=ja`), env);
+      expect(page.status, origin).toBe(200);
+      expect(page.headers.get('Location'), origin).toBeNull();
+      expect(await page.text()).toContain('Mac Page');
+
+      const feed = await worker.fetch(
+        new Request(`${origin}/sparkle/appcast.xml`),
+        env,
+      );
+      expect(feed.status, origin).toBe(200);
+    }
   });
 });

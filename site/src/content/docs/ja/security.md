@@ -3,16 +3,16 @@ title: 仕組み・セキュリティ・macOS 権限
 description: セルフホスト構成、API キー認証、ディレクトリ制限、および macOS の各権限が必要な理由。
 ---
 
-CC Pocket は **ローカル完結・セルフホスト** を前提に設計されたモバイルファーストの ADE（Agentic Development Environment）です。
+Sozoro は **ローカル完結・セルフホスト** を前提に設計されたモバイルファーストの ADE（Agentic Development Environment）です。
 
 ## ローカル完結の仕組み
 
 ```text
-CC Pocket アプリ  <-- LAN / Tailscale -->  自分の PC の Bridge Server  <-->  Codex / Claude / Antigravity
+Sozoro アプリ  <-- LAN / Tailscale -->  自分の PC の Bridge Server  <-->  Codex / Claude / Antigravity
 ```
 
 - ソースコード、Git リポジトリ、設定ファイル、各エージェントの認証情報はすべて **あなたのマシン内にとどまります**。
-- CC Pocket の開発者サーバーへコードがアップロードされることはありません。
+- Sozoro の開発者サーバーへコードがアップロードされることはありません。
 - AI へのリクエストは、ホストマシン上で動く公式エージェント（Codex / Claude Agent SDK / `agy`）から直接各プロバイダーへ送信されます。
 
 ## 認証とアクセス制御
@@ -40,7 +40,7 @@ CC Pocket アプリ  <-- LAN / Tailscale -->  自分の PC の Bridge Server  <-
 
 ## macOS アプリの権限について
 
-macOS 版 CC Pocket から内蔵 Bridge Server を起動すると、macOS のシステム設定で以下の権限を案内します。macOS の仕様上、内蔵ヘルパーの権限はすべて **「CC Pocket」** というアプリ名で一覧に表示されます。
+macOS 版 Sozoro から内蔵 Bridge Server を起動すると、macOS のシステム設定で以下の権限を案内します。macOS の仕様上、内蔵ヘルパーの権限はすべて **「Sozoro」** というアプリ名で一覧に表示されます。
 
 | 権限 | 重要度 | 何のために必要か |
 |---|---|---|

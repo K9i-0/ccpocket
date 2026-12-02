@@ -163,11 +163,11 @@ describe('prepareAssets and Astro dist output', () => {
         '<rss version="2.0"',
       );
       expect(fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8')).toContain(
-        'Sitemap: https://ccpocket.k9i.app/sitemap.xml',
+        'Sitemap: https://sozoro.k9i.app/sitemap.xml',
       );
       const sitemap = generateSitemapXml();
-      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/features/</loc>');
-      expect(sitemap).toContain('<loc>https://ccpocket.k9i.app/ja/docs/getting-started/</loc>');
+      expect(sitemap).toContain('<loc>https://sozoro.k9i.app/features/</loc>');
+      expect(sitemap).toContain('<loc>https://sozoro.k9i.app/ja/docs/getting-started/</loc>');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -210,6 +210,32 @@ describe('prepareAssets and Astro dist output', () => {
     expect(indexHtml).toContain('href="/features/"');
     expect(indexHtml).toContain('href="/download/"');
     expect(indexHtml).toContain('href="/changelog/"');
+
+    expect(indexHtml).toContain('<link rel="canonical" href="https://sozoro.k9i.app/">');
+    expect(indexHtml).toContain('"url":"https://sozoro.k9i.app/"');
+    expect(indexHtml).not.toContain('ccpocket.k9i.app');
+    // The old name appears once in the meta description and once in the hero.
+    expect(indexHtml).toMatch(/<meta name="description" content="[^"]*Formerly CC Pocket\."/);
+    expect(indexHtml).toContain('data-i18n="homeFormerly">Formerly CC Pocket<');
+
+    // Markdown docs get the Homebrew cask name from src/data/install.json.
+    const { homebrewCask } = JSON.parse(
+      fs.readFileSync(path.join(DEFAULT_SITE_DIR, 'src', 'data', 'install.json'), 'utf8'),
+    );
+    for (const relPath of ['docs/getting-started/index.html', 'ja/docs/getting-started/index.html']) {
+      const html = fs.readFileSync(path.join(distDir, relPath), 'utf8');
+      expect(html, relPath).not.toContain('{{');
+      expect(html.replace(/<[^>]+>/g, ''), relPath).toContain(
+        `brew install --cask ${homebrewCask}`,
+      );
+      expect(html, relPath).toContain(`<link rel="canonical" href="https://sozoro.k9i.app/${relPath.replace('index.html', '')}">`);
+    }
+
+    const architectureHtml = fs.readFileSync(
+      path.join(distDir, 'architecture', 'index.html'),
+      'utf8',
+    );
+    expect(architectureHtml).not.toContain('ccpocket.k9i.app');
 
     const macHtml = fs.readFileSync(path.join(distDir, 'mac', 'index.html'), 'utf8');
     expect(macHtml).toContain('href="/download/macos"');

@@ -529,6 +529,12 @@ pre,
   line-height: 1.7;
 }
 
+.hero-formerly {
+  margin: -18px 0 28px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 .smart-cta-block {
   display: flex;
   flex-direction: column;

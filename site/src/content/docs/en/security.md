@@ -3,16 +3,16 @@ title: Security & macOS Permissions
 description: How self-hosted Bridge works, API key auth, allowed directories, and why macOS asks for permissions.
 ---
 
-CC Pocket is a **self-hosted, mobile-first ADE (Agentic Development Environment)** built around a local-first architecture.
+Sozoro is a **self-hosted, mobile-first ADE (Agentic Development Environment)** built around a local-first architecture.
 
 ## Local-first architecture
 
 ```text
-CC Pocket App  <-- LAN / Tailscale -->  Bridge Server on your computer  <-->  Codex / Claude / Antigravity
+Sozoro App  <-- LAN / Tailscale -->  Bridge Server on your computer  <-->  Codex / Claude / Antigravity
 ```
 
 - Source code, Git repositories, and agent credentials **stay on your own machine**.
-- Nothing is uploaded to a hosted CC Pocket cloud IDE.
+- Nothing is uploaded to a hosted Sozoro cloud IDE.
 - AI requests go directly from your host machine's official agent runtime (Codex / Claude Agent SDK / `agy`) to your configured provider.
 
 ## Authentication & access control
@@ -40,7 +40,7 @@ CC Pocket App  <-- LAN / Tailscale -->  Bridge Server on your computer  <-->  Co
 
 ## macOS permissions explained
 
-Because the Bridge helper runs inside `CC Pocket.app`, macOS attributes its permissions to **CC Pocket** in System Settings:
+Because the Bridge helper runs inside `Sozoro.app`, macOS attributes its permissions to **Sozoro** in System Settings:
 
 | Permission | Importance | Why it is requested |
 |---|---|---|

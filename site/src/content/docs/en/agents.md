@@ -3,7 +3,7 @@ title: Agents Setup
 description: Configure Codex, Claude (API key, Bedrock, Vertex, or opt-in OAuth), and Antigravity (agy).
 ---
 
-CC Pocket unifies **Codex**, **Claude**, and **Antigravity (`agy`)** in a single workspace. Configure whichever agents you use.
+Sozoro unifies **Codex**, **Claude**, and **Antigravity (`agy`)** in a single workspace. Configure whichever agents you use.
 
 ## Codex
 
@@ -26,7 +26,7 @@ Configure either option on your host machine:
 
 ## Claude
 
-CC Pocket runs the official Claude Agent SDK on your host machine, sharing your existing `.claude` configuration, `CLAUDE.md`, and session history.
+Sozoro runs the official Claude Agent SDK on your host machine, sharing your existing `.claude` configuration, `CLAUDE.md`, and session history.
 
 ### Authentication options
 
@@ -39,13 +39,13 @@ CC Pocket runs the official Claude Agent SDK on your host machine, sharing your 
 
 ### About subscription authentication (`BRIDGE_ALLOW_CLAUDE_OAUTH=1`)
 
-CC Pocket uses `ANTHROPIC_API_KEY` by default. Because Anthropic's documentation contains caveats about third-party OAuth usage and may restrict it in the future, subscription auth is disabled unless explicitly enabled by the Bridge operator.
+Sozoro uses `ANTHROPIC_API_KEY` by default. Because Anthropic's documentation contains caveats about third-party OAuth usage and may restrict it in the future, subscription auth is disabled unless explicitly enabled by the Bridge operator.
 
 - **Mac app**: enable Claude subscription auth in **Bridge on this Mac** settings and restart the Bridge.
 - **CLI**:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @ccpocket/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
 ```
 
 If OAuth expires, see [Troubleshooting](/docs/troubleshooting/) for local and remote SSH re-login steps.
@@ -58,7 +58,7 @@ Integrates with the Google Antigravity CLI (`agy`).
 
 ### Authentication
 - **Default**: run `agy` once on the host machine and sign in with your Google account.
-- **Gemini API key**: set `CCPOCKET_ANTIGRAVITY_API_KEY` (or configure it in Mac Bridge settings).
+- **Gemini API key**: set `SOZORO_ANTIGRAVITY_API_KEY` (or configure it in Mac Bridge settings).
 
 ### Notes
 - Supports model and thinking-level selection, plan reviews, image generation, and per-session context/account display.

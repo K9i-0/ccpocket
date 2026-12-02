@@ -3,7 +3,7 @@ title: エージェント別設定
 description: Codex・Claude（API キー / Bedrock / Vertex / 明示的 OAuth）・Antigravity（agy）の設定方法。
 ---
 
-CC Pocket は **Codex**・**Claude**・**Antigravity (`agy`)** の 3 つのコーディングエージェントに対応しています。利用するエージェントだけを設定してください。
+Sozoro は **Codex**・**Claude**・**Antigravity (`agy`)** の 3 つのコーディングエージェントに対応しています。利用するエージェントだけを設定してください。
 
 ## Codex
 
@@ -26,7 +26,7 @@ OpenAI の Codex CLI / Codex App とセッション履歴を共有できます�
 
 ## Claude
 
-CC Pocket はホストマシン上で公式の Claude Agent SDK を実行し、既存の `.claude` 設定や `CLAUDE.md`、セッション履歴を共有します。
+Sozoro はホストマシン上で公式の Claude Agent SDK を実行し、既存の `.claude` 設定や `CLAUDE.md`、セッション履歴を共有します。
 
 ### 認証方法の選択
 
@@ -39,13 +39,13 @@ CC Pocket はホストマシン上で公式の Claude Agent SDK を実行し、�
 
 ### サブスクリプション認証（`BRIDGE_ALLOW_CLAUDE_OAUTH=1`）について
 
-CC Pocket はデフォルトで `ANTHROPIC_API_KEY` を使用します。Anthropic の公式ドキュメントには第三者ツールでの OAuth 利用に関する注意書きがあり、将来的に制限される可能性があるため、サブスクリプション認証は **管理者が明示的に有効化した場合のみ** 動作します。
+Sozoro はデフォルトで `ANTHROPIC_API_KEY` を使用します。Anthropic の公式ドキュメントには第三者ツールでの OAuth 利用に関する注意書きがあり、将来的に制限される可能性があるため、サブスクリプション認証は **管理者が明示的に有効化した場合のみ** 動作します。
 
 - **Mac アプリで管理している場合**: 「この Mac の Bridge」の設定画面から Claude サブスクリプション認証を有効にし、Bridge を再起動します。
 - **CLI で起動する場合**:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @ccpocket/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
 ```
 
 認証切れ時の再ログイン手順は [トラブルシューティング](/ja/docs/troubleshooting/) を参照してください。
@@ -58,7 +58,7 @@ Google の Antigravity CLI（`agy`）と連携します。
 
 ### 認証方法
 - **既定**: ホストマシンで一度 `agy` を実行し、Google アカウントでログインします。
-- **Gemini API キー**: 環境変数 `CCPOCKET_ANTIGRAVITY_API_KEY`（または Mac アプリの Bridge 設定画面）にキーを設定すると API キー認証で利用できます。
+- **Gemini API キー**: 環境変数 `SOZORO_ANTIGRAVITY_API_KEY`（または Mac アプリの Bridge 設定画面）にキーを設定すると API キー認証で利用できます。
 
 ### 補足
 - モデル・思考レベル選択、プラン確認、チャット内画像生成、セッションごとのコンテキスト残量・アカウント表示に対応しています。

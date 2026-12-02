@@ -26,7 +26,8 @@ const {
   docsSlug,
 } = Astro.props;
 
-const canonicalUrl = `https://ccpocket.k9i.app${canonicalPath}`;
+const canonicalUrl = new URL(canonicalPath, Astro.site).href;
+const socialImageUrl = new URL('/images/install-social.png', Astro.site).href;
 const serializedTranslations = JSON.stringify(translations);
 const serializedLinks = JSON.stringify({
   appStore: APP_LINKS.appStore,
@@ -50,11 +51,11 @@ const serializedLinks = JSON.stringify({
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="https://ccpocket.k9i.app/images/install-social.png" />
+    <meta property="og:image" content={socialImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://ccpocket.k9i.app/images/install-social.png" />
+    <meta name="twitter:image" content={socialImageUrl} />
     <slot name="head" />
   </head>
   <body

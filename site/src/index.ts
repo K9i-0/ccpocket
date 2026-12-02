@@ -31,7 +31,7 @@ function withSecurityHeaders(
 
 function redirectResponse(
   location: string,
-  status: 301 | 302,
+  status: 301 | 302 | 308,
   extraHeaders?: Record<string, string>,
 ): Response {
   const headers = new Headers({
@@ -42,6 +42,36 @@ function redirectResponse(
     headers.set(name, value);
   }
   return new Response(null, { status, headers });
+}
+
+export const CANONICAL_ORIGIN = 'https://sozoro.k9i.app';
+export const LEGACY_HOST = 'ccpocket.k9i.app';
+
+// Paths that shipped clients fetch without a browser. They keep being served
+// on the legacy host exactly as before, so nothing depends on a client
+// following a cross-host redirect:
+// - /sparkle/appcast.xml: Sparkle feed URL built into macOS apps 1.192.0+.
+// - /download/macos: stable DMG link used by the Homebrew cask, READMEs,
+//   store listings and scripts (`curl -L`), already a 302 to GitHub.
+const LEGACY_HOST_DIRECT_PATHS: ReadonlySet<string> = new Set([
+  '/sparkle/appcast.xml',
+  '/download/macos',
+  '/download/macos/',
+]);
+
+function legacyHostRedirect(request: Request, url: URL): Response | null {
+  if (url.hostname !== LEGACY_HOST) {
+    return null;
+  }
+  if (LEGACY_HOST_DIRECT_PATHS.has(url.pathname)) {
+    return null;
+  }
+  // 301 for GET/HEAD. Other methods get 308 so that the method is not
+  // rewritten to GET by the client.
+  return redirectResponse(
+    `${CANONICAL_ORIGIN}${url.pathname}${url.search}`,
+    isReadMethod(request.method) ? 301 : 308,
+  );
 }
 
 function isReadMethod(method: string): boolean {
@@ -126,6 +156,11 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
+
+    const legacyRedirect = legacyHostRedirect(request, url);
+    if (legacyRedirect) {
+      return legacyRedirect;
+    }
 
     if (pathname === '/download/macos' || pathname === '/download/macos/') {
       return handleMacosDownload(request, env);

@@ -3,7 +3,7 @@ title: Quick Start
 description: Install the Mac app or Bridge CLI and connect your phone in two minutes.
 ---
 
-CC Pocket is a **self-hosted, mobile-first ADE (Agentic Development Environment)** that runs as two parts: a lightweight **Bridge Server** on your computer (Mac, Linux, or Windows) and the **CC Pocket client app** on your phone, iPad, or desktop.
+Sozoro is a **self-hosted, mobile-first ADE (Agentic Development Environment)** that runs as two parts: a lightweight **Bridge Server** on your computer (Mac, Linux, or Windows) and the **Sozoro client app** on your phone, iPad, or desktop.
 
 ## Prerequisites
 
@@ -17,34 +17,34 @@ CC Pocket is a **self-hosted, mobile-first ADE (Agentic Development Environment)
 
 ## Option A: Start with the Mac app (Recommended)
 
-On Apple Silicon Macs (macOS 13+), the **CC Pocket macOS app** handles everything—starting the Bridge, running at login, checking installed tools, and showing the pairing QR code—with zero terminal commands.
+On Apple Silicon Macs (macOS 13+), the **Sozoro macOS app** handles everything—starting the Bridge, running at login, checking installed tools, and showing the pairing QR code—with zero terminal commands.
 
 1. Download the macOS app (`.dmg`) from the [Mac download page](/mac/), or install via Homebrew:
 
 ```bash
-brew install --cask cc-pocket
+brew install --cask {{homebrewCask}}
 ```
 
-2. Open the `.dmg`, drag **CC Pocket** into **Applications**, and launch it.
+2. Open the `.dmg`, drag **Sozoro** into **Applications**, and launch it.
 3. Open **Bridge on this Mac** and click **Start the Bridge**.
    - On first run, the app guides you through Login Item and Full Disk Access permissions (see [Security & macOS Permissions](/docs/security/)).
    - If Node.js is missing or outdated, you can install it via the official `.pkg` link or `brew install node` directly from the screen.
 4. Once running, the **pairing QR code opens automatically**.
-5. Install CC Pocket on iPhone or Android and scan the QR code.
+5. Install Sozoro on iPhone or Android and scan the QR code.
 
 ### Pair with Universal Clipboard (iPhone + Mac)
 
 Using the same Apple ID on Mac and iPhone? You can connect without even aiming the camera:
 
-1. Click **Copy link** on the pairing card inside CC Pocket for Mac.
-2. Open CC Pocket on your iPhone and tap **Connect from copied link**.
+1. Click **Copy link** on the pairing card inside Sozoro for Mac.
+2. Open Sozoro on your iPhone and tap **Connect from copied link**.
 
 ## Option B: Start with Bridge CLI (Linux, Windows, or Intel Mac)
 
 On Linux, Windows, Intel Macs, or headless servers, start Bridge directly with one command:
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
 Bridge prints a **pairing QR code** and connection URL in your terminal. Scan it from the mobile app to connect.
@@ -52,7 +52,7 @@ Bridge prints a **pairing QR code** and connection URL in your terminal. Scan it
 To keep Bridge running in the background across reboots (macOS `launchd` or Linux `systemd`):
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 ## Next steps

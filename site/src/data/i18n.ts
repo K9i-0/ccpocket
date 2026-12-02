@@ -1,3 +1,5 @@
+import install from './install.json';
+
 export type Lang = 'en' | 'ja' | 'zh' | 'ko';
 
 export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'ja', 'zh', 'ko'];
@@ -12,9 +14,10 @@ export const APP_LINKS = {
   windowsReleases: 'https://github.com/K9i-0/ccpocket/releases?q=windows',
   privacy: 'https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md',
   aur: 'https://aur.archlinux.org/packages/cc-pocket-bin',
-  brewCommand: 'brew install --cask cc-pocket',
-  npxCommand: 'npx @ccpocket/bridge@latest',
-  setupCommand: 'npx @ccpocket/bridge@1 setup',
+  // Cask name: src/data/install.json (still `cc-pocket` until the cask is renamed).
+  brewCommand: `brew install --cask ${install.homebrewCask}`,
+  npxCommand: 'npx @sozoro/bridge@latest',
+  setupCommand: 'npx @sozoro/bridge@1 setup',
 } as const;
 
 export const translations = {
@@ -52,7 +55,7 @@ export const translations = {
     footerSecurityGuide: 'Security & Permissions',
     footerTroubleshooting: 'Troubleshooting',
     footerAllPlatforms: 'All Platforms',
-    footerMacPage: 'CC Pocket for Mac',
+    footerMacPage: 'Sozoro for Mac',
     footerAppStore: 'App Store (iOS / iPad)',
     footerGooglePlay: 'Google Play (Android)',
     footerGithubRepo: 'GitHub Repository',
@@ -63,7 +66,7 @@ export const translations = {
     ctaDownloadMac: 'Download for macOS',
     ctaAppStore: 'Download on App Store',
     ctaGooglePlay: 'Get it on Google Play',
-    ctaDownloadDefault: 'Download CC Pocket',
+    ctaDownloadDefault: 'Download Sozoro',
     ctaReadDocs: 'Read the Docs',
     ctaMacGuide: 'Set up your Mac',
     ctaAllPlatforms: 'iOS, Android, macOS, Linux & Windows',
@@ -72,9 +75,10 @@ export const translations = {
 
     // Home Hero
     homeMetaTitle:
-      'CC Pocket — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity',
+      'Sozoro — Self-Hosted, Mobile-First ADE for Codex, Claude & Antigravity',
     homeMetaDesc:
-      'The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source.',
+      'The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source. Formerly CC Pocket.',
+    homeFormerly: 'Formerly CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · Free & MIT open source',
     homeHeroTitle1: 'The self-hosted,',
     homeHeroTitle2: 'mobile-first ADE.',
@@ -89,8 +93,8 @@ export const translations = {
     archLabel: 'How it works',
     archTitle: 'Your code never leaves your machine.',
     archDesc:
-      'CC Pocket connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.',
-    archNodeClient: 'CC Pocket App',
+      'Sozoro connects directly to a lightweight Bridge Server running on your Mac or PC. Unlike hosted cloud IDEs or cloud sandboxes, your code, git repos, and Codex, Claude, and Antigravity credentials stay self-hosted on your machine.',
+    archNodeClient: 'Sozoro App',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
     archNodeBridgeSub: 'Built into Mac app or CLI',
@@ -147,15 +151,15 @@ export const translations = {
       'Use the macOS app for a zero-terminal setup, or start Bridge CLI on Linux, Windows, or Intel Mac.',
     tabMac: 'Mac App (Recommended)',
     tabCli: 'Linux / Windows / CLI',
-    quickMacStep1Title: 'Download CC Pocket for Mac',
+    quickMacStep1Title: 'Download Sozoro for Mac',
     quickMacStep1Desc:
-      'Open the macOS .dmg and drag CC Pocket into Applications. Built-in Bridge Server included.',
+      'Open the macOS .dmg and drag Sozoro into Applications. Built-in Bridge Server included.',
     quickMacStep2Title: 'Click "Start the Bridge"',
     quickMacStep2Desc:
       'Launch the app and start the local Bridge in one click. It checks your tools and displays a pairing QR code.',
     quickMacStep3Title: 'Scan from your phone',
     quickMacStep3Desc:
-      'Install CC Pocket on iPhone or Android and scan the QR code—or paste the copied link via Universal Clipboard.',
+      'Install Sozoro on iPhone or Android and scan the QR code—or paste the copied link via Universal Clipboard.',
     quickCliStep1Title: 'Start Bridge Server',
     quickCliStep1Desc:
       'Requires Node.js 22.19+ and at least one of Codex, Claude, or Antigravity (agy).',
@@ -180,18 +184,18 @@ export const translations = {
     faq3Q: 'Can I use it outside my home Wi-Fi?',
     faq3A:
       'Yes. Connect over Tailscale to reach your Bridge securely from anywhere without opening router ports. See our Remote Access guide for Tailscale and Mac sleep settings.',
-    faq4Q: 'Is CC Pocket free?',
+    faq4Q: 'Is Sozoro free?',
     faq4A:
-      'Yes. CC Pocket is free and MIT open source, with optional in-app Supporter contributions. You bring your own Codex, Claude, or Antigravity plan or API keys.',
+      'Yes. Sozoro is free and MIT open source, with optional in-app Supporter contributions. You bring your own Codex, Claude, or Antigravity plan or API keys.',
 
     // Home Bottom CTA
     bottomCtaTitle: 'Your self-hosted ADE, everywhere.',
     bottomCtaDesc: 'Mobile-first, free, MIT open source, and running on your own machine.',
 
     // Features Page
-    featuresMetaTitle: 'Features — CC Pocket',
+    featuresMetaTitle: 'Features — Sozoro',
     featuresMetaDesc:
-      'Explore CC Pocket, the self-hosted, mobile-first ADE: unified Codex, Claude, and Antigravity sessions, one-tap approvals, Git diff review, worktrees, GitHub Issues/PRs, offline queueing, and media previews.',
+      'Explore Sozoro, the self-hosted, mobile-first ADE: unified Codex, Claude, and Antigravity sessions, one-tap approvals, Git diff review, worktrees, GitHub Issues/PRs, offline queueing, and media previews.',
     featuresHeroLabel: 'Features',
     featuresHeroTitle: 'Built as a mobile-first ADE.',
     featuresHeroDesc:
@@ -237,7 +241,7 @@ export const translations = {
     featSec5Bullet3: 'In-chat Codex Imagegen and Antigravity image previews with unified gallery & zoom viewer.',
     featSec5Bullet4: 'Built-in MP4/MOV video scrubbing and WAV/MP3 audio player without leaving the app.',
     matrixTitle: 'Agent capability matrix',
-    matrixDesc: 'Compare how CC Pocket integrates with each supported coding agent.',
+    matrixDesc: 'Compare how Sozoro integrates with each supported coding agent.',
     matrixColFeature: 'Capability',
     matrixRowResume: 'Resume existing CLI / App sessions',
     matrixRowPlan: 'Plan mode & approval controls',
@@ -254,11 +258,11 @@ export const translations = {
     matrixAuthAgy: 'agy Google login / Gemini API key',
 
     // Download Page
-    downloadMetaTitle: 'Download — CC Pocket',
+    downloadMetaTitle: 'Download — Sozoro',
     downloadMetaDesc:
-      'Download CC Pocket, the self-hosted, mobile-first ADE for macOS (Apple Silicon), iPhone, iPad, Android, Linux, and Windows, or run the Bridge Server CLI.',
+      'Download Sozoro, the self-hosted, mobile-first ADE for macOS (Apple Silicon), iPhone, iPad, Android, Linux, and Windows, or run the Bridge Server CLI.',
     downloadHeroLabel: 'Download',
-    downloadHeroTitle: 'Get CC Pocket on every screen.',
+    downloadHeroTitle: 'Get Sozoro on every screen.',
     downloadHeroDesc:
       'Self-hosted, free, and open source (MIT). Pick your host computer and mobile device to launch your ADE.',
     downloadRecommendedCombo: 'Recommended setup for Mac users',
@@ -297,10 +301,10 @@ export const translations = {
     dlBridgeServiceLabel: 'Register background service (launchd / systemd)',
 
     // Mac Page
-    macMetaTitle: 'Download CC Pocket for Mac',
+    macMetaTitle: 'Download Sozoro for Mac',
     macMetaDesc:
-      'Download CC Pocket for Mac — the self-hosted, mobile-first ADE. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
-    macHeroLabel: 'CC Pocket for Mac',
+      'Download Sozoro for Mac — the self-hosted, mobile-first ADE. Built-in Bridge Server with one-click start and QR pairing for iPhone and Android.',
+    macHeroLabel: 'Sozoro for Mac',
     macHeroTitle1: 'Set up your Mac',
     macHeroTitle2: 'in two minutes.',
     macHeroDesc:
@@ -313,13 +317,13 @@ export const translations = {
       'Requires Node.js 22.19+ and at least one of Codex, Claude, or Antigravity (agy).',
     macStep1Title: 'Open the .dmg',
     macStep1Desc:
-      'Open the downloaded .dmg, drag CC Pocket into Applications, and launch it.',
+      'Open the downloaded .dmg, drag Sozoro into Applications, and launch it.',
     macStep2Title: 'Start the Bridge',
     macStep2Desc:
       'Click "Start the Bridge" inside the app. Your local Bridge starts and expands a pairing QR code automatically.',
     macStep3Title: 'Pair your phone',
     macStep3Desc:
-      'Scan the QR code in CC Pocket on iPhone or Android—or click "Copy link" and tap connect via Universal Clipboard.',
+      'Scan the QR code in Sozoro on iPhone or Android—or click "Copy link" and tap connect via Universal Clipboard.',
     macFallbackTitle: 'Intel Mac or terminal-only setup?',
     macFallbackDesc:
       'The macOS desktop app requires Apple Silicon (macOS 13+). On Intel Macs (last app build: v1.179.0) or headless machines, run Bridge CLI directly with Node.js.',
@@ -327,11 +331,11 @@ export const translations = {
     macReadDocs: 'Read full Mac & permissions docs',
 
     // Changelog Page
-    changelogMetaTitle: 'Changelog — CC Pocket',
+    changelogMetaTitle: 'Changelog — Sozoro',
     changelogMetaDesc:
-      'Recent releases, new features, improvements, and fixes for CC Pocket.',
+      'Recent releases, new features, improvements, and fixes for Sozoro.',
     changelogHeroLabel: 'Changelog',
-    changelogHeroTitle: 'What’s new in CC Pocket.',
+    changelogHeroTitle: 'What’s new in Sozoro.',
     changelogHeroDesc:
       'Generated directly from CHANGELOG.md. Track the latest desktop, mobile, and Bridge improvements.',
     changelogFilterAll: 'All',
@@ -345,7 +349,7 @@ export const translations = {
     changelogEmpty: 'No entries match your filter.',
 
     // Docs Hub
-    docsHubTitle: 'CC Pocket Documentation',
+    docsHubTitle: 'Sozoro Documentation',
     docsHubDesc:
       'Setup guides, agent configuration, Tailscale remote access, security architecture, and troubleshooting.',
   },
@@ -391,7 +395,7 @@ export const translations = {
     ctaDownloadMac: 'macOS 版をダウンロード',
     ctaAppStore: 'App Store で入手',
     ctaGooglePlay: 'Google Play で入手',
-    ctaDownloadDefault: 'CC Pocket をダウンロード',
+    ctaDownloadDefault: 'Sozoro をダウンロード',
     ctaReadDocs: 'ドキュメントを読む',
     ctaMacGuide: 'Mac の準備ガイド',
     ctaAllPlatforms: 'iOS・Android・macOS・Linux・Windows 対応',
@@ -399,9 +403,10 @@ export const translations = {
     appleSiliconShort: 'Apple Silicon · macOS 13 以降',
 
     homeMetaTitle:
-      'CC Pocket — セルフホスト＆モバイルファーストの ADE（Codex・Claude・Antigravity 対応）',
+      'Sozoro — セルフホスト＆モバイルファーストの ADE（Codex・Claude・Antigravity 対応）',
     homeMetaDesc:
-      'Codex・Claude・Antigravity を束ねる、セルフホスト＆モバイルファーストの ADE（Agentic Development Environment）。自分のマシンで動かし、iPhone・Android・iPad・Mac から指示・承認・差分レビューまで。無料・オープンソース。',
+      'Codex・Claude・Antigravity を束ねる、セルフホスト＆モバイルファーストの ADE（Agentic Development Environment）。自分のマシンで動かし、iPhone・Android・iPad・Mac から指示・承認・差分レビューまで。無料・オープンソース。旧称 CC Pocket。',
+    homeFormerly: '旧称 CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 無料・MIT オープンソース',
     homeHeroTitle1: 'セルフホストで動く、',
     homeHeroTitle2: 'モバイルファースト ADE。',
@@ -415,8 +420,8 @@ export const translations = {
     archLabel: '仕組み',
     archTitle: 'コードも認証情報も、あなたのマシンの中だけ。',
     archDesc:
-      'CC Pocket は自分の Mac や PC 上で動く軽量な Bridge Server に直接接続します。クラウド IDE や外部サンドボックスにコードを預けず、お使いの Codex・Claude・Antigravity 環境のままセルフホストで運用できます。',
-    archNodeClient: 'CC Pocket アプリ',
+      'Sozoro は自分の Mac や PC 上で動く軽量な Bridge Server に直接接続します。クラウド IDE や外部サンドボックスにコードを預けず、お使いの Codex・Claude・Antigravity 環境のままセルフホストで運用できます。',
+    archNodeClient: 'Sozoro アプリ',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
     archNodeBridgeSub: 'Mac アプリ内蔵 または CLI',
@@ -479,7 +484,7 @@ export const translations = {
       'アプリ内でワンクリック起動。必要ツールのチェックが行われ、スマホ用 QR コードがすぐ表示されます。',
     quickMacStep3Title: 'スマホで読み取って接続',
     quickMacStep3Desc:
-      'iPhone / Android 版 CC Pocket で QR をスキャン。ユニバーサルクリップボードでのワンタップ接続にも対応。',
+      'iPhone / Android 版 Sozoro で QR をスキャン。ユニバーサルクリップボードでのワンタップ接続にも対応。',
     quickCliStep1Title: 'Bridge Server を起動',
     quickCliStep1Desc:
       'Node.js 22.19 以上と、Codex・Claude・Antigravity（agy）のいずれかが必要です。',
@@ -505,14 +510,14 @@ export const translations = {
       'はい。Tailscale を利用すればポート開放なしで安全に接続できます。外出先接続と Mac スリープ設定の詳細はドキュメントをご覧ください。',
     faq4Q: '料金はかかりますか？',
     faq4A:
-      'CC Pocket 自体は MIT ライセンスの無料アプリです（任意の Supporter 支援あり）。各エージェントのサブスクリプションや API キーはお使いのものをそのまま利用します。',
+      'Sozoro 自体は MIT ライセンスの無料アプリです（任意の Supporter 支援あり）。各エージェントのサブスクリプションや API キーはお使いのものをそのまま利用します。',
 
     bottomCtaTitle: '自分だけの ADE を、どこへでも。',
     bottomCtaDesc: 'セルフホスト・モバイルファースト。無料・MIT オープンソースで自分のマシン上で動作します。',
 
-    featuresMetaTitle: '機能一覧 — CC Pocket',
+    featuresMetaTitle: '機能一覧 — Sozoro',
     featuresMetaDesc:
-      'セルフホスト＆モバイルファーストの ADE「CC Pocket」の全機能を紹介：Codex・Claude・Antigravity 統合、ワンタップ承認、Git 差分＆行コメントレビュー、worktree、GitHub Issues/PRs、オフラインキュー、メディア再生。',
+      'セルフホスト＆モバイルファーストの ADE「Sozoro」の全機能を紹介：Codex・Claude・Antigravity 統合、ワンタップ承認、Git 差分＆行コメントレビュー、worktree、GitHub Issues/PRs、オフラインキュー、メディア再生。',
     featuresHeroLabel: '機能一覧',
     featuresHeroTitle: 'モバイルファースト ADE としての設計。',
     featuresHeroDesc:
@@ -574,11 +579,11 @@ export const translations = {
     matrixAuthClaude: 'ANTHROPIC_API_KEY / Bedrock / Vertex / 明示的 OAuth',
     matrixAuthAgy: 'agy Google ログイン / Gemini API キー',
 
-    downloadMetaTitle: 'ダウンロード — CC Pocket',
+    downloadMetaTitle: 'ダウンロード — Sozoro',
     downloadMetaDesc:
-      'セルフホスト＆モバイルファーストの ADE「CC Pocket」を macOS（Apple Silicon）・iPhone・iPad・Android・Linux・Windows でダウンロード、または Bridge Server CLI を起動。',
+      'セルフホスト＆モバイルファーストの ADE「Sozoro」を macOS（Apple Silicon）・iPhone・iPad・Android・Linux・Windows でダウンロード、または Bridge Server CLI を起動。',
     downloadHeroLabel: 'ダウンロード',
-    downloadHeroTitle: 'すべての画面に、CC Pocket を。',
+    downloadHeroTitle: 'すべての画面に、Sozoro を。',
     downloadHeroDesc:
       'セルフホスト・無料・オープンソース（MIT）。お使いの PC（ホスト）とスマホを選んで自分だけの ADE を始めましょう。',
     downloadRecommendedCombo: 'Mac ユーザーにおすすめの組み合わせ',
@@ -616,10 +621,10 @@ export const translations = {
     dlBridgeRunLabel: '今すぐ起動',
     dlBridgeServiceLabel: '常時起動サービスを登録（launchd / systemd）',
 
-    macMetaTitle: 'CC Pocket for Mac をダウンロード',
+    macMetaTitle: 'Sozoro for Mac をダウンロード',
     macMetaDesc:
-      'セルフホスト＆モバイルファースト ADE の macOS 版 CC Pocket をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
-    macHeroLabel: 'CC Pocket for Mac',
+      'セルフホスト＆モバイルファースト ADE の macOS 版 Sozoro をダウンロード。内蔵 Bridge Server をワンクリック起動し、iPhone・Android とすぐペアリングできます。',
+    macHeroLabel: 'Sozoro for Mac',
     macHeroTitle1: 'Mac の準備を、',
     macHeroTitle2: '2 分で完了。',
     macHeroDesc:
@@ -632,24 +637,24 @@ export const translations = {
       'Mac に Node.js 22.19 以上と、Codex・Claude・Antigravity（agy）のいずれかが必要です。',
     macStep1Title: 'DMG を開く',
     macStep1Desc:
-      'ダウンロードした .dmg を開き、CC Pocket を「アプリケーション」フォルダへドラッグして起動します。',
+      'ダウンロードした .dmg を開き、Sozoro を「アプリケーション」フォルダへドラッグして起動します。',
     macStep2Title: 'Bridge を起動',
     macStep2Desc:
       'アプリ内の「Bridge を起動」をクリック。内蔵 Bridge Server が立ち上がり、ペアリング用 QR コードが自動で表示されます。',
     macStep3Title: 'スマホとペアリング',
     macStep3Desc:
-      'iPhone / Android の CC Pocket で QR コードをスキャン。リンクをコピーしてユニバーサルクリップボードから接続もできます。',
+      'iPhone / Android の Sozoro で QR コードをスキャン。リンクをコピーしてユニバーサルクリップボードから接続もできます。',
     macFallbackTitle: 'Intel Mac・CLI のみで使う場合',
     macFallbackDesc:
       'macOS アプリは Apple Silicon（macOS 13 以降）専用です。Intel Mac（最終対応アプリ: v1.179.0）やターミナルのみで動かす場合は Node.js で Bridge CLI を実行してください。',
     macAllReleases: 'すべての macOS リリースを見る',
     macReadDocs: 'Mac の権限・セットアップ解説を読む',
 
-    changelogMetaTitle: '更新履歴 — CC Pocket',
+    changelogMetaTitle: '更新履歴 — Sozoro',
     changelogMetaDesc:
-      'CC Pocket の最新リリース、新機能、改善、不具合修正の履歴。',
+      'Sozoro の最新リリース、新機能、改善、不具合修正の履歴。',
     changelogHeroLabel: '更新履歴',
-    changelogHeroTitle: 'CC Pocket のアップデート。',
+    changelogHeroTitle: 'Sozoro のアップデート。',
     changelogHeroDesc:
       'リポジトリの CHANGELOG.md から自動生成しています。モバイル・デスクトップ・Bridge の最新変更を確認できます。',
     changelogFilterAll: 'すべて',
@@ -662,7 +667,7 @@ export const translations = {
     changelogShowingCount: '最新リリースを表示中',
     changelogEmpty: '条件に一致する項目がありません。',
 
-    docsHubTitle: 'CC Pocket 公式ドキュメント',
+    docsHubTitle: 'Sozoro 公式ドキュメント',
     docsHubDesc:
       'クイックスタート、エージェント別設定、Tailscale による外出先接続、セキュリティ設計、トラブルシューティング。',
   },
@@ -706,16 +711,17 @@ export const translations = {
     ctaDownloadMac: '下载 macOS 版',
     ctaAppStore: '前往 App Store 下载',
     ctaGooglePlay: '前往 Google Play 获取',
-    ctaDownloadDefault: '下载 CC Pocket',
+    ctaDownloadDefault: '下载 Sozoro',
     ctaReadDocs: '阅读文档',
     ctaMacGuide: '配置你的 Mac',
     ctaAllPlatforms: '支持 iOS、Android、macOS、Linux 与 Windows',
     ctaSeeAllDownloads: '全部下载',
     appleSiliconShort: 'Apple Silicon · macOS 13+',
 
-    homeMetaTitle: 'CC Pocket — 自托管、移动优先的 ADE（支持 Codex、Claude 与 Antigravity）',
+    homeMetaTitle: 'Sozoro — 自托管、移动优先的 ADE（支持 Codex、Claude 与 Antigravity）',
     homeMetaDesc:
-      '面向 Codex、Claude 与 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。运行在你自己的电脑上，在 iPhone、Android、iPad 与 Mac 上统一操控。免费、开源。',
+      '面向 Codex、Claude 与 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。运行在你自己的电脑上，在 iPhone、Android、iPad 与 Mac 上统一操控。免费、开源。原名 CC Pocket。',
+    homeFormerly: '原名 CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 免费 · MIT 开源',
     homeHeroTitle1: '自托管的',
     homeHeroTitle2: '移动优先 ADE。',
@@ -729,8 +735,8 @@ export const translations = {
     archLabel: '工作原理',
     archTitle: '你的代码从不离开你的电脑。',
     archDesc:
-      'CC Pocket 直连运行在你自己 Mac 或 PC 上的轻量 Bridge Server。不同于云端托管 IDE 或云端沙盒，你的代码、Git 仓库与 Codex、Claude、Antigravity 凭证完全自托管留在本地。',
-    archNodeClient: 'CC Pocket 应用',
+      'Sozoro 直连运行在你自己 Mac 或 PC 上的轻量 Bridge Server。不同于云端托管 IDE 或云端沙盒，你的代码、Git 仓库与 Codex、Claude、Antigravity 凭证完全自托管留在本地。',
+    archNodeClient: 'Sozoro 应用',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
     archNodeBridgeSub: 'Mac 应用内置或 CLI',
@@ -774,7 +780,7 @@ export const translations = {
     quickDesc: 'Mac 用户安装桌面应用即可免命令行启动；Linux、Windows 与 CLI 用户可用一条命令运行。',
     tabMac: 'Mac 应用（推荐）',
     tabCli: 'Linux / Windows / CLI',
-    quickMacStep1Title: '下载 macOS 版 CC Pocket',
+    quickMacStep1Title: '下载 macOS 版 Sozoro',
     quickMacStep1Desc: '打开 macOS 版 .dmg，将应用拖入“应用程序”文件夹，内置 Bridge Server。',
     quickMacStep2Title: '点击“启动 Bridge”',
     quickMacStep2Desc: '在应用内一键启动本地 Bridge，自动检测环境并展示配对二维码。',
@@ -798,13 +804,13 @@ export const translations = {
     faq3Q: '外出时能连接吗？',
     faq3A: '可以。通过 Tailscale 可在不开放端口的情况下安全远程连接。',
     faq4Q: '完全免费吗？',
-    faq4A: '是的，CC Pocket 基于 MIT 协议免费开源，提供可选的 Supporter 应用内支持。',
+    faq4A: '是的，Sozoro 基于 MIT 协议免费开源，提供可选的 Supporter 应用内支持。',
 
     bottomCtaTitle: '把你的自托管 ADE 带到任何地方。',
     bottomCtaDesc: '移动优先、免费、MIT 开源，安全运行在你自己的电脑上。',
 
-    featuresMetaTitle: '功能介绍 — CC Pocket',
-    featuresMetaDesc: '全面了解自托管、移动优先的 ADE「CC Pocket」：三大代理合一、一键审批、Git 差异审查、worktree、GitHub Issues/PRs、离线排队与多媒体预览。',
+    featuresMetaTitle: '功能介绍 — Sozoro',
+    featuresMetaDesc: '全面了解自托管、移动优先的 ADE「Sozoro」：三大代理合一、一键审批、Git 差异审查、worktree、GitHub Issues/PRs、离线排队与多媒体预览。',
     featuresHeroLabel: '功能介绍',
     featuresHeroTitle: '为移动优先 ADE 而打造。',
     featuresHeroDesc: '从外出随手下达指令，到多文件差异审阅与提交，每个细节都为自托管代理开发流程而优化。',
@@ -844,7 +850,7 @@ export const translations = {
     featSec5Bullet3: '聊天内与统一图库查看 Codex Imagegen 及 Antigravity 生成图片。',
     featSec5Bullet4: '内置 MP4/MOV 视频与 WAV/MP3 音频播放器。',
     matrixTitle: '代理能力对比',
-    matrixDesc: '对比各代理在 CC Pocket 中的支持情况。',
+    matrixDesc: '对比各代理在 Sozoro 中的支持情况。',
     matrixColFeature: '能力',
     matrixRowResume: '续接既有 CLI / App 会话',
     matrixRowPlan: 'Plan 模式与审批控制',
@@ -860,10 +866,10 @@ export const translations = {
     matrixAuthClaude: 'ANTHROPIC_API_KEY / Bedrock / Vertex / 显式 OAuth',
     matrixAuthAgy: 'agy Google 登录 / Gemini API Key',
 
-    downloadMetaTitle: '下载 — CC Pocket',
-    downloadMetaDesc: '下载自托管、移动优先的 ADE「CC Pocket」（支持 macOS、iPhone、iPad、Android、Linux 与 Windows），或运行 Bridge CLI。',
+    downloadMetaTitle: '下载 — Sozoro',
+    downloadMetaDesc: '下载自托管、移动优先的 ADE「Sozoro」（支持 macOS、iPhone、iPad、Android、Linux 与 Windows），或运行 Bridge CLI。',
     downloadHeroLabel: '下载',
-    downloadHeroTitle: '在每一块屏幕上使用 CC Pocket。',
+    downloadHeroTitle: '在每一块屏幕上使用 Sozoro。',
     downloadHeroDesc: '自托管、免费、开源（MIT）。选择你的主机电脑与移动设备，立即开启你的专属 ADE。',
     downloadRecommendedCombo: 'Mac 用户推荐组合',
     downloadRecommendedDesc: '在 Mac 上安装 macOS 应用（内置 Bridge），在手机上安装 iOS / Android 应用，扫码或通过通用剪贴板即可配对。',
@@ -894,9 +900,9 @@ export const translations = {
     dlBridgeRunLabel: '立即运行',
     dlBridgeServiceLabel: '注册后台常驻服务（launchd / systemd）',
 
-    macMetaTitle: '下载 CC Pocket for Mac',
-    macMetaDesc: '下载自托管、移动优先 ADE 的 macOS 版 CC Pocket。一键启动内置 Bridge Server 并与手机扫码配对。',
-    macHeroLabel: 'CC Pocket for Mac',
+    macMetaTitle: '下载 Sozoro for Mac',
+    macMetaDesc: '下载自托管、移动优先 ADE 的 macOS 版 Sozoro。一键启动内置 Bridge Server 并与手机扫码配对。',
+    macHeroLabel: 'Sozoro for Mac',
     macHeroTitle1: '两分钟，',
     macHeroTitle2: '完成 Mac 配置。',
     macHeroDesc: '安装 macOS 应用即可一键启动内置 Bridge Server 并连接手机，无需命令行操作。',
@@ -906,20 +912,20 @@ export const translations = {
     macStepsTitle: '3 步连接手机',
     macPrereqNote: 'Mac 需安装 Node.js 22.19+ 及 Codex、Claude 或 Antigravity（agy）之一。',
     macStep1Title: '打开 .dmg',
-    macStep1Desc: '打开下载的 .dmg，将 CC Pocket 拖入“应用程序”文件夹并启动。',
+    macStep1Desc: '打开下载的 .dmg，将 Sozoro 拖入“应用程序”文件夹并启动。',
     macStep2Title: '启动 Bridge',
     macStep2Desc: '在应用内点击“启动 Bridge”，本地 Bridge 启动后会自动展开配对二维码。',
     macStep3Title: '与手机配对',
-    macStep3Desc: '用手机端 CC Pocket 扫码连接，或复制链接通过通用剪贴板一键连接。',
+    macStep3Desc: '用手机端 Sozoro 扫码连接，或复制链接通过通用剪贴板一键连接。',
     macFallbackTitle: 'Intel Mac 或纯终端用户？',
     macFallbackDesc: 'macOS 桌面应用仅支持 Apple Silicon（macOS 13+）。Intel Mac（最后版本 v1.179.0）或仅使用终端时请运行 Bridge CLI。',
     macAllReleases: '查看全部 macOS 版本',
     macReadDocs: '阅读 Mac 权限与设置文档',
 
-    changelogMetaTitle: '更新日志 — CC Pocket',
-    changelogMetaDesc: 'CC Pocket 最新版本、新功能、改进与修复记录。',
+    changelogMetaTitle: '更新日志 — Sozoro',
+    changelogMetaDesc: 'Sozoro 最新版本、新功能、改进与修复记录。',
     changelogHeroLabel: '更新日志',
-    changelogHeroTitle: 'CC Pocket 最新动态。',
+    changelogHeroTitle: 'Sozoro 最新动态。',
     changelogHeroDesc: '由仓库 CHANGELOG.md 自动生成，追踪移动端、桌面端与 Bridge 的最新迭代。',
     changelogFilterAll: '全部',
     changelogFilterAdded: '新增',
@@ -931,7 +937,7 @@ export const translations = {
     changelogShowingCount: '展示最近发布版本',
     changelogEmpty: '没有匹配的更新记录。',
 
-    docsHubTitle: 'CC Pocket 官方文档',
+    docsHubTitle: 'Sozoro 官方文档',
     docsHubDesc: '快速开始、代理配置、Tailscale 远程访问、安全架构与故障排查。',
   },
   ko: {
@@ -974,16 +980,17 @@ export const translations = {
     ctaDownloadMac: 'macOS용 다운로드',
     ctaAppStore: 'App Store에서 받기',
     ctaGooglePlay: 'Google Play에서 받기',
-    ctaDownloadDefault: 'CC Pocket 다운로드',
+    ctaDownloadDefault: 'Sozoro 다운로드',
     ctaReadDocs: '문서 보기',
     ctaMacGuide: 'Mac 준비 가이드',
     ctaAllPlatforms: 'iOS, Android, macOS, Linux, Windows 지원',
     ctaSeeAllDownloads: '모든 다운로드',
     appleSiliconShort: 'Apple Silicon · macOS 13+',
 
-    homeMetaTitle: 'CC Pocket — 셀프 호스팅 모바일 퍼스트 ADE (Codex·Claude·Antigravity)',
+    homeMetaTitle: 'Sozoro — 셀프 호스팅 모바일 퍼스트 ADE (Codex·Claude·Antigravity)',
     homeMetaDesc:
-      'Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment). 내 컴퓨터에서 직접 실행하고 iPhone, Android, iPad, Mac에서 제어하세요. 무료·오픈 소스.',
+      'Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment). 내 컴퓨터에서 직접 실행하고 iPhone, Android, iPad, Mac에서 제어하세요. 무료·오픈 소스. 이전 이름은 CC Pocket.',
+    homeFormerly: '이전 이름: CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 무료 · MIT 오픈 소스',
     homeHeroTitle1: '셀프 호스팅,',
     homeHeroTitle2: '모바일 퍼스트 ADE.',
@@ -997,8 +1004,8 @@ export const translations = {
     archLabel: '작동 방식',
     archTitle: '코드는 언제나 내 컴퓨터 안에.',
     archDesc:
-      'CC Pocket은 내 Mac/PC에서 실행되는 경량 Bridge Server에 직접 연결됩니다. 클라우드 IDE나 외부 샌드박스로 코드를 올리지 않고, 기존 Codex, Claude, Antigravity 환경을 그대로 셀프 호스팅으로 사용합니다.',
-    archNodeClient: 'CC Pocket 앱',
+      'Sozoro는 내 Mac/PC에서 실행되는 경량 Bridge Server에 직접 연결됩니다. 클라우드 IDE나 외부 샌드박스로 코드를 올리지 않고, 기존 Codex, Claude, Antigravity 환경을 그대로 셀프 호스팅으로 사용합니다.',
+    archNodeClient: 'Sozoro 앱',
     archNodeClientSub: 'iPhone · iPad · Android · Mac',
     archNodeBridge: 'Bridge Server',
     archNodeBridgeSub: 'Mac 앱 내장 또는 CLI',
@@ -1042,7 +1049,7 @@ export const translations = {
     quickDesc: 'Mac은 앱 설치만으로 터미널 없이 시작할 수 있고, Linux/Windows/CLI도 명령어 한 줄이면 됩니다.',
     tabMac: 'Mac 앱 (추천)',
     tabCli: 'Linux / Windows / CLI',
-    quickMacStep1Title: 'macOS용 CC Pocket 다운로드',
+    quickMacStep1Title: 'macOS용 Sozoro 다운로드',
     quickMacStep1Desc: 'macOS용 .dmg를 열어 응용 프로그램 폴더로 옮기세요. Bridge Server가 내장되어 있습니다.',
     quickMacStep2Title: '"Bridge 시작" 클릭',
     quickMacStep2Desc: '앱에서 클릭 한 번으로 로컬 Bridge를 실행하면 페어링 QR 코드가 바로 표시됩니다.',
@@ -1071,8 +1078,8 @@ export const translations = {
     bottomCtaTitle: '나만의 셀프 호스팅 ADE를 어디서나.',
     bottomCtaDesc: '모바일 퍼스트, 무료, MIT 오픈 소스. 내 컴퓨터에서 안전하게 동작합니다.',
 
-    featuresMetaTitle: '기능 — CC Pocket',
-    featuresMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE CC Pocket의 모든 기능: 세 에이전트 통합, 원탭 승인, Git diff 검토, worktree, GitHub Issues/PRs, 오프라인 대기열, 미디어 재생.',
+    featuresMetaTitle: '기능 — Sozoro',
+    featuresMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE Sozoro의 모든 기능: 세 에이전트 통합, 원탭 승인, Git diff 검토, worktree, GitHub Issues/PRs, 오프라인 대기열, 미디어 재생.',
     featuresHeroLabel: '기능',
     featuresHeroTitle: '모바일 퍼스트 ADE를 위한 설계.',
     featuresHeroDesc: '이동 중 지시부터 다중 파일 diff 검토와 커밋까지, 셀프 호스팅 에이전트 워크플로 전체를 매끄럽게 설계했습니다.',
@@ -1128,10 +1135,10 @@ export const translations = {
     matrixAuthClaude: 'ANTHROPIC_API_KEY / Bedrock / Vertex / 명시적 OAuth',
     matrixAuthAgy: 'agy Google 로그인 / Gemini API 키',
 
-    downloadMetaTitle: '다운로드 — CC Pocket',
-    downloadMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE CC Pocket(macOS, iPhone, iPad, Android, Linux, Windows) 다운로드 및 Bridge CLI 실행 방법.',
+    downloadMetaTitle: '다운로드 — Sozoro',
+    downloadMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE Sozoro(macOS, iPhone, iPad, Android, Linux, Windows) 다운로드 및 Bridge CLI 실행 방법.',
     downloadHeroLabel: '다운로드',
-    downloadHeroTitle: '모든 화면에서 CC Pocket을.',
+    downloadHeroTitle: '모든 화면에서 Sozoro를.',
     downloadHeroDesc: '셀프 호스팅·무료·오픈 소스(MIT). 호스트 컴퓨터와 모바일 기기를 선택해 나만의 ADE를 시작하세요.',
     downloadRecommendedCombo: 'Mac 사용자 추천 구성',
     downloadRecommendedDesc: 'Mac에 macOS 앱(Bridge 내장)을 설치하고 휴대폰에 iOS/Android 앱을 설치한 뒤 QR 또는 유니버설 클립보드로 연결하세요.',
@@ -1162,9 +1169,9 @@ export const translations = {
     dlBridgeRunLabel: '바로 실행',
     dlBridgeServiceLabel: '백그라운드 서비스 등록(launchd / systemd)',
 
-    macMetaTitle: 'CC Pocket for Mac 다운로드',
-    macMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE의 macOS용 CC Pocket 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
-    macHeroLabel: 'CC Pocket for Mac',
+    macMetaTitle: 'Sozoro for Mac 다운로드',
+    macMetaDesc: '셀프 호스팅 모바일 퍼스트 ADE의 macOS용 Sozoro 다운로드. 내장 Bridge Server를 클릭 한 번으로 시작하고 휴대폰과 페어링하세요.',
+    macHeroLabel: 'Sozoro for Mac',
     macHeroTitle1: 'Mac 준비를,',
     macHeroTitle2: '2분 만에 완료.',
     macHeroDesc: 'macOS 앱을 설치하면 터미널 없이 클릭 한 번으로 Bridge Server를 시작하고 휴대폰과 연결할 수 있습니다.',
@@ -1174,7 +1181,7 @@ export const translations = {
     macStepsTitle: '휴대폰과 연결하는 3단계',
     macPrereqNote: 'Mac에 Node.js 22.19+ 및 Codex, Claude, Antigravity(agy) 중 하나가 필요합니다.',
     macStep1Title: 'DMG 열기',
-    macStep1Desc: '다운로드한 .dmg를 열어 CC Pocket을 응용 프로그램 폴더로 드래그해 실행하세요.',
+    macStep1Desc: '다운로드한 .dmg를 열어 Sozoro를 응용 프로그램 폴더로 드래그해 실행하세요.',
     macStep2Title: 'Bridge 시작',
     macStep2Desc: '앱 안에서 "Bridge 시작"을 누르면 로컬 Bridge가 실행되고 페어링 QR 코드가 자동 표시됩니다.',
     macStep3Title: '휴대폰 연결',
@@ -1184,10 +1191,10 @@ export const translations = {
     macAllReleases: '모든 macOS 릴리스 보기',
     macReadDocs: 'Mac 권한 및 설정 문서 보기',
 
-    changelogMetaTitle: '변경 로그 — CC Pocket',
-    changelogMetaDesc: 'CC Pocket의 최신 릴리스, 신기능, 개선 사항 및 버그 수정 내역.',
+    changelogMetaTitle: '변경 로그 — Sozoro',
+    changelogMetaDesc: 'Sozoro의 최신 릴리스, 신기능, 개선 사항 및 버그 수정 내역.',
     changelogHeroLabel: '변경 로그',
-    changelogHeroTitle: 'CC Pocket의 새로운 소식.',
+    changelogHeroTitle: 'Sozoro의 새로운 소식.',
     changelogHeroDesc: '저장소의 CHANGELOG.md에서 자동 생성됩니다.',
     changelogFilterAll: '전체',
     changelogFilterAdded: '추가',
@@ -1199,7 +1206,7 @@ export const translations = {
     changelogShowingCount: '최신 릴리스 표시 중',
     changelogEmpty: '일치하는 항목이 없습니다.',
 
-    docsHubTitle: 'CC Pocket 공식 문서',
+    docsHubTitle: 'Sozoro 공식 문서',
     docsHubDesc: '빠른 시작, 에이전트 설정, Tailscale 원격 접속, 보안 아키텍처, 문제 해결.',
   },
 } as const;

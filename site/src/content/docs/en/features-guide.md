@@ -3,7 +3,7 @@ title: Workflow & Features
 description: One-tap approvals, Git diff line comments, worktrees, GitHub Issues/PRs, and offline queueing.
 ---
 
-Key workflows that make CC Pocket a complete mobile-first, self-hosted ADE across your phone, iPad, and Mac.
+Key workflows that make Sozoro a complete mobile-first, self-hosted ADE across your phone, iPad, and Mac.
 
 ## One-tap approvals & live activity
 

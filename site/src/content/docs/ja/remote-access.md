@@ -10,7 +10,7 @@ description: Tailscale による安全な外出先接続、SSH リモート管�
 1. ホストマシン（Mac / Linux / Windows）とスマホの両方に [Tailscale](https://tailscale.com/) をインストールします。
 2. 両方の端末で同じアカウントにログインし、同じ tailnet に参加させます。
 3. Bridge Server を起動（または Mac アプリの「この Mac の Bridge」を開く）すると、LAN 用に加えて **Tailscale IP（`ws://100.x.x.x:8765`）用のアドレス・QR コード** が表示されます。
-4. スマホ版 CC Pocket で Tailscale 用 QR コードをスキャンすれば、外出先でもそのまま接続できます。
+4. スマホ版 Sozoro で Tailscale 用 QR コードをスキャンすれば、外出先でもそのまま接続できます。
 
 > Tailscale 経由の通信は WireGuard でエンドツーエンド暗号化されるため、自宅外からでも安全に `ws://100.x.x.x:8765` へ接続できます。
 
@@ -36,7 +36,7 @@ MacBook は通常、蓋を閉じるとスリープします。蓋を閉じたま
 現在のスリープ設定やホスト状態は CLI の診断コマンドでも確認できます。
 
 ```bash
-npx @ccpocket/bridge@latest doctor
+npx @sozoro/bridge@latest doctor
 ```
 
 ## 常時起動の設定
@@ -48,11 +48,11 @@ npx @ccpocket/bridge@latest doctor
 `setup` コマンドを実行すると、macOS では `launchd`、Linux では `systemd` のユーザーサービスが自動登録されます。
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 - シェル環境（Homebrew・nvm・mise など）の `PATH` が自動で引き継がれます。
-- まずは `npx @ccpocket/bridge@latest` で手動起動して接続を確認してからサービス登録するのがおすすめです。
+- まずは `npx @sozoro/bridge@latest` で手動起動して接続を確認してからサービス登録するのがおすすめです。
 
 ## SSH 経由でのリモート管理
 
