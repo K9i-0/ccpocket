@@ -48,7 +48,7 @@ class NotificationService extends ChangeNotifier {
       requestSoundPermission: true,
     );
     const linuxSettings = LinuxInitializationSettings(
-      defaultActionName: 'Open CC Pocket',
+      defaultActionName: 'Open Sozoro',
     );
     const settings = InitializationSettings(
       android: androidSettings,
@@ -72,7 +72,7 @@ class NotificationService extends ChangeNotifier {
       await androidPlugin.createNotificationChannel(
         const AndroidNotificationChannel(
           'ccpocket_channel',
-          'ccpocket',
+          'Sozoro',
           description: 'Claude Code session notifications',
           importance: Importance.high,
         ),
@@ -150,7 +150,7 @@ class NotificationService extends ChangeNotifier {
 
     const androidDetails = AndroidNotificationDetails(
       'ccpocket_channel',
-      'ccpocket',
+      'Sozoro',
       channelDescription: 'Claude Code session notifications',
       importance: Importance.high,
       priority: Priority.high,

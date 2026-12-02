@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <application
-        android:label="CC Pocket"
+        android:label="Sozoro"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true" />
@@ -60,7 +60,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/launcher_icon"
-            android:label="CC Pocket"
+            android:label="Sozoro"
             android:theme="@style/LaunchTheme"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -73,7 +73,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_supporter_light_outline"
-            android:label="CC Pocket"
+            android:label="Sozoro"
             android:theme="@style/LaunchTheme"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -86,7 +86,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_supporter_pro_copper_emerald"
-            android:label="CC Pocket"
+            android:label="Sozoro"
             android:theme="@style/LaunchTheme"
             android:targetActivity=".MainActivity">
             <intent-filter>

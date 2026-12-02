@@ -264,7 +264,7 @@ void main() {
 
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'CC Pocket',
+      appName: 'Sozoro',
       packageName: 'com.k9i.ccpocket',
       version: '1.181.0',
       buildNumber: '337',

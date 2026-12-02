@@ -199,7 +199,7 @@ ServerMessage mockGitHubItemResult({
           '${summary.title}\n\n'
           '- Reproduced on the latest release\n'
           '- See `packages/bridge/src/websocket.ts`\n\n'
-          '```sh\nnpx @ccpocket/bridge@latest\n```\n\n'
+          '```sh\nnpx @sozoro/bridge@latest\n```\n\n'
           'Related: [docs](https://github.com/K9i-0/ccpocket#readme)',
       comments: [
         GitHubComment(

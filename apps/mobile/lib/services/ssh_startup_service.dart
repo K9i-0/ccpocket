@@ -432,40 +432,40 @@ if command -v launchctl >/dev/null 2>&1; then
   PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
   if [ ! -f "$PLIST" ]; then
     if launchctl print "gui/$(id -u)/com.k9i.ccpocket.bridge-agent" >/dev/null 2>&1 || [ -f "$HOME/.ccpocket/launcher-status.json" ]; then
-      echo "The CC Pocket desktop app runs the Bridge on this Mac. Start, stop or restart it from Bridge on this Mac in that app (restarting also updates it). Do not run the setup command." >&2
+      echo "The Sozoro desktop app runs the Bridge on this Mac. Start, stop or restart it from Bridge on this Mac in that app (restarting also updates it). Do not run the setup command." >&2
       exit 1
     fi
-    echo "Bridge auto-start setup is required. Run: npx @ccpocket/bridge@1 setup" >&2
+    echo "Bridge auto-start setup is required. Run: npx @sozoro/bridge@1 setup" >&2
     exit 1
   fi
   if ! /bin/zsh -li -c 'command -v npx >/dev/null 2>&1'; then
-    echo "npx is not available in the remote login shell. Bridge auto-start uses npx. Fix Node.js/npm PATH on the machine, then run: npx @ccpocket/bridge@1 setup" >&2
+    echo "npx is not available in the remote login shell. Bridge auto-start uses npx. Fix Node.js/npm PATH on the machine, then run: npx @sozoro/bridge@1 setup" >&2
     exit 127
   fi
 elif command -v systemctl >/dev/null 2>&1; then
   SERVICE="$HOME/.config/systemd/user/ccpocket-bridge.service"
   if [ ! -f "$SERVICE" ]; then
-    echo "Bridge auto-start setup is required. Run: npx @ccpocket/bridge@1 setup" >&2
+    echo "Bridge auto-start setup is required. Run: npx @sozoro/bridge@1 setup" >&2
     exit 1
   fi
   EXEC_START=$(grep -E '^ExecStart=' "$SERVICE" | head -n 1 | sed 's/^ExecStart=//')
   NPX_COMMAND=${EXEC_START%% *}
   if [ -z "$NPX_COMMAND" ]; then
-    echo "Bridge auto-start setup is invalid. Run: npx @ccpocket/bridge@1 setup" >&2
+    echo "Bridge auto-start setup is invalid. Run: npx @sozoro/bridge@1 setup" >&2
     exit 1
   fi
-  if printf '%s\n' "$EXEC_START" | grep -q "^/bin/bash -lc .*npx .*@ccpocket/bridge@"; then
+  if printf '%s\n' "$EXEC_START" | grep -Eq "^/bin/bash -lc .*npx .*@(ccpocket|sozoro)/bridge@"; then
     if ! /bin/bash -lc 'if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh"; nvm use --silent default >/dev/null 2>&1 || nvm use --silent node >/dev/null 2>&1 || true; fi; export PATH="$HOME/.local/bin:$HOME/bin:$PATH"; command -v npx >/dev/null 2>&1'; then
-      echo "npx is not available to the Bridge service. Fix Node.js/npm PATH on the machine, then run: npx @ccpocket/bridge@1 setup" >&2
+      echo "npx is not available to the Bridge service. Fix Node.js/npm PATH on the machine, then run: npx @sozoro/bridge@1 setup" >&2
       exit 127
     fi
   elif [ "${NPX_COMMAND#/}" != "$NPX_COMMAND" ]; then
     if [ ! -x "$NPX_COMMAND" ]; then
-      echo "npx configured in the Bridge service is not executable: $NPX_COMMAND. Fix Node.js/npm PATH on the machine, then run: npx @ccpocket/bridge@1 setup" >&2
+      echo "npx configured in the Bridge service is not executable: $NPX_COMMAND. Fix Node.js/npm PATH on the machine, then run: npx @sozoro/bridge@1 setup" >&2
       exit 127
     fi
   elif ! command -v "$NPX_COMMAND" >/dev/null 2>&1; then
-    echo "npx is not available in the remote SSH PATH. Bridge auto-start uses npx. Fix Node.js/npm PATH on the machine, then run: npx @ccpocket/bridge@1 setup" >&2
+    echo "npx is not available in the remote SSH PATH. Bridge auto-start uses npx. Fix Node.js/npm PATH on the machine, then run: npx @sozoro/bridge@1 setup" >&2
     exit 127
   fi
 else
@@ -475,7 +475,7 @@ fi
 ''';
 
   /// Start the Bridge service installed by
-  /// `npx @ccpocket/bridge@1 setup`.
+  /// `npx @sozoro/bridge@1 setup`.
   ///
   /// macOS setup installs a launchd LaunchAgent, while Linux setup installs a
   /// systemd user service. Detect the remote init system at runtime because the
@@ -486,13 +486,15 @@ if command -v launchctl >/dev/null 2>&1; then
   UID_VALUE=$(id -u)
   PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
   if [ ! -f "$PLIST" ]; then
-    echo "Bridge auto-start setup is required. Run: npx @ccpocket/bridge@1 setup" >&2
+    echo "Bridge auto-start setup is required. Run: npx @sozoro/bridge@1 setup" >&2
     exit 1
   fi
   MIGRATED=0
   BRIDGE_COMMAND=$(/usr/libexec/PlistBuddy -c "Print :ProgramArguments:3" "$PLIST" 2>/dev/null || true)
-  if printf '%s\n' "$BRIDGE_COMMAND" | grep -Eq "^exec npx( --yes)? @ccpocket/bridge@(latest|1)$"; then
-    /usr/libexec/PlistBuddy -c "Set :ProgramArguments:3 exec npx --yes @ccpocket/bridge@1" "$PLIST"
+  # Units written under either package name keep the name they have.
+  BRIDGE_PACKAGE=$(printf '%s\n' "$BRIDGE_COMMAND" | sed -nE 's#^exec npx( --yes)? (@(ccpocket|sozoro)/bridge)@(latest|1)$#\2#p')
+  if [ -n "$BRIDGE_PACKAGE" ]; then
+    /usr/libexec/PlistBuddy -c "Set :ProgramArguments:3 exec npx --yes $BRIDGE_PACKAGE@1" "$PLIST"
     MIGRATED=1
   fi
   if [ "$MIGRATED" = "1" ]; then
@@ -508,15 +510,15 @@ if command -v launchctl >/dev/null 2>&1; then
 elif command -v systemctl >/dev/null 2>&1; then
   SERVICE="$HOME/.config/systemd/user/ccpocket-bridge.service"
   if [ ! -f "$SERVICE" ]; then
-    echo "Bridge auto-start setup is required. Run: npx @ccpocket/bridge@1 setup" >&2
+    echo "Bridge auto-start setup is required. Run: npx @sozoro/bridge@1 setup" >&2
     exit 1
   fi
-  if grep -q "@ccpocket/bridge@latest" "$SERVICE"; then
-    perl -0pi.bak -e 's#\@ccpocket/bridge\@latest#\@ccpocket/bridge\@1#g' "$SERVICE"
+  if grep -Eq "@(ccpocket|sozoro)/bridge@latest" "$SERVICE"; then
+    perl -0pi.bak -e 's#\@(ccpocket|sozoro)/bridge\@latest#\@$1/bridge\@1#g' "$SERVICE"
     systemctl --user daemon-reload
   fi
-  if grep -q "^ExecStart=.*npx @ccpocket/bridge@1$" "$SERVICE"; then
-    perl -0pi.bak -e 's#^ExecStart=(.*npx) \@ccpocket/bridge\@1$#ExecStart=$1 --yes \@ccpocket/bridge\@1#m' "$SERVICE"
+  if grep -Eq "^ExecStart=.*npx @(ccpocket|sozoro)/bridge@1$" "$SERVICE"; then
+    perl -0pi.bak -e 's#^ExecStart=(.*npx) \@(ccpocket|sozoro)/bridge\@1$#ExecStart=$1 --yes \@$2/bridge\@1#m' "$SERVICE"
     systemctl --user daemon-reload
   fi
   systemctl --user restart ccpocket-bridge
@@ -551,7 +553,7 @@ if command -v launchctl >/dev/null 2>&1; then
   UID_VALUE=$(id -u)
   if [ ! -f "$HOME/Library/LaunchAgents/$LABEL.plist" ]; then
     if launchctl print "gui/$(id -u)/com.k9i.ccpocket.bridge-agent" >/dev/null 2>&1 || [ -f "$HOME/.ccpocket/launcher-status.json" ]; then
-      echo "The CC Pocket desktop app runs the Bridge on this Mac. Start, stop or restart it from Bridge on this Mac in that app (restarting also updates it). Do not run the setup command." >&2
+      echo "The Sozoro desktop app runs the Bridge on this Mac. Start, stop or restart it from Bridge on this Mac in that app (restarting also updates it). Do not run the setup command." >&2
       exit 1
     fi
   fi
@@ -793,7 +795,7 @@ ${_startCommand.trim()}
   /// Update Bridge Server on a remote machine via SSH.
   ///
   /// This only supports the auto-start service installed by
-  /// `npx @ccpocket/bridge@1 setup`. Source checkouts are not
+  /// `npx @sozoro/bridge@1 setup`. Source checkouts are not
   /// updated from the app.
   Future<SshResult> updateBridgeServer(
     String machineId, {

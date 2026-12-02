@@ -5,7 +5,7 @@ import '../setup_guide_platform.dart';
 import 'guide_components.dart';
 import 'guide_page.dart';
 
-/// Step 1: Overview of CC Pocket, supported agents, and how the Bridge works.
+/// Step 1: Overview of Sozoro, supported agents, and how the Bridge works.
 class GuidePageAbout extends StatelessWidget {
   const GuidePageAbout({
     super.key,

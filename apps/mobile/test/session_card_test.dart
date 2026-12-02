@@ -189,9 +189,7 @@ void main() {
   });
 
   group('RunningSessionCard', () {
-    testWidgets('shows the ccpocket Project name while running', (
-      tester,
-    ) async {
+    testWidgets('shows the Sozoro Project name while running', (tester) async {
       final session = SessionInfo(
         id: 'workspace-session',
         provider: 'codex',

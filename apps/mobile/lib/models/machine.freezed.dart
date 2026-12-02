@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BridgeVersionInfo {
 
- String get version; String? get nodeVersion; String? get platform; String? get arch; String? get gitCommit; String? get gitBranch;/// What started the Bridge: `desktop-app` (the CC Pocket desktop app's
+ String get version; String? get nodeVersion; String? get platform; String? get arch; String? get gitCommit; String? get gitBranch;/// What started the Bridge: `desktop-app` (the Sozoro desktop app's
 /// launcher) or `other`. Null on Bridges that do not report it.
  String? get managedBy;
 /// Create a copy of BridgeVersionInfo
@@ -232,7 +232,7 @@ class _BridgeVersionInfo extends BridgeVersionInfo {
 @override final  String? arch;
 @override final  String? gitCommit;
 @override final  String? gitBranch;
-/// What started the Bridge: `desktop-app` (the CC Pocket desktop app's
+/// What started the Bridge: `desktop-app` (the Sozoro desktop app's
 /// launcher) or `other`. Null on Bridges that do not report it.
 @override final  String? managedBy;
 

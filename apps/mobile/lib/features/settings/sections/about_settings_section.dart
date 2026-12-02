@@ -118,7 +118,7 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
         ),
         const SizedBox(height: 32),
         Text(
-          'ccpocket',
+          'Sozoro',
           textAlign: TextAlign.center,
           style: textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant),
         ),

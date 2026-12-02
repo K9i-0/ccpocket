@@ -1,11 +1,11 @@
 {
-    "name": "ccpocket",
-    "short_name": "ccpocket",
+    "name": "Sozoro",
+    "short_name": "Sozoro",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#000000",
     "theme_color": "#000000",
-    "description": "A new Flutter project.",
+    "description": "Claude, Codex, and Antigravity mobile client",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

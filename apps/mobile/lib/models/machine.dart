@@ -83,7 +83,7 @@ abstract class BridgeVersionInfo with _$BridgeVersionInfo {
     String? gitCommit,
     String? gitBranch,
 
-    /// What started the Bridge: `desktop-app` (the CC Pocket desktop app's
+    /// What started the Bridge: `desktop-app` (the Sozoro desktop app's
     /// launcher) or `other`. Null on Bridges that do not report it.
     String? managedBy,
   }) = _BridgeVersionInfo;
@@ -99,7 +99,7 @@ abstract class BridgeVersionInfo with _$BridgeVersionInfo {
   /// Check if update is needed (this version is older than expected)
   bool needsUpdate(String expectedVersion) => compareTo(expectedVersion) < 0;
 
-  /// The CC Pocket desktop app runs this Bridge and updates it on restart, so
+  /// The Sozoro desktop app runs this Bridge and updates it on restart, so
   /// the SSH update (which drives the `setup` service) does not apply.
   bool get isManagedByDesktopApp => managedBy == 'desktop-app';
 }
@@ -233,7 +233,7 @@ abstract class MachineWithStatus with _$MachineWithStatus {
     return versionInfo!.needsUpdate(expectedVersion);
   }
 
-  /// The CC Pocket desktop app runs the Bridge, so the SSH actions (which
+  /// The Sozoro desktop app runs the Bridge, so the SSH actions (which
   /// drive the `setup` service) do not apply to it.
   bool get isManagedByDesktopApp => versionInfo?.isManagedByDesktopApp ?? false;
 

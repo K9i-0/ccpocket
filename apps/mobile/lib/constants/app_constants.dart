@@ -16,29 +16,29 @@ class AppConstants {
   // ── External links ──
 
   /// Install landing page (redirects to App Store / Play Store on mobile)
-  static const String installUrl = 'https://ccpocket.k9i.app';
+  static const String installUrl = 'https://sozoro.k9i.app';
 
   /// Primary share URL — uses install page for better mobile conversion
   static const String shareUrl = installUrl;
 
   /// Dedicated macOS download landing page (1-click DMG download)
-  static const String macOSDownloadUrl = 'https://ccpocket.k9i.app/mac';
+  static const String macOSDownloadUrl = 'https://sozoro.k9i.app/mac';
 
   /// Official quick-start documentation (English)
   static const String docsGettingStartedEnUrl =
-      'https://ccpocket.k9i.app/docs/getting-started/';
+      'https://sozoro.k9i.app/docs/getting-started/';
 
   /// Official quick-start documentation (Japanese)
   static const String docsGettingStartedJaUrl =
-      'https://ccpocket.k9i.app/ja/docs/getting-started/';
+      'https://sozoro.k9i.app/ja/docs/getting-started/';
 
   /// Official troubleshooting guide (English)
   static const String docsTroubleshootingEnUrl =
-      'https://ccpocket.k9i.app/docs/troubleshooting/';
+      'https://sozoro.k9i.app/docs/troubleshooting/';
 
   /// Official troubleshooting guide (Japanese)
   static const String docsTroubleshootingJaUrl =
-      'https://ccpocket.k9i.app/ja/docs/troubleshooting/';
+      'https://sozoro.k9i.app/ja/docs/troubleshooting/';
 
   /// Returns the locale-appropriate official quick-start docs URL.
   static String docsUrlForLocale(String languageCode) =>
@@ -57,7 +57,7 @@ class AppConstants {
   static const String macOSReleasesUrl =
       'https://github.com/K9i-0/ccpocket/releases?q=macos';
 
-  /// Homebrew Cask install command for CC Pocket for macOS
+  /// Homebrew Cask install command for Sozoro for macOS
   static const String macOSHomebrewCommand = 'brew install --cask cc-pocket';
 
   /// Tailscale official website

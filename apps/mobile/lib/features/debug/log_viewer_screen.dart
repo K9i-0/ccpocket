@@ -129,7 +129,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
         await customShare(text);
       } else {
         await SharePlus.instance.share(
-          ShareParams(text: text, subject: 'CC Pocket Logs'),
+          ShareParams(text: text, subject: 'Sozoro Logs'),
         );
       }
     } catch (error) {

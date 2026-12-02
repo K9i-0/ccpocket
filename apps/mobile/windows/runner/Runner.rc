@@ -90,7 +90,7 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.k9i" "\0"
-            VALUE "FileDescription", "ccpocket" "\0"
+            VALUE "FileDescription", "Sozoro" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "ccpocket" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.k9i. All rights reserved." "\0"

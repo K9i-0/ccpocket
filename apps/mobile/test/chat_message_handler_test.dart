@@ -1743,7 +1743,7 @@ void main() {
         l: AppLocalizationsJa(),
       );
 
-      expect(notificationCopy.title, '承認待ち - ccpocket');
+      expect(notificationCopy.title, '承認待ち - Sozoro');
       expect(
         notificationCopy.body,
         'Verify whether Flutter 3.41.6 finished installing',
@@ -1773,7 +1773,7 @@ void main() {
         l: AppLocalizationsJa(),
       );
 
-      expect(notificationCopy.title, '承認待ち - ccpocket');
+      expect(notificationCopy.title, '承認待ち - Sozoro');
       expect(notificationCopy.body, 'Allow this request?');
     });
   });

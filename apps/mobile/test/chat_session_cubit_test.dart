@@ -1815,7 +1815,7 @@ void main() {
       final cubit = createCubit('s1', provider: Provider.codex);
       addTearDown(cubit.close);
 
-      cubit.sendMessage('/goal Goal機能をCC Pocketに追加する');
+      cubit.sendMessage('/goal Goal機能をSozoroに追加する');
 
       expect(cubit.state.entries, isEmpty);
       expect(mockBridge.sentMessages, hasLength(1));
@@ -1824,7 +1824,7 @@ void main() {
         <String, dynamic>{
           'type': 'set_goal',
           'sessionId': 's1',
-          'objective': 'Goal機能をCC Pocketに追加する',
+          'objective': 'Goal機能をSozoroに追加する',
         },
       );
     });

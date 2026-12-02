@@ -195,7 +195,7 @@ class _MacRecommendedContent extends StatelessWidget {
               GuideCopyableBox(
                 label: l.guideMacInstallMethodDownload,
                 value: AppConstants.macOSDownloadUrl,
-                displayValue: 'ccpocket.k9i.app/mac',
+                displayValue: 'sozoro.k9i.app/mac',
                 copyLabel: l.guideCopyLink,
                 copyButtonKey: const ValueKey('guide_mac_copy_link_button'),
                 shareText: l.guideShareMacDownloadMessage(

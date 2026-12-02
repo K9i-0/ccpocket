@@ -25,8 +25,8 @@ pushd "$APP_DIR" >/dev/null
 flutter build macos "--$MODE" --build-name "$VERSION" --build-number "$BUILD_NUMBER"
 popd >/dev/null
 
-APP_PATH="$APP_DIR/build/macos/Build/Products/${MODE^}/CC Pocket.app"
-ARCHIVE_NAME="CC-Pocket-local-v${VERSION}.zip"
+APP_PATH="$APP_DIR/build/macos/Build/Products/${MODE^}/Sozoro.app"
+ARCHIVE_NAME="Sozoro-local-v${VERSION}.zip"
 ARCHIVE_PATH="$FEED_DIR/$ARCHIVE_NAME"
 
 if [[ ! -d "$APP_PATH" ]]; then

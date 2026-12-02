@@ -16,7 +16,7 @@ Future<String?> defaultClipboardTextReader() async {
   return data?.text;
 }
 
-/// Outcome of inspecting the clipboard for a CC Pocket Bridge connection link.
+/// Outcome of inspecting the clipboard for a Sozoro Bridge connection link.
 sealed class ClipboardConnectResult {
   const ClipboardConnectResult();
 }
@@ -34,7 +34,7 @@ class ClipboardConnectEmpty extends ClipboardConnectResult {
   const ClipboardConnectEmpty();
 }
 
-/// Clipboard text did not match any supported CC Pocket connection link format.
+/// Clipboard text did not match any supported Sozoro connection link format.
 class ClipboardConnectInvalid extends ClipboardConnectResult {
   const ClipboardConnectInvalid();
 }

@@ -1067,7 +1067,7 @@ class _MockChatWrapperState extends State<_MockChatWrapper> {
     if (widget.scenario == codexGoalPreviewScenario) {
       widget.mockService.mockGoal = const CodexGoal(
         threadId: 'mock-thread-goal',
-        objective: 'Goal機能をCC Pocketに追加する',
+        objective: 'Goal機能をSozoroに追加する',
         status: CodexThreadGoalStatus.active,
         tokenBudget: null,
         tokensUsed: 0,

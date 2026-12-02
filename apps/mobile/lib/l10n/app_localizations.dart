@@ -135,7 +135,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket'**
+  /// **'Sozoro'**
   String get appTitle;
 
   /// No description provided for @projects.
@@ -315,7 +315,7 @@ abstract class AppLocalizations {
   /// No description provided for @protocolUpdateAppBody.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket をインストール元から更新してから、もう一度接続してください。'**
+  /// **'Sozoro をインストール元から更新してから、もう一度接続してください。'**
   String get protocolUpdateAppBody;
 
   /// No description provided for @bridgeAuthRequiredTitle.
@@ -351,7 +351,7 @@ abstract class AppLocalizations {
   /// No description provided for @protocolUpdateBothBody.
   ///
   /// In ja, this message translates to:
-  /// **'プロトコル情報が不正または不足しています。CC Pocket と Bridge の両方を更新してから再接続してください。'**
+  /// **'プロトコル情報が不正または不足しています。Sozoro と Bridge の両方を更新してから再接続してください。'**
   String get protocolUpdateBothBody;
 
   /// No description provided for @protocolRangeDetails.
@@ -914,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStep1Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @ccpocket/bridge@latest'**
+  /// **'npx --yes @sozoro/bridge@latest'**
   String get setupStep1Command;
 
   /// No description provided for @setupStep2Title.
@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStep2Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @ccpocket/bridge@1 setup'**
+  /// **'npx --yes @sozoro/bridge@1 setup'**
   String get setupStep2Command;
 
   /// No description provided for @setupNetworkHint.
@@ -1724,13 +1724,13 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateSetupCommand.
   ///
   /// In ja, this message translates to:
-  /// **'npx @ccpocket/bridge@1 setup'**
+  /// **'npx @sozoro/bridge@1 setup'**
   String get bridgeUpdateSetupCommand;
 
   /// No description provided for @bridgeUpdateFromDesktopApp.
   ///
   /// In ja, this message translates to:
-  /// **'Mac の CC Pocket から再起動すると更新されます'**
+  /// **'Mac の Sozoro から再起動すると更新されます'**
   String get bridgeUpdateFromDesktopApp;
 
   /// No description provided for @bridgeUpdateRestartHere.
@@ -1748,13 +1748,13 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateDesktopDescription.
   ///
   /// In ja, this message translates to:
-  /// **'この Bridge は Mac の CC Pocket が起動しています。そちらで再起動すると最新版になります。'**
+  /// **'この Bridge は Mac の Sozoro が起動しています。そちらで再起動すると最新版になります。'**
   String get bridgeUpdateDesktopDescription;
 
   /// No description provided for @bridgeUpdateDesktopStepOpen.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge が動いている Mac で CC Pocket を開きます。'**
+  /// **'Bridge が動いている Mac で Sozoro を開きます。'**
   String get bridgeUpdateDesktopStepOpen;
 
   /// No description provided for @bridgeUpdateDesktopStepRestart.
@@ -1772,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateSetupDesktopNote.
   ///
   /// In ja, this message translates to:
-  /// **'Mac の CC Pocket（デスクトップ版）で Bridge を起動している場合、この準備は不要です。セットアップコマンドは実行せず、Mac のアプリの「このMacのBridge」から再起動すると更新されます。'**
+  /// **'Mac の Sozoro（デスクトップ版）で Bridge を起動している場合、この準備は不要です。セットアップコマンドは実行せず、Mac のアプリの「このMacのBridge」から再起動すると更新されます。'**
   String get bridgeUpdateSetupDesktopNote;
 
   /// No description provided for @stopServer.
@@ -1808,7 +1808,7 @@ abstract class AppLocalizations {
   /// No description provided for @macosNativeAppBannerSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'Mac では、macOS に最適化された CC Pocket ネイティブ版を ccpocket.k9i.app/mac からダウンロードできます。'**
+  /// **'Mac では、macOS に最適化された Sozoro ネイティブ版を sozoro.k9i.app/mac からダウンロードできます。'**
   String get macosNativeAppBannerSubtitle;
 
   /// No description provided for @openGitHubReleases.
@@ -1832,7 +1832,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportBannerTitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocketが役に立っていたら'**
+  /// **'Sozoroが役に立っていたら'**
   String get supportBannerTitle;
 
   /// No description provided for @supportBannerSubtitle.
@@ -3362,7 +3362,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeStep1Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @ccpocket/bridge@latest'**
+  /// **'npx --yes @sozoro/bridge@latest'**
   String get guideBridgeStep1Command;
 
   /// No description provided for @guideBridgeStep2.
@@ -3374,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeStep2Command.
   ///
   /// In ja, this message translates to:
-  /// **'npm install -g @ccpocket/bridge\nccpocket-bridge'**
+  /// **'npm install -g @sozoro/bridge\nsozoro-bridge'**
   String get guideBridgeStep2Command;
 
   /// No description provided for @guideBridgeQrNote.
@@ -3488,7 +3488,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideLaunchdCommandValue.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @ccpocket/bridge@1 setup'**
+  /// **'npx --yes @sozoro/bridge@1 setup'**
   String get guideLaunchdCommandValue;
 
   /// No description provided for @guideLaunchdRecommendation.
@@ -4334,7 +4334,7 @@ abstract class AppLocalizations {
   /// No description provided for @appIconOptionDefaultSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'通常の CC Pocket アイコンです。'**
+  /// **'通常の Sozoro アイコンです。'**
   String get appIconOptionDefaultSubtitle;
 
   /// No description provided for @appIconOptionLightOutlineTitle.
@@ -5156,7 +5156,7 @@ abstract class AppLocalizations {
   /// No description provided for @claudeOAuthOptInBody.
   ///
   /// In ja, this message translates to:
-  /// **'Anthropicはホストされた未改変のClaude Codeへのユーザー自身のログインを認める一方、Agent SDKガイドでは第三者製品にAPIキーを案内しています。そのためCC Pocketではサブスクリプション認証をデフォルトで無効にしています。'**
+  /// **'Anthropicはホストされた未改変のClaude Codeへのユーザー自身のログインを認める一方、Agent SDKガイドでは第三者製品にAPIキーを案内しています。そのためSozoroではサブスクリプション認証をデフォルトで無効にしています。'**
   String get claudeOAuthOptInBody;
 
   /// No description provided for @claudeOAuthOptInHint.
@@ -5288,13 +5288,13 @@ abstract class AppLocalizations {
   /// No description provided for @sectionSpread.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket を広める'**
+  /// **'Sozoro を広める'**
   String get sectionSpread;
 
   /// No description provided for @spreadAppealMessage.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket はまだ利用者が少なく、このままだと開発を続けるのが難しい状況です。気に入っていたら、ストア評価（星だけでOK）や知り合いへの紹介で応援してください。'**
+  /// **'Sozoro はまだ利用者が少なく、このままだと開発を続けるのが難しい状況です。気に入っていたら、ストア評価（星だけでOK）や知り合いへの紹介で応援してください。'**
   String get spreadAppealMessage;
 
   /// No description provided for @shareApp.
@@ -5312,7 +5312,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareText.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket: Claude & Codex\nスマホからコーディングエージェントを操作できるアプリ 📱\n#ccpocket\n{url}'**
+  /// **'Sozoro: Claude & Codex\nスマホからコーディングエージェントを操作できるアプリ 📱\n#Sozoro\n{url}'**
   String shareText(String url);
 
   /// No description provided for @starOnGithub.
@@ -5372,7 +5372,7 @@ abstract class AppLocalizations {
   /// No description provided for @supporterStatusActive.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket を応援してくれてありがとうございます。'**
+  /// **'Sozoro を応援してくれてありがとうございます。'**
   String get supporterStatusActive;
 
   /// No description provided for @supporterStatusInactive.
@@ -5396,7 +5396,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportEntryInactiveSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket が気に入ったら、継続開発を応援してもらえるとうれしいです。'**
+  /// **'Sozoro が気に入ったら、継続開発を応援してもらえるとうれしいです。'**
   String get supportEntryInactiveSubtitle;
 
   /// No description provided for @supportEntryOneTimeTitle.
@@ -5588,7 +5588,7 @@ abstract class AppLocalizations {
   /// No description provided for @supporterImpactBody.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket が気に入ったら、継続開発を応援してもらえるとうれしいです。アプリはこれからも無料の OSS として続けていきます。'**
+  /// **'Sozoro が気に入ったら、継続開発を応援してもらえるとうれしいです。アプリはこれからも無料の OSS として続けていきます。'**
   String get supporterImpactBody;
 
   /// No description provided for @supporterImpactAiTitle.
@@ -5708,7 +5708,7 @@ abstract class AppLocalizations {
   /// No description provided for @supporterPurchaseSuccess.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket を応援してくれてありがとうございます。'**
+  /// **'Sozoro を応援してくれてありがとうございます。'**
   String get supporterPurchaseSuccess;
 
   /// No description provided for @supporterPurchaseCancelled.
@@ -5780,13 +5780,13 @@ abstract class AppLocalizations {
   /// No description provided for @approvalQuestionNotificationTitle.
   ///
   /// In ja, this message translates to:
-  /// **'質問があります - ccpocket'**
+  /// **'質問があります - Sozoro'**
   String get approvalQuestionNotificationTitle;
 
   /// No description provided for @approvalRequiredNotificationTitle.
   ///
   /// In ja, this message translates to:
-  /// **'承認待ち - ccpocket'**
+  /// **'承認待ち - Sozoro'**
   String get approvalRequiredNotificationTitle;
 
   /// No description provided for @exitPlanModeNotificationBody.
@@ -6326,7 +6326,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoTitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocketを体験'**
+  /// **'Sozoroを体験'**
   String get demoTitle;
 
   /// No description provided for @demoExit.
@@ -7742,7 +7742,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgePairingBody.
   ///
   /// In ja, this message translates to:
-  /// **'スマホのCC PocketでQRコードを読み取ると接続できます。'**
+  /// **'スマホのSozoroでQRコードを読み取ると接続できます。'**
   String get localBridgePairingBody;
 
   /// No description provided for @localBridgePairingSensitive.
@@ -8144,7 +8144,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgePermissionsFooter.
   ///
   /// In ja, this message translates to:
-  /// **'フルディスクアクセスと画面収録の一覧では「CC Pocket」として表示されます。変更はBridgeを再起動すると反映されます。'**
+  /// **'フルディスクアクセスと画面収録の一覧では「Sozoro」として表示されます。変更はBridgeを再起動すると反映されます。'**
   String get localBridgePermissionsFooter;
 
   /// No description provided for @localBridgePermissionsDialogTitle.
@@ -8258,7 +8258,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgePermissionsDialogFooter.
   ///
   /// In ja, this message translates to:
-  /// **'フルディスクアクセスの一覧では「CC Pocket」として表示されます。変更はBridgeを再起動すると反映されます。'**
+  /// **'フルディスクアクセスの一覧では「Sozoro」として表示されます。変更はBridgeを再起動すると反映されます。'**
   String get localBridgePermissionsDialogFooter;
 
   /// No description provided for @localBridgeOptionalPermissionsToggle.
@@ -8282,7 +8282,7 @@ abstract class AppLocalizations {
   /// No description provided for @localBridgeFirstRunReadyBody.
   ///
   /// In ja, this message translates to:
-  /// **'このままこのMacで使い始めるか、下のQRコードをスマホのCC Pocketで読み取って接続できます。'**
+  /// **'このままこのMacで使い始めるか、下のQRコードをスマホのSozoroで読み取って接続できます。'**
   String get localBridgeFirstRunReadyBody;
 
   /// No description provided for @localBridgeFirstRunConnectHere.
@@ -8630,7 +8630,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeMacAppNote.
   ///
   /// In ja, this message translates to:
-  /// **'Macをお使いなら、macOS版CC Pocketを入れるとアプリからBridgeを起動でき、下のコマンドは不要です。'**
+  /// **'Macをお使いなら、macOS版Sozoroを入れるとアプリからBridgeを起動でき、下のコマンドは不要です。'**
   String get guideBridgeMacAppNote;
 
   /// No description provided for @bridgeAuthRequiredLocalBody.
@@ -8678,19 +8678,19 @@ abstract class AppLocalizations {
   /// No description provided for @guideShareMacDownloadMessage.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket for macOS: {url}'**
+  /// **'Sozoro for macOS: {url}'**
   String guideShareMacDownloadMessage(String url);
 
   /// No description provided for @guideShareBridgeCommandMessage.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket Bridge:\n{command}'**
+  /// **'Sozoro Bridge:\n{command}'**
   String guideShareBridgeCommandMessage(String command);
 
   /// No description provided for @guideAboutDesktopTitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket へようこそ'**
+  /// **'Sozoro へようこそ'**
   String get guideAboutDesktopTitle;
 
   /// No description provided for @guideAboutMacDescription.
@@ -8762,7 +8762,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideMacRecommendTitle.
   ///
   /// In ja, this message translates to:
-  /// **'macOS 版 CC Pocket'**
+  /// **'macOS 版 Sozoro'**
   String get guideMacRecommendTitle;
 
   /// No description provided for @guideMacRecommendSubtitle.
@@ -8816,7 +8816,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideMacAfterInstallStep1.
   ///
   /// In ja, this message translates to:
-  /// **'Mac で CC Pocket を開き「この Mac の Bridge」を押す'**
+  /// **'Mac で Sozoro を開き「この Mac の Bridge」を押す'**
   String get guideMacAfterInstallStep1;
 
   /// No description provided for @guideMacAfterInstallStep2.
@@ -8900,13 +8900,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideReadyDesktopDescription.
   ///
   /// In ja, this message translates to:
-  /// **'準備完了です！モバイル版 CC Pocket を入れてペアリングすれば、外出先からも同じセッションを操作できます。'**
+  /// **'準備完了です！モバイル版 Sozoro を入れてペアリングすれば、外出先からも同じセッションを操作できます。'**
   String get guideReadyDesktopDescription;
 
   /// No description provided for @guideMobileAppCardTitle.
   ///
   /// In ja, this message translates to:
-  /// **'モバイル版 CC Pocket（iOS / Android）'**
+  /// **'モバイル版 Sozoro（iOS / Android）'**
   String get guideMobileAppCardTitle;
 
   /// No description provided for @guideMobileAppCardBody.
@@ -9560,7 +9560,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'CC Pocket へようこそ'**
+  /// **'Sozoro へようこそ'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeSubtitle.
@@ -9632,13 +9632,13 @@ abstract class AppLocalizations {
   /// No description provided for @clipboardConnectEmpty.
   ///
   /// In ja, this message translates to:
-  /// **'クリップボードが空です。Mac 版 CC Pocket（または Bridge のターミナル）で接続リンクをコピーしてからもう一度お試しください。'**
+  /// **'クリップボードが空です。Mac 版 Sozoro（または Bridge のターミナル）で接続リンクをコピーしてからもう一度お試しください。'**
   String get clipboardConnectEmpty;
 
   /// No description provided for @clipboardConnectInvalid.
   ///
   /// In ja, this message translates to:
-  /// **'クリップボードに CC Pocket の接続リンクが見つかりませんでした。Mac 版 CC Pocket の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。'**
+  /// **'クリップボードに Sozoro の接続リンクが見つかりませんでした。Mac 版 Sozoro の「リンクをコピー」（ccpocket://connect?...）または Bridge の接続 URL をコピーしてください。'**
   String get clipboardConnectInvalid;
 
   /// No description provided for @guideMacHomebrewToggle.
@@ -9674,7 +9674,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverUnreachableMacStepTitle.
   ///
   /// In ja, this message translates to:
-  /// **'macOS 版 CC Pocket をお使いの場合'**
+  /// **'macOS 版 Sozoro をお使いの場合'**
   String get serverUnreachableMacStepTitle;
 
   /// No description provided for @serverUnreachableMacStepBody.

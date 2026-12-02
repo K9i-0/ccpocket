@@ -507,7 +507,7 @@ class _NewSessionSheetContentState extends State<_NewSessionSheetContent> {
         : result;
   }
 
-  /// Returns the unified ccpocket Project and folder history.
+  /// Returns the unified Sozoro Project and folder history.
   List<NewSessionProjectChoice> get _effectiveProjectChoices {
     final all = _allProjectChoices;
     if (!_isProjectListExpanded && all.length > _defaultRecentProjects) {

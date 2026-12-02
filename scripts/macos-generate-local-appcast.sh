@@ -61,9 +61,9 @@ cat >"$FEED_DIR/appcast.xml" <<EOF
      xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"
      xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>CC Pocket Local Updates</title>
+    <title>Sozoro Local Updates</title>
     <link>${BASE_URL%/}/appcast.xml</link>
-    <description>Local Sparkle feed for CC Pocket</description>
+    <description>Local Sparkle feed for Sozoro</description>
     <language>en</language>
     <item>
       <title>Version $VERSION</title>

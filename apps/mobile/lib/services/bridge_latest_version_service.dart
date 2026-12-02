@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 /// Fetches the latest published Bridge package version from npm.
 class BridgeLatestVersionService {
   static final latestPackageUri = Uri.parse(
-    'https://registry.npmjs.org/@ccpocket%2Fbridge/latest',
+    'https://registry.npmjs.org/@sozoro%2Fbridge/latest',
   );
   static const cacheDuration = Duration(minutes: 15);
   static const requestTimeout = Duration(seconds: 5);

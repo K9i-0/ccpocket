@@ -71,7 +71,7 @@ void main() {
     test('returns invalid for unrelated text or session deep links', () async {
       expect(
         await readConnectionParamsFromClipboard(
-          readClipboard: () async => 'https://ccpocket.k9i.app/mac',
+          readClipboard: () async => 'https://sozoro.k9i.app/mac',
         ),
         isA<ClipboardConnectInvalid>(),
       );
@@ -216,7 +216,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(
-        find.textContaining('No CC Pocket connection link found'),
+        find.textContaining('No Sozoro connection link found'),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 4));

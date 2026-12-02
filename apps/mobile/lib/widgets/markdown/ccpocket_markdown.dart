@@ -15,7 +15,7 @@ import '../../utils/platform_helper.dart';
 import '../bubbles/markdown_image_chip.dart';
 import 'markdown_math.dart';
 
-/// Resolves ccpocket's Material selection highlight color (with alpha) from
+/// Resolves Sozoro's Material selection highlight color (with alpha) from
 /// [ThemeData], preserving high contrast on both light/dark surfaces and
 /// `UserBubble`.
 Color ccpocketSelectionHighlightColor(BuildContext context) {
@@ -24,7 +24,7 @@ Color ccpocketSelectionHighlightColor(BuildContext context) {
       theme.colorScheme.primary.withValues(alpha: 0.40);
 }
 
-/// Resolves ccpocket's solid opaque handle accent color.
+/// Resolves Sozoro's solid opaque handle accent color.
 Color ccpocketSelectionHandleColor(BuildContext context) {
   final theme = Theme.of(context);
   return theme.textSelectionTheme.selectionHandleColor ??
@@ -238,7 +238,7 @@ class _CcpocketTeardropHandlePainter extends CustomPainter {
   }
 }
 
-/// ccpocket-styled [MarkdownSelectionScope] wired with `material_ui` colors,
+/// Sozoro-styled [MarkdownSelectionScope] wired with `material_ui` colors,
 /// opaque solid handles, and [ccpocketSelectionContextMenuBuilder].
 class CcpocketSelectionScope extends StatefulWidget {
   const CcpocketSelectionScope({
@@ -444,7 +444,7 @@ MarkdownParserOptions _buildCcpocketParserOptions({
   return MarkdownParserOptions(inlineRules: rules);
 }
 
-/// ccpocket Markdown widget backed by `markdown_kit`'s [MarkdownView].
+/// Sozoro Markdown widget backed by `markdown_kit`'s [MarkdownView].
 ///
 /// Caches [MarkdownParserOptions] and [MarkdownBuilders] across rebuilds so
 /// `MarkdownView`'s block-level cache preserves unchanged widgets during
@@ -776,7 +776,7 @@ class _CcpocketSliverMarkdownState extends State<CcpocketSliverMarkdown> {
   }
 }
 
-/// ccpocket selectable plain-text widget participating in the same
+/// Sozoro selectable plain-text widget participating in the same
 /// [MarkdownSelectionScope] / [MarkdownSelectionController] as
 /// [CcpocketMarkdown] (used by `UserBubble` and `AssistantBubble` plain-text
 /// mode).

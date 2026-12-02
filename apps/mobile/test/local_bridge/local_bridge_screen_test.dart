@@ -263,7 +263,7 @@ void main() {
   ) async {
     await pumpScreen(tester, FakeLocalBridge()..running = false);
     expect(find.text('The Bridge is not running'), findsOneWidget);
-    expect(find.text('npx --yes @ccpocket/bridge@1'), findsOneWidget);
+    expect(find.text('npx --yes @sozoro/bridge@1'), findsOneWidget);
     expect(key('local_bridge_retry_button'), findsOneWidget);
   });
 

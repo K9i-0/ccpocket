@@ -85,7 +85,7 @@ class BridgeUpdateStatus {
   /// An update is needed but SSH is not configured.
   final bool canShowSetupHelp;
 
-  /// An update is needed and the CC Pocket desktop app runs this Bridge: it
+  /// An update is needed and the Sozoro desktop app runs this Bridge: it
   /// is updated by restarting it from that app, never over SSH.
   final bool updateFromDesktopApp;
 

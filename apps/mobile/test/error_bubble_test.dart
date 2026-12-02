@@ -55,7 +55,7 @@ void main() {
 
       expect(
         find.text(
-          'Update CC Pocket from the source where you installed it, then reconnect.',
+          'Update Sozoro from the source where you installed it, then reconnect.',
         ),
         findsOneWidget,
       );
@@ -81,7 +81,7 @@ void main() {
 
       expect(
         find.text(
-          'The protocol declaration is invalid or incomplete. Update both CC Pocket and the Bridge before reconnecting.',
+          'The protocol declaration is invalid or incomplete. Update both Sozoro and the Bridge before reconnecting.',
         ),
         findsOneWidget,
       );
@@ -136,7 +136,7 @@ void main() {
         find.text(
           'Anthropicはホストされた未改変のClaude Codeへのユーザー自身のログインを認める一方、'
           'Agent SDKガイドでは第三者製品にAPIキーを案内しています。'
-          'そのためCC Pocketではサブスクリプション認証をデフォルトで無効にしています。',
+          'そのためSozoroではサブスクリプション認証をデフォルトで無効にしています。',
         ),
         findsOneWidget,
       );

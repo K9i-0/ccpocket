@@ -25,7 +25,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifyGoalUsageLimited => '사용 한도에 도달하여 중지됨';
 
   @override
-  String get appTitle => 'CC Pocket';
+  String get appTitle => 'Sozoro';
 
   @override
   String get projects => '멀티 프로젝트';
@@ -117,7 +117,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get protocolIncompatibleTitle => '앱과 Bridge 버전이 호환되지 않습니다';
 
   @override
-  String get protocolUpdateAppBody => 'CC Pocket을 설치한 곳에서 업데이트한 후 다시 연결하세요.';
+  String get protocolUpdateAppBody => 'Sozoro를 설치한 곳에서 업데이트한 후 다시 연결하세요.';
 
   @override
   String get bridgeAuthRequiredTitle => 'Bridge 인증이 필요합니다';
@@ -138,7 +138,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get protocolUpdateBothBody =>
-      '프로토콜 정보가 잘못되었거나 불완전합니다. CC Pocket과 Bridge를 모두 업데이트한 후 다시 연결하세요.';
+      '프로토콜 정보가 잘못되었거나 불완전합니다. Sozoro와 Bridge를 모두 업데이트한 후 다시 연결하세요.';
 
   @override
   String protocolRangeDetails(
@@ -436,13 +436,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupStep1Title => 'Bridge 서버 시작';
 
   @override
-  String get setupStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get setupStep2Title => '항상 실행하려면 서비스로 등록';
 
   @override
-  String get setupStep2Command => 'npx --yes @ccpocket/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get setupNetworkHint => '두 기기가 같은 네트워크에 있는지 확인하세요(또는 Tailscale 사용).';
@@ -876,10 +876,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bridgeUpdateSetupRunCommand => '대상 컴퓨터에서 설정 명령을 실행하세요.';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @ccpocket/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
 
   @override
-  String get bridgeUpdateFromDesktopApp => 'Mac의 CC Pocket에서 재시작하면 업데이트됩니다';
+  String get bridgeUpdateFromDesktopApp => 'Mac의 Sozoro에서 재시작하면 업데이트됩니다';
 
   @override
   String get bridgeUpdateRestartHere => '\"이 Mac의 Bridge\"에서 재시작하면 업데이트됩니다';
@@ -889,11 +889,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bridgeUpdateDesktopDescription =>
-      '이 Bridge는 Mac의 CC Pocket이 실행하고 있습니다. 그쪽에서 재시작하면 최신 버전이 됩니다.';
+      '이 Bridge는 Mac의 Sozoro가 실행하고 있습니다. 그쪽에서 재시작하면 최신 버전이 됩니다.';
 
   @override
-  String get bridgeUpdateDesktopStepOpen =>
-      'Bridge가 실행 중인 Mac에서 CC Pocket을 엽니다.';
+  String get bridgeUpdateDesktopStepOpen => 'Bridge가 실행 중인 Mac에서 Sozoro를 엽니다.';
 
   @override
   String get bridgeUpdateDesktopStepRestart =>
@@ -905,7 +904,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bridgeUpdateSetupDesktopNote =>
-      'Mac의 CC Pocket(데스크톱 앱)으로 Bridge를 실행 중이라면 이 준비는 필요 없습니다. 설정 명령을 실행하지 말고, Mac 앱의 \"이 Mac의 Bridge\"에서 재시작하면 업데이트됩니다.';
+      'Mac의 Sozoro(데스크톱 앱)으로 Bridge를 실행 중이라면 이 준비는 필요 없습니다. 설정 명령을 실행하지 말고, Mac 앱의 \"이 Mac의 Bridge\"에서 재시작하면 업데이트됩니다.';
 
   @override
   String get stopServer => '서버 중지';
@@ -926,7 +925,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      'CC Pocket은 네이티브 데스크톱 앱에서 macOS에 최적화되어 있습니다. ccpocket.k9i.app/mac에서 다운로드하세요.';
+      'Sozoro는 네이티브 데스크톱 앱에서 macOS에 최적화되어 있습니다. sozoro.k9i.app/mac에서 다운로드하세요.';
 
   @override
   String get openGitHubReleases => 'GitHub Releases 열기';
@@ -939,7 +938,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'macOS에 최적화되어 있으므로 Mac에서는 권장됩니다.';
 
   @override
-  String get supportBannerTitle => 'CC Pocket이 도움이 되었나요?';
+  String get supportBannerTitle => 'Sozoro가 도움이 되었나요?';
 
   @override
   String get supportBannerSubtitle => '후원은 지속적인 개발에 도움이 됩니다.';
@@ -1785,14 +1784,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideBridgeStep1 => 'npx로 실행(권장)';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get guideBridgeStep2 => '또는 전역 설치';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @ccpocket/bridge\nccpocket-bridge';
+      'npm install -g @sozoro/bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote => '시작하면 터미널에 QR 코드와 연결 URL이 표시됩니다';
@@ -1855,7 +1854,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideLaunchdCommand => '설정 명령';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @ccpocket/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation =>
@@ -2318,7 +2317,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appIconOptionDefaultTitle => '다크';
 
   @override
-  String get appIconOptionDefaultSubtitle => '표준 CC Pocket 아이콘입니다.';
+  String get appIconOptionDefaultSubtitle => '표준 Sozoro 아이콘입니다.';
 
   @override
   String get appIconOptionLightOutlineTitle => '라이트';
@@ -2763,7 +2762,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get claudeOAuthOptInBody =>
-      'Anthropic은 호스팅된 수정되지 않은 Claude Code에 사용자가 로그인하는 것을 허용하지만 Agent SDK 가이드는 여전히 타사 제품에 API 키를 안내합니다. 따라서 CC Pocket은 구독 인증을 기본적으로 비활성화합니다.';
+      'Anthropic은 호스팅된 수정되지 않은 Claude Code에 사용자가 로그인하는 것을 허용하지만 Agent SDK 가이드는 여전히 타사 제품에 API 키를 안내합니다. 따라서 Sozoro는 구독 인증을 기본적으로 비활성화합니다.';
 
   @override
   String get claudeOAuthOptInHint =>
@@ -2831,11 +2830,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기능은 미리보기입니다. 프리셋이 모든 앱이나 구성에서 작동하지 않을 수 있습니다. 새 프리셋 기여는 GitHub에서 환영합니다!';
 
   @override
-  String get sectionSpread => 'CC Pocket이 마음에 드시나요?';
+  String get sectionSpread => 'Sozoro가 마음에 드시나요?';
 
   @override
   String get spreadAppealMessage =>
-      'CC Pocket은 아직 사용자층이 작아, 더 많은 사용자 없이는 지속적인 개발이 어렵습니다. 마음에 드신다면 스토어 평점이나 지인에게 공유해 주시면 큰 도움이 됩니다.';
+      'Sozoro는 아직 사용자층이 작아, 더 많은 사용자 없이는 지속적인 개발이 어렵습니다. 마음에 드신다면 스토어 평점이나 지인에게 공유해 주시면 큰 도움이 됩니다.';
 
   @override
   String get shareApp => '친구와 공유';
@@ -2845,7 +2844,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String shareText(String url) {
-    return 'CC Pocket: Claude & Codex\n휴대폰에서 코딩 에이전트를 제어하세요 📱\n#ccpocket\n$url';
+    return 'Sozoro: Claude & Codex\n휴대폰에서 코딩 에이전트를 제어하세요 📱\n#Sozoro\n$url';
   }
 
   @override
@@ -2876,11 +2875,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get supporterLunchTitle => '점심 후원';
 
   @override
-  String get supporterStatusActive => 'CC Pocket을 후원해 주셔서 감사합니다.';
+  String get supporterStatusActive => 'Sozoro를 후원해 주셔서 감사합니다.';
 
   @override
   String get supporterStatusInactive =>
-      'CC Pocket은 계속 무료로 사용할 수 있습니다. 여기에서 지속적인 개발을 후원할 수 있습니다.';
+      'Sozoro는 계속 무료로 사용할 수 있습니다. 여기에서 지속적인 개발을 후원할 수 있습니다.';
 
   @override
   String get supporterStatusLoading => 'Supporter 상태 확인 중...';
@@ -2889,21 +2888,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get supportEntryInactiveTitle => '후원';
 
   @override
-  String get supportEntryInactiveSubtitle =>
-      'CC Pocket이 유용했다면 지속적인 개발을 후원해 주세요.';
+  String get supportEntryInactiveSubtitle => 'Sozoro가 유용했다면 지속적인 개발을 후원해 주세요.';
 
   @override
   String get supportEntryOneTimeTitle => '후원해 주셔서 감사합니다';
 
   @override
-  String get supportEntryOneTimeSubtitle => 'CC Pocket을 후원해 주셔서 감사합니다.';
+  String get supportEntryOneTimeSubtitle => 'Sozoro를 후원해 주셔서 감사합니다.';
 
   @override
   String get supportEntryActiveTitle => '후원 중';
 
   @override
   String supportEntryActiveSubtitle(String date) {
-    return '$date부터 CC Pocket을 후원 중입니다.';
+    return '$date부터 Sozoro를 후원 중입니다.';
   }
 
   @override
@@ -3010,7 +3008,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get supporterImpactBody =>
-      'CC Pocket이 마음에 드신다면 지속적인 개발을 후원해 주시면 감사하겠습니다. 앱은 계속 무료 OSS로 유지됩니다.';
+      'Sozoro가 마음에 드신다면 지속적인 개발을 후원해 주시면 감사하겠습니다. 앱은 계속 무료 OSS로 유지됩니다.';
 
   @override
   String get supporterImpactAiTitle => '개발 및 운영 비용';
@@ -3069,13 +3067,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get supporterLearnMoreBody =>
-      'CC Pocket이 무료로 유지되는 이유, 복원 방식, Supporter 포함 내용을 확인하세요.';
+      'Sozoro가 무료로 유지되는 이유, 복원 방식, Supporter 포함 내용을 확인하세요.';
 
   @override
   String get supporterOpenLinkFailed => '안내 페이지를 열 수 없습니다.';
 
   @override
-  String get supporterPurchaseSuccess => 'CC Pocket을 후원해 주셔서 감사합니다!';
+  String get supporterPurchaseSuccess => 'Sozoro를 후원해 주셔서 감사합니다!';
 
   @override
   String get supporterPurchaseCancelled => '구매가 취소되었습니다.';
@@ -3118,10 +3116,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyAsMarkdownSelectionAction => '마크다운으로 복사';
 
   @override
-  String get approvalQuestionNotificationTitle => '질문이 있습니다 - ccpocket';
+  String get approvalQuestionNotificationTitle => '질문이 있습니다 - Sozoro';
 
   @override
-  String get approvalRequiredNotificationTitle => '승인 대기 중 - ccpocket';
+  String get approvalRequiredNotificationTitle => '승인 대기 중 - Sozoro';
 
   @override
   String get exitPlanModeNotificationBody => '작성된 계획을 확인해야 합니다';
@@ -3405,7 +3403,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get demoTry => '연결 없이 체험';
 
   @override
-  String get demoTitle => 'CC Pocket 체험';
+  String get demoTitle => 'Sozoro 체험';
 
   @override
   String get demoExit => '체험 종료';
@@ -4197,7 +4195,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localBridgePairingTitle => '휴대폰 연결';
 
   @override
-  String get localBridgePairingBody => '휴대폰의 CC Pocket으로 QR 코드를 스캔하면 연결됩니다.';
+  String get localBridgePairingBody => '휴대폰의 Sozoro로 QR 코드를 스캔하면 연결됩니다.';
 
   @override
   String get localBridgePairingSensitive =>
@@ -4409,14 +4407,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgePermissionsFooter =>
-      '전체 디스크 접근 권한과 화면 기록 목록에는 \'CC Pocket\'으로 표시됩니다. 변경 사항은 Bridge를 재시작하면 적용됩니다.';
+      '전체 디스크 접근 권한과 화면 기록 목록에는 \'Sozoro\'로 표시됩니다. 변경 사항은 Bridge를 재시작하면 적용됩니다.';
 
   @override
   String get localBridgePermissionsDialogTitle => 'macOS 권한 확인';
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'Bridge를 시작했습니다. CC Pocket이 백그라운드에서 계속 실행되고 에이전트가 프로젝트 폴더와 세션에 막힘없이 접근할 수 있도록 시스템 설정에서 아래 권한을 허용해 주세요. 나중에 언제든 변경할 수 있습니다.';
+      'Bridge를 시작했습니다. Sozoro가 백그라운드에서 계속 실행되고 에이전트가 프로젝트 폴더와 세션에 막힘없이 접근할 수 있도록 시스템 설정에서 아래 권한을 허용해 주세요. 나중에 언제든 변경할 수 있습니다.';
 
   @override
   String get localBridgePermissionLoginItem => '백그라운드 실행';
@@ -4472,7 +4470,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogFooter =>
-      '전체 디스크 접근 권한 목록에는 \'CC Pocket\'으로 표시됩니다. 변경 사항은 Bridge를 재시작하면 적용됩니다.';
+      '전체 디스크 접근 권한 목록에는 \'Sozoro\'로 표시됩니다. 변경 사항은 Bridge를 재시작하면 적용됩니다.';
 
   @override
   String get localBridgeOptionalPermissionsToggle => '선택 권한';
@@ -4485,7 +4483,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localBridgeFirstRunReadyBody =>
-      '지금 바로 이 Mac에 연결해 세션을 시작하거나, 아래 QR 코드를 휴대폰의 CC Pocket으로 스캔해 연결하세요.';
+      '지금 바로 이 Mac에 연결해 세션을 시작하거나, 아래 QR 코드를 휴대폰의 Sozoro로 스캔해 연결하세요.';
 
   @override
   String get localBridgeFirstRunConnectHere => '이 Mac에서 시작하기';
@@ -4686,7 +4684,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideBridgeMacAppNote =>
-      'Mac을 사용 중이라면 macOS용 CC Pocket에서 Bridge를 시작할 수 있어 아래 명령이 필요 없습니다.';
+      'Mac을 사용 중이라면 macOS용 Sozoro에서 Bridge를 시작할 수 있어 아래 명령이 필요 없습니다.';
 
   @override
   String bridgeAuthRequiredLocalBody(String host) {
@@ -4715,16 +4713,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String guideShareMacDownloadMessage(String url) {
-    return 'CC Pocket for macOS: $url';
+    return 'Sozoro for macOS: $url';
   }
 
   @override
   String guideShareBridgeCommandMessage(String command) {
-    return 'CC Pocket Bridge:\n$command';
+    return 'Sozoro Bridge:\n$command';
   }
 
   @override
-  String get guideAboutDesktopTitle => 'CC Pocket에 오신 것을 환영합니다';
+  String get guideAboutDesktopTitle => 'Sozoro에 오신 것을 환영합니다';
 
   @override
   String get guideAboutMacDescription =>
@@ -4763,7 +4761,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideHostTabCli => 'Linux / Windows / CLI';
 
   @override
-  String get guideMacRecommendTitle => 'macOS용 CC Pocket';
+  String get guideMacRecommendTitle => 'macOS용 Sozoro';
 
   @override
   String get guideMacRecommendSubtitle =>
@@ -4793,7 +4791,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideMacAfterInstallStep1 =>
-      'Mac에서 CC Pocket을 열고 \'이 Mac의 Bridge\' 클릭';
+      'Mac에서 Sozoro를 열고 \'이 Mac의 Bridge\' 클릭';
 
   @override
   String get guideMacAfterInstallStep2 => '\'Bridge 시작\'을 누르고 필요한 도구 상태 확인';
@@ -4840,10 +4838,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideReadyDesktopDescription =>
-      '준비되었습니다! iOS 또는 Android에 CC Pocket을 설치하고 QR 코드를 스캔하면 어디서든 같은 세션을 이어갈 수 있습니다.';
+      '준비되었습니다! iOS 또는 Android에 Sozoro를 설치하고 QR 코드를 스캔하면 어디서든 같은 세션을 이어갈 수 있습니다.';
 
   @override
-  String get guideMobileAppCardTitle => 'CC Pocket 모바일 (iOS / Android)';
+  String get guideMobileAppCardTitle => 'Sozoro 모바일 (iOS / Android)';
 
   @override
   String get guideMobileAppCardBody =>
@@ -5178,7 +5176,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get openMacDownloadPage => 'Mac 다운로드 페이지 열기';
 
   @override
-  String get onboardingWelcomeTitle => 'CC Pocket에 오신 것을 환영합니다';
+  String get onboardingWelcomeTitle => 'Sozoro에 오신 것을 환영합니다';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -5219,11 +5217,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clipboardConnectEmpty =>
-      '클립보드가 비어 있습니다. Mac용 CC Pocket(또는 Bridge 터미널)에서 연결 링크를 복사한 뒤 다시 시도해 주세요.';
+      '클립보드가 비어 있습니다. Mac용 Sozoro(또는 Bridge 터미널)에서 연결 링크를 복사한 뒤 다시 시도해 주세요.';
 
   @override
   String get clipboardConnectInvalid =>
-      '클립보드에서 CC Pocket 연결 링크를 찾지 못했습니다. Mac용 CC Pocket의 링크 복사(ccpocket://connect?...) 또는 Bridge 연결 URL을 복사해 주세요.';
+      '클립보드에서 Sozoro 연결 링크를 찾지 못했습니다. Mac용 Sozoro의 링크 복사(ccpocket://connect?...) 또는 Bridge 연결 URL을 복사해 주세요.';
 
   @override
   String get guideMacHomebrewToggle => 'Homebrew로 설치하려면';
@@ -5242,7 +5240,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideOpenDocsSubtitle => '설치 가이드, 에이전트 설정, 원격 접속 및 문제 해결';
 
   @override
-  String get serverUnreachableMacStepTitle => 'macOS용 CC Pocket을 사용 중이라면';
+  String get serverUnreachableMacStepTitle => 'macOS용 Sozoro를 사용 중이라면';
 
   @override
   String get serverUnreachableMacStepBody =>

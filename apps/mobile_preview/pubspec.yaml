@@ -1,5 +1,5 @@
 name: ccpocket_preview
-description: "Runs ccpocket on several devices side by side on macOS (multi_device_preview)."
+description: "Runs Sozoro on several devices side by side on macOS (multi_device_preview)."
 publish_to: 'none'
 version: 0.1.0+1
 

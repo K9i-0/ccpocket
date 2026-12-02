@@ -1323,7 +1323,7 @@ final _streaming = MockScenario(
       'Here is a code example:\n'
       '```dart\n'
       'void main() {\n'
-      '  print("Hello, ccpocket!");\n'
+      '  print("Hello, Sozoro!");\n'
       '}\n'
       '```\n\n'
       'Streaming complete!',
@@ -2372,7 +2372,7 @@ final codexGoalPreviewScenario = MockScenario(
     ),
     MockStep(
       delay: const Duration(milliseconds: 350),
-      message: const UserInputMessage(text: 'Goal機能をCC Pocketに追加して、UIと動作を検証する'),
+      message: const UserInputMessage(text: 'Goal機能をSozoroに追加して、UIと動作を検証する'),
     ),
     MockStep(
       delay: const Duration(milliseconds: 500),

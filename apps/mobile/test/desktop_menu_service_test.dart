@@ -110,11 +110,11 @@ void main() {
     });
 
     test('setWindowTitle sends title argument', () async {
-      await service.setWindowTitle('ccpocket — CC Pocket');
+      await service.setWindowTitle('ccpocket — Sozoro');
 
       expect(outgoingCalls, hasLength(1));
       expect(outgoingCalls.single.method, 'setWindowTitle');
-      expect(outgoingCalls.single.arguments, {'title': 'ccpocket — CC Pocket'});
+      expect(outgoingCalls.single.arguments, {'title': 'ccpocket — Sozoro'});
     });
 
     test(

@@ -323,12 +323,7 @@ class AppUpdateService {
       final fullVersion = tagName.substring('macos/v'.length);
       final version = fullVersion.split('+').first;
       final assets = release['assets'] as List<dynamic>? ?? const [];
-      final expectedAssetName = 'CC-Pocket-macos-v$version.dmg';
-      final asset = assets.cast<Map<String, dynamic>?>().firstWhere(
-        (candidate) => candidate?['name'] == expectedAssetName,
-        orElse: () => null,
-      );
-      final downloadUrl = asset?['browser_download_url'] as String?;
+      final downloadUrl = _macOSDmgDownloadUrl(assets, version);
       if (downloadUrl == null) continue;
 
       final candidate = _MacOSRelease(
@@ -344,6 +339,24 @@ class AppUpdateService {
     }
 
     return latestRelease;
+  }
+
+  /// DMG names a macOS release may carry, in order of preference: releases
+  /// since the rename upload both, older ones only the legacy name.
+  static List<String> _macOSDmgAssetNames(String version) => [
+    'Sozoro-macos-v$version.dmg',
+    'CC-Pocket-macos-v$version.dmg',
+  ];
+
+  static String? _macOSDmgDownloadUrl(List<dynamic> assets, String version) {
+    for (final name in _macOSDmgAssetNames(version)) {
+      for (final asset in assets) {
+        if (asset is! Map<String, dynamic> || asset['name'] != name) continue;
+        final url = asset['browser_download_url'];
+        if (url is String) return url;
+      }
+    }
+    return null;
   }
 
   /// Returns true if [a] is newer than [b] (simple semver comparison).

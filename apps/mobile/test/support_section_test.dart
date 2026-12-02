@@ -99,7 +99,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l.supportEntryActiveTitle), findsOneWidget);
-    expect(find.textContaining('CC Pocket'), findsOneWidget);
+    expect(find.textContaining('Sozoro'), findsOneWidget);
     expect(find.text('Supporter Monthly'), findsNothing);
   });
 }

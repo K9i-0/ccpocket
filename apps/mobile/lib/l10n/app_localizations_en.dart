@@ -25,7 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyGoalUsageLimited => 'Stopped: usage limit reached';
 
   @override
-  String get appTitle => 'CC Pocket';
+  String get appTitle => 'Sozoro';
 
   @override
   String get projects => 'Multi-projects';
@@ -119,7 +119,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get protocolUpdateAppBody =>
-      'Update CC Pocket from the source where you installed it, then reconnect.';
+      'Update Sozoro from the source where you installed it, then reconnect.';
 
   @override
   String get bridgeAuthRequiredTitle => 'Bridge authentication required';
@@ -142,7 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get protocolUpdateBothBody =>
-      'The protocol declaration is invalid or incomplete. Update both CC Pocket and the Bridge before reconnecting.';
+      'The protocol declaration is invalid or incomplete. Update both Sozoro and the Bridge before reconnecting.';
 
   @override
   String protocolRangeDetails(
@@ -454,13 +454,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupStep1Title => 'Start the Bridge server';
 
   @override
-  String get setupStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get setupStep2Title => 'For persistent startup, register as service';
 
   @override
-  String get setupStep2Command => 'npx --yes @ccpocket/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get setupNetworkHint =>
@@ -903,11 +903,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Run the setup command on the target machine.';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @ccpocket/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
 
   @override
   String get bridgeUpdateFromDesktopApp =>
-      'Restart it from CC Pocket on the Mac to update';
+      'Restart it from Sozoro on the Mac to update';
 
   @override
   String get bridgeUpdateRestartHere =>
@@ -918,11 +918,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bridgeUpdateDesktopDescription =>
-      'CC Pocket on the Mac runs this Bridge. Restarting it there installs the latest version.';
+      'Sozoro on the Mac runs this Bridge. Restarting it there installs the latest version.';
 
   @override
   String get bridgeUpdateDesktopStepOpen =>
-      'Open CC Pocket on the Mac that runs the Bridge.';
+      'Open Sozoro on the Mac that runs the Bridge.';
 
   @override
   String get bridgeUpdateDesktopStepRestart =>
@@ -934,7 +934,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bridgeUpdateSetupDesktopNote =>
-      'If CC Pocket on the Mac (the desktop app) runs this Bridge, skip these steps and do not run the setup command. Restart the Bridge from \"Bridge on this Mac\" in that app to update it.';
+      'If Sozoro on the Mac (the desktop app) runs this Bridge, skip these steps and do not run the setup command. Restart the Bridge from \"Bridge on this Mac\" in that app to update it.';
 
   @override
   String get stopServer => 'Stop Server';
@@ -955,7 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      'CC Pocket is optimized for macOS in the native desktop app. Download it from ccpocket.k9i.app/mac.';
+      'Sozoro is optimized for macOS in the native desktop app. Download it from sozoro.k9i.app/mac.';
 
   @override
   String get openGitHubReleases => 'Open GitHub Releases';
@@ -968,7 +968,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recommended on Mac because it is optimized for macOS.';
 
   @override
-  String get supportBannerTitle => 'CC Pocket has been useful';
+  String get supportBannerTitle => 'Sozoro has been useful';
 
   @override
   String get supportBannerSubtitle =>
@@ -1822,7 +1822,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideAboutDiagramCaption =>
-      'Your code and config stay on your own machine. The Bridge connects CC Pocket to your local agents.';
+      'Your code and config stay on your own machine. The Bridge connects Sozoro to your local agents.';
 
   @override
   String get guideBridgeTitle => 'Start the\nBridge Server';
@@ -1849,14 +1849,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideBridgeStep1 => 'Run with npx (recommended)';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get guideBridgeStep2 => 'Or install globally';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @ccpocket/bridge\nccpocket-bridge';
+      'npm install -g @sozoro/bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote =>
@@ -1922,7 +1922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideLaunchdCommand => 'Setup Command';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @ccpocket/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation =>
@@ -2391,7 +2391,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appIconOptionDefaultTitle => 'Dark';
 
   @override
-  String get appIconOptionDefaultSubtitle => 'The standard CC Pocket icon.';
+  String get appIconOptionDefaultSubtitle => 'The standard Sozoro icon.';
 
   @override
   String get appIconOptionLightOutlineTitle => 'Light';
@@ -2845,7 +2845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get claudeOAuthOptInBody =>
-      'Anthropic permits users to sign in to unmodified Claude Code on hosted platforms, but its Agent SDK guide still directs third-party products to API keys. CC Pocket therefore keeps subscription authentication off by default.';
+      'Anthropic permits users to sign in to unmodified Claude Code on hosted platforms, but its Agent SDK guide still directs third-party products to API keys. Sozoro therefore keeps subscription authentication off by default.';
 
   @override
   String get claudeOAuthOptInHint =>
@@ -2914,11 +2914,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This feature is in preview. Presets may not work with all apps or configurations. Contributions for new presets are welcome on GitHub!';
 
   @override
-  String get sectionSpread => 'ENJOYING CC POCKET?';
+  String get sectionSpread => 'ENJOYING SOZORO?';
 
   @override
   String get spreadAppealMessage =>
-      'CC Pocket still has a small user base, and continued development is hard without more users. If you like it, a quick store rating or sharing it with someone would really help.';
+      'Sozoro still has a small user base, and continued development is hard without more users. If you like it, a quick store rating or sharing it with someone would really help.';
 
   @override
   String get shareApp => 'Share with Friends';
@@ -2928,7 +2928,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareText(String url) {
-    return 'CC Pocket: Claude & Codex\nControl your coding agent from your phone 📱\n#ccpocket\n$url';
+    return 'Sozoro: Claude & Codex\nControl your coding agent from your phone 📱\n#Sozoro\n$url';
   }
 
   @override
@@ -2959,11 +2959,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supporterLunchTitle => 'Buy Me Lunch';
 
   @override
-  String get supporterStatusActive => 'Thanks for backing CC Pocket.';
+  String get supporterStatusActive => 'Thanks for backing Sozoro.';
 
   @override
   String get supporterStatusInactive =>
-      'CC Pocket stays fully free. You can support ongoing development here.';
+      'Sozoro stays fully free. You can support ongoing development here.';
 
   @override
   String get supporterStatusLoading => 'Checking supporter status...';
@@ -2973,20 +2973,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportEntryInactiveSubtitle =>
-      'If CC Pocket has been useful, I\'d appreciate your support for ongoing development.';
+      'If Sozoro has been useful, I\'d appreciate your support for ongoing development.';
 
   @override
   String get supportEntryOneTimeTitle => 'Thanks for your support';
 
   @override
-  String get supportEntryOneTimeSubtitle => 'Thanks for supporting CC Pocket.';
+  String get supportEntryOneTimeSubtitle => 'Thanks for supporting Sozoro.';
 
   @override
   String get supportEntryActiveTitle => 'Supporting';
 
   @override
   String supportEntryActiveSubtitle(String date) {
-    return 'Thank you. You’ve been supporting CC Pocket since $date.';
+    return 'Thank you. You’ve been supporting Sozoro since $date.';
   }
 
   @override
@@ -3098,7 +3098,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supporterImpactBody =>
-      'If you like CC Pocket, I\'d really appreciate your support for ongoing development. The app will continue as free OSS.';
+      'If you like Sozoro, I\'d really appreciate your support for ongoing development. The app will continue as free OSS.';
 
   @override
   String get supporterImpactAiTitle => 'Development and operating costs';
@@ -3159,13 +3159,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supporterLearnMoreBody =>
-      'Read why CC Pocket stays free, how restore works, and what Supporter includes.';
+      'Read why Sozoro stays free, how restore works, and what Supporter includes.';
 
   @override
   String get supporterOpenLinkFailed => 'Could not open the info page.';
 
   @override
-  String get supporterPurchaseSuccess => 'Thanks for supporting CC Pocket!';
+  String get supporterPurchaseSuccess => 'Thanks for supporting Sozoro!';
 
   @override
   String get supporterPurchaseCancelled => 'Purchase cancelled.';
@@ -3208,11 +3208,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyAsMarkdownSelectionAction => 'Copy as Markdown';
 
   @override
-  String get approvalQuestionNotificationTitle => 'Question - ccpocket';
+  String get approvalQuestionNotificationTitle => 'Question - Sozoro';
 
   @override
-  String get approvalRequiredNotificationTitle =>
-      'Approval Required - ccpocket';
+  String get approvalRequiredNotificationTitle => 'Approval Required - Sozoro';
 
   @override
   String get exitPlanModeNotificationBody =>
@@ -3507,7 +3506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoTry => 'Try without connecting';
 
   @override
-  String get demoTitle => 'Try CC Pocket';
+  String get demoTitle => 'Try Sozoro';
 
   @override
   String get demoExit => 'Exit demo';
@@ -4322,7 +4321,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgePairingBody =>
-      'Scan the QR code with CC Pocket on your phone to connect.';
+      'Scan the QR code with Sozoro on your phone to connect.';
 
   @override
   String get localBridgePairingSensitive =>
@@ -4548,14 +4547,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgePermissionsFooter =>
-      'The Full Disk Access and Screen Recording lists show the Bridge as \"CC Pocket\". Changes apply after the Bridge restarts.';
+      'The Full Disk Access and Screen Recording lists show the Bridge as \"Sozoro\". Changes apply after the Bridge restarts.';
 
   @override
   String get localBridgePermissionsDialogTitle => 'Check macOS permissions';
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'The Bridge is running. To keep CC Pocket running in the background and let agents access your project folders without repeated prompts, allow the permissions below in System Settings. You can also change them later.';
+      'The Bridge is running. To keep Sozoro running in the background and let agents access your project folders without repeated prompts, allow the permissions below in System Settings. You can also change them later.';
 
   @override
   String get localBridgePermissionLoginItem => 'Run in the background';
@@ -4612,7 +4611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogFooter =>
-      'In Full Disk Access, the Bridge is listed as \"CC Pocket\". Changes apply after restarting the Bridge.';
+      'In Full Disk Access, the Bridge is listed as \"Sozoro\". Changes apply after restarting the Bridge.';
 
   @override
   String get localBridgeOptionalPermissionsToggle => 'Optional permissions';
@@ -4626,7 +4625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localBridgeFirstRunReadyBody =>
-      'Connect this Mac to start a session now, or scan the QR code below with CC Pocket on your phone.';
+      'Connect this Mac to start a session now, or scan the QR code below with Sozoro on your phone.';
 
   @override
   String get localBridgeFirstRunConnectHere => 'Connect on this Mac';
@@ -4835,7 +4834,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideBridgeMacAppNote =>
-      'On a Mac, CC Pocket for macOS can start the Bridge for you, without the commands below.';
+      'On a Mac, Sozoro for macOS can start the Bridge for you, without the commands below.';
 
   @override
   String bridgeAuthRequiredLocalBody(String host) {
@@ -4864,16 +4863,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String guideShareMacDownloadMessage(String url) {
-    return 'CC Pocket for macOS: $url';
+    return 'Sozoro for macOS: $url';
   }
 
   @override
   String guideShareBridgeCommandMessage(String command) {
-    return 'CC Pocket Bridge:\n$command';
+    return 'Sozoro Bridge:\n$command';
   }
 
   @override
-  String get guideAboutDesktopTitle => 'Welcome to CC Pocket';
+  String get guideAboutDesktopTitle => 'Welcome to Sozoro';
 
   @override
   String get guideAboutMacDescription =>
@@ -4916,7 +4915,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideHostTabCli => 'Linux / Windows / CLI';
 
   @override
-  String get guideMacRecommendTitle => 'CC Pocket for macOS';
+  String get guideMacRecommendTitle => 'Sozoro for macOS';
 
   @override
   String get guideMacRecommendSubtitle =>
@@ -4947,7 +4946,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideMacAfterInstallStep1 =>
-      'Open CC Pocket on Mac and click \"Bridge on this Mac\"';
+      'Open Sozoro on Mac and click \"Bridge on this Mac\"';
 
   @override
   String get guideMacAfterInstallStep2 =>
@@ -4997,10 +4996,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideReadyDesktopDescription =>
-      'You\'re ready to go! Install CC Pocket on iOS or Android and scan the QR code to keep working from anywhere.';
+      'You\'re ready to go! Install Sozoro on iOS or Android and scan the QR code to keep working from anywhere.';
 
   @override
-  String get guideMobileAppCardTitle => 'CC Pocket Mobile (iOS / Android)';
+  String get guideMobileAppCardTitle => 'Sozoro Mobile (iOS / Android)';
 
   @override
   String get guideMobileAppCardBody =>
@@ -5345,7 +5344,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMacDownloadPage => 'Open Mac Download Page';
 
   @override
-  String get onboardingWelcomeTitle => 'Welcome to CC Pocket';
+  String get onboardingWelcomeTitle => 'Welcome to Sozoro';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -5386,11 +5385,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clipboardConnectEmpty =>
-      'Clipboard is empty. Copy the pairing link in CC Pocket on Mac (or from your Bridge terminal) and try again.';
+      'Clipboard is empty. Copy the pairing link in Sozoro on Mac (or from your Bridge terminal) and try again.';
 
   @override
   String get clipboardConnectInvalid =>
-      'No CC Pocket connection link found in clipboard. Copy the pairing link from CC Pocket on Mac (ccpocket://connect?...) or your Bridge terminal.';
+      'No Sozoro connection link found in clipboard. Copy the pairing link from Sozoro on Mac (ccpocket://connect?...) or your Bridge terminal.';
 
   @override
   String get guideMacHomebrewToggle => 'Prefer Homebrew?';
@@ -5410,7 +5409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Setup guides, agents, remote access, and troubleshooting';
 
   @override
-  String get serverUnreachableMacStepTitle => 'Using CC Pocket for macOS?';
+  String get serverUnreachableMacStepTitle => 'Using Sozoro for macOS?';
 
   @override
   String get serverUnreachableMacStepBody =>

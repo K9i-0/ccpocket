@@ -52,7 +52,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
     // Invalid QR — show error but keep scanning
     AppToast.of(context).show(
-      'Not a valid CC Pocket connection QR code',
+      'Not a valid Sozoro connection QR code',
       duration: Duration(seconds: 2),
     );
   }

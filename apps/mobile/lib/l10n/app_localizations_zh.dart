@@ -25,7 +25,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifyGoalUsageLimited => '已停止：达到使用上限';
 
   @override
-  String get appTitle => 'CC Pocket';
+  String get appTitle => 'Sozoro';
 
   @override
   String get projects => '多项目';
@@ -117,7 +117,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get protocolIncompatibleTitle => 'App 与 Bridge 版本不兼容';
 
   @override
-  String get protocolUpdateAppBody => '请从原安装来源更新 CC Pocket，然后重新连接。';
+  String get protocolUpdateAppBody => '请从原安装来源更新 Sozoro，然后重新连接。';
 
   @override
   String get bridgeAuthRequiredTitle => 'Bridge 需要身份验证';
@@ -138,7 +138,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get protocolUpdateBothBody =>
-      '协议信息无效或不完整。请同时更新 CC Pocket 和 Bridge 后再重新连接。';
+      '协议信息无效或不完整。请同时更新 Sozoro 和 Bridge 后再重新连接。';
 
   @override
   String protocolRangeDetails(
@@ -433,13 +433,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupStep1Title => '启动 Bridge 服务器';
 
   @override
-  String get setupStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get setupStep2Title => '如需常驻运行，请注册为服务';
 
   @override
-  String get setupStep2Command => 'npx --yes @ccpocket/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get setupNetworkHint => '请确认两台设备位于同一网络中（或使用 Tailscale）。';
@@ -868,10 +868,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeUpdateSetupRunCommand => '在目标机器上运行设置命令。';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @ccpocket/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
 
   @override
-  String get bridgeUpdateFromDesktopApp => '在 Mac 上的 CC Pocket 中重启即可更新';
+  String get bridgeUpdateFromDesktopApp => '在 Mac 上的 Sozoro 中重启即可更新';
 
   @override
   String get bridgeUpdateRestartHere => '在“这台 Mac 的 Bridge”中重启即可更新';
@@ -881,10 +881,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bridgeUpdateDesktopDescription =>
-      '此 Bridge 由 Mac 上的 CC Pocket 启动。在那里重启即可更新到最新版。';
+      '此 Bridge 由 Mac 上的 Sozoro 启动。在那里重启即可更新到最新版。';
 
   @override
-  String get bridgeUpdateDesktopStepOpen => '在运行 Bridge 的 Mac 上打开 CC Pocket。';
+  String get bridgeUpdateDesktopStepOpen => '在运行 Bridge 的 Mac 上打开 Sozoro。';
 
   @override
   String get bridgeUpdateDesktopStepRestart =>
@@ -896,7 +896,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bridgeUpdateSetupDesktopNote =>
-      '如果 Bridge 是由 Mac 上的 CC Pocket（桌面版）启动的，则无需这些准备。请不要运行设置命令，在 Mac 应用的“这台 Mac 的 Bridge”中重启即可更新。';
+      '如果 Bridge 是由 Mac 上的 Sozoro（桌面版）启动的，则无需这些准备。请不要运行设置命令，在 Mac 应用的“这台 Mac 的 Bridge”中重启即可更新。';
 
   @override
   String get stopServer => '停止服务器';
@@ -917,7 +917,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get macosNativeAppBannerSubtitle =>
-      '在 Mac 上，CC Pocket 原生桌面版针对 macOS 做了优化。可前往 ccpocket.k9i.app/mac 下载。';
+      '在 Mac 上，Sozoro 原生桌面版针对 macOS 做了优化。可前往 sozoro.k9i.app/mac 下载。';
 
   @override
   String get openGitHubReleases => '打开 GitHub Releases';
@@ -929,7 +929,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get macosNativeAppSettingsSubtitle => '在 Mac 上推荐使用针对 macOS 优化的原生版。';
 
   @override
-  String get supportBannerTitle => '如果 CC Pocket 对你有帮助';
+  String get supportBannerTitle => '如果 Sozoro 对你有帮助';
 
   @override
   String get supportBannerSubtitle => '你的支持可以帮助持续开发。';
@@ -1746,14 +1746,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideBridgeStep1 => '使用 npx 运行（推荐）';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @ccpocket/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
 
   @override
   String get guideBridgeStep2 => '或全局安装';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @ccpocket/bridge\nccpocket-bridge';
+      'npm install -g @sozoro/bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote => '启动后，终端中会显示二维码和连接地址';
@@ -1815,7 +1815,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideLaunchdCommand => '设置命令';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @ccpocket/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation => '建议先通过手动启动验证一切正常，再在稳定后注册为服务。';
@@ -2274,7 +2274,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appIconOptionDefaultTitle => '深色';
 
   @override
-  String get appIconOptionDefaultSubtitle => '标准的 CC Pocket 图标。';
+  String get appIconOptionDefaultSubtitle => '标准的 Sozoro 图标。';
 
   @override
   String get appIconOptionLightOutlineTitle => '浅色';
@@ -2714,7 +2714,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get claudeOAuthOptInBody =>
-      'Anthropic 允许用户登录托管平台上未经修改的 Claude Code，但 Agent SDK 指南仍要求第三方产品使用 API 密钥。因此 CC Pocket 默认关闭订阅认证。';
+      'Anthropic 允许用户登录托管平台上未经修改的 Claude Code，但 Agent SDK 指南仍要求第三方产品使用 API 密钥。因此 Sozoro 默认关闭订阅认证。';
 
   @override
   String get claudeOAuthOptInHint =>
@@ -2782,11 +2782,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '此功能仍为实验性功能。预设不一定适用于所有应用或配置。欢迎在 GitHub 上贡献新的预设！';
 
   @override
-  String get sectionSpread => '喜欢 CC POCKET 吗？';
+  String get sectionSpread => '喜欢 SOZORO 吗？';
 
   @override
   String get spreadAppealMessage =>
-      'CC Pocket 的用户还不多，继续开发需要更多人支持。如果你喜欢它，给商店评分（只点星也可以）或推荐给朋友都会很有帮助。';
+      'Sozoro 的用户还不多，继续开发需要更多人支持。如果你喜欢它，给商店评分（只点星也可以）或推荐给朋友都会很有帮助。';
 
   @override
   String get shareApp => '分享给朋友';
@@ -2796,7 +2796,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shareText(String url) {
-    return 'CC Pocket: Claude & Codex\n用手机控制你的编程 Agent 📱\n#ccpocket\n$url';
+    return 'Sozoro: Claude & Codex\n用手机控制你的编程 Agent 📱\n#Sozoro\n$url';
   }
 
   @override
@@ -2827,7 +2827,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get supporterLunchTitle => '请吃顿午餐';
 
   @override
-  String get supporterStatusActive => '感谢你在支持 CC Pocket。';
+  String get supporterStatusActive => '感谢你在支持 Sozoro。';
 
   @override
   String get supporterStatusInactive => '应用会继续免费开放使用。你可以在这里支持持续开发。';
@@ -2839,7 +2839,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get supportEntryInactiveTitle => '支持一下';
 
   @override
-  String get supportEntryInactiveSubtitle => '如果你喜欢 CC Pocket，愿意支持持续开发的话我会很开心。';
+  String get supportEntryInactiveSubtitle => '如果你喜欢 Sozoro，愿意支持持续开发的话我会很开心。';
 
   @override
   String get supportEntryOneTimeTitle => '感谢支持';
@@ -2852,7 +2852,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String supportEntryActiveSubtitle(String date) {
-    return '感谢支持。你从 $date 开始支持 CC Pocket。';
+    return '感谢支持。你从 $date 开始支持 Sozoro。';
   }
 
   @override
@@ -2953,7 +2953,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get supporterImpactBody =>
-      '如果你喜欢 CC Pocket，愿意支持持续开发的话我会很开心。这个应用会继续作为免费的 OSS 提供。';
+      '如果你喜欢 Sozoro，愿意支持持续开发的话我会很开心。这个应用会继续作为免费的 OSS 提供。';
 
   @override
   String get supporterImpactAiTitle => '开发与维护成本';
@@ -3008,13 +3008,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get supporterLearnMoreTitle => '关于购买与支持';
 
   @override
-  String get supporterLearnMoreBody => '了解为什么 CC Pocket 保持免费，以及恢复购买与隐私设计的方式。';
+  String get supporterLearnMoreBody => '了解为什么 Sozoro 保持免费，以及恢复购买与隐私设计的方式。';
 
   @override
   String get supporterOpenLinkFailed => '无法打开说明页面。';
 
   @override
-  String get supporterPurchaseSuccess => '感谢你支持 CC Pocket！';
+  String get supporterPurchaseSuccess => '感谢你支持 Sozoro！';
 
   @override
   String get supporterPurchaseCancelled => '已取消购买。';
@@ -3054,10 +3054,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyAsMarkdownSelectionAction => '复制为 Markdown';
 
   @override
-  String get approvalQuestionNotificationTitle => '有一个问题 - ccpocket';
+  String get approvalQuestionNotificationTitle => '有一个问题 - Sozoro';
 
   @override
-  String get approvalRequiredNotificationTitle => '等待审批 - ccpocket';
+  String get approvalRequiredNotificationTitle => '等待审批 - Sozoro';
 
   @override
   String get exitPlanModeNotificationBody => '生成的计划需要你确认';
@@ -3335,7 +3335,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get demoTry => '无需连接即可体验';
 
   @override
-  String get demoTitle => '体验 CC Pocket';
+  String get demoTitle => '体验 Sozoro';
 
   @override
   String get demoExit => '退出体验';
@@ -4117,7 +4117,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localBridgePairingTitle => '连接手机';
 
   @override
-  String get localBridgePairingBody => '用手机上的 CC Pocket 扫描二维码即可连接。';
+  String get localBridgePairingBody => '用手机上的 Sozoro 扫描二维码即可连接。';
 
   @override
   String get localBridgePairingSensitive => '二维码包含 API 密钥，共享屏幕时请注意。';
@@ -4323,14 +4323,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgePermissionsFooter =>
-      '在“完全磁盘访问权限”和“屏幕录制”列表中显示为“CC Pocket”。更改在重新启动 Bridge 后生效。';
+      '在“完全磁盘访问权限”和“屏幕录制”列表中显示为“Sozoro”。更改在重新启动 Bridge 后生效。';
 
   @override
   String get localBridgePermissionsDialogTitle => '检查 macOS 权限';
 
   @override
   String get localBridgePermissionsDialogBody =>
-      'Bridge 已启动。为了让 CC Pocket 在后台持续运行，并让代理顺畅访问你的项目文件夹和会话记录，请在系统设置中允许以下权限。之后也可以随时更改。';
+      'Bridge 已启动。为了让 Sozoro 在后台持续运行，并让代理顺畅访问你的项目文件夹和会话记录，请在系统设置中允许以下权限。之后也可以随时更改。';
 
   @override
   String get localBridgePermissionLoginItem => '后台运行';
@@ -4384,7 +4384,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgePermissionsDialogFooter =>
-      '在“完全磁盘访问权限”列表中显示为“CC Pocket”。更改在重新启动 Bridge 后生效。';
+      '在“完全磁盘访问权限”列表中显示为“Sozoro”。更改在重新启动 Bridge 后生效。';
 
   @override
   String get localBridgeOptionalPermissionsToggle => '可选权限';
@@ -4397,7 +4397,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localBridgeFirstRunReadyBody =>
-      '立即连接这台 Mac 开始会话，或用手机上的 CC Pocket 扫描下方二维码。';
+      '立即连接这台 Mac 开始会话，或用手机上的 Sozoro 扫描下方二维码。';
 
   @override
   String get localBridgeFirstRunConnectHere => '在这台 Mac 上使用';
@@ -4592,7 +4592,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideBridgeMacAppNote =>
-      '如果使用 Mac，安装 macOS 版 CC Pocket 后可由应用启动 Bridge，无需下面的命令。';
+      '如果使用 Mac，安装 macOS 版 Sozoro 后可由应用启动 Bridge，无需下面的命令。';
 
   @override
   String bridgeAuthRequiredLocalBody(String host) {
@@ -4621,16 +4621,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String guideShareMacDownloadMessage(String url) {
-    return 'CC Pocket for macOS: $url';
+    return 'Sozoro for macOS: $url';
   }
 
   @override
   String guideShareBridgeCommandMessage(String command) {
-    return 'CC Pocket Bridge:\n$command';
+    return 'Sozoro Bridge:\n$command';
   }
 
   @override
-  String get guideAboutDesktopTitle => '欢迎使用 CC Pocket';
+  String get guideAboutDesktopTitle => '欢迎使用 Sozoro';
 
   @override
   String get guideAboutMacDescription =>
@@ -4669,7 +4669,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideHostTabCli => 'Linux / Windows / CLI';
 
   @override
-  String get guideMacRecommendTitle => 'macOS 版 CC Pocket';
+  String get guideMacRecommendTitle => 'macOS 版 Sozoro';
 
   @override
   String get guideMacRecommendSubtitle =>
@@ -4699,7 +4699,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideMacAfterInstallStep1 =>
-      '在 Mac 上打开 CC Pocket，点击“此 Mac 上的 Bridge”';
+      '在 Mac 上打开 Sozoro，点击“此 Mac 上的 Bridge”';
 
   @override
   String get guideMacAfterInstallStep2 => '点击“启动 Bridge”，按提示检查所需工具';
@@ -4745,10 +4745,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideReadyDesktopDescription =>
-      '一切就绪！在 iOS 或 Android 上安装 CC Pocket 并扫码配对，随时随地继续同一会话。';
+      '一切就绪！在 iOS 或 Android 上安装 Sozoro 并扫码配对，随时随地继续同一会话。';
 
   @override
-  String get guideMobileAppCardTitle => 'CC Pocket 手机版（iOS / Android）';
+  String get guideMobileAppCardTitle => 'Sozoro 手机版（iOS / Android）';
 
   @override
   String get guideMobileAppCardBody => '打开安装页面即可前往 App Store / Google Play 下载。';
@@ -5080,7 +5080,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openMacDownloadPage => '打开 Mac 下载页面';
 
   @override
-  String get onboardingWelcomeTitle => '欢迎使用 CC Pocket';
+  String get onboardingWelcomeTitle => '欢迎使用 Sozoro';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -5120,11 +5120,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clipboardConnectEmpty =>
-      '剪贴板为空。请先在 Mac 版 CC Pocket（或 Bridge 终端）中复制配对链接，然后再试。';
+      '剪贴板为空。请先在 Mac 版 Sozoro（或 Bridge 终端）中复制配对链接，然后再试。';
 
   @override
   String get clipboardConnectInvalid =>
-      '剪贴板中未找到 CC Pocket 连接链接。请从 Mac 版 CC Pocket 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。';
+      '剪贴板中未找到 Sozoro 连接链接。请从 Mac 版 Sozoro 复制配对链接（ccpocket://connect?...）或 Bridge 连接地址。';
 
   @override
   String get guideMacHomebrewToggle => '使用 Homebrew 安装';
@@ -5142,7 +5142,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideOpenDocsSubtitle => '安装指南、代理配置、远程访问与故障排查';
 
   @override
-  String get serverUnreachableMacStepTitle => '使用 macOS 版 CC Pocket？';
+  String get serverUnreachableMacStepTitle => '使用 macOS 版 Sozoro？';
 
   @override
   String get serverUnreachableMacStepBody =>

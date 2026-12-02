@@ -754,7 +754,7 @@ void main() {
         ),
       );
 
-      expect(harness.menuCalls.windowTitles.last, 'Deploy Release — CC Pocket');
+      expect(harness.menuCalls.windowTitles.last, 'Deploy Release — Sozoro');
       expect(harness.menuCalls.dockBadges.last, '1');
 
       // Clearing pending approval clears Dock badge.
@@ -771,7 +771,7 @@ void main() {
         DesktopMenuAction.closeActive,
       );
       await tester.pump();
-      expect(harness.menuCalls.windowTitles.last, '127.0.0.1:8765 — CC Pocket');
+      expect(harness.menuCalls.windowTitles.last, '127.0.0.1:8765 — Sozoro');
     });
   });
 

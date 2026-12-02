@@ -6,7 +6,7 @@ import '../../settings/widgets/settings_tiles.dart';
 import '../data/local_bridge_models.dart';
 import 'copyable_command.dart';
 
-/// Checklist of the tools ccpocket relies on, with install commands.
+/// Checklist of the tools Sozoro relies on, with install commands.
 class LocalBridgeToolsCard extends StatelessWidget {
   const LocalBridgeToolsCard({
     super.key,

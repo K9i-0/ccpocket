@@ -126,7 +126,70 @@ void main() {
       expect(update, isNotNull);
       expect(update!.latestVersion, '1.44.0');
     });
+
+    test('prefers the Sozoro DMG when a release has both names', () async {
+      final update = await _checkWithAssets([
+        'CC-Pocket-macos-v1.196.0.dmg',
+        'Sozoro-macos-v1.196.0.dmg',
+      ]);
+
+      expect(update, isNotNull);
+      expect(update!.latestVersion, '1.196.0');
+      expect(
+        update.downloadUrl,
+        'https://example.com/Sozoro-macos-v1.196.0.dmg',
+      );
+    });
+
+    test('accepts a release that only has the Sozoro DMG', () async {
+      final update = await _checkWithAssets(['Sozoro-macos-v1.196.0.dmg']);
+
+      expect(
+        update?.downloadUrl,
+        'https://example.com/Sozoro-macos-v1.196.0.dmg',
+      );
+    });
+
+    test('falls back to the legacy DMG name', () async {
+      final update = await _checkWithAssets([
+        'Sozoro-macos-v1.195.0.dmg',
+        'CC-Pocket-macos-v1.196.0.dmg',
+      ]);
+
+      expect(
+        update?.downloadUrl,
+        'https://example.com/CC-Pocket-macos-v1.196.0.dmg',
+      );
+    });
   });
+}
+
+/// Checks for an update against one macOS 1.196.0 release with [assetNames].
+Future<AppUpdateInfo?> _checkWithAssets(List<String> assetNames) {
+  final client = MockClient((_) async {
+    return http.Response(
+      jsonEncode([
+        {
+          'tag_name': 'macos/v1.196.0+360',
+          'html_url': 'https://example.com/release',
+          'assets': [
+            for (final name in assetNames)
+              {
+                'name': name,
+                'browser_download_url': 'https://example.com/$name',
+              },
+          ],
+        },
+      ]),
+      200,
+    );
+  });
+  final service = AppUpdateService.test(
+    httpClient: client,
+    gateway: const _FakeAppUpdateGateway(nativeUpdaterAvailable: false),
+    packageInfoLoader: () async => _packageInfo(version: '1.42.0'),
+  );
+  return service.checkForUpdate(force: true);
 }
 
 class _FakeAppUpdateGateway implements AppUpdateGateway {
@@ -150,7 +213,7 @@ class _FakeAppUpdateGateway implements AppUpdateGateway {
 
 PackageInfo _packageInfo({required String version}) {
   return PackageInfo(
-    appName: 'CC Pocket',
+    appName: 'Sozoro',
     packageName: 'dev.test.ccpocket',
     version: version,
     buildNumber: '72',

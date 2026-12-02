@@ -803,7 +803,7 @@ main().catch((err) => {
   console.error("Failed to start:", err);
   process.exit(1);
 });''',
-    'README.md': '''# CC Pocket
+    'README.md': '''# Sozoro
 
 Claude Code / Codex mobile client for iOS and Android.
 
@@ -858,7 +858,7 @@ MIT''',
 
 ## Overview
 
-CC Pocket uses a **Bridge Server** pattern to connect the mobile app
+Sozoro uses a **Bridge Server** pattern to connect the mobile app
 to Claude Code / Codex CLIs running on a desktop machine.
 
 ## Components
@@ -913,7 +913,7 @@ User <── Rendered UI <── Stream Parser <── WebSocket <────�
 </head>
 <body>
   <main>
-    <div class="eyebrow">CCPOCKET DESIGN</div>
+    <div class="eyebrow">SOZORO DESIGN</div>
     <h1>Subsession orchestration</h1>
     <p>Keep the user in one parent session while an orchestrator delegates implementation, testing, and review.</p>
     <div class="flow">
@@ -938,7 +938,7 @@ void main() {
     });
 
     testWidgets('navigates to session list', (tester) async {
-      await tester.pumpWidget(const MyApp(title: 'CC Pocket'));
+      await tester.pumpWidget(const MyApp(title: 'Sozoro'));
       expect(find.byType(SessionListScreen), findsOneWidget);
     });
   });

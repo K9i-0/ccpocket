@@ -101,9 +101,9 @@ jobs:
 
       - name: Verify the app is Apple silicon only
         run: |
-          APP_PATH="apps/mobile/build/macos/Build/Products/Release/CC Pocket.app"
+          APP_PATH="apps/mobile/build/macos/Build/Products/Release/Sozoro.app"
           for BINARY in \
-            "$APP_PATH/Contents/MacOS/CC Pocket" \
+            "$APP_PATH/Contents/MacOS/Sozoro" \
             "$APP_PATH/Contents/Frameworks/App.framework/App" \
             "$APP_PATH/Contents/Helpers/CC Pocket Bridge.app/Contents/MacOS/bridge-launcher"; do
             ARCHS="$(lipo -archs "$BINARY")"
@@ -117,7 +117,7 @@ jobs:
       - name: Re-sign and verify signed app bundle
         id: app
         run: |
-          APP_PATH="apps/mobile/build/macos/Build/Products/Release/CC Pocket.app"
+          APP_PATH="apps/mobile/build/macos/Build/Products/Release/Sozoro.app"
           echo "app_path=$APP_PATH" >> "$GITHUB_OUTPUT"
 
           IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | awk -F'"' '{print $2}')
@@ -226,15 +226,15 @@ jobs:
         id: dmg
         run: |
           APP_PATH="${{ steps.app.outputs.app_path }}"
-          DMG_NAME="CC-Pocket-macos.dmg"
+          DMG_NAME="Sozoro-macos.dmg"
 
           # Create DMG with Applications symlink and styled window
           create-dmg \
-            --volname "CC Pocket" \
+            --volname "Sozoro" \
             --window-pos 200 120 \
             --window-size 600 400 \
             --icon-size 100 \
-            --icon "CC Pocket.app" 150 185 \
+            --icon "Sozoro.app" 150 185 \
             --app-drop-link 450 185 \
             --no-internet-enable \
             "$DMG_NAME" \
@@ -334,10 +334,19 @@ jobs:
         id: rename
         run: |
           SEMVER="${{ steps.version.outputs.semver }}"
-          VERSIONED_DMG="CC-Pocket-macos-v${SEMVER}.dmg"
+          VERSIONED_DMG="Sozoro-macos-v${SEMVER}.dmg"
           mv "${{ steps.dmg.outputs.dmg_path }}" "$VERSIONED_DMG"
-          echo "dmg_path=$VERSIONED_DMG" >> "$GITHUB_OUTPUT"
-          echo "dmg_name=$VERSIONED_DMG" >> "$GITHUB_OUTPUT"
+          # Apps released as CC Pocket look for this asset name in the GitHub
+          # release, so the same file is uploaded under both names
+          # (docs/sozoro-rename.md).
+          LEGACY_DMG="CC-Pocket-macos-v${SEMVER}.dmg"
+          cp "$VERSIONED_DMG" "$LEGACY_DMG"
+          cmp "$VERSIONED_DMG" "$LEGACY_DMG"
+          {
+            echo "dmg_path=$VERSIONED_DMG"
+            echo "dmg_name=$VERSIONED_DMG"
+            echo "legacy_dmg_path=$LEGACY_DMG"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
@@ -352,10 +361,12 @@ jobs:
               --notes-file /tmp/release_notes.md
             gh release upload "$GITHUB_REF_NAME" \
               "${{ steps.rename.outputs.dmg_path }}" \
+              "${{ steps.rename.outputs.legacy_dmg_path }}" \
               --clobber
           else
             gh release create "$GITHUB_REF_NAME" \
               "${{ steps.rename.outputs.dmg_path }}" \
+              "${{ steps.rename.outputs.legacy_dmg_path }}" \
               --title "macOS ${{ steps.version.outputs.version }}" \
               --notes-file /tmp/release_notes.md
           fi
@@ -467,9 +478,9 @@ jobs:
             '     xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"' \
             '     xmlns:dc="http://purl.org/dc/elements/1.1/">' \
             '  <channel>' \
-            '    <title>CC Pocket macOS Updates</title>' \
+            '    <title>Sozoro macOS Updates</title>' \
             '    <link>https://k9i-0.github.io/ccpocket/sparkle/appcast.xml</link>' \
-            '    <description>Updates for CC Pocket macOS</description>' \
+            '    <description>Updates for Sozoro macOS</description>' \
             '    <language>en</language>' \
             '    <item>' \
             '      <title>Version ${{ needs.release.outputs.semver }}</title>' \

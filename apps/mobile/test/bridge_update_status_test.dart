@@ -300,7 +300,7 @@ void main() {
   });
 
   group('SSH commands on a Mac the desktop app manages', () {
-    const marker = 'The CC Pocket desktop app runs the Bridge on this Mac';
+    const marker = 'The Sozoro desktop app runs the Bridge on this Mac';
 
     test('start and update report it before the setup message', () {
       final preflight = SshStartupService.startPreflightCommandForTest;

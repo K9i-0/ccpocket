@@ -9,7 +9,7 @@ import '../state/local_bridge_state.dart';
 import 'copyable_command.dart';
 
 /// Command that starts the stable Bridge with the user's Node.
-const localBridgeStartCommand = 'npx --yes @ccpocket/bridge@1';
+const localBridgeStartCommand = 'npx --yes @sozoro/bridge@1';
 
 /// Official Node.js download page for the macOS `.pkg` installer.
 final localBridgeNodeDownloadUri = Uri.parse('https://nodejs.org/');

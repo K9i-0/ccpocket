@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const activeGoal = CodexGoalCardData(objective: 'Goal機能をCC Pocketに追加する');
+  const activeGoal = CodexGoalCardData(objective: 'Goal機能をSozoroに追加する');
 
   Widget buildSubject({
     CodexGoalCardData goal = activeGoal,

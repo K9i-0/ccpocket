@@ -161,7 +161,7 @@ void _drawGeneratedConcept(Canvas canvas, Size size, int index) {
 
   _paintGeneratedText(
     canvas,
-    'CODEX  +  CC POCKET',
+    'CODEX  +  SOZORO',
     Offset(50, size.height - 88),
     size.width - 100,
     fontSize: 17,

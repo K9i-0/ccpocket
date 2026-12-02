@@ -37,9 +37,7 @@ class BackgroundMediaHandler extends BaseAudioHandler {
     _player = player;
     _stopped = false;
     // Do not expose Bridge capability URLs on the lock screen.
-    mediaItem.add(
-      MediaItem(id: id, title: 'CC Pocket', artist: 'Media preview'),
-    );
+    mediaItem.add(MediaItem(id: id, title: 'Sozoro', artist: 'Media preview'));
     _subscriptions.add(
       player.stream.playing.listen((playing) {
         if (playing) _stopped = false;

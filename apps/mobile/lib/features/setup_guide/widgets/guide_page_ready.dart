@@ -72,7 +72,7 @@ class GuidePageReady extends StatelessWidget {
                 const SizedBox(height: 12),
                 GuideCopyableBox(
                   value: AppConstants.installUrl,
-                  displayValue: 'ccpocket.k9i.app',
+                  displayValue: 'sozoro.k9i.app',
                   copyLabel: l.guideCopyLink,
                   copyButtonKey: const ValueKey(
                     'guide_mobile_install_copy_button',

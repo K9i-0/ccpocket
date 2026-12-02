@@ -1,4 +1,4 @@
-// Runs ccpocket on several devices side by side in one macOS window:
+// Runs Sozoro on several devices side by side in one macOS window:
 //
 //   cd apps/mobile_preview && flutter run -d macos
 //

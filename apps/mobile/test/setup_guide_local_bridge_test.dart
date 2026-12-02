@@ -61,23 +61,23 @@ void main() {
   test('AppConstants resolves locale-aware official docs URLs', () {
     expect(
       AppConstants.docsUrlForLocale('ja'),
-      'https://ccpocket.k9i.app/ja/docs/getting-started/',
+      'https://sozoro.k9i.app/ja/docs/getting-started/',
     );
     expect(
       AppConstants.docsUrlForLocale('en'),
-      'https://ccpocket.k9i.app/docs/getting-started/',
+      'https://sozoro.k9i.app/docs/getting-started/',
     );
     expect(
       AppConstants.docsUrlForLocale('ko'),
-      'https://ccpocket.k9i.app/docs/getting-started/',
+      'https://sozoro.k9i.app/docs/getting-started/',
     );
     expect(
       AppConstants.troubleshootingUrlForLocale('ja'),
-      'https://ccpocket.k9i.app/ja/docs/troubleshooting/',
+      'https://sozoro.k9i.app/ja/docs/troubleshooting/',
     );
     expect(
       AppConstants.troubleshootingUrlForLocale('en'),
-      'https://ccpocket.k9i.app/docs/troubleshooting/',
+      'https://sozoro.k9i.app/docs/troubleshooting/',
     );
   });
 
@@ -102,7 +102,7 @@ void main() {
 
     // Step 3: Mobile companion & ready (3 steps total -> 2 remaining from step 2)
     expect(await countRemainingPages(tester), 2);
-    expect(find.text('ccpocket.k9i.app'), findsOneWidget);
+    expect(find.text('sozoro.k9i.app'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('guide_mobile_install_copy_button')),
       findsOneWidget,
@@ -153,7 +153,7 @@ void main() {
       );
 
       // Copy macOS download link
-      expect(find.text('ccpocket.k9i.app/mac'), findsOneWidget);
+      expect(find.text('sozoro.k9i.app/mac'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('guide_mac_copy_link_button')),
       );
@@ -182,7 +182,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('guide_cli_copy_npx_button')));
       await tester.pump();
-      expect(copiedText, 'npx --yes @ccpocket/bridge@latest');
+      expect(copiedText, 'npx --yes @sozoro/bridge@latest');
 
       // Expand optional auto-start section
       await tester.tap(

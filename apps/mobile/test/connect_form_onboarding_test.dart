@@ -34,10 +34,10 @@ Widget _wrapApp(
 
 void main() {
   group('AppConstants URLs', () {
-    test('point to ccpocket.k9i.app and ccpocket.k9i.app/mac', () {
-      expect(AppConstants.installUrl, 'https://ccpocket.k9i.app');
-      expect(AppConstants.shareUrl, 'https://ccpocket.k9i.app');
-      expect(AppConstants.macOSDownloadUrl, 'https://ccpocket.k9i.app/mac');
+    test('point to sozoro.k9i.app and sozoro.k9i.app/mac', () {
+      expect(AppConstants.installUrl, 'https://sozoro.k9i.app');
+      expect(AppConstants.shareUrl, 'https://sozoro.k9i.app');
+      expect(AppConstants.macOSDownloadUrl, 'https://sozoro.k9i.app/mac');
     });
   });
 
@@ -277,16 +277,15 @@ void main() {
   });
 
   group('MacOSNativeAppBanner', () {
-    testWidgets(
-      'uses ccpocket.k9i.app/mac wording instead of GitHub Releases',
-      (tester) async {
-        await tester.pumpWidget(_wrapApp(const MacOSNativeAppBanner()));
-        await tester.pumpAndSettle();
+    testWidgets('uses sozoro.k9i.app/mac wording instead of GitHub Releases', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrapApp(const MacOSNativeAppBanner()));
+      await tester.pumpAndSettle();
 
-        expect(find.textContaining('ccpocket.k9i.app/mac'), findsOneWidget);
-        expect(find.text('Open Mac Download Page'), findsOneWidget);
-        expect(find.textContaining('GitHub Releases'), findsNothing);
-      },
-    );
+      expect(find.textContaining('sozoro.k9i.app/mac'), findsOneWidget);
+      expect(find.text('Open Mac Download Page'), findsOneWidget);
+      expect(find.textContaining('GitHub Releases'), findsNothing);
+    });
   });
 }

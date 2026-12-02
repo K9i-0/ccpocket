@@ -1,6 +1,6 @@
-/// ccpocket - Claude Code Mobile Client
+/// Sozoro - Claude Code Mobile Client
 ///
-/// This is the main entry point for the ccpocket Flutter application.
+/// This is the main entry point for the Sozoro Flutter application.
 ///
 /// Key responsibilities:
 /// - Initializes Marionette binding for E2E testing in debug and profile modes
@@ -444,8 +444,7 @@ class _CcpocketAppState extends State<CcpocketApp> {
     }
 
     final notification = message.notification;
-    final title =
-        notification?.title ?? data['title']?.toString() ?? 'CC Pocket';
+    final title = notification?.title ?? data['title']?.toString() ?? 'Sozoro';
     final body =
         notification?.body ??
         data['body']?.toString() ??
@@ -581,7 +580,7 @@ class _CcpocketAppState extends State<CcpocketApp> {
         return ConnectDeepLinkScope(
           notifier: _deepLinkNotifier,
           child: MaterialApp.router(
-            title: 'CC Pocket',
+            title: 'Sozoro',
             theme: AppTheme.lightThemeForLocale(themeLocale),
             darkTheme: AppTheme.darkThemeForLocale(themeLocale),
             themeMode: settings.themeMode,

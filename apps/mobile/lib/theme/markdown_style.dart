@@ -398,7 +398,7 @@ String? normalizeCodeLanguage(String? language) {
 
 /// Highlights a fenced code block for `MarkdownBuilders.codeHighlighter`.
 ///
-/// The spans are wrapped in one span carrying ccpocket's own code text style,
+/// The spans are wrapped in one span carrying Sozoro's own code text style,
 /// so the code looks the same whatever the Markdown theme's code style is.
 List<InlineSpan> highlightCcpocketCodeBlock(
   BuildContext context,
@@ -427,7 +427,7 @@ TextStyle _ccpocketCodeBaseStyle(BuildContext context) =>
     codeTextSettingsOf(context)
         .style(height: 1.45, color: Theme.of(context).colorScheme.onSurface);
 
-/// Renders ccpocket's fenced code block frame (non-selectable language header
+/// Renders Sozoro's fenced code block frame (non-selectable language header
 /// + copy button + horizontally scrollable selectable code). The code itself
 /// is highlighted by [highlightCcpocketCodeBlock].
 Widget buildCcpocketCodeBlock(
@@ -853,7 +853,7 @@ class _FlatTextSpanRenderer implements HighlightRenderer {
   }
 }
 
-// Light syntax palette aligned with ccpocket's Graphite & Ember light theme
+// Light syntax palette aligned with Sozoro's Graphite & Ember light theme
 // (WCAG AA contrast on AppColors.light().codeBackground #F4F4F5).
 const Map<String, TextStyle> _lightCodeTheme = {
   'keyword': TextStyle(color: Color(0xFFC2410C), fontWeight: FontWeight.w600),
@@ -916,7 +916,7 @@ const Map<String, TextStyle> _lightCodeTheme = {
   ),
 };
 
-// Dark syntax palette aligned with ccpocket's Graphite & Ember dark theme
+// Dark syntax palette aligned with Sozoro's Graphite & Ember dark theme
 // (high contrast on AppColors.dark().codeBackground #161618).
 const Map<String, TextStyle> _darkCodeTheme = {
   'keyword': TextStyle(color: Color(0xFFFB923C), fontWeight: FontWeight.w600),

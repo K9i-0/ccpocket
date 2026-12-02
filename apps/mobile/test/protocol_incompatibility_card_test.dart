@@ -33,7 +33,7 @@ void main() {
       find.byKey(const ValueKey('protocol_incompatibility_card')),
       findsOne,
     );
-    expect(find.textContaining('Update CC Pocket'), findsOneWidget);
+    expect(find.textContaining('Update Sozoro'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('copy_bridge_update_command_button')),
       findsNothing,

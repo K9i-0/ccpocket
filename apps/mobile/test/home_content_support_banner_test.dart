@@ -196,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('support_banner')), findsOneWidget);
-    expect(find.text('CC Pocketが役に立っていたら'), findsOneWidget);
+    expect(find.text('Sozoroが役に立っていたら'), findsOneWidget);
   });
 
   testWidgets('hides support banner when bridge update banner is visible', (

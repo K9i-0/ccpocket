@@ -505,7 +505,7 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
         title: duoStrip
             ? Row(
                 children: [
-                  const Text('CC Pocket'),
+                  const Text('Sozoro'),
                   const SizedBox(width: 8),
                   Flexible(
                     child: SessionListBridgeMenuButton(
@@ -516,7 +516,7 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
                   ),
                 ],
               )
-            : const Text('CC Pocket'),
+            : const Text('Sozoro'),
         actions: [
           if (!duoStrip) ...[
             IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
@@ -1081,7 +1081,7 @@ class _StoreNewSessionRouteState extends State<_StoreNewSessionRoute> {
     Widget body = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('CC Pocket'),
+        title: const Text('Sozoro'),
         actions: [
           IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
           IconButton(icon: const Icon(Icons.collections), onPressed: () {}),

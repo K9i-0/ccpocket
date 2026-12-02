@@ -1,11 +1,11 @@
 # Claude 认证故障排查
 
-CC Pocket 会使用保存在你的 Bridge 机器上的 Claude Code 登录状态。
+Sozoro 会使用保存在你的 Bridge 机器上的 Claude Code 登录状态。
 如果认证失败，请在那台机器上重新登录 Claude Code。
 
 ## 当你不在 Bridge 机器旁边时
 
-在 CC Pocket 的使用场景里，你的 Bridge 机器可能是家里的 Mac mini，或者另一台一直开着的 Mac。
+在 Sozoro 的使用场景里，你的 Bridge 机器可能是家里的 Mac mini，或者另一台一直开着的 Mac。
 即使如此，你也可以直接用手机远程重新登录 Claude Code。
 
 1. 用终端应用连接到 Bridge 机器
@@ -16,7 +16,7 @@ CC Pocket 会使用保存在你的 Bridge 机器上的 Claude Code 登录状态�
 5. 完成登录
 6. 如果终端提示需要粘贴结果，就把结果贴回去
 
-从下一次请求开始，CC Pocket 就会使用更新后的登录状态。
+从下一次请求开始，Sozoro 就会使用更新后的登录状态。
 
 ## 当你就在 Bridge 机器旁边时
 
