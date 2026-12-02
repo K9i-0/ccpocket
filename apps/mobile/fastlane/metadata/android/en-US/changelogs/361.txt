@@ -1,0 +1,5 @@
+• CC Pocket is now Sozoro. Settings, machines, sessions and supporter status stay; existing Bridge setups keep working.
+• New app icon: three glowing rings, like stepping stones.
+• Bridge commands now use sozoro-bridge (npx sozoro-bridge@1 setup); sozoro:// links open the app.
+• Chat scrolling: what you are reading stays in place while answers stream.
+• Usage card: Antigravity gets a heading; its second group reads "Claude·GPT".

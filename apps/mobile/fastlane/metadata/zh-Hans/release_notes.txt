@@ -1,4 +1,5 @@
 • CC Pocket 现已更名为 Sozoro。应用、网站（sozoro.k9i.app）和 Bridge 软件包（sozoro-bridge）均使用新名称。设置、已保存的机器、会话和支持者权益保持不变，已配置的 Bridge 无需修改即可继续使用。
+• 全新应用图标：橙色与翡翠绿的三个光环像踏脚石一样排列。
 • 应用内显示的 Bridge 命令改为 sozoro-bridge（例如 npx sozoro-bridge@1 setup）。以 sozoro:// 开头的连接链接也可以打开应用。
 • 聊天滚动：在回答输出过程中、输出完成或开始执行工具时，以及输入框高度变化时，正在阅读的位置都会保持不动。
 • 用量卡片：Antigravity 也显示与其他提供方相同的标题，第二个额度组显示为“Claude·GPT”。
