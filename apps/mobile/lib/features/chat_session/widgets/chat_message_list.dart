@@ -685,6 +685,8 @@ class _ChatMessageListState extends State<ChatMessageList> {
   bool _anchorMeasurementScheduled = false;
   bool _metricsNotificationScheduled = false;
 
+  double? _lastBottomInset;
+
   /// Scroll offset the pending anchor's edge was last expressed against.
   double _anchorTrackedPixels = 0;
 
@@ -843,13 +845,16 @@ class _ChatMessageListState extends State<ChatMessageList> {
       if (distance < bestDistance) {
         bestDistance = distance;
         // The streaming row grows downwards and is later replaced by the
-        // committed message, so its top edge is the part that must not move.
+        // committed message, so the top of its text is what must not move.
         final isStreaming = tagState.widget.key == _streamingEntryKey;
         final rowBottom = _sliverChildBottomInViewport(renderObject) ?? bottom;
         best = _VisibleAnchor(
           key: tagState.widget.key,
           index: tagState.widget.index,
-          edge: isStreaming ? rowBottom - renderObject.size.height : rowBottom,
+          edge: isStreaming
+              ? rowBottom -
+                    (_messageHeight(renderObject) ?? renderObject.size.height)
+              : rowBottom,
           isTopEdge: isStreaming,
         );
       }
@@ -957,12 +962,30 @@ class _ChatMessageListState extends State<ChatMessageList> {
     final bottom = _sliverChildBottomInViewport(row);
     if (bottom == null) return null;
     if (!anchor.isTopEdge) return anchor.edge - bottom;
-    // This can run inside the viewport's layout pass, where the row's size
-    // may not be read; use the height the row reported from its own layout.
-    final height = row is _LayoutSizeReporterRenderBox
-        ? row.reportedHeight
-        : null;
+    final height = _messageHeight(row);
     return height == null ? null : anchor.edge - (bottom - height);
+  }
+
+  /// Height of the row from the top of its message down, leaving out the
+  /// timestamp above it: a streaming row always has one, while the message
+  /// that replaces it often does not.
+  ///
+  /// This can run inside the viewport's layout pass, where sizes may not be
+  /// read, so it uses the heights recorded during the row's own layout.
+  double? _messageHeight(RenderBox row) {
+    RenderChatEntryBody? body;
+    void visit(RenderObject child, int depth) {
+      if (body != null) return;
+      if (child is RenderChatEntryBody) {
+        body = child;
+      } else if (depth < 4) {
+        child.visitChildren((grandchild) => visit(grandchild, depth + 1));
+      }
+    }
+
+    visit(row, 0);
+    return body?.laidOutHeight ??
+        (row is _LayoutSizeReporterRenderBox ? row.reportedHeight : null);
   }
 
   RenderBox? _attachedRowFor(_VisibleAnchor anchor) {
@@ -1126,6 +1149,14 @@ class _ChatMessageListState extends State<ChatMessageList> {
     _wasStreaming = hasStreaming;
     final streamingDocumentId = 'streaming_turn_$_streamingTurnId';
     final obscuredBottom = FloatingComposerStatus.obscuredBottomOf(context);
+    // The composer changes height when, for example, its stop button turns
+    // back into the send button. Space added below the list must not move
+    // the text being read.
+    final bottomInset = widget.bottomPadding + obscuredBottom;
+    if (_lastBottomInset != null && _lastBottomInset != bottomInset) {
+      _captureVisibleAnchor();
+    }
+    _lastBottomInset = bottomInset;
     final childIndexByEntryKey = <String, int>{
       for (var entryIndex = 0; entryIndex < allEntries.length; entryIndex++)
         entryKeys[entryIndex]: totalCount - 1 - entryIndex,

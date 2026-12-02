@@ -422,17 +422,39 @@ void main() {
   );
 
   for (final scenario in const [
-    (name: 'plain text', richMarkdown: false, thinking: false, tool: false),
-    (name: 'rich markdown', richMarkdown: true, thinking: false, tool: false),
-    (name: 'thinking', richMarkdown: true, thinking: true, tool: false),
-    (name: 'tool call', richMarkdown: true, thinking: false, tool: true),
+    (
+      name: 'plain text',
+      rich: false,
+      thinking: false,
+      split: false,
+      tool: false,
+    ),
+    (
+      name: 'rich markdown',
+      rich: true,
+      thinking: false,
+      split: false,
+      tool: false,
+    ),
+    (name: 'thinking', rich: true, thinking: true, split: false, tool: false),
+    // The streaming row shows a timestamp that the committed text, coming
+    // right after its own thinking block, does not.
+    (
+      name: 'thinking block committed first',
+      rich: true,
+      thinking: true,
+      split: true,
+      tool: false,
+    ),
+    (name: 'tool call', rich: true, thinking: false, split: false, tool: true),
   ]) {
     testWidgets('committing the stream keeps the text being read in place: '
         '${scenario.name}', (tester) async {
       final chat = await _pumpChatReadingInsideStream(
         tester,
-        richMarkdown: scenario.richMarkdown,
+        richMarkdown: scenario.rich,
         thinking: scenario.thinking ? 'weighing the options' : '',
+        commitThinkingFirst: scenario.split,
       );
       final line = find.text('streaming line 25', findRichText: true);
       expect(line, findsOneWidget);
@@ -441,11 +463,12 @@ void main() {
 
       chat.bridge.emit(
         AssistantServerMessage(
+          messageUuid: 'text-block',
           message: AssistantMessage(
             id: 'committed',
             role: 'assistant',
             content: [
-              if (scenario.thinking)
+              if (scenario.thinking && !scenario.split)
                 const ThinkingContent(thinking: 'weighing the options'),
               TextContent(text: chat.streamingCubit.state.text),
               if (scenario.tool)
@@ -469,12 +492,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a taller composer does not move the text being read', (
+    tester,
+  ) async {
+    final chat = await _pumpChatReadingInsideStream(tester);
+    final line = find.text('streaming line 25', findRichText: true);
+    final lineTop = tester.getTopLeft(line).dy;
+
+    chat.bottomPadding.value = 16;
+    await tester.pump();
+    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+
+    chat.bottomPadding.value = 8;
+    await tester.pump();
+    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+    expect(tester.takeException(), isNull);
+  });
 }
 
 typedef _ReadingChat = ({
   _ScrollTestBridge bridge,
   StreamingStateCubit streamingCubit,
   IndexedScrollController controller,
+  ValueNotifier<double> bottomPadding,
   Finder streamingEntry,
 });
 
@@ -483,7 +526,10 @@ Future<_ReadingChat> _pumpChatReadingInsideStream(
   WidgetTester tester, {
   bool richMarkdown = false,
   String thinking = '',
+  bool commitThinkingFirst = false,
 }) async {
+  final bottomPadding = ValueNotifier<double>(8);
+  addTearDown(bottomPadding.dispose);
   final bridge = _ScrollTestBridge();
   final streamingCubit = StreamingStateCubit();
   final chatCubit = ChatSessionCubit(
@@ -514,13 +560,17 @@ Future<_ReadingChat> _pumpChatReadingInsideStream(
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           home: Scaffold(
-            body: ChatMessageList(
-              sessionId: 'scroll-anchor',
-              scrollController: controller,
-              httpBaseUrl: null,
-              onRetryMessage: null,
-              collapseToolResults: null,
-              isReadingHistory: true,
+            body: ValueListenableBuilder<double>(
+              valueListenable: bottomPadding,
+              builder: (context, padding, _) => ChatMessageList(
+                sessionId: 'scroll-anchor',
+                scrollController: controller,
+                httpBaseUrl: null,
+                onRetryMessage: null,
+                collapseToolResults: null,
+                bottomPadding: padding,
+                isReadingHistory: true,
+              ),
             ),
           ),
         ),
@@ -542,6 +592,23 @@ Future<_ReadingChat> _pumpChatReadingInsideStream(
   bridge.emit(const StatusMessage(status: ProcessStatus.running));
   await tester.pump(const Duration(milliseconds: 100));
   if (thinking.isNotEmpty) bridge.emit(ThinkingDeltaMessage(text: thinking));
+  if (commitThinkingFirst) {
+    // The Claude SDK delivers each content block as its own message: the
+    // thinking block is committed before the text starts to stream.
+    await tester.pump(const Duration(milliseconds: 50));
+    bridge.emit(
+      AssistantServerMessage(
+        messageUuid: 'thinking-block',
+        message: AssistantMessage(
+          id: 'committed',
+          role: 'assistant',
+          content: [ThinkingContent(thinking: thinking)],
+          model: 'model',
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
   // Blocks above the text being read are where a streamed and a committed
   // answer are most likely to be laid out differently.
   const richBlocks =
@@ -565,6 +632,7 @@ Future<_ReadingChat> _pumpChatReadingInsideStream(
     bridge: bridge,
     streamingCubit: streamingCubit,
     controller: controller,
+    bottomPadding: bottomPadding,
     streamingEntry: find.byWidgetPredicate(
       (widget) =>
           widget is ChatEntryWidget && widget.entry is StreamingChatEntry,

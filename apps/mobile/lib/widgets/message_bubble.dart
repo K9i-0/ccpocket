@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
 
 import '../features/chat_session/widgets/context_compaction_card.dart';
@@ -94,60 +95,64 @@ class ChatEntryWidget extends StatelessWidget {
       children: [
         if (_shouldShowTimestamp())
           _TimestampWidget(timestamp: entry.timestamp),
-        switch (entry) {
-          ServerChatEntry(:final message) => ServerMessageWidget(
-            message: message,
-            httpBaseUrl: httpBaseUrl,
-            collapseToolResults: collapseToolResults,
-            resolvedPlanText: resolvedPlanText,
-            showSuccessResultText: showSuccessResultText,
-            permissionTranscriptStatus: permissionTranscriptStatus,
-            hiddenToolUseIds: hiddenToolUseIds,
-            onFileTap: onFileTap,
-            onForkMessage: onForkMessage,
-            isCodex: isCodex,
-            onOpenTranscript: onOpenTranscript,
-            documentId: documentId,
-            documentOrder: documentOrder,
-          ),
-          QuestionAnswerChatEntry(:final transcript) =>
-            QuestionAnswerTranscriptBubble(transcript: transcript),
-          final UserChatEntry user => UserBubble(
-            text: user.text,
-            status: user.status,
-            onRetry: onRetryMessage != null
-                ? () => onRetryMessage!(user)
-                : null,
-            onRewind: onRewindMessage != null && user.messageUuid != null
-                ? () => onRewindMessage!(user)
-                : null,
-            onEdit:
-                onEditMessage != null &&
-                    user.messageUuid != null &&
-                    user.imageCount == 0 &&
-                    user.status == MessageStatus.sent
-                ? (text) => onEditMessage!(user, text)
-                : null,
-            onRestoreFiles:
-                onRestoreFilesMessage != null && user.messageUuid != null
-                ? () => onRestoreFilesMessage!(user)
-                : null,
-            imageUrls: user.imageUrls,
-            httpBaseUrl: httpBaseUrl,
-            imageBytesList: user.imageBytesList,
-            imageCount: user.imageCount,
-            documentId: documentId,
-            documentOrder: documentOrder,
-          ),
-          StreamingChatEntry(:final text, :final thinking) => StreamingBubble(
-            text: text,
-            thinking: thinking,
-            onFileTap: onFileTap,
-            onBeforeTextUpdate: onBeforeStreamingTextUpdate,
-            documentId: documentId,
-            documentOrder: documentOrder,
-          ),
-        },
+        // Marks the message itself, below the optional timestamp, so the
+        // chat list can keep it in place when the timestamp comes or goes.
+        ChatEntryBody(
+          child: switch (entry) {
+            ServerChatEntry(:final message) => ServerMessageWidget(
+              message: message,
+              httpBaseUrl: httpBaseUrl,
+              collapseToolResults: collapseToolResults,
+              resolvedPlanText: resolvedPlanText,
+              showSuccessResultText: showSuccessResultText,
+              permissionTranscriptStatus: permissionTranscriptStatus,
+              hiddenToolUseIds: hiddenToolUseIds,
+              onFileTap: onFileTap,
+              onForkMessage: onForkMessage,
+              isCodex: isCodex,
+              onOpenTranscript: onOpenTranscript,
+              documentId: documentId,
+              documentOrder: documentOrder,
+            ),
+            QuestionAnswerChatEntry(:final transcript) =>
+              QuestionAnswerTranscriptBubble(transcript: transcript),
+            final UserChatEntry user => UserBubble(
+              text: user.text,
+              status: user.status,
+              onRetry: onRetryMessage != null
+                  ? () => onRetryMessage!(user)
+                  : null,
+              onRewind: onRewindMessage != null && user.messageUuid != null
+                  ? () => onRewindMessage!(user)
+                  : null,
+              onEdit:
+                  onEditMessage != null &&
+                      user.messageUuid != null &&
+                      user.imageCount == 0 &&
+                      user.status == MessageStatus.sent
+                  ? (text) => onEditMessage!(user, text)
+                  : null,
+              onRestoreFiles:
+                  onRestoreFilesMessage != null && user.messageUuid != null
+                  ? () => onRestoreFilesMessage!(user)
+                  : null,
+              imageUrls: user.imageUrls,
+              httpBaseUrl: httpBaseUrl,
+              imageBytesList: user.imageBytesList,
+              imageCount: user.imageCount,
+              documentId: documentId,
+              documentOrder: documentOrder,
+            ),
+            StreamingChatEntry(:final text, :final thinking) => StreamingBubble(
+              text: text,
+              thinking: thinking,
+              onFileTap: onFileTap,
+              onBeforeTextUpdate: onBeforeStreamingTextUpdate,
+              documentId: documentId,
+              documentOrder: documentOrder,
+            ),
+          },
+        ),
         // Image attachment tap button — placed below the bubble to avoid
         // gesture conflicts with the bubble's GestureDetector.
         if (entry case final UserChatEntry user
@@ -180,6 +185,27 @@ class ChatEntryWidget extends StatelessWidget {
     // Show if more than 2 minutes apart
     final diff = entry.timestamp.difference(previous!.timestamp);
     return diff.inMinutes >= 2;
+  }
+}
+
+/// Wraps the message part of a [ChatEntryWidget] and remembers its height.
+class ChatEntryBody extends SingleChildRenderObjectWidget {
+  const ChatEntryBody({super.key, required super.child});
+
+  @override
+  RenderChatEntryBody createRenderObject(BuildContext context) =>
+      RenderChatEntryBody();
+}
+
+class RenderChatEntryBody extends RenderProxyBox {
+  /// Height from the last layout. Unlike [size], this may be read while an
+  /// ancestor viewport is still laying out.
+  double? laidOutHeight;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    laidOutHeight = size.height;
   }
 }
 
