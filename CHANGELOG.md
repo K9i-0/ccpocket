@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.196.0] - 2026-12-02
+
+### Changed
+
+- CC Pocket is now Sozoro. The app name, website ([sozoro.k9i.app](https://sozoro.k9i.app)), Bridge package (`sozoro-bridge`) and GitHub repository (K9i-0/sozoro) use the new name. Your settings, saved machines, sessions and supporter status stay as they are, and existing Bridge setups keep working without changes.
+- macOS: the app is now `Sozoro.app`. If you update from inside the app, it keeps its current file name in Applications until you reinstall from the DMG.
+- Bridge commands shown in the app use `sozoro-bridge` (for example `npx sozoro-bridge@1 setup`). The update hint covers Bridges installed under the old name too.
+
+### Added
+
+- Connection links starting with `sozoro://` open the app, in addition to `ccpocket://`.
+
 ## [1.195.1] - 2026-12-02
 
 ### Changed
