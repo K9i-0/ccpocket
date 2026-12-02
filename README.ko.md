@@ -36,9 +36,9 @@ npx @sozoro/bridge@latest
 |--------|------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store에서 다운로드" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play에서 받기" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ko)에서 최신 `.dmg`를 바로 다운로드할 수 있습니다(Homebrew Cask: `brew install --cask cc-pocket` 지원). 전체 릴리스는 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos)에서도 확인할 수 있습니다. Apple Silicon 전용입니다(Intel Mac은 1.179.0이 마지막 지원 버전입니다). |
-| **Linux(실험적)** | 최신 `.tar.gz`는 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux)에서 다운로드할 수 있습니다. `linux/v*` 태그가 붙은 릴리스를 찾으세요. 커뮤니티에서 관리하는 [AUR 패키지](https://aur.archlinux.org/packages/cc-pocket-bin)를 `yay -S cc-pocket-bin`으로 설치할 수도 있습니다. |
-| **Windows(실험적)** | 최신 `.zip`은 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows)에서 다운로드할 수 있습니다. `windows/v*` 태그가 붙은 릴리스를 찾으세요. |
+| **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ko)에서 최신 `.dmg`를 바로 다운로드할 수 있습니다(Homebrew Cask: `brew install --cask cc-pocket` 지원). 전체 릴리스는 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos)에서도 확인할 수 있습니다. Apple Silicon 전용입니다(Intel Mac은 1.179.0이 마지막 지원 버전입니다). |
+| **Linux(실험적)** | 최신 `.tar.gz`는 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux)에서 다운로드할 수 있습니다. `linux/v*` 태그가 붙은 릴리스를 찾으세요. 커뮤니티에서 관리하는 [AUR 패키지](https://aur.archlinux.org/packages/cc-pocket-bin)를 `yay -S cc-pocket-bin`으로 설치할 수도 있습니다. |
+| **Windows(실험적)** | 최신 `.zip`은 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=windows)에서 다운로드할 수 있습니다. `windows/v*` 태그가 붙은 릴리스를 찾으세요. |
 
 ## 무료로 사용할 수 있습니다
 
@@ -99,7 +99,7 @@ macOS에서는 Mac이 잠자기 상태인 동안 Bridge가 오프라인이 됩�
   기기에서 `agy`를 한 번 실행해 로그인하세요. Sozoro는 수정하지 않은 CLI를 실행하고,
   모든 프롬프트는 사용자가 직접 작성합니다. Gemini API 키도 사용할 수 있습니다.
   되감기, 포크, 메시지 편집, 비용 표시는 `agy`에 방법이 없어 지원하지 않습니다.
-  자세한 내용은 [Bridge 안내](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity)를 확인하세요.
+  자세한 내용은 [Bridge 안내](https://github.com/K9i-0/sozoro/blob/main/packages/bridge/README.md#antigravity)를 확인하세요.
 - Sozoro는 셀프 호스팅과 최소한의 데이터 수집을 전제로 설계되었습니다. Supporter 구매는
   같은 Apple ID / Google 계정 안에서 복원할 수 있지만, 스토어 간에는 공유되지 않습니다.
   자세한 내용은 [Supporter / Purchases](docs/supporter_ko.md)를 확인하세요.
@@ -109,7 +109,7 @@ macOS에서는 Mac이 잠자기 상태인 동안 Bridge가 오프라인이 됩�
 ## 개발
 
 ```bash
-git clone https://github.com/K9i-0/ccpocket.git
+git clone https://github.com/K9i-0/sozoro.git
 cd ccpocket
 npm install
 cd apps/mobile && flutter pub get && cd ../..

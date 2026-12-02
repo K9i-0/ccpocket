@@ -35,9 +35,9 @@ npx @sozoro/bridge@latest
 |----------|---------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store'dan indirin" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play'den edinin" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | En son `.dmg` dosyasını doğrudan [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
-| **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Alternatif olarak topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/cc-pocket-bin) `yay -S cc-pocket-bin` ile kurabilirsiniz. |
-| **Windows (deneysel)** | En son `.zip` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) üzerinden indirin (`windows/v*` etiketli sürümlere bakın). |
+| **macOS** | En son `.dmg` dosyasını doğrudan [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
+| **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Alternatif olarak topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/cc-pocket-bin) `yay -S cc-pocket-bin` ile kurabilirsiniz. |
+| **Windows (deneysel)** | En son `.zip` dosyasını [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=windows) üzerinden indirin (`windows/v*` etiketli sürümlere bakın). |
 
 ## Ücretsiz Kullanım
 
@@ -99,7 +99,7 @@ Bridge bayrakları ve `BRIDGE_ALLOWED_DIRS` gibi kalıcı servis ayarları için
 ## Notlar
 
 - Claude oturumları varsayılan olarak `ANTHROPIC_API_KEY` kullanır. Abonelik kimlik doğrulaması, Anthropic'in mevcut resmî yönergeleri bu mimari için net bir kapsam belirtmediğinden `BRIDGE_ALLOW_CLAUDE_OAUTH=1` ile açık Bridge onayı gerektirir. Bkz. [Claude kimlik doğrulama sorun giderme](docs/auth-troubleshooting.md).
-- Antigravity oturumları varsayılan olarak `agy` CLI tarafından saklanan Google girişini kullanır; bu nedenle Bridge makinesinde bir kez `agy` çalıştırarak giriş yapın. Sozoro değiştirilmemiş CLI'ı çalıştırır ve her istemi siz yazarsınız; bunun yerine bir Gemini API anahtarı da kullanılabilir. `agy` bunları sunmadığı için geri sarma, çatallama (fork), mesaj düzenleme ve maliyet gösterimi mevcut değildir. Bkz. [Bridge notları](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity).
+- Antigravity oturumları varsayılan olarak `agy` CLI tarafından saklanan Google girişini kullanır; bu nedenle Bridge makinesinde bir kez `agy` çalıştırarak giriş yapın. Sozoro değiştirilmemiş CLI'ı çalıştırır ve her istemi siz yazarsınız; bunun yerine bir Gemini API anahtarı da kullanılabilir. `agy` bunları sunmadığı için geri sarma, çatallama (fork), mesaj düzenleme ve maliyet gösterimi mevcut değildir. Bkz. [Bridge notları](https://github.com/K9i-0/sozoro/blob/main/packages/bridge/README.md#antigravity).
 - Sozoro kendi sunucunuzda barındırma ve minimum veri toplama üzerine tasarlanmıştır. Destekçi satın alımları aynı Apple ID veya Google hesabı içinde geri yüklenir, ancak mağazalar arasında eşitlenmez. Bkz. [Destekçi / Satın Alımlar](docs/supporter.md).
 - macOS'ta ekran görüntüsü yakalamak, Bridge Server'ı çalıştıran terminal uygulaması için Ekran Kaydı izni gerektirir.
 - Sozoro; Anthropic, OpenAI veya Google ile bağlantılı, onlar tarafından onaylı veya ilişkili değildir.
@@ -107,7 +107,7 @@ Bridge bayrakları ve `BRIDGE_ALLOWED_DIRS` gibi kalıcı servis ayarları için
 ## Geliştirme
 
 ```bash
-git clone https://github.com/K9i-0/ccpocket.git
+git clone https://github.com/K9i-0/sozoro.git
 cd ccpocket
 npm install
 cd apps/mobile && flutter pub get && cd ../..

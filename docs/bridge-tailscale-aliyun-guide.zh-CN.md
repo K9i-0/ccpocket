@@ -78,7 +78,7 @@ Codex 把命令产生的登录 URL 发给用户，等待其完成：
 手机 App 的安装和账号登录无法由远程 Codex 代办，必须由用户亲自在手机上完成：
 
 - 从官方应用商店安装并登录 Tailscale；
-- 从 [Sozoro 项目官网](https://k9i-0.github.io/ccpocket/install/) 提供的商店链接安装正版 Sozoro；
+- 从 [Sozoro 项目官网](https://k9i-0.github.io/sozoro/install/) 提供的商店链接安装正版 Sozoro；
 - iPhone/iPad 的中国大陆区 App Store 可能搜索不到 Sozoro。若项目官网链接提示当前地区不可用，用户需要切换到能够下载该应用的非中国大陆区 Apple ID（例如美区或日区），安装后再切回日常账号；
 - 填写 Bridge 地址和 key；
 - 最终关闭 Wi-Fi、切换移动网络测试。
@@ -342,7 +342,7 @@ ss -lntp | grep ":<BRIDGE_PORT>"
 进入用户关口 D，让用户：
 
 1. 自行从官方应用商店安装 Tailscale，登录与 Bridge 主机相同的 Tailnet，并允许 iOS/Android 创建 VPN 配置；
-2. 自行通过 [Sozoro 官方安装页](https://k9i-0.github.io/ccpocket/install/) 跳转到应用商店安装正版 Sozoro；
+2. 自行通过 [Sozoro 官方安装页](https://k9i-0.github.io/sozoro/install/) 跳转到应用商店安装正版 Sozoro；
 3. iPhone/iPad 若使用中国大陆区 Apple ID 且提示不可用或搜索不到，应改用可下载该应用的非中国大陆区 Apple ID（例如美区或日区）完成安装；
 4. 添加 Bridge：Host 为 `<BRIDGE_HOST_TAILSCALE_IP>`，Port 为 `<BRIDGE_PORT>`，URL 如需填写则为 `ws://<BRIDGE_HOST_TAILSCALE_IP>:<BRIDGE_PORT>`；
 5. API key 与 Bridge 一致，未配置则留空；
@@ -524,9 +524,9 @@ userspace 安装需加 `--socket=<TAILSCALE_SOCKET>`。
 
 ## 15. 参考资料
 
-- [Sozoro 中文 README](https://github.com/K9i-0/ccpocket/blob/main/README.zh-CN.md)
-- [Sozoro 安装页](https://k9i-0.github.io/ccpocket/install/)
-- [Sozoro Claude 认证排错](https://github.com/K9i-0/ccpocket/blob/main/docs/auth-troubleshooting.md)
+- [Sozoro 中文 README](https://github.com/K9i-0/sozoro/blob/main/README.zh-CN.md)
+- [Sozoro 安装页](https://k9i-0.github.io/sozoro/install/)
+- [Sozoro Claude 认证排错](https://github.com/K9i-0/sozoro/blob/main/docs/auth-troubleshooting.md)
 - [Tailscale Linux 安装](https://tailscale.com/docs/install/linux)
 - [Tailscale iOS 安装](https://tailscale.com/docs/install/ios)
 - [Tailscale Peer Relay](https://tailscale.com/docs/features/peer-relay)

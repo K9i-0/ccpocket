@@ -38,7 +38,7 @@ Linux、Windows 或 CLI 用户：
 需要可连接的 Bridge Server 和已配置的代理账号。Sozoro 免费使用，提供可选的 Supporter 内购以支持开发。代理服务费用另计。
 
 Sozoro 是开源软件，与 OpenAI、Anthropic 或 Google 无关。
-https://github.com/K9i-0/ccpocket
+https://github.com/K9i-0/sozoro
 
 使用条款
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

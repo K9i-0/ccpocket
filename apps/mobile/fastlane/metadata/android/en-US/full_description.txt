@@ -38,4 +38,4 @@ Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx @sozor
 A reachable Bridge Server and a configured agent account are required. Sozoro is free to use, with optional Supporter purchases. Agent service fees are separate.
 
 Sozoro is open source and is not affiliated with OpenAI, Anthropic, or Google.
-https://github.com/K9i-0/ccpocket
+https://github.com/K9i-0/sozoro

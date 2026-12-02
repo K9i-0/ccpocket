@@ -38,4 +38,4 @@ Node.js 22.19.0 以上と Codex・Claude・Antigravity のいずれかを用意�
 接続可能なBridge Serverと、設定済みのエージェントアカウントが必要です。Sozoroは無料で利用でき、任意のSupporter購入で開発を支援できます。エージェントの利用料金は別途必要です。
 
 Sozoroはオープンソースです。OpenAI・Anthropic・Googleの公式アプリではありません。
-https://github.com/K9i-0/ccpocket
+https://github.com/K9i-0/sozoro

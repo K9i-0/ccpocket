@@ -8,12 +8,12 @@
   "author": "K9i",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/K9i-0/ccpocket.git",
+    "url": "git+https://github.com/K9i-0/sozoro.git",
     "directory": "packages/bridge"
   },
-  "homepage": "https://github.com/K9i-0/ccpocket/tree/main/packages/bridge#readme",
+  "homepage": "https://github.com/K9i-0/sozoro/tree/main/packages/bridge#readme",
   "bugs": {
-    "url": "https://github.com/K9i-0/ccpocket/issues"
+    "url": "https://github.com/K9i-0/sozoro/issues"
   },
   "keywords": [
     "ade",

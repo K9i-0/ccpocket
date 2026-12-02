@@ -292,7 +292,7 @@ const manifest = {
   props: {
     timeline,
     siteUrl: 'sozoro.k9i.app',
-    githubRepo: 'github.com/K9i-0/ccpocket',
+    githubRepo: 'github.com/K9i-0/sozoro',
   },
 };
 

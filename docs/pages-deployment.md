@@ -39,8 +39,11 @@ same Worker and redirects with 301, except `/sparkle/appcast.xml` and
 `/download/macos`, which shipped macOS builds (1.192.0 and later) still read
 ([sozoro-rename.md](sozoro-rename.md)):
 
-- `pages.yml` and `https://k9i-0.github.io/ccpocket/sparkle/appcast.xml` remain
-  intact so already-installed older macOS builds keep receiving Sparkle updates.
+- `pages.yml` keeps publishing GitHub Pages, now under
+  `https://k9i-0.github.io/sozoro/`. The former path
+  `https://k9i-0.github.io/ccpocket/sparkle/appcast.xml`, which macOS builds
+  before 1.192.0 read, is served by the `K9i-0/k9i-0.github.io` repository so
+  those builds can still update.
 - `site-deploy.yml` applies the same strict highest-build GitHub Release asset
   selection to sync `docs/sparkle/appcast.xml` before building `site/dist` and
   running `wrangler deploy`.

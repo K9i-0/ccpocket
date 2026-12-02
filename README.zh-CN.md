@@ -36,9 +36,9 @@ npx @sozoro/bridge@latest
 |------|------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | 直接从 [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=zh) 下载最新 `.dmg`（也支持 Homebrew Cask：`brew install --cask cc-pocket`）。历史版本也可在 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) 查看。仅支持 Apple 芯片（Intel Mac 最后支持的版本为 1.179.0）。 |
-| **Linux（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) 下载最新 `.tar.gz`。请查找带有 `linux/v*` 标签的发行版。也可以使用 `yay -S cc-pocket-bin` 安装由社区维护的 [AUR 软件包](https://aur.archlinux.org/packages/cc-pocket-bin)。 |
-| **Windows（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) 下载最新 `.zip`。请查找带有 `windows/v*` 标签的发行版。 |
+| **macOS** | 直接从 [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=zh) 下载最新 `.dmg`（也支持 Homebrew Cask：`brew install --cask cc-pocket`）。历史版本也可在 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) 查看。仅支持 Apple 芯片（Intel Mac 最后支持的版本为 1.179.0）。 |
+| **Linux（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) 下载最新 `.tar.gz`。请查找带有 `linux/v*` 标签的发行版。也可以使用 `yay -S cc-pocket-bin` 安装由社区维护的 [AUR 软件包](https://aur.archlinux.org/packages/cc-pocket-bin)。 |
+| **Windows（实验性）** | 从 [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=windows) 下载最新 `.zip`。请查找带有 `windows/v*` 标签的发行版。 |
 
 ## 免费使用
 
@@ -97,7 +97,7 @@ npx @sozoro/bridge@1 setup
 - Antigravity 会话默认使用 `agy` CLI 保存的 Google 登录。请在运行 Bridge 的机器上运行一次
   `agy` 完成登录。Sozoro 运行的是未经修改的 CLI，每条提示都由你本人输入；也可以改用
   Gemini API 密钥。由于 `agy` 没有提供相应能力，暂不支持回退、分叉、编辑消息和费用显示。
-  详情请见 [Bridge 说明](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity)。
+  详情请见 [Bridge 说明](https://github.com/K9i-0/sozoro/blob/main/packages/bridge/README.md#antigravity)。
 - Sozoro 围绕自托管和最少数据收集设计。Supporter 购买可以在同一个
   Apple ID / Google 账号内恢复，但不会在不同商店之间同步。
   详情请见 [Supporter / Purchases](docs/supporter_zh.md)。
@@ -107,7 +107,7 @@ npx @sozoro/bridge@1 setup
 ## 开发
 
 ```bash
-git clone https://github.com/K9i-0/ccpocket.git
+git clone https://github.com/K9i-0/sozoro.git
 cd ccpocket
 npm install
 cd apps/mobile && flutter pub get && cd ../..

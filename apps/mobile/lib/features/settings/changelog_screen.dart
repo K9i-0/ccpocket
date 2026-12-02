@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/markdown/ccpocket_markdown.dart';
 
 const _changelogUrl =
-    'https://raw.githubusercontent.com/K9i-0/ccpocket/main/CHANGELOG.md';
+    'https://raw.githubusercontent.com/K9i-0/sozoro/main/CHANGELOG.md';
 
 @RoutePage()
 class ChangelogScreen extends StatefulWidget {

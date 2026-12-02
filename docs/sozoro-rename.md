@@ -99,13 +99,22 @@ do **not** follow the rename:
 - **npm Trusted Publishing**: the publisher entry is tied to the repository
   name, and `repository.url` in `package.json` must match the repository.
 
-`K9i-0/ccpocket` URLs in the code are therefore switched in the same step as
-the rename itself, not before.
+`K9i-0/ccpocket` URLs in the code are therefore switched in the same commit
+that goes out with the rename, and the rename happens before the first
+`@sozoro/bridge` release: a Trusted Publisher entry cannot be edited, and a new
+one has to publish within two days.
+
+The feed copy in `K9i-0/k9i-0.github.io` is static. Replace it once after the
+first Sozoro macOS release so that it offers a Sozoro build; it needs no
+further updates.
 
 ## Order of the rollout
 
 1. Receivers for the new names (deep link, env vars, site domain). Shipped.
-2. Bridge published as `@sozoro/bridge` and `@ccpocket/bridge`.
-3. App, site, docs and store listing switched to Sozoro.
-4. Repository rename and the URLs that depend on it.
+2. Repository rename, with the URLs that depend on it, and the npm Trusted
+   Publisher entries for both package names.
+3. Bridge released as `@sozoro/bridge` and `@ccpocket/bridge`. Only the tag is
+   pushed first; `main` (and with it the site) follows once both names are on
+   npm.
+4. App released on every platform, store listing uploaded.
 5. Homebrew cask rename. App icon in a later release.

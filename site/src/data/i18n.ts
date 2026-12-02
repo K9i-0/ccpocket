@@ -7,12 +7,12 @@ export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'ja', 'zh', 'ko'];
 export const APP_LINKS = {
   appStore: 'https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790',
   googlePlay: 'https://play.google.com/store/apps/details?id=com.k9i.ccpocket',
-  github: 'https://github.com/K9i-0/ccpocket',
-  releases: 'https://github.com/K9i-0/ccpocket/releases',
-  macosReleases: 'https://github.com/K9i-0/ccpocket/releases?q=macos',
-  linuxReleases: 'https://github.com/K9i-0/ccpocket/releases?q=linux',
-  windowsReleases: 'https://github.com/K9i-0/ccpocket/releases?q=windows',
-  privacy: 'https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md',
+  github: 'https://github.com/K9i-0/sozoro',
+  releases: 'https://github.com/K9i-0/sozoro/releases',
+  macosReleases: 'https://github.com/K9i-0/sozoro/releases?q=macos',
+  linuxReleases: 'https://github.com/K9i-0/sozoro/releases?q=linux',
+  windowsReleases: 'https://github.com/K9i-0/sozoro/releases?q=windows',
+  privacy: 'https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.md',
   aur: 'https://aur.archlinux.org/packages/cc-pocket-bin',
   // Cask name: src/data/install.json (still `cc-pocket` until the cask is renamed).
   brewCommand: `brew install --cask ${install.homebrewCask}`,

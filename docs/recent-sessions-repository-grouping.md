@@ -1,6 +1,6 @@
 # Recent Sessions: grouping worktree sessions by repository
 
-Issue: [#256](https://github.com/K9i-0/ccpocket/issues/256)
+Issue: [#256](https://github.com/K9i-0/sozoro/issues/256)
 
 The app groups Recent Sessions by `projectPath`. The Bridge reports the main
 repository as `projectPath` for sessions that ran in a worktree and keeps the

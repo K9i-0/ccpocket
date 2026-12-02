@@ -15,7 +15,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="K9i-0/ccpocket"
+REPO="K9i-0/sozoro"
 # The Bridge is published under both names during the rename; count both.
 NPM_PACKAGES=("@sozoro/bridge" "@ccpocket/bridge")
 BUNDLE_ID="com.k9i.ccpocket"

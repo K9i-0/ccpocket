@@ -75,7 +75,7 @@ class MethodChannelAppUpdateGateway implements AppUpdateGateway {
 /// current banner UX keeps working during rollout.
 class AppUpdateService {
   static const _owner = 'K9i-0';
-  static const _repo = 'ccpocket';
+  static const _repo = 'sozoro';
   static const _dismissedVersionKey = 'app_update_dismissed_version';
   static const _lastCheckKey = 'app_update_last_check';
   static const _gitHubApiBase = 'https://api.github.com/repos/$_owner/$_repo';

@@ -51,11 +51,11 @@ class AppConstants {
       : docsTroubleshootingEnUrl;
 
   /// GitHub repository URL
-  static const String githubUrl = 'https://github.com/K9i-0/ccpocket';
+  static const String githubUrl = 'https://github.com/K9i-0/sozoro';
 
   /// GitHub Releases filtered to macOS desktop builds (legacy fallback)
   static const String macOSReleasesUrl =
-      'https://github.com/K9i-0/ccpocket/releases?q=macos';
+      'https://github.com/K9i-0/sozoro/releases?q=macos';
 
   /// Homebrew Cask install command for Sozoro for macOS
   static const String macOSHomebrewCommand = 'brew install --cask cc-pocket';
@@ -73,11 +73,11 @@ class AppConstants {
 
   /// Public privacy policy page
   static const String privacyPolicyUrl =
-      'https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md';
+      'https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.md';
 
   /// Public Korean privacy policy page
   static const String privacyPolicyKoUrl =
-      'https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.ko.md';
+      'https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.ko.md';
 
   /// Apple standard EULA for auto-renewable subscriptions
   static const String termsOfUseUrl =

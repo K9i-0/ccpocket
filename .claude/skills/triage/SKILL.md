@@ -9,7 +9,7 @@ description: GitHub Issueの対応判断と、PRの調査・手直し・検証�
 
 ```text
 /triage 42
-/triage https://github.com/K9i-0/ccpocket/pull/42
+/triage https://github.com/K9i-0/sozoro/pull/42
 /triage 42 内容だけ教えて
 /triage 327 332 対応してリリースまで
 ```

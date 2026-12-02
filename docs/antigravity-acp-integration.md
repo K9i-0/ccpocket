@@ -29,7 +29,7 @@ Google Antigravity を Sozoro の3つ目のプロバイダーとして扱うた�
 - **既定プロファイルには `authenticate` を送らない。** 普段の `agy` が APIキーモードに切り替わる恐れがあり、戻す経路を確認できていない。
 - **本番 Bridge（8765）で動いているユーザーのセッションには入力を送らない。** 検証はテスト用 Bridge で行う。
 - **Google ログインで動かす方法**: Bridge 経由は `bash scripts/e2e-env.sh bridge --antigravity-login`、`agy` を直接動かすときは `node scripts/antigravity-acp-probe.mjs --login`。
-- **製品の挙動は別件。** ユーザーに影響する変更は、このルールの対象外で、所有者が別に判断する。`agy -p /usage` による利用枠表示は、所有者の決定で 2026-12-01 に復活させた（下記「利用量」、[ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)）。
+- **製品の挙動は別件。** ユーザーに影響する変更は、このルールの対象外で、所有者が別に判断する。`agy -p /usage` による利用枠表示は、所有者の決定で 2026-12-01 に復活させた（下記「利用量」、[ccpocket#370](https://github.com/K9i-0/sozoro/issues/370)）。
 - 規約や FAQ が再び変わったら、このルールを見直す。
 
 ### APIキーで動かすとき
@@ -503,7 +503,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 - 2026-11-19 に追加。2026-11-27 に削除（de8fd396）。Google AI Developers Forum #203283（[ToS clarification: read-only agy -p /usage & /credits from ACP clients](https://discuss.ai.google.dev/t/tos-clarification-read-only-agy-p-usage-credits-from-acp-clients-or-native-quota-surface/203283)）の 11-23 の回答で、読み取り専用でもサードパーティから `agy -p` を呼ぶのはコンシューマープランで非サポートとされたため。
 - 2026-12-01 に復活（所有者の決定）。同日、[規約](https://antigravity.google/terms)第6項と [FAQ](https://antigravity.google/docs/faq) が、改変していない CLI のヘッドレスモード（`agy -p`）を別のハーネスから呼ぶことを許可する内容に改まった（上記「最重要: 検証時の認証ルール」の経緯）。
 - 未解決の点: 規約と FAQ は `/usage` を名指ししていない。Forum #203283 の 11-23 の回答は訂正されていない（2026-12-01 時点。根拠にしていた FAQ の項目は消えている）。規約や FAQ が再び変わったら見直す。
-- ACP に公式のクォータ取得手段（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)）が追加されたら、取得元をそちらに置き換える。追跡は [ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)。
+- ACP に公式のクォータ取得手段（[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)）が追加されたら、取得元をそちらに置き換える。追跡は [ccpocket#370](https://github.com/K9i-0/sozoro/issues/370)。
 
 ### 制約
 
@@ -551,7 +551,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 | Orchestrator の実行役と思考レベル | ACP に選ぶ項目がない。`settings.json` の `"orchestrator"` が `agy acp` に効くかは未確定 | Google ログインの `session/new` の `configOptions` に、実行役や Orchestrator の思考レベルの項目が増えていないか | 設定オブジェクトと `set_antigravity_settings` に項目を足し、アプリのモデルのシートに出す |
 | サブエージェントの完了と報告 | `invoke_subagent` は起動直後に出力なしで閉じ、会話IDも報告も ACP に載らない。いまは `subagents/*.json` と `messages/*.json` を読んでいる（上の「サブエージェントの報告」） | `invoke_subagent` の `tool_call_update` に会話IDや `rawOutput` が付くか。報告の到着が `session/update` で届くか | `antigravity-subagents.ts` のファイル読みを ACP の値に置き換える |
 | `run_workflow` の子エージェントの名前 | 承認は 1.5.16 から親に届くが（上の「agy 1.5.15 / 1.5.16 での変化」）、誰の呼び出しかは会話ID しか分からない | 親に届く `tool_call` や承認要求に、子の役割名が付くか | `forwardedWorkerName` で名前を付ける |
-| プラン利用枠（5 時間 / 週）の取得元 | ACP にクォータ取得メソッドがない（`_antigravity/quota` は `-32601`）。いまは `agy -p /usage` を読んでいる（上の「利用量」。[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)。追跡は [ccpocket#370](https://github.com/K9i-0/ccpocket/issues/370)） | ACP 拡張または `usage_update` にアカウント残量が増えているか | `websocket.ts` の `antigravityUsage` が呼ぶ `fetchAntigravityUsage` を ACP の値に置き換える |
+| プラン利用枠（5 時間 / 週）の取得元 | ACP にクォータ取得メソッドがない（`_antigravity/quota` は `-32601`）。いまは `agy -p /usage` を読んでいる（上の「利用量」。[antigravity-cli#1793](https://github.com/google-antigravity/antigravity-cli/issues/1793)、[antigravity-cli#1968](https://github.com/google-antigravity/antigravity-cli/issues/1968)。追跡は [ccpocket#370](https://github.com/K9i-0/sozoro/issues/370)） | ACP 拡張または `usage_update` にアカウント残量が増えているか | `websocket.ts` の `antigravityUsage` が呼ぶ `fetchAntigravityUsage` を ACP の値に置き換える |
 
 確認には `scripts/antigravity-acp-probe.mjs`（APIキー）を使う。プロンプトを送らない確認（`initialize`、`session/new`、メソッドの有無）は既定プロファイルでもよい。
 

@@ -60,6 +60,6 @@ Canonical localized store metadata lives under `apps/mobile/fastlane/metadata/`:
 
 ## Privacy
 
-- Privacy Policy URL: https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.md
-- Korean Privacy Policy URL: https://github.com/K9i-0/ccpocket/blob/main/PRIVACY_POLICY.ko.md
+- Privacy Policy URL: https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.md
+- Korean Privacy Policy URL: https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.ko.md
 - Data collected: See `PRIVACY_POLICY.md`

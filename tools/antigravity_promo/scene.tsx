@@ -1122,7 +1122,7 @@ export const scenes = {
                   OPEN SOURCE
                 </span>
                 <span className="mono" style={{fontSize: 44, fontWeight: 700, color: '#ffffff'}}>
-                  {props.githubRepo ?? 'github.com/K9i-0/ccpocket'}
+                  {props.githubRepo ?? 'github.com/K9i-0/sozoro'}
                 </span>
               </div>
             </div>

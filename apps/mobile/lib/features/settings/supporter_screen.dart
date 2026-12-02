@@ -1118,16 +1118,16 @@ Future<void> _openSupporterDoc(BuildContext context) async {
   final locale = Localizations.localeOf(context).languageCode;
   final uri = switch (locale) {
     'ja' => Uri.parse(
-      'https://github.com/K9i-0/ccpocket/blob/main/docs/supporter_ja.md',
+      'https://github.com/K9i-0/sozoro/blob/main/docs/supporter_ja.md',
     ),
     'zh' => Uri.parse(
-      'https://github.com/K9i-0/ccpocket/blob/main/docs/supporter_zh.md',
+      'https://github.com/K9i-0/sozoro/blob/main/docs/supporter_zh.md',
     ),
     'ko' => Uri.parse(
-      'https://github.com/K9i-0/ccpocket/blob/main/docs/supporter_ko.md',
+      'https://github.com/K9i-0/sozoro/blob/main/docs/supporter_ko.md',
     ),
     _ => Uri.parse(
-      'https://github.com/K9i-0/ccpocket/blob/main/docs/supporter.md',
+      'https://github.com/K9i-0/sozoro/blob/main/docs/supporter.md',
     ),
   };
   await _openExternalSupportLink(context, uri);

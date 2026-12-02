@@ -13,7 +13,7 @@ No private-repository token or signing key is copied to another repository.
    --output /tmp/delivery.zip` from the hub. The app's submit dry-run verifies
    clean main, remote tag/version and successful candidate CI; it does not submit.
    Android uses `--platform android`. Inspect the artifact signature locally first. If the local keychain is unavailable, build with `flutter build ipa --no-codesign` (and the app's usual release/flavor flags), then package using `--unsigned-archive`. The macOS delivery job exports the archive using the hub's existing signing key and certificate, reusing or creating the required profiles and verifies the signed app and extension before upload. It never creates keys, certificates or bundle IDs, and never revokes signing resources.
-4. Create a **draft** GitHub release in `K9i-0/ccpocket` with the tag name
+4. Create a **draft** GitHub release in `K9i-0/sozoro` with the tag name
    `companion-staging/<app>/<version>+<build>/<candidate-sha-first-12>/<platform>`
    and upload `delivery.zip`. Keep it draft; never publish this transport release.
    Only the signed binary (or unsigned archive for CI signing), final Duo screenshots and a manifest are transferred.
@@ -63,4 +63,4 @@ CI signing uses pinned codemagic-cli-tools 0.70.2 through `fetch-signing.py`. It
 - Google bundle upload uses the authenticated API client directly; calling Supply helpers without initialized `Supply.config` failed. Retain the direct upload path and verify the resulting internal draft before submission.
 - Both successful iOS deliveries took several minutes in upload/processing/image verification. Inspect the active step and completion rather than canceling or redispatching a pending run. After a partial failure, retry only the unfinished stage with the original candidate/payload; never treat an existing build number as proof of identical binary content.
 
-Verified submissions: [T2QR iOS](https://github.com/K9i-0/ccpocket/actions/runs/41273125006), [T2QR Android](https://github.com/K9i-0/ccpocket/actions/runs/41272105800), [Bookmark Safe both platforms](https://github.com/K9i-0/ccpocket/actions/runs/41273136582). Both iOS runs confirmed WAITING_FOR_REVIEW; Android runs committed production changes for review. These are historical results, not current store status.
+Verified submissions: [T2QR iOS](https://github.com/K9i-0/sozoro/actions/runs/41273125006), [T2QR Android](https://github.com/K9i-0/sozoro/actions/runs/41272105800), [Bookmark Safe both platforms](https://github.com/K9i-0/sozoro/actions/runs/41273136582). Both iOS runs confirmed WAITING_FOR_REVIEW; Android runs committed production changes for review. These are historical results, not current store status.
