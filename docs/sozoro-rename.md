@@ -10,7 +10,7 @@ them would need data migration on user machines for no visible gain.
 |---|---|---|
 | `CC Pocket` (display name, UI, store, site, docs) | `Sozoro` | Also `CC-Pocket`, `CCPocket`, and `ccpocket` used as a product name in prose |
 | `@ccpocket/bridge` (npm) | `sozoro-bridge` | Every release is published under both names during the transition |
-| `ccpocket-bridge` (CLI command) | `sozoro-bridge` | Both `bin` entries ship; docs and help show the new one |
+| `ccpocket-bridge` (CLI command) | `sozoro-bridge` | Each package ships only its own command (`sozoro-bridge` / `ccpocket-bridge`), so both can be installed globally side by side |
 | `ccpocket.k9i.app` | `sozoro.k9i.app` | Same Worker. The old host redirects with 301, except `/sparkle/appcast.xml` and `/download/macos` |
 | `ccpocket://` (deep link) | `sozoro://` | The app accepts both forever. See "QR codes" below |
 | `CCPOCKET_*` env vars read by the Bridge | `SOZORO_*` | The Bridge reads `SOZORO_X` first and falls back to `CCPOCKET_X` (`packages/bridge/src/env.ts`) |
@@ -112,8 +112,13 @@ further updates.
 
 1. Receivers for the new names (deep link, env vars, site domain). Shipped.
 2. Repository rename, with the URLs that depend on it, and the npm Trusted
-   Publisher entries for both package names.
-3. Bridge released as `sozoro-bridge` and `@ccpocket/bridge`. Only the tag is
+   Publisher entries for both package names. Before the rename, the user site
+   `K9i-0/k9i-0.github.io` must already serve `ccpocket/sparkle/appcast.xml`
+   and the forwarding pages (done 2026-12-02).
+3. Bridge released as `sozoro-bridge` and `@ccpocket/bridge`. The npm
+   organization `sozoro` was taken, so the package is unscoped. Its first
+   version is published by hand (trusted publishing needs an existing
+   package); later versions come from `bridge-release.yml`. Only the tag is
    pushed first; `main` (and with it the site) follows once both names are on
    npm.
 4. App released on every platform, store listing uploaded.

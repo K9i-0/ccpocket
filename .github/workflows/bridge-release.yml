@@ -95,6 +95,9 @@ jobs:
               const path = "packages/bridge/package.json";
               const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
               pkg.name = process.argv[1];
+              // Only the former command, so that both packages can be
+              // installed globally at the same time.
+              pkg.bin = { "ccpocket-bridge": "./dist/cli.js" };
               fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
             ' "$NAME"
             npx npm@latest publish --workspace=packages/bridge --provenance --access public --ignore-scripts

@@ -1,6 +1,6 @@
 {
   "name": "sozoro-bridge",
-  "version": "1.125.0",
+  "version": "1.126.0",
   "description": "Self-hosted WebSocket bridge server for Sozoro, a mobile-first ADE for Claude Agent SDK, Codex CLI, and Antigravity CLI",
   "private": false,
   "type": "module",
@@ -31,8 +31,7 @@
     "coding-agent"
   ],
   "bin": {
-    "sozoro-bridge": "./dist/cli.js",
-    "ccpocket-bridge": "./dist/cli.js"
+    "sozoro-bridge": "./dist/cli.js"
   },
   "main": "dist/index.js",
   "files": [

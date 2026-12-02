@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to `@ccpocket/bridge` will be documented in this file.
+All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
+
+## [1.126.0] - 2026-12-02
+
+### Changed
+
+- CC Pocket is now Sozoro. The Bridge is published as `sozoro-bridge` and the CLI command is `sozoro-bridge`. Every release is still published as `@ccpocket/bridge` too, and the `ccpocket-bridge` command keeps working, so existing setups need no change. `setup` now writes `npx --yes sozoro-bridge@1`.
+- Help, the startup banner, `doctor` and error messages say Sozoro.
+
+### Added
+
+- Environment variables can use the `SOZORO_` prefix (for example `SOZORO_ANTIGRAVITY_API_KEY`). The `CCPOCKET_` names keep working.
 
 ## [1.125.0] - 2026-12-01
 
