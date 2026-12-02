@@ -203,6 +203,10 @@ platform :android do
       skip_upload_changelogs: true,
       skip_upload_images: ENV["SKIP_UPLOAD_IMAGES"] == "true",
       skip_upload_screenshots: ENV["SKIP_UPLOAD_SCREENSHOTS"] == "true",
+      # Keeps the listing change out of review so that submit_review sends
+      # it together with the app update; a listing already in review would
+      # stop submit_review (ERROR_IF_IN_REVIEW).
+      changes_not_sent_for_review: ENV["ANDROID_HOLD_FOR_REVIEW"] == "true",
     )
   end
 
