@@ -7,15 +7,15 @@ can still find the app. See [sozoro-rename.md](sozoro-rename.md).
 ## App Name / Title
 
 - **iOS**:
-  - **EN**: `Sozoro: Code Anywhere`
-  - **JA**: `Sozoro: どこでもコーディング`
-  - **ZH**: `Sozoro: 随时编码`
-  - **KO**: `Sozoro`
+  - **EN**: `Sozoro: Mobile-First ADE`
+  - **JA**: `Sozoro: モバイルファースト ADE`
+  - **ZH**: `Sozoro: 移动优先的 ADE`
+  - **KO**: `Sozoro: 모바일 퍼스트 ADE`
 - **iOS Subtitle (30 chars)**:
-  - **EN**: `Self-Hosted, Mobile-First ADE`
-  - **JA**: `セルフホスト・モバイルファースト ADE`
-  - **ZH**: `自托管、移动优先的 ADE`
-  - **KO**: `셀프 호스팅 모바일 퍼스트 ADE`
+  - **EN**: `Codex, Claude & Antigravity`
+  - **JA**: `Codex・Claude・Antigravity対応`
+  - **ZH**: `Codex、Claude 与 Antigravity`
+  - **KO**: `Codex, Claude & Antigravity`
 - **Android Title (30 chars)**:
   - **EN / JA / ZH / KO**: `Sozoro: Codex, Claude & Agy`
 
