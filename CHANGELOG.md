@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.195.1] - 2026-12-02
+
+### Changed
+
+- Usage card: Antigravity now has a heading above its quota groups like the other providers, its second group reads "Claude·GPT", and the plan, sign-in and CLI version lines are gone.
+- Prompt history: removed the card that offered to overwrite the Bridge's history with the app's old local history.
+
+### Fixed
+
+- Chat scrolling: text you are reading away from the latest message now stays where it is while an answer streams, including while a finger is on the screen or a fling is running, when the answer is committed or a tool call starts, and when the composer changes height. Following the output at the bottom is unchanged.
+- Usage card: the "Claude·GPT" label no longer overflows.
+
 ## [1.195.0] - 2026-12-02
 
 ### Added
