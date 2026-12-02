@@ -1,0 +1,4 @@
+• CC Pocket의 이름이 Sozoro로 바뀌었습니다. 설정, 머신, 세션, 서포터 혜택은 유지되며 기존 Bridge도 그대로 사용할 수 있습니다.
+• Bridge 명령어가 sozoro-bridge로 바뀌었습니다(npx sozoro-bridge@1 setup). sozoro:// 링크로도 열 수 있습니다.
+• 채팅 스크롤: 답변이 표시되는 중에도 읽고 있는 위치가 유지됩니다.
+• 사용량 카드: Antigravity에 제목을 추가하고 두 번째 그룹을 "Claude·GPT"로 표시합니다.

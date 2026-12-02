@@ -50,6 +50,9 @@ Canonical localized store metadata lives under `apps/mobile/fastlane/metadata/`:
 - **EN**: `codex,claude,antigravity,agy,coding agent,ai code,mobile,remote dev,git,bridge,ccpocket,cc pocket`
 - **JA**: `codex,claude,antigravity,agy,コーディング,AI,エージェント,開発,git,bridge,ccpocket,cc pocket`
 - **KO**: `codex,claude,antigravity,agy,코딩,AI,에이전트,모바일,bridge,원격,ccpocket,cc pocket`
+- **ZH**: `codex,claude,antigravity,agy,编程,AI,智能体,移动,远程开发,git,bridge,ccpocket,cc pocket`
+
+The same values are in `apps/mobile/fastlane/metadata/<locale>/keywords.txt`, which the metadata upload sends to App Store Connect.
 
 ## Content Rating
 

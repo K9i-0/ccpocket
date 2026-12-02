@@ -1,0 +1,4 @@
+• CC Pocket 现已更名为 Sozoro。设置、机器、会话和支持者权益保持不变，已配置的 Bridge 可继续使用。
+• Bridge 命令改为 sozoro-bridge（npx sozoro-bridge@1 setup）；sozoro:// 链接也可打开应用。
+• 聊天滚动：回答输出时，正在阅读的位置保持不动。
+• 用量卡片：Antigravity 新增标题，第二个额度组显示为“Claude·GPT”。

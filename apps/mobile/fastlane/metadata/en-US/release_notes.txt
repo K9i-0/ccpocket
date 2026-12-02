@@ -1,3 +1,4 @@
-• Experimental: Session messaging (requires Bridge 1.124.0+ with the feature enabled; off by default): agent sessions in the same project can now message each other across Claude, Codex, and Antigravity. Incoming messages appear as cards with a tappable sender header, sent messages show as cards, type @ to address another session, and waiting messages can be viewed or discarded above the composer.
-• Antigravity plan usage (requires Bridge 1.124.0+): five-hour and weekly plan usage is shown again in Settings and the session list.
-• Notification navigation: tapping a push notification for a session not yet open now retries immediately after a reconnect instead of failing on a dropped socket, and falls back to the provider session ID after a Bridge restart (requires Bridge 1.125.0+ for permission and goal notifications).
+• CC Pocket is now Sozoro. The app, website (sozoro.k9i.app) and Bridge package (sozoro-bridge) have a new name. Your settings, saved machines, sessions and supporter status stay as they are, and existing Bridge setups keep working without changes.
+• Bridge commands shown in the app now use sozoro-bridge (for example npx sozoro-bridge@1 setup). Connection links starting with sozoro:// open the app too.
+• Chat scrolling: the text you are reading stays in place while an answer streams, when it finishes or a tool call starts, and when the message box changes height.
+• Usage card: Antigravity has a heading like the other providers, and its second quota group reads "Claude·GPT".
