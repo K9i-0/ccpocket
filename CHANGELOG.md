@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.196.2] - 2026-12-03
+
+### Fixed
+
+- File downloads: aligned the permission error message with the allowed folders rule (`BRIDGE_ALLOWED_DIRS` and read-only allowed folders) instead of saying only the current project is allowed.
+
 ## [1.196.1] - 2026-12-02
 
 ### Changed
