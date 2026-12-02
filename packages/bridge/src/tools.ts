@@ -9,7 +9,7 @@ import {
 } from "./doctor.js";
 
 /**
- * Tools ccpocket relies on, with install state and copyable commands, for the
+ * Tools Sozoro relies on, with install state and copyable commands, for the
  * setup guide in the app (`GET /tools`). Texts shown to users are localized in
  * the app by [ToolStatus.id]; messages here are diagnostic English.
  */

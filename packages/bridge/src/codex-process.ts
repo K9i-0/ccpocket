@@ -4386,7 +4386,7 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
     if (!host || !host.definitions.some((item) => item.name === tool)) {
       text = host
         ? `Unknown tool: ${tool}`
-        : "Session messaging is turned off in this ccpocket Bridge, so this tool does nothing here.";
+        : "Session messaging is turned off in this Sozoro Bridge, so this tool does nothing here.";
     } else {
       try {
         const result = await host.call(tool, args);

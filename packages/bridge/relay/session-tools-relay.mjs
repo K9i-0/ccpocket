@@ -12,7 +12,7 @@ const token =
   process.env.SOZORO_SESSION_TOOLS_TOKEN ||
   process.env.CCPOCKET_SESSION_TOOLS_TOKEN;
 const UNAVAILABLE =
-  "Session messaging is not available: the ccpocket Bridge that started this session cannot be reached.";
+  "Session messaging is not available: the Sozoro Bridge that started this session cannot be reached.";
 
 async function bridge(body) {
   if (!url || !token) throw new Error(UNAVAILABLE);

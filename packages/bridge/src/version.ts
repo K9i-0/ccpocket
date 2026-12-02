@@ -34,7 +34,7 @@ const gitInfo = getGitInfo();
 
 /**
  * What started this Bridge, as far as a client needs to know to explain how to
- * update it. `desktop-app`: the launcher of the CC Pocket desktop app, which
+ * update it. `desktop-app`: the launcher of the Sozoro desktop app, which
  * updates the Bridge when it is restarted from that app. `other`: the `setup`
  * service or a manual run.
  */

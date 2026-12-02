@@ -239,7 +239,7 @@ export function renderHandoffTranscript(
   const lines: string[] = [
     `# ${sourceName} session transcript`,
     "",
-    "Saved by ccpocket for a session handoff. Thinking is left out and long tool input and output are shortened.",
+    "Saved by Sozoro for a session handoff. Thinking is left out and long tool input and output are shortened.",
   ];
   for (const message of history) {
     if (message.role === "compaction") {

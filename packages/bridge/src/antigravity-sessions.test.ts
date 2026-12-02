@@ -265,7 +265,7 @@ describe("fetchAntigravityCatalog", () => {
 });
 
 describe("antigravityRecentSessions names", () => {
-  it("prefers the name given in ccpocket and searches by it", () => {
+  it("prefers the name given in Sozoro and searches by it", () => {
     const rows = antigravityRecentSessions(
       [{ sessionId: "a", projectPath: "/p", title: "agy title" }],
       { names: new Map([["a", "Mine"]]), searchQuery: "mine" },
@@ -1046,7 +1046,7 @@ describe("fetchAntigravityCatalog edge cases", () => {
           return catalogTransport({});
         },
       }),
-    ).rejects.toThrow("CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY is set but no API key is configured");
+    ).rejects.toThrow("SOZORO_ANTIGRAVITY_REQUIRE_API_KEY is set but no API key is configured");
     expect(created).toBe(0);
   });
 });

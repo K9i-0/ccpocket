@@ -9905,7 +9905,7 @@ describe("BridgeWebSocketServer resume/get_history flow", () => {
     bridge.close();
   });
 
-  it("includes ccpocket Project metadata in running session lists", async () => {
+  it("includes Sozoro Project metadata in running session lists", async () => {
     const workspaceStore = {
       getProject: vi.fn(() => ({
         id: "project-1",

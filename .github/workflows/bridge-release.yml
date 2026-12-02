@@ -70,12 +70,50 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Publish to npm
-        run: npx npm@latest publish --workspace=packages/bridge --provenance --access public
-
       - name: Extract version from tag
         id: version
         run: echo "version=${GITHUB_REF_NAME#bridge/v}" >> "$GITHUB_OUTPUT"
+
+      # Built once here; both publishes below reuse dist and skip lifecycle
+      # scripts (prepublishOnly would run tsc again).
+      - name: Build
+        run: npm run bridge:build
+
+      # The former name goes first: existing installs depend on it, so it must
+      # not be held back by a failure of the new name. Existing installs
+      # (`npx @ccpocket/bridge@1` in launchd / systemd units and the macOS
+      # app's launcher) keep receiving releases. See docs/sozoro-rename.md.
+      - name: Publish @ccpocket/bridge (legacy name) to npm
+        run: |
+          NAME="@ccpocket/bridge"
+          VERSION="$(node -p "require('./packages/bridge/package.json').version")"
+          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+            echo "$NAME@$VERSION is already published; skipping."
+          else
+            node -e '
+              const fs = require("node:fs");
+              const path = "packages/bridge/package.json";
+              const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
+              pkg.name = process.argv[1];
+              fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
+            ' "$NAME"
+            npx npm@latest publish --workspace=packages/bridge --provenance --access public --ignore-scripts
+            git checkout -- packages/bridge/package.json
+          fi
+
+      - name: Publish @sozoro/bridge to npm
+        run: |
+          NAME="$(node -p "require('./packages/bridge/package.json').name")"
+          VERSION="$(node -p "require('./packages/bridge/package.json').version")"
+          if [ "$NAME" != "@sozoro/bridge" ]; then
+            echo "Unexpected package name: $NAME" >&2
+            exit 1
+          fi
+          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+            echo "$NAME@$VERSION is already published; skipping."
+          else
+            npx npm@latest publish --workspace=packages/bridge --provenance --access public --ignore-scripts
+          fi
 
       - name: Extract changelog section
         run: |
@@ -88,5 +126,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "@ccpocket/bridge ${{ steps.version.outputs.version }}" \
+            --title "@sozoro/bridge ${{ steps.version.outputs.version }}" \
             --notes-file /tmp/release-notes.md

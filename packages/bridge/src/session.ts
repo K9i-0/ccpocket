@@ -157,7 +157,7 @@ export interface SessionInfo {
   agentActivity?: AgentActivityState | null;
   /** Synthetic Codex user UUIDs waiting for their app-server echo. */
   pendingCodexUserEchoUuids?: Set<string>;
-  /** Raw Codex app-server user item ids mapped to valid ccpocket turn UUIDs. */
+  /** Raw Codex app-server user item ids mapped to valid Sozoro turn UUIDs. */
   codexUserTurnUuidByRawId?: Map<string, string>;
   /** Last Bridge history seq covered by the canonical Codex thread snapshot. */
   codexCanonicalHistoryRevision?: number;

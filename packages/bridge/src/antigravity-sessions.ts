@@ -225,7 +225,7 @@ export function fetchAntigravityCatalog(
   const config = options?.config ?? getAntigravityConfig();
   if (config.requireApiKey && !config.apiKey) {
     return Promise.reject(
-      new Error("CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY is set but no API key is configured"),
+      new Error("SOZORO_ANTIGRAVITY_REQUIRE_API_KEY is set but no API key is configured"),
     );
   }
   const cwd = options?.cwd ?? tmpdir();
@@ -280,7 +280,7 @@ export function antigravityRecentSessions(
     searchQuery?: string;
     namedOnly?: boolean;
     archivedSessionIds?: ReadonlySet<string>;
-    /** Names given in ccpocket; they win over Antigravity's own titles. */
+    /** Names given in Sozoro; they win over Antigravity's own titles. */
     names?: ReadonlyMap<string, string>;
     /** Remembered metadata from AntigravityStore (name, model, permissionMode). */
     records?: ReadonlyMap<string, AntigravitySessionRecord>;

@@ -417,7 +417,7 @@ export function buildResumeSessionMessage(
 
 export function buildAgentPrompt(session: SessionInfo): string {
   return [
-    "Use this ccpocket debug bundle to investigate a chat-screen bug.",
+    "Use this Sozoro debug bundle to investigate a chat-screen bug.",
     `Target provider: ${session.provider}`,
     `Project path: ${session.projectPath}`,
     "Required output:",

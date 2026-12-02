@@ -58,7 +58,7 @@ import {
 export const ANTIGRAVITY_CLI_NOT_FOUND_MESSAGE =
   "Antigravity CLI (agy) was not found. Install it and sign in with `agy`, then start the session again.";
 export const ANTIGRAVITY_AUTH_REQUIRED_MESSAGE =
-  "Antigravity is not signed in. Run `agy` in a terminal on the Bridge machine to sign in, or set CCPOCKET_ANTIGRAVITY_API_KEY.";
+  "Antigravity is not signed in. Run `agy` in a terminal on the Bridge machine to sign in, or set SOZORO_ANTIGRAVITY_API_KEY.";
 
 /** `~/.gemini/<name>` profile used when the Bridge authenticates with an API key. */
 export const ANTIGRAVITY_API_KEY_PROFILE = "antigravity-cli-ccpocket-apikey";
@@ -1755,7 +1755,7 @@ export class AntigravityProcess extends EventEmitter<AntigravityProcessEvents> {
       // Never spawn the default (Google login) profile for an agent-driven run.
       queueMicrotask(() =>
         this.failStart(
-          "CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY is set but CCPOCKET_ANTIGRAVITY_API_KEY is empty. No prompt was sent.",
+          "SOZORO_ANTIGRAVITY_REQUIRE_API_KEY is set but SOZORO_ANTIGRAVITY_API_KEY is empty. No prompt was sent.",
           "antigravity_api_key_required",
         ),
       );

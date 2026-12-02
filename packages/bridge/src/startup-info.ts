@@ -84,7 +84,7 @@ export interface PairingInfo {
 /**
  * Collect everything a client needs to pair with this Bridge.
  *
- * Used for the startup banner, `ccpocket-bridge qr`, and the loopback-only
+ * Used for the startup banner, `sozoro-bridge qr`, and the loopback-only
  * `/pairing` endpoint. Demo mode hides Tailscale addresses and the token.
  */
 export function buildPairingInfo(port: number, apiKey?: string): PairingInfo {
@@ -172,7 +172,7 @@ function padVisible(text: string, width: number): string {
 
 /**
  * Render the connection block shown when the Bridge starts and by
- * `ccpocket-bridge qr`: one column per route (LAN, Tailscale, Public) with a
+ * `sozoro-bridge qr`: one column per route (LAN, Tailscale, Public) with a
  * colored heading, a short hint, its URL and its QR code.
  */
 export function renderPairingInfo(
@@ -227,7 +227,7 @@ export function renderPairingInfo(
   const out: string[] = [
     "",
     INDENT + paint(BOLD, `━━ ${title} `) + paint(DIM, "━".repeat(Math.max(0, ruleWidth - title.length - 4))),
-    INDENT + "Scan a QR code with the CC Pocket app.",
+    INDENT + "Scan a QR code with the Sozoro app.",
     "",
   ];
 

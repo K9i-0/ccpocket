@@ -958,7 +958,7 @@ export function printReport(report: DoctorReport): void {
   const NAME_WIDTH = 22;
 
   console.log("");
-  console.log("ccpocket-bridge doctor");
+  console.log("sozoro-bridge doctor");
   console.log("======================");
 
   // Required checks

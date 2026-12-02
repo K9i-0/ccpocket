@@ -25,7 +25,7 @@ export interface AntigravityPermissionGrants {
 
 /** What the Bridge remembers about an Antigravity conversation. */
 export interface AntigravitySessionRecord {
-  /** Name given in ccpocket. `agy` has no way to rename a conversation. */
+  /** Name given in Sozoro. `agy` has no way to rename a conversation. */
   name?: string;
   /** ACP model id last used; `session/load` resets it to the agent default. */
   model?: string;

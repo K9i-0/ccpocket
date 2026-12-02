@@ -66,7 +66,7 @@ function sanitizeProjects(value: unknown): string[] {
 
 /**
  * Pinned sessions and projects shared by every client of this Bridge.
- * Stored in `~/.ccpocket/pins.json` (`CCPOCKET_PINS_FILE` overrides the path).
+ * Stored in `~/.ccpocket/pins.json` (`SOZORO_PINS_FILE` overrides the path).
  *
  * The store is "seeded" once the file exists. Until then the first client
  * that offers its own pins defines the content (see `docs/pin-sync.md`).

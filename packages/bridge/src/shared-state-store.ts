@@ -65,7 +65,7 @@ function namespaceOf(key: string): string | null {
 /**
  * Settings and per-project / per-session data shared by every client of this
  * Bridge (`docs/shared-state.md`). Stored in `~/.ccpocket/shared-state.json`;
- * `CCPOCKET_SHARED_STATE_FILE` overrides the path.
+ * `SOZORO_SHARED_STATE_FILE` overrides the path.
  */
 export class SharedStateStore {
   private readonly filePath: string;

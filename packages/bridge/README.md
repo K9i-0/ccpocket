@@ -1,16 +1,24 @@
-# @ccpocket/bridge
+# @sozoro/bridge
 
 Bridge server that connects Claude sessions powered by the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk), [Codex CLI](https://github.com/openai/codex) and [Antigravity CLI](https://antigravity.google/product/antigravity-cli) to mobile and desktop clients via WebSocket.
 
-This is the self-hosted server component of [ccpocket](https://github.com/K9i-0/ccpocket) — a self-hosted, mobile-first ADE (Agentic Development Environment) for Claude, Codex and Antigravity.
+This is the self-hosted server component of [Sozoro](https://github.com/K9i-0/ccpocket) — a self-hosted, mobile-first ADE (Agentic Development Environment) for Claude, Codex and Antigravity.
+
+Website: [sozoro.k9i.app](https://sozoro.k9i.app).
+
+> Sozoro was formerly called CC Pocket, and this package was `@ccpocket/bridge`.
+> The old package name still receives every release, and the old
+> `ccpocket-bridge` command and `CCPOCKET_*` environment variables keep working.
+> Data stays in `~/.ccpocket`, and the background service keeps its name
+> (`com.ccpocket.bridge` / `ccpocket-bridge.service`).
 
 ## Quick Start
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
-A QR code will appear in your terminal. Scan it with the ccpocket mobile app to connect.
+A QR code will appear in your terminal. Scan it with the Sozoro mobile app to connect.
 
 Claude sessions use `ANTHROPIC_API_KEY` by default. Subscription authentication
 through the Bridge machine's Claude Code login is available only after explicit
@@ -24,15 +32,15 @@ neither of those; see [Claude on Amazon Bedrock](#claude-on-amazon-bedrock) and
 
 ```bash
 # Recommended: run the latest Bridge directly
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 
 # Optional: install globally
-npm install -g @ccpocket/bridge
-ccpocket-bridge
+npm install -g @sozoro/bridge
+sozoro-bridge
 
 # Show CLI help or version
-ccpocket-bridge --help
-ccpocket-bridge --version
+sozoro-bridge --help
+sozoro-bridge --version
 ```
 
 ## Configuration
@@ -53,7 +61,7 @@ ccpocket-bridge --version
 | `BRIDGE_PUBLIC_WS_URL` | (none) | Public `ws://` / `wss://` URL used for startup deep link and QR code |
 | `BRIDGE_CODEX_APP_SERVER_MODE` | `private` | Experimental Codex app-server mode: `private`, `managed`, or `external` |
 | `BRIDGE_CODEX_SHARED_APP_SERVER_URL` | `ws://127.0.0.1:8767` in `managed` mode | Experimental shared Codex app-server URL for Codex CLI co-presence |
-| `CCPOCKET_ANTIGRAVITY_API_KEY` | (none) | Gemini API key for Antigravity sessions. Without it they use the Google login from `agy`. See [Antigravity](#antigravity) |
+| `SOZORO_ANTIGRAVITY_API_KEY` | (none) | Gemini API key for Antigravity sessions. Without it they use the Google login from `agy`. See [Antigravity](#antigravity) |
 | `BRIDGE_CODEX_ASSIST_MODEL` | `gpt-5.6-luna` | Codex model used for auto-rename and commit-message assist calls |
 | `BRIDGE_CODEX_ASSIST_REASONING_EFFORT` | `none` | Reasoning effort used for Codex assist calls |
 | `BRIDGE_DEMO_MODE` | (none) | Demo mode: hide Tailscale IPs and API key from QR code / logs |
@@ -124,14 +132,14 @@ are ignored with a startup warning.
 
 ### Local management API
 
-The CC Pocket desktop app manages a Bridge on the same machine through
+The Sozoro desktop app manages a Bridge on the same machine through
 `/admin/*` (status, settings, restart, API key replacement, recent logs).
 These endpoints do not accept the API key: like `/pairing`, they require a
 loopback connection and the per-start pairing secret in
 `~/.ccpocket/pairing-secret-<port>`, which only the Bridge's OS user can read.
 A paired phone therefore cannot change what the Bridge may access.
 
-`GET /tools` (API key required) reports the tools ccpocket relies on (Node.js,
+`GET /tools` (API key required) reports the tools Sozoro relies on (Node.js,
 Git, Claude Code, Codex, Antigravity, GitHub CLI, Tailscale) with their install
 state and install commands.
 
@@ -141,20 +149,20 @@ Anthropic's [Legal and compliance](https://code.claude.com/docs/en/legal-and-com
 page says its Commercial Terms do not prevent a platform from hosting the
 unmodified Claude Code binary when each end user signs in with their own
 subscription or other credentials, subject to the conditions listed there.
-CC Pocket similarly runs Anthropic's official Agent SDK on the user's Bridge
+Sozoro similarly runs Anthropic's official Agent SDK on the user's Bridge
 machine and delegates credential loading to the host's Claude Code environment.
-CC Pocket does not copy, store, or refresh Claude OAuth credentials itself.
+Sozoro does not copy, store, or refresh Claude OAuth credentials itself.
 
 Running Claude Code on a user's computer and controlling it remotely is also a
 common pattern among tools such as [OpenClaw](https://github.com/openclaw/openclaw/blob/main/docs/concepts/oauth.md),
 [Happy](https://github.com/slopus/happy), and
 [Termopus](https://github.com/Termopus/termopus), although their exact
-implementations differ from CC Pocket.
+implementations differ from Sozoro.
 
 However, Anthropic's [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk)
 also says that, unless previously approved, third-party products should use API
 keys rather than offer Claude.ai login or subscription rate limits. The scope of
-these two statements is not clear for CC Pocket's architecture, so subscription
+these two statements is not clear for Sozoro's architecture, so subscription
 authentication may be restricted or stop working in the future.
 
 To avoid that uncertainty, use `ANTHROPIC_API_KEY`. If you understand the risk
@@ -162,7 +170,7 @@ and want to use the Bridge machine's Claude Code subscription login, enable it
 explicitly and restart Bridge:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @ccpocket/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
 ```
 
 Only the exact value `1` enables this behavior. Service setup preserves the
@@ -170,21 +178,21 @@ setting when it is present in the setup environment.
 
 ```bash
 # Example: custom port with API key
-BRIDGE_PORT=9000 BRIDGE_API_KEY=my-secret npx @ccpocket/bridge@latest
+BRIDGE_PORT=9000 BRIDGE_API_KEY=my-secret npx @sozoro/bridge@latest
 
 # Example: allow projects outside $HOME
-BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" npx @ccpocket/bridge@latest
+BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" npx @sozoro/bridge@latest
 
 # Example: expose Bridge through a reverse proxy / ngrok
-BRIDGE_PUBLIC_WS_URL=wss://example.ngrok-free.app npx @ccpocket/bridge@latest
+BRIDGE_PUBLIC_WS_URL=wss://example.ngrok-free.app npx @sozoro/bridge@latest
 
 # Example: same setting via CLI flag
-ccpocket-bridge --public-ws-url wss://example.ngrok-free.app
+sozoro-bridge --public-ws-url wss://example.ngrok-free.app
 
 # Example: use an assist model provided by a custom Codex gateway
 BRIDGE_CODEX_ASSIST_MODEL=gpt-oss:20b-cloud \
 BRIDGE_CODEX_ASSIST_REASONING_EFFORT=none \
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
 When `BRIDGE_PUBLIC_WS_URL` is set, the startup deep link and terminal QR code
@@ -204,18 +212,18 @@ the Bridge requires neither `ANTHROPIC_API_KEY` nor the subscription opt-in:
 ```bash
 CLAUDE_CODE_USE_BEDROCK=1 \
 AWS_REGION=us-west-2 \
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 
 # AWS_PROFILE optionally selects a specific credential profile. AWS_REGION is
 # still required because Claude Code does not read it from the AWS profile:
 CLAUDE_CODE_USE_BEDROCK=1 AWS_REGION=us-west-2 AWS_PROFILE=my-profile \
-  npx @ccpocket/bridge@latest
+  npx @sozoro/bridge@latest
 ```
 
 AWS credentials remain on the Bridge host and are resolved through the normal
 AWS credential provider chain — environment credentials, `AWS_PROFILE`,
 `~/.aws/credentials`, `~/.aws/config`, IAM roles, SSO, and EC2/ECS credentials.
-CC Pocket has no AWS credential store of its own. The Bridge parses the Claude
+Sozoro has no AWS credential store of its own. The Bridge parses the Claude
 settings file to detect the Bedrock flag and region, but does not access or
 persist credential fields, log credential values, or send AWS configuration to
 the mobile app. Claude Code resolves credentials on the Bridge host.
@@ -231,12 +239,12 @@ OAuth authentication source despite the Bedrock flag, the Bridge still requires
 opt-in.
 
 Model IDs, region resolution, and IAM permissions follow the Claude Code
-documentation. CC Pocket adds no Bedrock-specific configuration of its own.
+documentation. Sozoro adds no Bedrock-specific configuration of its own.
 
 Verify the result with the doctor command:
 
 ```bash
-npx @ccpocket/bridge@latest doctor
+npx @sozoro/bridge@latest doctor
 ```
 
 The Claude Code CLI line then reads
@@ -247,7 +255,7 @@ configured.
 
 ### Amazon Bedrock with the background service
 
-`ccpocket-bridge setup` persists only the `BRIDGE_*` settings listed below, so
+`sozoro-bridge setup` persists only the `BRIDGE_*` settings listed below, so
 make the Bedrock configuration reachable from the service environment:
 
 - macOS launchd: the generated plist starts the Bridge through a login shell
@@ -273,7 +281,7 @@ Bridge requires neither `ANTHROPIC_API_KEY` nor the subscription opt-in when
 CLAUDE_CODE_USE_VERTEX=1 \
 CLOUD_ML_REGION=global \
 ANTHROPIC_VERTEX_PROJECT_ID=my-project \
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
 The flag is read from the Bridge environment or from the `env` block of the
@@ -292,7 +300,7 @@ verified`. It checks the flag only and does not call Google Cloud.
 Register the Bridge as a user-level background service:
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 Setup supports macOS launchd and Linux systemd. It persists the Bridge settings
@@ -317,13 +325,13 @@ Example:
 ```bash
 BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" \
 BRIDGE_API_KEY=my-secret \
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 To persist the explicit subscription-authentication opt-in:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @ccpocket/bridge@1 setup
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@1 setup
 ```
 
 Custom gateway users can persist assist overrides in the same way:
@@ -331,7 +339,7 @@ Custom gateway users can persist assist overrides in the same way:
 ```bash
 BRIDGE_CODEX_ASSIST_MODEL=gpt-oss:20b-cloud \
 BRIDGE_CODEX_ASSIST_REASONING_EFFORT=none \
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 ### Showing the pairing QR code again
@@ -340,8 +348,8 @@ A background service writes its startup output to a log file. To pair another
 device, print the QR code of the Bridge running on this machine:
 
 ```bash
-npx @ccpocket/bridge@1 qr            # default port 8765
-npx @ccpocket/bridge@1 qr --port 9000
+npx @sozoro/bridge@1 qr            # default port 8765
+npx @sozoro/bridge@1 qr --port 9000
 ```
 
 The QR code includes the API key, so only show it to devices you trust. Run
@@ -357,7 +365,7 @@ The Bridge always requires an API key unless you pass `--insecure-no-auth`.
 If you do not set `BRIDGE_API_KEY`, the first start generates a key and stores
 it in `~/.ccpocket/bridge-api-key`; later starts reuse it. Pair devices with
 the QR code shown when the Bridge starts in a terminal, or with
-`npx @ccpocket/bridge@1 qr` for a background service. Desktop apps take the
+`npx @sozoro/bridge@1 qr` for a background service. Desktop apps take the
 API key printed by the same command. To rotate the key, delete the file and
 restart the Bridge, then pair your devices again.
 
@@ -370,19 +378,19 @@ prefer Tailscale or `wss://`.
 On Linux, setup gives standalone Codex installs priority by including
 `$HOME/.local/bin` before npm-managed Node paths in the service `PATH`.
 
-## Experimental: Join a CC Pocket Codex Session from Codex CLI
+## Experimental: Join a Sozoro Codex Session from Codex CLI
 
 By default, each Codex session uses a private app-server. To let Codex CLI join
-the same live thread that CC Pocket started, run the Bridge with shared
+the same live thread that Sozoro started, run the Bridge with shared
 app-server mode:
 
 ```bash
 BRIDGE_CODEX_APP_SERVER_MODE=managed \
 BRIDGE_CODEX_SHARED_APP_SERVER_URL=ws://127.0.0.1:8767 \
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
-Then start or resume a Codex session from CC Pocket. When the session is ready,
+Then start or resume a Codex session from Sozoro. When the session is ready,
 the session screen can copy a session-specific command like:
 
 ```bash
@@ -415,25 +423,25 @@ the Antigravity CLI's Agent Client Protocol server (`agy acp`).
 1. Install the Antigravity CLI on the Bridge machine so that `agy` is on the `PATH`
    the Bridge runs with.
 2. Sign in once by running `agy` in a terminal.
-3. Restart the Bridge. `npx @ccpocket/bridge@latest doctor` lists
+3. Restart the Bridge. `npx @sozoro/bridge@latest doctor` lists
    `Antigravity CLI` when it is found, and the app shows an Antigravity tab in the
    new session sheet.
 
 **Authentication**
 
 - By default the Bridge uses the Google login stored by `agy` and never changes it.
-- **Using that login from CC Pocket is the permitted kind of use.** Google's
+- **Using that login from Sozoro is the permitted kind of use.** Google's
   Antigravity team has said that any interactive ACP client, including non-editor
   ones, "may launch the unmodified agy acp binary when a human user is directly
   driving the session"
   ([antigravity-cli#1493](https://github.com/google-antigravity/antigravity-cli/issues/1493)).
-  That is how CC Pocket works: the Bridge starts the unmodified `agy acp`, and every
+  That is how Sozoro works: the Bridge starts the unmodified `agy acp`, and every
   prompt is one you typed or tapped in the app.
 - What the same answer rules out for a Google login, and what the
   [Antigravity terms](https://antigravity.google/terms/) are aimed at, is different:
   another agent, an autonomous loop or a background queue writing the prompts;
   taking the login out of `agy` to use its quota from another harness; overriding
-  Antigravity's system instructions; rotating accounts. CC Pocket does none of these,
+  Antigravity's system instructions; rotating accounts. Sozoro does none of these,
   and you should not build them on top of it. For automation, use an API key (below).
 - To stay inside that line the Bridge never sends prompts of its own to Antigravity:
   session titles come from Antigravity itself, and auto-rename is off for these
@@ -443,7 +451,7 @@ the Antigravity CLI's Agent Client Protocol server (`agy acp`).
   as your message.
 - The statement above is the Antigravity team's answer on GitHub rather than text in
   the terms themselves, so check the linked sources if your situation differs.
-- To use a Gemini API key instead, set `CCPOCKET_ANTIGRAVITY_API_KEY` in the Bridge
+- To use a Gemini API key instead, set `SOZORO_ANTIGRAVITY_API_KEY` in the Bridge
   environment (the background service setup keeps it). The Bridge then runs `agy`
   with a separate profile, so your everyday `agy` login is untouched. Usage is billed
   to the key, the model list is Gemini only, and conversations started with the key
@@ -481,7 +489,7 @@ curl -fsSL https://chatgpt.com/codex/install.sh | sh
 Run the built-in doctor command to verify your environment:
 
 ```bash
-npx @ccpocket/bridge@latest doctor
+npx @sozoro/bridge@latest doctor
 ```
 
 It checks Node.js, Git, CLI providers, macOS permissions (Screen Recording, Keychain), macOS sleep settings, network connectivity, and more.
@@ -496,7 +504,7 @@ The bridge server spawns and manages Claude Code CLI processes, translating WebS
 
 ## License
 
-This package is MIT licensed as part of CC Pocket. See [LICENSE](./LICENSE) and
+This package is MIT licensed as part of Sozoro. See [LICENSE](./LICENSE) and
 the repository root [LICENSE](../../LICENSE).
 
 ### Sharing files by absolute path
@@ -508,7 +516,7 @@ and `BRIDGE_ALLOWED_DIRS`, or inside a `BRIDGE_READONLY_DIRS` entry.
 To explicitly allow sharing files from any location:
 
 ```bash
-BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS=1 npx @ccpocket/bridge@latest
+BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS=1 npx @sozoro/bridge@latest
 ```
 
 This opt-in grants connected clients download access to all regular files readable

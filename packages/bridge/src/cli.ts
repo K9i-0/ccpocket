@@ -13,11 +13,11 @@ const args = process.argv.slice(2);
 const parsed = parseCliArgs(args);
 
 function printHelp(): void {
-  console.log(`ccpocket-bridge
+  console.log(`sozoro-bridge
 
 Usage:
-  ccpocket-bridge [options]
-  ccpocket-bridge <command> [options]
+  sozoro-bridge [options]
+  sozoro-bridge <command> [options]
 
 Commands:
   help                  Show this help
@@ -62,7 +62,7 @@ BRIDGE_CODEX_ASSIST_REASONING_EFFORT.`);
 if (parsed.helpRequested) {
   printHelp();
 } else if (parsed.versionRequested) {
-  console.log(`ccpocket-bridge ${getPackageVersion()}`);
+  console.log(`sozoro-bridge ${getPackageVersion()}`);
 } else if (parsed.command === "doctor") {
   // Configure global fetch proxy before any network calls
   setupProxy();

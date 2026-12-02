@@ -19,7 +19,7 @@ function runCli(args: string[], bridgePort?: string) {
   });
 }
 
-describe("ccpocket-bridge CLI", () => {
+describe("sozoro-bridge CLI", () => {
   it("rejects an invalid --port value before server startup", () => {
     const result = runCli(["--port", "abc"]);
 
@@ -27,7 +27,7 @@ describe("ccpocket-bridge CLI", () => {
     expect(result.stderr).toContain(
       '[bridge] Failed to start: Invalid BRIDGE_PORT "abc"',
     );
-    expect(result.stdout).not.toContain("Starting ccpocket bridge server");
+    expect(result.stdout).not.toContain("Starting Sozoro Bridge server");
   });
 
   it("does not ignore an empty inline --port value", () => {
@@ -55,6 +55,6 @@ describe("ccpocket-bridge CLI", () => {
     expect(result.stderr).toContain(
       '[bridge] Failed to start: Invalid BRIDGE_PORT "8.5"',
     );
-    expect(result.stdout).not.toContain("Starting ccpocket bridge server");
+    expect(result.stdout).not.toContain("Starting Sozoro Bridge server");
   });
 });

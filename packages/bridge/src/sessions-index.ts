@@ -1270,7 +1270,7 @@ export async function getAllRecentSessions(
 
             let name: string | undefined;
             if (includeOnlyNamedClaude) {
-              // ccpocket/SDK renames only append a JSONL custom-title line, so
+              // Sozoro/SDK renames only append a JSONL custom-title line, so
               // the index customTitle alone misses renamed sessions.
               const jsonlTitle = await getClaudeJsonlCustomTitle(
                 entry.fullPath || join(dirPath, `${entry.sessionId}.jsonl`),

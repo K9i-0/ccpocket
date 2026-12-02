@@ -197,7 +197,7 @@ Environment=BRIDGE_HOST=${host}`;
   // service follow stable shims/current symlinks instead of pinning one NVM
   // version forever, while still falling back to the npx path found at setup.
   const unit = `[Unit]
-Description=CC Pocket Bridge Server
+Description=Sozoro Bridge Server
 After=network.target
 
 [Service]
@@ -225,7 +225,7 @@ WantedBy=default.target
     console.log(`==> Bridge Server started on port ${port}`);
     if (!insecureNoAuth) {
       console.log(
-        `==> To pair a device, run: npx --yes @ccpocket/bridge@1 qr${port === 8765 ? "" : ` --port ${port}`}`,
+        `==> To pair a device, run: npx --yes @sozoro/bridge@1 qr${port === 8765 ? "" : ` --port ${port}`}`,
       );
     }
     if (codexAppServerMode && codexAppServerUrl) {
