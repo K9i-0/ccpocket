@@ -54,8 +54,11 @@ function createEnv(overrides?: Record<string, { body: string; contentType?: stri
 }
 
 describe('release validation', () => {
-  it('validates legitimate GitHub release DMG URLs', () => {
+  it('validates legitimate GitHub release DMG URLs for both sozoro and legacy ccpocket repos', () => {
     expect(validateDmgUrl(VALID_DMG_URL)).toBe(VALID_DMG_URL);
+    const sozoroUrl =
+      'https://github.com/K9i-0/sozoro/releases/download/macos/v1.196.0%2B360/Sozoro-macos-v1.196.0.dmg';
+    expect(validateDmgUrl(sozoroUrl)).toBe(sozoroUrl);
   });
 
   it('rejects non-allowlisted DMG URLs in parseLatestRelease', () => {

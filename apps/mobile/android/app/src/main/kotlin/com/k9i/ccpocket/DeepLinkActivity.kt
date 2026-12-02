@@ -29,8 +29,8 @@ class DeepLinkActivity : Activity() {
         val sourceIntent = intent
         val uri = sourceIntent.data
         val supported = sourceIntent.action == Intent.ACTION_VIEW &&
-            uri?.scheme == SCHEME &&
-            uri.host in SUPPORTED_HOSTS
+            uri?.scheme in SUPPORTED_SCHEMES &&
+            uri?.host in SUPPORTED_HOSTS
 
         if (supported && uri != null) {
             forward(uri)
@@ -94,7 +94,7 @@ class DeepLinkActivity : Activity() {
 
     private companion object {
         const val TAG = "DeepLinkActivity"
-        const val SCHEME = "ccpocket"
+        val SUPPORTED_SCHEMES = setOf("sozoro", "ccpocket")
         val SUPPORTED_HOSTS = setOf("connect", "session")
     }
 }

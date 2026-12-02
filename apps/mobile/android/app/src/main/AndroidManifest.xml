@@ -44,12 +44,14 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="sozoro" android:host="connect"/>
                 <data android:scheme="ccpocket" android:host="connect"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="sozoro" android:host="session"/>
                 <data android:scheme="ccpocket" android:host="session"/>
             </intent-filter>
         </activity>

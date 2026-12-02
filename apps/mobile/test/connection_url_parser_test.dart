@@ -153,9 +153,28 @@ void main() {
           isNull,
         );
       });
+
+      test('parses sozoro://connect deep link with url and token', () {
+        final result = ConnectionUrlParser.parse(
+          'sozoro://connect?url=ws://192.168.1.1:8765&token=my-secret',
+        ) as ConnectionParams?;
+
+        expect(result, isNotNull);
+        expect(result!.serverUrl, 'ws://192.168.1.1:8765');
+        expect(result.token, 'my-secret');
+      });
     });
 
     group('deep link - session (ccpocket://session)', () {
+      test('parses sozoro://session link with provider', () {
+        final result = ConnectionUrlParser.parse(
+          'sozoro://session/sozoro-sess?provider=codex',
+        ) as SessionLinkParams?;
+
+        expect(result, isNotNull);
+        expect(result!.sessionId, 'sozoro-sess');
+        expect(result.provider, 'codex');
+      });
       test('parses session link with sessionId', () {
         final result = ConnectionUrlParser.parse(
           'ccpocket://session/abc-123-def',

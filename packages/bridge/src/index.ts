@@ -26,7 +26,7 @@ import { getVersionInfo } from "./version.js";
 import { fetchAllUsage } from "./usage.js";
 import { runDoctor } from "./doctor.js";
 import { getCachedToolsReport } from "./tools.js";
-import { handleAdminRequest, SAFE_MODE_ENV } from "./admin-api.js";
+import { handleAdminRequest, isSafeMode } from "./admin-api.js";
 import {
   applyBridgeConfig,
   applyLiveBridgeSettings,
@@ -72,7 +72,7 @@ export async function startServer() {
   }
   // A launcher sets this after the Bridge kept exiting right after start:
   // run on defaults so the saved settings can be fixed through /admin.
-  const safeMode = process.env[SAFE_MODE_ENV] === "1";
+  const safeMode = isSafeMode();
   if (safeMode) {
     console.warn(
       "[bridge] WARNING: safe mode: the saved settings are ignored because the Bridge failed to start repeatedly.",

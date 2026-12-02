@@ -25,6 +25,7 @@ import {
   BRIDGE_STABLE_SETUP_COMMAND,
   usesUnboundedBridgeLatest,
 } from "./distribution.js";
+import { activeBrandEnvName } from "./env.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -227,7 +228,7 @@ export async function checkCliProviders(): Promise<
   // --- Antigravity CLI (optional: listed only when installed) ---
   try {
     const version = execQuiet("agy --version").split("\n")[0];
-    const apiKey = Boolean(process.env.CCPOCKET_ANTIGRAVITY_API_KEY?.trim());
+    const apiKeyEnv = activeBrandEnvName("ANTIGRAVITY_API_KEY");
     providers.push({
       name: "Antigravity CLI",
       installed: true,
@@ -235,8 +236,8 @@ export async function checkCliProviders(): Promise<
       // Signing in is only checked when a session starts: asking the CLI
       // would mean starting it.
       authenticated: true,
-      authMessage: apiKey
-        ? "API key configured (CCPOCKET_ANTIGRAVITY_API_KEY)"
+      authMessage: apiKeyEnv
+        ? `API key configured (${apiKeyEnv})`
         : "Uses the Google login from `agy`; checked when a session starts",
     });
   } catch {

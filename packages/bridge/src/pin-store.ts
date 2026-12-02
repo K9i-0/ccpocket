@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
+import { readBrandEnv } from "./env.js";
 
 export type PinProvider = "claude" | "codex" | "antigravity";
 
@@ -81,7 +82,7 @@ export class PinStore {
   constructor(filePath?: string) {
     this.filePath =
       filePath ??
-      (process.env.CCPOCKET_PINS_FILE ||
+      (readBrandEnv("PINS_FILE") ||
         join(homedir(), ".ccpocket", "pins.json"));
   }
 

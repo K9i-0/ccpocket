@@ -7,6 +7,10 @@
   "workers_dev": true,
   "routes": [
     {
+      "pattern": "sozoro.k9i.app",
+      "custom_domain": true
+    },
+    {
       "pattern": "ccpocket.k9i.app",
       "custom_domain": true
     }

@@ -40,10 +40,13 @@ const VALID_APPCAST = `<?xml version="1.0" encoding="utf-8"?>
 </rss>`;
 
 describe('validateDmgUrl', () => {
-  it('accepts valid GitHub release DMG URLs for K9i-0/ccpocket', () => {
-    const url =
+  it('accepts valid GitHub release DMG URLs for K9i-0/sozoro and legacy K9i-0/ccpocket', () => {
+    const legacyUrl =
       'https://github.com/K9i-0/ccpocket/releases/download/macos/v1.191.1%2B353/CC-Pocket-macos-v1.191.1.dmg';
-    expect(validateDmgUrl(url)).toBe(url);
+    expect(validateDmgUrl(legacyUrl)).toBe(legacyUrl);
+    const sozoroUrl =
+      'https://github.com/K9i-0/sozoro/releases/download/macos/v1.196.0%2B360/Sozoro-macos-v1.196.0.dmg';
+    expect(validateDmgUrl(sozoroUrl)).toBe(sozoroUrl);
   });
 
   it('rejects untrusted hosts, protocols, non-DMG files, and traversal', () => {

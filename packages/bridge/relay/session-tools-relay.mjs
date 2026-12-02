@@ -5,8 +5,12 @@
 // See docs/session-messaging.md.
 import { createInterface } from "node:readline";
 
-const url = process.env.CCPOCKET_SESSION_TOOLS_URL;
-const token = process.env.CCPOCKET_SESSION_TOOLS_TOKEN;
+const url =
+  process.env.SOZORO_SESSION_TOOLS_URL ||
+  process.env.CCPOCKET_SESSION_TOOLS_URL;
+const token =
+  process.env.SOZORO_SESSION_TOOLS_TOKEN ||
+  process.env.CCPOCKET_SESSION_TOOLS_TOKEN;
 const UNAVAILABLE =
   "Session messaging is not available: the ccpocket Bridge that started this session cannot be reached.";
 

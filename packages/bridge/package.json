@@ -31,6 +31,7 @@
     "coding-agent"
   ],
   "bin": {
+    "sozoro-bridge": "./dist/cli.js",
     "ccpocket-bridge": "./dist/cli.js"
   },
   "main": "dist/index.js",

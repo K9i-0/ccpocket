@@ -137,7 +137,7 @@ describe("applyBridgeConfig", () => {
       BRIDGE_ALLOWED_DIRS: "/a,/b",
       BRIDGE_ALLOW_CLAUDE_OAUTH: "1",
       BRIDGE_NOTIFY_GOAL_TURN_COMPLETED: "true",
-      CCPOCKET_ANTIGRAVITY_API_KEY: "fixture-key",
+      SOZORO_ANTIGRAVITY_API_KEY: "fixture-key",
     });
     expect(env.BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS).toBeUndefined();
     expect(applied.settings.port).toEqual({ value: 9000, source: "env" });
@@ -162,6 +162,21 @@ describe("applyBridgeConfig", () => {
       source: "default",
     });
     expect(applied.settings.port.value).toBe(8765);
+  });
+
+  it("accepts legacy CCPOCKET_ANTIGRAVITY_API_KEY env var as fallback", () => {
+    const env: NodeJS.ProcessEnv = {
+      CCPOCKET_ANTIGRAVITY_API_KEY: "legacy-key",
+    };
+    const applied = applyBridgeConfig(
+      { antigravityApiKey: "file-key" },
+      env,
+      "/home/u",
+    );
+    expect(applied.settings.antigravityApiKey).toEqual({
+      value: "legacy-key",
+      source: "env",
+    });
   });
 });
 
@@ -347,6 +362,7 @@ describe("applyLiveBridgeSettings", () => {
       exclude: true,
       dirs: ["/home/u"],
     });
+    expect(env.SOZORO_ANTIGRAVITY_API_KEY).toBeUndefined();
     expect(env.CCPOCKET_ANTIGRAVITY_API_KEY).toBeUndefined();
     expect(env.BRIDGE_SESSION_MESSAGING).toBe("1");
     const view = describeBridgeConfig(applied, saved, "/c.json");

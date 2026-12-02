@@ -20,17 +20,18 @@ class ConnectionUrlParser {
   /// Parses a deep link URL into [DeepLinkParams].
   ///
   /// Supported formats:
-  /// - `ccpocket://connect?url=ws://IP:PORT&token=...` → [ConnectionParams]
-  /// - `ccpocket://session/<sessionId>?provider=codex` →
-  ///   [SessionLinkParams]
+  /// - `sozoro://connect?url=ws://IP:PORT&token=...` (and legacy `ccpocket://`)
+  ///   → [ConnectionParams]
+  /// - `sozoro://session/<sessionId>?provider=codex` (and legacy `ccpocket://`)
+  ///   → [SessionLinkParams]
   /// - `ws://IP:PORT` or `wss://IP:PORT` → [ConnectionParams]
   /// - `IP:PORT` (treated as ws://) → [ConnectionParams]
   static DeepLinkParams? parse(String rawUrl) {
     final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) return null;
 
-    // Deep link: ccpocket://...
-    if (trimmed.startsWith('ccpocket://')) {
+    // Deep link: sozoro://... or legacy ccpocket://...
+    if (trimmed.startsWith('sozoro://') || trimmed.startsWith('ccpocket://')) {
       final uri = Uri.tryParse(trimmed);
       if (uri == null) return null;
 

@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
+import { readBrandEnv } from "./env.js";
 
 /** A JSON value the Bridge stores without interpreting it. */
 export type SharedStateValue =
@@ -78,7 +79,7 @@ export class SharedStateStore {
   constructor(filePath?: string) {
     this.filePath =
       filePath ??
-      (process.env.CCPOCKET_SHARED_STATE_FILE ||
+      (readBrandEnv("SHARED_STATE_FILE") ||
         join(homedir(), ".ccpocket", "shared-state.json"));
   }
 

@@ -17,6 +17,7 @@ import {
   type BridgeSettings,
 } from "./bridge-config.js";
 import type { LogBuffer } from "./log-buffer.js";
+import { readBrandEnv } from "./env.js";
 
 /**
  * Local management API (`/admin/*`) used by the desktop app on the same
@@ -31,18 +32,27 @@ export const ADMIN_API_VERSION = 1;
 const MAX_BODY_BYTES = 64 * 1024;
 
 /** Set by launchers that restart the Bridge when it exits. */
-export const SUPERVISED_ENV = "CCPOCKET_BRIDGE_SUPERVISED";
+export const SUPERVISED_ENV = "SOZORO_BRIDGE_SUPERVISED";
+/** Legacy supervised env var still accepted for existing launchers. */
+export const LEGACY_SUPERVISED_ENV = "CCPOCKET_BRIDGE_SUPERVISED";
 /** Set by launchers to start without the saved settings (see index.ts). */
-export const SAFE_MODE_ENV = "CCPOCKET_BRIDGE_SAFE_MODE";
-/** Label of the service written by `ccpocket-bridge setup` (KeepAlive). */
+export const SAFE_MODE_ENV = "SOZORO_BRIDGE_SAFE_MODE";
+/** Legacy safe mode env var still accepted for existing launchers. */
+export const LEGACY_SAFE_MODE_ENV = "CCPOCKET_BRIDGE_SAFE_MODE";
+/** Label of the service written by `sozoro-bridge setup` (KeepAlive). */
 const SETUP_LAUNCHD_LABEL = "com.ccpocket.bridge";
 
 /** Whether something will start the Bridge again after it exits. */
 export function isSupervised(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    env[SUPERVISED_ENV] === "1" ||
+    readBrandEnv("BRIDGE_SUPERVISED", env) === "1" ||
     env.XPC_SERVICE_NAME === SETUP_LAUNCHD_LABEL
   );
+}
+
+/** Whether the launcher started the Bridge in safe mode. */
+export function isSafeMode(env: NodeJS.ProcessEnv = process.env): boolean {
+  return readBrandEnv("BRIDGE_SAFE_MODE", env) === "1";
 }
 
 export interface AdminContext {

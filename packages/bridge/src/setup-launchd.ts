@@ -8,6 +8,7 @@ import {
 } from "./codex-app-server-config.js";
 import { parseBridgePort } from "./bridge-port.js";
 import { BRIDGE_STABLE_PACKAGE_SPEC } from "./distribution.js";
+import { activeBrandEnvName, readBrandEnv } from "./env.js";
 
 const PLIST_LABEL = "com.ccpocket.bridge";
 
@@ -140,10 +141,11 @@ export function setupLaunchd(opts: SetupOptions): void {
 
   // Optional Gemini API key for Antigravity sessions; without it they use
   // the Google login from `agy`.
-  const antigravityApiKey = process.env.CCPOCKET_ANTIGRAVITY_API_KEY?.trim() ?? "";
-  if (antigravityApiKey) {
+  const antigravityApiKeyEnv = activeBrandEnvName("ANTIGRAVITY_API_KEY");
+  const antigravityApiKey = readBrandEnv("ANTIGRAVITY_API_KEY")?.trim() ?? "";
+  if (antigravityApiKeyEnv && antigravityApiKey) {
     envBlock += `
-        <key>CCPOCKET_ANTIGRAVITY_API_KEY</key>
+        <key>${antigravityApiKeyEnv}</key>
         <string>${antigravityApiKey}</string>`;
   }
 

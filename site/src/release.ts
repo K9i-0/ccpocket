@@ -1,5 +1,13 @@
 export const ALLOWED_DMG_URL_PREFIX =
-  'https://github.com/K9i-0/ccpocket/releases/download/';
+  'https://github.com/K9i-0/sozoro/releases/download/';
+export const ALLOWED_DMG_URL_PREFIXES: readonly string[] = [
+  'https://github.com/K9i-0/sozoro/releases/download/',
+  'https://github.com/K9i-0/ccpocket/releases/download/',
+];
+const ALLOWED_DMG_PATH_PREFIXES: readonly string[] = [
+  '/K9i-0/sozoro/releases/download/',
+  '/K9i-0/ccpocket/releases/download/',
+];
 
 export interface LatestRelease {
   version: string;
@@ -14,9 +22,9 @@ export function validateDmgUrl(rawUrl: unknown): string {
     throw new Error('DMG URL must be a non-empty string');
   }
   const trimmed = rawUrl.trim();
-  if (!trimmed.startsWith(ALLOWED_DMG_URL_PREFIX)) {
+  if (!ALLOWED_DMG_URL_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
     throw new Error(
-      `DMG URL must start with ${ALLOWED_DMG_URL_PREFIX}: ${trimmed}`,
+      `DMG URL must start with ${ALLOWED_DMG_URL_PREFIXES.join(' or ')}: ${trimmed}`,
     );
   }
 
@@ -31,7 +39,9 @@ export function validateDmgUrl(rawUrl: unknown): string {
     throw new Error(`Unexpected DMG URL origin: ${parsed.origin}`);
   }
   if (
-    !parsed.pathname.startsWith('/K9i-0/ccpocket/releases/download/') ||
+    !ALLOWED_DMG_PATH_PREFIXES.some((prefix) =>
+      parsed.pathname.startsWith(prefix),
+    ) ||
     !parsed.pathname.toLowerCase().endsWith('.dmg')
   ) {
     throw new Error(`DMG URL path must point to a .dmg release asset: ${trimmed}`);

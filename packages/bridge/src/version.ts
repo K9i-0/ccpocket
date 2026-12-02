@@ -6,6 +6,7 @@ import {
   BRIDGE_PROTOCOL_MAX_VERSION,
   BRIDGE_PROTOCOL_MIN_VERSION,
 } from "./protocol-version.js";
+import { readBrandEnv } from "./env.js";
 
 // Read package.json version at module load time
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +45,9 @@ export function getManagedBy(
 ): BridgeManagedBy {
   // Set by the desktop app's launcher (see admin-api.ts); shipped launchers
   // already pass it, so this needs no app update.
-  return env.CCPOCKET_BRIDGE_SUPERVISED === "1" ? "desktop-app" : "other";
+  return readBrandEnv("BRIDGE_SUPERVISED", env) === "1"
+    ? "desktop-app"
+    : "other";
 }
 
 export interface VersionInfo {

@@ -42,6 +42,7 @@
 			<string>com.ccpocket.connect</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>sozoro</string>
 				<string>ccpocket</string>
 			</array>
 		</dict>

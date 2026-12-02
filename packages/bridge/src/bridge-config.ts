@@ -30,6 +30,8 @@ export type BridgeSettingSource = "env" | "file" | "default";
 export interface BridgeSettingDefinition {
   key: string;
   env: string;
+  /** Legacy env var name still accepted on read for backwards compatibility. */
+  legacyEnv?: string;
   type: BridgeSettingType;
   /** Allowed values of an `enum` setting. */
   values?: readonly string[];
@@ -89,7 +91,8 @@ export const BRIDGE_SETTINGS: readonly BridgeSettingDefinition[] = [
   },
   {
     key: "antigravityApiKey",
-    env: "CCPOCKET_ANTIGRAVITY_API_KEY",
+    env: "SOZORO_ANTIGRAVITY_API_KEY",
+    legacyEnv: "CCPOCKET_ANTIGRAVITY_API_KEY",
     type: "secret",
   },
 ];
@@ -321,7 +324,13 @@ export function applyBridgeConfig(
 ): AppliedBridgeConfig {
   const settings: Record<string, AppliedBridgeSetting> = {};
   for (const def of BRIDGE_SETTINGS) {
-    const fromEnv = env[def.env];
+    const primaryEnv = env[def.env];
+    const fromEnv =
+      primaryEnv !== undefined && primaryEnv.trim() !== ""
+        ? primaryEnv
+        : def.legacyEnv
+          ? env[def.legacyEnv]
+          : undefined;
     if (fromEnv !== undefined && fromEnv.trim() !== "") {
       settings[def.key] = { value: fromEnvValue(def, fromEnv), source: "env" };
       continue;

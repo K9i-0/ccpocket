@@ -11,6 +11,7 @@ import { basename, extname, isAbsolute, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { extractImagePathsFromText } from "./image-store.js";
+import { deleteBrandEnv, readBrandEnv } from "./env.js";
 import { extractMarkdownImages } from "./markdown-images.js";
 import { isPathWithinAllowedDirectory } from "./path-utils.js";
 import { SESSION_TOOL_SERVER_NAME } from "./session-messaging.js";
@@ -122,7 +123,7 @@ let capturedConfig: AntigravityConfig | undefined;
 export function getAntigravityConfig(): AntigravityConfig {
   if (!capturedConfig) {
     capturedConfig = resolveAntigravityConfig();
-    delete process.env.CCPOCKET_ANTIGRAVITY_API_KEY;
+    deleteBrandEnv("ANTIGRAVITY_API_KEY", process.env);
   }
   return capturedConfig;
 }
@@ -149,10 +150,12 @@ export class AntigravityStartError extends Error {
 export function resolveAntigravityConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): AntigravityConfig {
-  const apiKey = env.CCPOCKET_ANTIGRAVITY_API_KEY?.trim();
-  const flag = env.CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY?.trim().toLowerCase();
+  const apiKey = readBrandEnv("ANTIGRAVITY_API_KEY", env)?.trim();
+  const flag = readBrandEnv("ANTIGRAVITY_REQUIRE_API_KEY", env)
+    ?.trim()
+    .toLowerCase();
   return {
-    bin: env.CCPOCKET_ANTIGRAVITY_BIN?.trim() || "agy",
+    bin: readBrandEnv("ANTIGRAVITY_BIN", env)?.trim() || "agy",
     ...(apiKey ? { apiKey } : {}),
     requireApiKey: flag === "1" || flag === "true",
   };
@@ -290,7 +293,7 @@ export function buildAntigravitySpawnSpec(
   // globally exported key from silently switching a login session to
   // pay-as-you-go billing.
   delete env.GEMINI_API_KEY;
-  delete env.CCPOCKET_ANTIGRAVITY_API_KEY;
+  deleteBrandEnv("ANTIGRAVITY_API_KEY", env);
   return {
     command: config.bin,
     args: config.apiKey

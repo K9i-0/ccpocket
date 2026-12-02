@@ -5,7 +5,15 @@ import { fileURLToPath } from 'node:url';
 export const SITE_ORIGIN = 'https://ccpocket.k9i.app';
 export const LEGACY_PAGES_ORIGIN = 'https://k9i-0.github.io/ccpocket';
 export const ALLOWED_DMG_URL_PREFIX =
-  'https://github.com/K9i-0/ccpocket/releases/download/';
+  'https://github.com/K9i-0/sozoro/releases/download/';
+export const ALLOWED_DMG_URL_PREFIXES = [
+  'https://github.com/K9i-0/sozoro/releases/download/',
+  'https://github.com/K9i-0/ccpocket/releases/download/',
+];
+const ALLOWED_DMG_PATH_PREFIXES = [
+  '/K9i-0/sozoro/releases/download/',
+  '/K9i-0/ccpocket/releases/download/',
+];
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_SITE_DIR = path.resolve(scriptDir, '..');
@@ -51,9 +59,9 @@ export function validateDmgUrl(rawUrl) {
     throw new Error('DMG URL must be a non-empty string');
   }
   const trimmed = rawUrl.trim();
-  if (!trimmed.startsWith(ALLOWED_DMG_URL_PREFIX)) {
+  if (!ALLOWED_DMG_URL_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
     throw new Error(
-      `DMG URL must start with ${ALLOWED_DMG_URL_PREFIX}: ${trimmed}`,
+      `DMG URL must start with ${ALLOWED_DMG_URL_PREFIXES.join(' or ')}: ${trimmed}`,
     );
   }
   let parsed;
@@ -66,7 +74,9 @@ export function validateDmgUrl(rawUrl) {
     throw new Error(`Unexpected DMG URL origin: ${parsed.origin}`);
   }
   if (
-    !parsed.pathname.startsWith('/K9i-0/ccpocket/releases/download/') ||
+    !ALLOWED_DMG_PATH_PREFIXES.some((prefix) =>
+      parsed.pathname.startsWith(prefix),
+    ) ||
     !parsed.pathname.toLowerCase().endsWith('.dmg')
   ) {
     throw new Error(
