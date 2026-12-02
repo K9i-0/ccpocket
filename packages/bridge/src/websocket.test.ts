@@ -8386,11 +8386,58 @@ describe("BridgeWebSocketServer resume/get_history flow", () => {
     }
   });
 
-  it("rejects downloads that escape the selected project", async () => {
-    const allowedRoot = mkdtempSync(resolve(tmpdir(), "ccpocket-download-root-"));
+  it("allows downloads from sibling projects within the allowed directories", async () => {
+    const allowedRoot = mkdtempSync(resolve(tmpdir(), "ccpocket-download-sibling-"));
+    const projectA = resolve(allowedRoot, "project-a");
+    const projectB = resolve(allowedRoot, "project-b");
+    mkdirSync(projectA);
+    mkdirSync(projectB);
+    const siblingFile = resolve(projectB, "preview.png");
+    writeFileSync(siblingFile, "pngdata");
+    const bridge = new BridgeWebSocketServer({
+      server: httpServer,
+      allowedDirs: [allowedRoot],
+      mediaStore: new MediaStore(),
+    });
+    const ws = { readyState: OPEN_STATE, send: vi.fn() } as any;
+
+    try {
+      for (const [filePath, requestId] of [
+        [siblingFile, "download-sibling-abs"],
+        ["../project-b/preview.png", "download-sibling-rel"],
+      ] as const) {
+        ws.send.mockClear();
+        await (bridge as any).handleClientMessage(
+          {
+            type: "prepare_file_download",
+            projectPath: projectA,
+            filePath,
+            requestId,
+          },
+          ws,
+        );
+        await expect.poll(() => ws.send.mock.calls.length).toBeGreaterThan(0);
+        const response = JSON.parse(ws.send.mock.calls[0][0]);
+        expect(response).toMatchObject({
+          type: "file_download_ready",
+          requestId,
+          filePath,
+          fileName: "preview.png",
+          sizeBytes: 7,
+        });
+      }
+    } finally {
+      bridge.close();
+      rmSync(allowedRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects downloads that escape the allowed directories", async () => {
+    const outerRoot = mkdtempSync(resolve(tmpdir(), "ccpocket-download-outer-"));
+    const allowedRoot = resolve(outerRoot, "workspace");
     const projectPath = resolve(allowedRoot, "project");
-    mkdirSync(projectPath);
-    writeFileSync(resolve(allowedRoot, "private.txt"), "private");
+    mkdirSync(projectPath, { recursive: true });
+    writeFileSync(resolve(outerRoot, "private.txt"), "private");
     const bridge = new BridgeWebSocketServer({
       server: httpServer,
       allowedDirs: [allowedRoot],
@@ -8403,7 +8450,7 @@ describe("BridgeWebSocketServer resume/get_history flow", () => {
         {
           type: "prepare_file_download",
           projectPath,
-          filePath: "../private.txt",
+          filePath: "../../private.txt",
           requestId: "download-escape",
         },
         ws,
@@ -8413,14 +8460,14 @@ describe("BridgeWebSocketServer resume/get_history flow", () => {
         JSON.stringify({
           type: "error",
           errorCode: "file_download_not_allowed",
-          message: "The requested file is outside the current project.",
-          path: "../private.txt",
+          message: "The requested file is outside the allowed directories.",
+          path: "../../private.txt",
           requestId: "download-escape",
         }),
       );
     } finally {
       bridge.close();
-      rmSync(allowedRoot, { recursive: true, force: true });
+      rmSync(outerRoot, { recursive: true, force: true });
     }
   });
 

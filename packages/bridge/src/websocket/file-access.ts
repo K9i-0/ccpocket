@@ -124,15 +124,14 @@ export async function prepareFileDownload(
   if (
     !isPathAllowed(server, projectPath) ||
     (!server.fileDownloadAllowAllPaths &&
-      !isPathWithinAllowedDirectory(requestedPath, projectPath, server.platform) &&
-      !isPathInReadOnlyDir(server, requestedPath))
+      !isPathReadable(server, requestedPath))
   ) {
     sendFileDownloadError(
-        server,
+      server,
       ws,
       request,
       "file_download_not_allowed",
-      "The requested file is outside the current project.",
+      "The requested file is outside the allowed directories.",
     );
     return;
   }
@@ -172,23 +171,16 @@ export async function prepareFileDownload(
     return;
   }
 
-  const canonicalFileInProject =
-    isPathWithinAllowedDirectory(
-      canonicalFilePath,
-      canonicalProjectPath,
-      server.platform,
-    ) && (await isCanonicalPathAllowed(server, canonicalFilePath));
   if (
     !server.fileDownloadAllowAllPaths &&
-    !canonicalFileInProject &&
-    !(await isCanonicalPathInReadOnlyDir(server, canonicalFilePath))
+    !(await isCanonicalPathReadable(server, canonicalFilePath))
   ) {
     sendFileDownloadError(
-        server,
+      server,
       ws,
       request,
       "file_download_not_allowed",
-      "The requested file resolves outside the current project.",
+      "The requested file resolves outside the allowed directories.",
     );
     return;
   }

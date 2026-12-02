@@ -57,7 +57,7 @@ sozoro-bridge --version
 | `BRIDGE_INSECURE_NO_AUTH` | (none) | Set to `1` (or pass `--insecure-no-auth`) to disable API key authentication. Not recommended |
 | `BRIDGE_ALLOWED_DIRS` | `$HOME` | Comma-separated list of project directories the Bridge may access; set exactly to `*` to allow any directory |
 | `BRIDGE_READONLY_DIRS` | unset | Comma-separated list of extra directories whose files may be previewed, downloaded, and revealed in Finder from the app (for example `/tmp,/private/tmp` for agent screenshots). They cannot be used as projects, upload destinations, or Git targets. `*` is not supported. |
-| `BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS` | unset (project only) | Set exactly to `1` to allow sharing/downloading any regular file readable by the Bridge process, including paths outside `BRIDGE_ALLOWED_DIRS`. Absolute and relative paths within the selected project work by default. |
+| `BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS` | unset (readable dirs only) | Set exactly to `1` to allow sharing/downloading any regular file readable by the Bridge process, including paths outside `BRIDGE_ALLOWED_DIRS` and `BRIDGE_READONLY_DIRS`. Paths inside `BRIDGE_ALLOWED_DIRS` or `BRIDGE_READONLY_DIRS` work by default (matching file preview). |
 | `BRIDGE_PUBLIC_WS_URL` | (none) | Public `ws://` / `wss://` URL used for startup deep link and QR code |
 | `BRIDGE_CODEX_APP_SERVER_MODE` | `private` | Experimental Codex app-server mode: `private`, `managed`, or `external` |
 | `BRIDGE_CODEX_SHARED_APP_SERVER_URL` | `ws://127.0.0.1:8767` in `managed` mode | Experimental shared Codex app-server URL for Codex CLI co-presence |
@@ -510,8 +510,9 @@ the repository root [LICENSE](../../LICENSE).
 ### Sharing files by absolute path
 
 Sharing accepts both project-relative and absolute file paths. By default, the
-resolved file (including symlink targets) must stay inside the selected project
-and `BRIDGE_ALLOWED_DIRS`, or inside a `BRIDGE_READONLY_DIRS` entry.
+resolved file (including symlink targets) must stay inside `BRIDGE_ALLOWED_DIRS`
+or `BRIDGE_READONLY_DIRS`—matching file preview and Finder reveal—while the
+selected project itself must still be inside `BRIDGE_ALLOWED_DIRS`.
 
 To explicitly allow sharing files from any location:
 

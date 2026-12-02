@@ -25,9 +25,12 @@ separate write-destination, overwrite, and agent-conflict design.
 }
 ```
 
-`filePath` is project-relative. Absolute paths and paths that resolve outside
-`projectPath` are rejected even when another configured Bridge root would allow
-them.
+`filePath` may be project-relative or absolute. By default, the resolved file
+(including symlink targets) must stay within `BRIDGE_ALLOWED_DIRS` or
+`BRIDGE_READONLY_DIRS`—the same readable boundary used for file preview,
+markdown images, and Finder reveal—while `projectPath` itself must still be an
+allowed directory. Setting `BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS=1` opts in to
+downloading regular files outside those roots as well.
 
 ### Bridge to Client
 
@@ -70,10 +73,10 @@ sheet finishes.
 
 ## Security
 
-The Bridge performs both lexical and canonical containment checks against the
-requested project and `BRIDGE_ALLOWED_DIRS`. Files inside a `BRIDGE_READONLY_DIRS`
-entry are also downloadable (lexically and canonically inside that entry) while
-the selected project itself must still be allowed. The media store pins the validated
+The Bridge performs both lexical and canonical containment checks against
+`BRIDGE_ALLOWED_DIRS` and `BRIDGE_READONLY_DIRS` (matching file preview and
+reveal), while requiring the selected `projectPath` itself to be an allowed
+directory. The media store pins the validated
 file identity (device and inode), registered size, and canonical path. HTTP
 serving opens with `O_NOFOLLOW` where available and rejects files whose path,
 identity, or size changed after registration. The app independently rejects a
