@@ -235,8 +235,8 @@ async function recordMacClip({name, route, theme, durationSec}) {
 }
 
 async function recordMacAll() {
-  const appPath = path.join(MOBILE_DIR, 'build/macos/Build/Products/Debug/CC Pocket.app');
-  const appBin = path.join(appPath, 'Contents/MacOS/CC Pocket');
+  const appPath = path.join(MOBILE_DIR, 'build/macos/Build/Products/Debug/Sozoro.app');
+  const appBin = path.join(appPath, 'Contents/MacOS/Sozoro');
   if (!fs.existsSync(appBin)) {
     throw new Error(`Built macOS binary not found at ${appBin}`);
   }

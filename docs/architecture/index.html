@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CC Pocket Technical Stack for Forks</title>
-  <meta name="description" content="A human-readable and agent-readable overview of the CC Pocket architecture, Bridge Server, Flutter app, protocol boundaries, and fork extension points.">
+  <title>Sozoro Technical Stack for Forks</title>
+  <meta name="description" content="A human-readable and agent-readable overview of the Sozoro architecture, Bridge Server, Flutter app, protocol boundaries, and fork extension points.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#050506">
-  <link rel="canonical" href="https://ccpocket.k9i.app/architecture/">
-  <link rel="alternate" type="text/markdown" title="Agent-readable Markdown" href="https://ccpocket.k9i.app/architecture/stack.md">
+  <link rel="canonical" href="https://sozoro.k9i.app/architecture/">
+  <link rel="alternate" type="text/markdown" title="Agent-readable Markdown" href="https://sozoro.k9i.app/architecture/stack.md">
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://k9i-0.github.io/ccpocket/architecture/">
-  <meta property="og:title" content="CC Pocket Technical Stack for Forks">
-  <meta property="og:description" content="Understand how CC Pocket is built before forking it into a custom Codex, Claude, or Antigravity workflow app.">
+  <meta property="og:title" content="Sozoro Technical Stack for Forks">
+  <meta property="og:description" content="Understand how Sozoro is built before forking it into a custom Codex, Claude, or Antigravity workflow app.">
   <meta property="og:image" content="https://k9i-0.github.io/ccpocket/images/screenshots.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CC Pocket Technical Stack for Forks">
-  <meta name="twitter:description" content="Bridge Server, Flutter app, WebSocket protocol, persistence, and extension points for CC Pocket forks.">
+  <meta name="twitter:title" content="Sozoro Technical Stack for Forks">
+  <meta name="twitter:description" content="Bridge Server, Flutter app, WebSocket protocol, persistence, and extension points for Sozoro forks.">
   <meta name="twitter:image" content="https://k9i-0.github.io/ccpocket/images/screenshots.png">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "headline": "CC Pocket Technical Stack for Forks",
-      "description": "Architecture and technology overview for developers and AI agents that want to fork or customize CC Pocket.",
+      "headline": "Sozoro Technical Stack for Forks",
+      "description": "Architecture and technology overview for developers and AI agents that want to fork or customize Sozoro.",
       "url": "https://k9i-0.github.io/ccpocket/architecture/",
       "about": ["ADE", "Agentic Development Environment", "self-hosted", "Flutter", "TypeScript", "WebSocket", "Codex", "Claude", "Antigravity", "coding agents"],
       "isBasedOn": "https://github.com/K9i-0/ccpocket"
@@ -306,7 +306,7 @@
 <body>
   <main class="page">
     <nav class="nav" aria-label="Main navigation">
-      <a class="brand" href="../install/">CC Pocket</a>
+      <a class="brand" href="../install/">Sozoro</a>
       <div class="nav-links">
         <a class="nav-pill" href="../install/">Install</a>
         <a class="nav-pill" href="https://github.com/K9i-0/ccpocket">GitHub</a>
@@ -317,9 +317,9 @@
     <header class="hero">
       <div>
         <p class="eyebrow">Forking Guide</p>
-        <h1>Build your own self-hosted ADE on CC Pocket.</h1>
+        <h1>Build your own self-hosted ADE on Sozoro.</h1>
         <p class="lead">
-          CC Pocket is a self-hosted, mobile-first ADE (Agentic Development Environment)—a Flutter app
+          Sozoro is a self-hosted, mobile-first ADE (Agentic Development Environment)—a Flutter app
           plus a TypeScript Bridge Server for running local Codex, Claude, and Antigravity sessions
           across mobile and desktop clients. This page explains the stack, boundaries, and extension
           points for forks.
@@ -329,9 +329,9 @@
           <a class="button secondary" href="https://github.com/K9i-0/ccpocket">View source</a>
         </div>
       </div>
-      <div class="diagram" aria-label="CC Pocket architecture diagram">
+      <div class="diagram" aria-label="Sozoro architecture diagram">
         <div class="node">
-          <strong>CC Pocket app</strong>
+          <strong>Sozoro app</strong>
           <span>Flutter client for iOS, iPadOS, Android, macOS, Linux, and Windows.</span>
         </div>
         <div class="arrow">JSON WebSocket</div>
@@ -356,7 +356,7 @@
       </p>
       <pre><code>ccpocket/
 ├── apps/mobile/        Flutter app for mobile and desktop clients
-├── packages/bridge/    TypeScript Bridge Server published as @ccpocket/bridge
+├── packages/bridge/    TypeScript Bridge Server published as @sozoro/bridge
 ├── docs/               GitHub Pages site and design notes
 ├── scripts/            release, development, and asset automation
 ├── functions/          Firebase Cloud Functions for push relay support
@@ -477,7 +477,7 @@
 
     <footer class="footer">
       <p>
-        CC Pocket is MIT licensed. See the
+        Sozoro is MIT licensed. See the
         <a href="./stack.md">agent-readable Markdown</a> for implementation-oriented
         details and command references.
       </p>

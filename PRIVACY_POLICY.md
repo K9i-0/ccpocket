@@ -6,7 +6,7 @@
 
 ## Overview
 
-ccpocket ("the App") is a mobile remote client for Claude, Codex, and Antigravity. This privacy policy explains what data the App collects, how it is used, and your rights regarding that data.
+Sozoro ("the App") is a mobile remote client for Claude, Codex, and Antigravity. This privacy policy explains what data the App collects, how it is used, and your rights regarding that data.
 
 This app is not affiliated with, endorsed by, or associated with Anthropic, OpenAI, or Google.
 
@@ -70,7 +70,7 @@ The App is not directed at children under 13 and does not knowingly collect data
 
 ## Your Rights
 
-Since ccpocket stores data only on your device:
+Since Sozoro stores data only on your device:
 
 - **Delete your data**: Uninstall the App to remove all locally stored data
 - **View your data**: All stored data is accessible through the App's settings
@@ -87,5 +87,5 @@ https://github.com/K9i-0/ccpocket/issues
 
 ## Open Source
 
-ccpocket is open source. You can review the complete source code at:
+Sozoro is open source. You can review the complete source code at:
 https://github.com/K9i-0/ccpocket

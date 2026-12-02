@@ -43,7 +43,7 @@ Bridge answers and what it uses with a Bridge that has no shared state.
 - `storeId` identifies the content's lineage. It is created with the file and
   changes when the file is lost or unreadable.
 - Changes are written once per burst (200 ms), atomically.
-- `CCPOCKET_SHARED_STATE_FILE` overrides the path. `scripts/e2e-env.sh bridge`
+- `SOZORO_SHARED_STATE_FILE` overrides the path. `scripts/e2e-env.sh bridge`
   sets it to a temp file per port.
 
 ## Protocol (additive, protocol 1)

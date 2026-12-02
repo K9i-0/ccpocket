@@ -23,7 +23,7 @@ Other shared settings and data use the generic store described in
   rebuild its own key and is not used for matching.
 - `projects` holds the app's project keys as opaque strings.
 - At most 1000 sessions and 1000 projects.
-- `CCPOCKET_PINS_FILE` overrides the path. `scripts/e2e-env.sh bridge` sets it
+- `SOZORO_PINS_FILE` overrides the path. `scripts/e2e-env.sh bridge` sets it
   to a temp file per port so that a test Bridge never touches the real pins.
 
 ## Protocol (additive, protocol 1)

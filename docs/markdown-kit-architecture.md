@@ -1,19 +1,19 @@
-# ccpocket での `markdown_kit` の使い方
+# Sozoro での `markdown_kit` の使い方
 
-ccpocket の Markdown 描画とテキスト選択は [`markdown_kit`](https://pub.dev/packages/markdown_kit) が担う。もとは `packages/markdown_kit/` としてこのリポジトリで作り、1.0.0（2026-11-27）で [K9i-0/markdown_kit](https://github.com/K9i-0/markdown_kit) へ分離して pub.dev に公開した。分離前の履歴は新リポジトリに引き継いである。
+Sozoro の Markdown 描画とテキスト選択は [`markdown_kit`](https://pub.dev/packages/markdown_kit) が担う。もとは `packages/markdown_kit/` としてこのリポジトリで作り、1.0.0（2026-11-27）で [K9i-0/markdown_kit](https://github.com/K9i-0/markdown_kit) へ分離して pub.dev に公開した。分離前の履歴は新リポジトリに引き継いである。
 
-パッケージ自体の設計判断・互換性方針・既知の制限・リリース手順は、新リポジトリの [doc/architecture.md](https://github.com/K9i-0/markdown_kit/blob/main/doc/architecture.md) にある。この文書は ccpocket 側の接続部分だけを扱う。
+パッケージ自体の設計判断・互換性方針・既知の制限・リリース手順は、新リポジトリの [doc/architecture.md](https://github.com/K9i-0/markdown_kit/blob/main/doc/architecture.md) にある。この文書は Sozoro 側の接続部分だけを扱う。
 
 ## 方針
 
-- 見た目・アクション・業務ルールはビルダーとコールバックで `apps/mobile/` から渡す。パッケージ側に ccpocket の都合を持ち込まない。
+- 見た目・アクション・業務ルールはビルダーとコールバックで `apps/mobile/` から渡す。パッケージ側に Sozoro の都合を持ち込まない。
 - `apps/mobile/` は barrel（`package:markdown_kit/markdown_kit.dart`）だけを import する。例外は `apps/mobile/test/streaming_bubble_test.dart` の 1 箇所で、理由をその場に書いてある。
 - `codeBlockBuilder` に渡る `codeContent` は不透明なウィジェットとして配置だけ行い、型を調べたり作り直したりしない。
 - パッケージを直すときは新リポジトリで直して版を上げ、ここでは `apps/mobile/pubspec.yaml` の制約を更新する。両方を同時に試すときは、`apps/mobile/pubspec_overrides.yaml` で手元の clone を `path` 参照する（コミットしない）。
 
 ## アダプタ層
 
-ccpocket 本体は `apps/mobile/pubspec.yaml` から `markdown_kit: ^1.0.0` で参照し、`material_ui` およびアプリ機能との接続を薄いアダプタ層に集約している。
+Sozoro 本体は `apps/mobile/pubspec.yaml` から `markdown_kit: ^1.0.0` で参照し、`material_ui` およびアプリ機能との接続を薄いアダプタ層に集約している。
 
 ### アダプタコンポーネント
 

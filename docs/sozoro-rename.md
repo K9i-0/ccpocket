@@ -39,6 +39,19 @@ them would need data migration on user machines for no visible gain.
   Kotlin/Swift package paths.
 - Cloudflare Worker name `ccpocket-site`, GitHub Environment
   `ccpocket-site-production`.
+- The macOS Bridge helper bundle `CC Pocket Bridge.app` inside the app (its
+  folder, executable and display name). The registered background item points
+  into it, and whether a renamed helper keeps starting at login after an
+  update has not been tested. The in-app hint that names the Login Items entry
+  therefore still says "CC Pocket Bridge". Rename it only together with a
+  tested migration.
+- Release archive names that packagers rely on: `CC-Pocket-linux-x64-v*.tar.gz`
+  (AUR `cc-pocket-bin`) and `CC-Pocket-windows-x64-v*.zip`.
+- Names stored in other tools' data or passed to them: the Codex / ACP client
+  info (`ccpocket_bridge`, `ccpocket-bridge`), the `~/.gemini` profile
+  `antigravity-cli-ccpocket-apikey`, `~/.codex/ccpocket-session-*.json`, the
+  worktree branch prefix `ccpocket/`, VM service extensions `ccpocket.*`, the
+  Sparkle defaults key and log tag.
 - `CCPOCKET_*` variables that only tests and release scripts read
   (`CCPOCKET_SSH_*`, `CCPOCKET_RELEASE_COMMAND_TIMEOUT_MS`, …).
 - History: `CHANGELOG.md` entries, store changelogs and release notes of past
@@ -62,6 +75,12 @@ them would need data migration on user machines for no visible gain.
   `ccpocket.k9i.app/sparkle/appcast.xml` (1.192.0 and later) or
   `k9i-0.github.io/ccpocket/sparkle/appcast.xml` (before 1.192.0). Both must
   keep serving the feed. New builds read `sozoro.k9i.app/sparkle/appcast.xml`.
+- **macOS app bundle name**: Sparkle updates an installed app in place, so
+  `/Applications/CC Pocket.app` keeps its file name (with Sozoro inside) until
+  the user reinstalls from a DMG. Finder shows the file name there.
+- **macOS DMG asset**: each release uploads `Sozoro-macos-v<ver>.dmg` and an
+  identical `CC-Pocket-macos-v<ver>.dmg`, because shipped apps look for the
+  old asset name in the GitHub release.
 - **DMG download URLs** under both `K9i-0/sozoro` and `K9i-0/ccpocket` are
   accepted by the site Worker.
 
@@ -71,8 +90,12 @@ GitHub redirects `github.com/K9i-0/ccpocket` (web, git, API, release assets)
 to the new name, as long as no new repository takes the old name. Two things
 do **not** follow the rename:
 
-- **GitHub Pages**: `k9i-0.github.io/ccpocket/…` stops resolving. macOS builds
-  before 1.192.0 read their Sparkle feed there.
+- **GitHub Pages**: `k9i-0.github.io/ccpocket/…` moves to `/sozoro/…`. macOS
+  builds before 1.192.0 read their Sparkle feed from the old path. The user
+  site repository `K9i-0/k9i-0.github.io` takes over that path with a copy of
+  the feed (and pages that forward to `sozoro.k9i.app`). One feed entry that
+  points at a Sozoro release is enough: after that update the app reads the
+  new feed.
 - **npm Trusted Publishing**: the publisher entry is tied to the repository
   name, and `repository.url` in `package.json` must match the repository.
 

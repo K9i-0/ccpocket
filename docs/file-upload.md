@@ -1,6 +1,6 @@
 # Explorer file upload
 
-ccpocket can upload project files from the operating system file picker into
+Sozoro can upload project files from the operating system file picker into
 the folder currently open in Explorer. The first version intentionally uses a
 project-file workflow instead of provider-specific message attachments.
 

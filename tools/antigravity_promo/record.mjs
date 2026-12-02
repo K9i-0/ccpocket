@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Records real Flutter Web footage of CC Pocket's Antigravity promo harness
+ * Records real Flutter Web footage of Sozoro's Antigravity promo harness
  * (apps/mobile/tool/antigravity_promo_app.dart) using Playwright page.screenshot
  * loops + wall-clock ffmpeg concat -> crisp 30fps H.264 MP4 clips.
  *

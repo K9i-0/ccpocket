@@ -13,7 +13,7 @@ Implemented in `packages/bridge/src/sessions-index.ts` (`groupEntriesByRepositor
 and `packages/bridge/src/repository-root.ts`.
 
 1. **Path patterns** (`normalizeWorktreePath`), no I/O:
-   - `<project>-worktrees/<branch>` (CC Pocket worktrees)
+   - `<project>-worktrees/<branch>` (Sozoro worktrees)
    - `<repo>/.claude/worktrees/<name>` (Claude Code desktop / `claude --worktree`)
 2. **git**, when the cwd still exists: `git rev-parse --show-toplevel --git-common-dir`.
    Only a checkout's top level is regrouped; a linked worktree maps to its main

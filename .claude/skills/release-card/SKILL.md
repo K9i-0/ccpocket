@@ -1,11 +1,11 @@
 ---
 name: release-card
-description: ccpocketのX向けリリース告知カード画像を生成・更新するときに使う。
+description: Sozoro（旧 CC Pocket）のX向けリリース告知カード画像を生成・更新するときに使う。
 ---
 
 # Release Card
 
-ccpocket のリリース告知用画像を、最新タグとストア用リリースノートから生成する。
+Sozoro のリリース告知用画像を、最新タグとストア用リリースノートから生成する。
 
 ## ワークフロー
 

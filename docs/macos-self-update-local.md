@@ -14,7 +14,9 @@ Sparkle on the client machine, not by the GitHub Actions build log.
 ### 1. Install an older signed release
 
 Install a previous GitHub Release DMG, such as `macos/v1.70.1+122` or
-`macos/v1.70.0+121`, into `/Applications/CC Pocket.app`.
+`macos/v1.70.0+121`, into `/Applications`. Builds from before the rename install
+as `/Applications/CC Pocket.app`; later ones as `/Applications/Sozoro.app`. Use
+the installed name in the commands below.
 
 Do not run the app directly from the mounted DMG. Sparkle installation behavior
 depends on the app being installed at a normal writable location.
@@ -36,7 +38,7 @@ In a separate terminal:
 bash scripts/macos-stream-sparkle-logs.sh stream
 ```
 
-Then launch `/Applications/CC Pocket.app` and press the app's update button.
+Then launch `/Applications/Sozoro.app` and press the app's update button.
 
 If the update fails, capture the recent log window:
 
@@ -72,7 +74,7 @@ If Sparkle logs `bad URL` and the URL looks like `https:localhost/`, inspect the
 installed app's `SUFeedURL`:
 
 ```bash
-plutil -p "/Applications/CC Pocket.app/Contents/Info.plist" | grep SUFeedURL
+plutil -p "/Applications/Sozoro.app/Contents/Info.plist" | grep SUFeedURL
 ```
 
 An `SUFeedURL` value of just `https:` means the URL was truncated by `.xcconfig`
@@ -151,7 +153,7 @@ bash scripts/macos-set-feed-override.sh
 
 ## 5. Run the installed app and verify
 
-- Install/run an older `CC Pocket.app` from `/Applications`
+- Install/run an older `Sozoro.app` (`CC Pocket.app` before the rename) from `/Applications`
 - Open the app
 - Wait for the existing in-app update banner, or use the Settings update row
 - Tap `Update`

@@ -1,6 +1,6 @@
 # Landing page captures
 
-The LP uses screenshots of CC Pocket's real widgets, with curated fixture
+The LP uses screenshots of Sozoro's real widgets, with curated fixture
 conversations. No chat bubbles, network indicators, or playback controls are
 redrawn in HTML. Crops on the LP open the original full screenshot.
 

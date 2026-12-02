@@ -1,17 +1,19 @@
-# CC Pocket
+# Sozoro
 
 **The self-hosted, mobile-first ADE.**
+
+> Sozoro was formerly called **CC Pocket**. The old npm package `@ccpocket/bridge` and `ccpocket://` links keep working.
 
 A self-hosted **Agentic Development Environment (ADE)** built mobile-first for Codex, Claude, and
 Antigravity. Run your agent harnesses on your own machine, steer tasks and approve actions from your
 phone, review Git diffs, and pick up the same session on your tablet or Mac.
 
-[Explore CC Pocket](https://ccpocket.k9i.app/) · [Download for Mac](https://ccpocket.k9i.app/mac) · Self-hosted · Free & open source
+[Explore Sozoro](https://sozoro.k9i.app/) · [Download for Mac](https://sozoro.k9i.app/mac) · Self-hosted · Free & open source
 
 [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
 <p align="center">
-  <img src="docs/images/screenshots.png" alt="CC Pocket screenshots" width="800">
+  <img src="docs/images/screenshots.png" alt="Sozoro screenshots" width="800">
 </p>
 
 ## Install
@@ -20,30 +22,30 @@ phone, review Git diffs, and pick up the same session on your tablet or Mac.
    [Codex](https://github.com/openai/codex), [Claude](https://docs.anthropic.com/en/docs/claude-code) or
    [Antigravity](https://antigravity.google/product/antigravity-cli).
 2. Install [Node.js](https://nodejs.org/) 22.19.0 or newer on that same machine.
-3. Start the CC Pocket Bridge Server:
-   - **On Apple Silicon Mac (recommended):** Download [CC Pocket for Mac](https://ccpocket.k9i.app/mac) and click **Start Bridge**—no terminal commands needed.
+3. Start the Sozoro Bridge Server:
+   - **On Apple Silicon Mac (recommended):** Download [Sozoro for Mac](https://sozoro.k9i.app/mac) and click **Start Bridge**—no terminal commands needed.
    - **On Linux, Windows, or CLI:**
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
-4. Install CC Pocket on your phone and scan the QR code shown by the Bridge Server.
+4. Install Sozoro on your phone and scan the QR code shown by the Bridge Server.
 5. Pick a project, choose Codex, Claude or Antigravity, and start coding from the app.
 
 | Platform | Install |
 |----------|---------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="Download on the App Store" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Get it on Google Play" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | Download directly from [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac) (or install via Homebrew Cask: `brew install --cask cc-pocket`). All releases are also on [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos). Apple silicon only (Intel Macs: 1.179.0 is the last supported version). |
+| **macOS** | Download directly from [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) (or install via Homebrew Cask: `brew install --cask cc-pocket`). All releases are also on [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos). Apple silicon only (Intel Macs: 1.179.0 is the last supported version). |
 | **Linux (experimental)** | Download the latest `.tar.gz` from [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux). Look for releases tagged `linux/v*`. Alternatively, install the community-maintained [AUR package](https://aur.archlinux.org/packages/cc-pocket-bin) with `yay -S cc-pocket-bin`. |
 | **Windows (experimental)** | Download the latest `.zip` from [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows). Look for releases tagged `windows/v*`. |
 
 ## Free to Use
 
-CC Pocket is free to use. If it helps your workflow, please consider becoming a Supporter in the app. Supporter purchases help cover development and AI tooling costs.
+Sozoro is free to use. If it helps your workflow, please consider becoming a Supporter in the app. Supporter purchases help cover development and AI tooling costs.
 
-New to mobile coding agents? See [How to run Codex from iPhone or Android](https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/).
+New to mobile coding agents? See [How to run Codex from iPhone or Android](https://sozoro.k9i.app/how-to-run-codex-from-iphone-android/).
 
 ## What You Can Do
 
@@ -54,9 +56,9 @@ New to mobile coding agents? See [How to run Codex from iPhone or Android](https
 - **Review and ship.** Browse files, inspect code and image diffs, stage changes, commit, push, or revert. Use git worktrees to separate parallel tasks.
 - **Self-hosted on your own machines.** Agents run locally on your Mac, Linux, or Windows host through the Bridge Server. Connect by QR code, saved host, or Tailscale; manage the Bridge over SSH.
 
-## Why Fork CC Pocket?
+## Why Fork Sozoro?
 
-CC Pocket is MIT licensed so you can treat it as a starting point for your own
+Sozoro is MIT licensed so you can treat it as a starting point for your own
 self-hosted ADE, not only as a finished app.
 
 - Build an internal client that combines Codex, Claude or Antigravity with your team's Jira,
@@ -71,15 +73,15 @@ self-hosted ADE, not only as a finished app.
   same continuous verification coverage for those environments.
 
 For a deeper implementation overview, see the
-[technical stack page](https://ccpocket.k9i.app/architecture/) or the
-[agent-readable Markdown](https://ccpocket.k9i.app/architecture/stack.md).
+[technical stack page](https://sozoro.k9i.app/architecture/) or the
+[agent-readable Markdown](https://sozoro.k9i.app/architecture/stack.md).
 
 ## How It Works
 
-CC Pocket has two parts:
+Sozoro has two parts:
 
 ```text
-CC Pocket app  <->  Bridge Server on your machine  <->  Codex / Claude / Antigravity
+Sozoro app  <->  Bridge Server on your machine  <->  Codex / Claude / Antigravity
 ```
 
 The app is the interface you use. The Bridge Server runs locally on the machine that
@@ -95,12 +97,12 @@ For access away from home or the office, Tailscale is the recommended setup:
 
 1. Install [Tailscale](https://tailscale.com/) on your host machine and phone.
 2. Join the same tailnet.
-3. Connect to `ws://<host-tailscale-ip>:8765` from CC Pocket.
+3. Connect to `ws://<host-tailscale-ip>:8765` from Sozoro.
 
 For an always-on host, the Bridge Server can also be registered as a background service:
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 Service setup supports macOS launchd and Linux systemd.
@@ -119,16 +121,16 @@ see the [Bridge package README](packages/bridge/README.md#configuration).
   Anthropic's current official guidance has an unclear scope for this architecture.
   See [Claude authentication troubleshooting](docs/auth-troubleshooting.md).
 - Antigravity sessions use the Google login stored by the `agy` CLI by default, so sign
-  in once by running `agy` on the Bridge machine. CC Pocket runs the unmodified CLI and
+  in once by running `agy` on the Bridge machine. Sozoro runs the unmodified CLI and
   you write every prompt yourself; a Gemini API key can be used instead. Rewind, fork,
   message editing and cost display are not available because `agy` does not offer them.
   See [the Bridge notes](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity).
-- CC Pocket is designed around self-hosting and minimal data collection. Supporter purchases
+- Sozoro is designed around self-hosting and minimal data collection. Supporter purchases
   restore within the same Apple ID or Google account, but do not sync across stores.
   See [Supporter / Purchases](docs/supporter.md).
 - Screenshot capture on macOS requires Screen Recording permission for the terminal app
   running the Bridge Server.
-- CC Pocket is not affiliated with, endorsed by, or associated with Anthropic, OpenAI, or Google.
+- Sozoro is not affiliated with, endorsed by, or associated with Anthropic, OpenAI, or Google.
 
 ## Development
 

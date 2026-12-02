@@ -1,4 +1,4 @@
-# ccpocket Push Relay Functions
+# Sozoro Push Relay Functions
 
 Bridge からの Push Relay (`register` / `unregister` / `notify`) を受けて
 Firestore と FCM を操作する Firebase Functions 実装です。

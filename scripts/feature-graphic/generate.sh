@@ -103,7 +103,7 @@ generate() {
 
   magick "$work_dir/base.png" \
     "$work_dir/icon.png" -geometry "+54+52" -compose over -composite \
-    -font Helvetica-Bold -pointsize 25 -fill '#F4F6F5' -annotate +116+85 'CC Pocket' \
+    -font Helvetica-Bold -pointsize 25 -fill '#F4F6F5' -annotate +116+85 'Sozoro' \
     -font "$font" -pointsize "$point" -fill '#F4F6F5' -annotate +54+220 "$line1" \
     -font "$font" -pointsize "$point" -fill '#9BDDC5' -annotate +54+294 "$line2" \
     "$work_dir/pill_codex.png" -geometry "+54+390" -compose over -composite \

@@ -1,19 +1,23 @@
-# Store Listing — CC Pocket
+# Store Listing — Sozoro
+
+Formerly CC Pocket. Each full description mentions the former name once near
+the top, and the iOS keywords keep `ccpocket` / `cc pocket` so existing users
+can still find the app. See [sozoro-rename.md](sozoro-rename.md).
 
 ## App Name / Title
 
 - **iOS**:
-  - **EN**: `CC Pocket: Code Anywhere`
-  - **JA**: `CC Pocket: どこでもコーディング`
-  - **ZH**: `CC Pocket: 随时编码`
-  - **KO**: `CC Pocket`
+  - **EN**: `Sozoro: Code Anywhere`
+  - **JA**: `Sozoro: どこでもコーディング`
+  - **ZH**: `Sozoro: 随时编码`
+  - **KO**: `Sozoro`
 - **iOS Subtitle (30 chars)**:
   - **EN**: `Self-Hosted, Mobile-First ADE`
   - **JA**: `セルフホスト・モバイルファースト ADE`
   - **ZH**: `自托管、移动优先的 ADE`
   - **KO**: `셀프 호스팅 모바일 퍼스트 ADE`
 - **Android Title (30 chars)**:
-  - **EN / JA / ZH / KO**: `CC Pocket: Codex, Claude & Agy`
+  - **EN / JA / ZH / KO**: `Sozoro: Codex, Claude & Agy`
 
 ## Short Description (Android, 80 chars)
 
@@ -43,9 +47,9 @@ Canonical localized store metadata lives under `apps/mobile/fastlane/metadata/`:
 
 ## Keywords (iOS, 100 chars max)
 
-- **EN**: `codex,claude,antigravity,agy,coding agent,ai code,mobile,remote dev,git,bridge`
-- **JA**: `codex,claude,antigravity,agy,コーディング,AI,エージェント,開発,git,bridge`
-- **KO**: `codex,claude,antigravity,agy,코딩,AI,에이전트,모바일,bridge,원격`
+- **EN**: `codex,claude,antigravity,agy,coding agent,ai code,mobile,remote dev,git,bridge,ccpocket,cc pocket`
+- **JA**: `codex,claude,antigravity,agy,コーディング,AI,エージェント,開発,git,bridge,ccpocket,cc pocket`
+- **KO**: `codex,claude,antigravity,agy,코딩,AI,에이전트,모바일,bridge,원격,ccpocket,cc pocket`
 
 ## Content Rating
 

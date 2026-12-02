@@ -1,6 +1,6 @@
 # Live Agent Activity & Claude Session Recap
 
-ccpocket surfaces mid-turn agent progress across **Claude**, **Codex**, and **Antigravity** sessions, as well as Claude Code's **Session Recap** (`away_summary` / `/recap`).
+Sozoro surfaces mid-turn agent progress across **Claude**, **Codex**, and **Antigravity** sessions, as well as Claude Code's **Session Recap** (`away_summary` / `/recap`).
 
 ## 1. Protocol & Backward Compatibility
 

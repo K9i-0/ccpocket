@@ -1,15 +1,17 @@
-# CC Pocket
+# Sozoro
 
 **Kendi makinenizde çalışan, mobil öncelikli ADE.**
 
+> Sozoro'nun eski adı **CC Pocket**'tir. Eski npm paketi `@ccpocket/bridge` ve `ccpocket://` bağlantıları çalışmaya devam eder.
+
 Codex, Claude ve Antigravity için kendi makinenizde barındırılan (self-hosted), mobil öncelikli bir **ADE (Agentic Development Environment)**. Ajanlarınızı kendi bilgisayarınızda çalıştırın; telefonunuzdan görev başlatın, adımları onaylayın, Git farklarını inceleyin ve aynı oturuma tabletinizde veya Mac'inizde devam edin.
 
-[CC Pocket'ı keşfedin](https://ccpocket.k9i.app/) · [Mac için indir](https://ccpocket.k9i.app/mac) · Self-hosted · Ücretsiz ve açık kaynak
+[Sozoro'yu keşfedin](https://sozoro.k9i.app/) · [Mac için indir](https://sozoro.k9i.app/mac) · Self-hosted · Ücretsiz ve açık kaynak
 
 [English README](README.md) | [日本語版 README](README.ja.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md)
 
 <p align="center">
-  <img src="docs/images/screenshots.png" alt="CC Pocket ekran görüntüleri" width="800">
+  <img src="docs/images/screenshots.png" alt="Sozoro ekran görüntüleri" width="800">
 </p>
 
 ## Kurulum
@@ -18,30 +20,30 @@ Codex, Claude ve Antigravity için kendi makinenizde barındırılan (self-hoste
    [Codex](https://github.com/openai/codex), [Claude](https://docs.anthropic.com/en/docs/claude-code) veya
    [Antigravity](https://antigravity.google/product/antigravity-cli).
 2. Aynı makineye [Node.js](https://nodejs.org/) 22.19.0 veya daha yeni bir sürümünü kurun.
-3. CC Pocket Bridge Server'ı başlatın:
-   - **Apple Silicon Mac (önerilen):** [CC Pocket for Mac](https://ccpocket.k9i.app/mac) uygulamasını indirin ve terminal kullanmadan **Start Bridge**'e tıklayın.
+3. Sozoro Bridge Server'ı başlatın:
+   - **Apple Silicon Mac (önerilen):** [Sozoro for Mac](https://sozoro.k9i.app/mac) uygulamasını indirin ve terminal kullanmadan **Start Bridge**'e tıklayın.
    - **Linux, Windows veya CLI:**
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
-4. Telefonunuza CC Pocket'ı kurun ve Bridge Server'ın gösterdiği QR kodunu tarayın.
+4. Telefonunuza Sozoro'yu kurun ve Bridge Server'ın gösterdiği QR kodunu tarayın.
 5. Bir proje seçin; Codex, Claude veya Antigravity'yi seçin ve uygulamadan kodlamaya başlayın.
 
 | Platform | Kurulum |
 |----------|---------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/us/app/cc-pocket-code-anywhere/id6759188790"><img height="40" alt="App Store'dan indirin" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play'den edinin" src="docs/images/google-play-badge-en.svg" /></a> |
-| **macOS** | En son `.dmg` dosyasını doğrudan [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
+| **macOS** | En son `.dmg` dosyasını doğrudan [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
 | **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Alternatif olarak topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/cc-pocket-bin) `yay -S cc-pocket-bin` ile kurabilirsiniz. |
 | **Windows (deneysel)** | En son `.zip` dosyasını [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) üzerinden indirin (`windows/v*` etiketli sürümlere bakın). |
 
 ## Ücretsiz Kullanım
 
-CC Pocket ücretsizdir. İş akışınıza yardımcı oluyorsa uygulamada Destekçi (Supporter) olmayı düşünebilirsiniz. Destekçi satın alımları geliştirme ve yapay zekâ araç maliyetlerini karşılamaya yardımcı olur.
+Sozoro ücretsizdir. İş akışınıza yardımcı oluyorsa uygulamada Destekçi (Supporter) olmayı düşünebilirsiniz. Destekçi satın alımları geliştirme ve yapay zekâ araç maliyetlerini karşılamaya yardımcı olur.
 
-Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nasıl çalıştırılır](https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/).
+Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nasıl çalıştırılır](https://sozoro.k9i.app/how-to-run-codex-from-iphone-android/).
 
 ## Neler Yapabilirsiniz?
 
@@ -52,9 +54,9 @@ Mobil kodlama ajanlarına yeni misiniz? Bkz. [iPhone veya Android'den Codex nas�
 - **İnceleyin ve yayımlayın.** Dosyalara göz atın, kod ve görsel farklarını (diff) inceleyin; değişiklikleri sahneleyin, commit atın, gönderin veya geri alın. Paralel görevleri ayırmak için git worktree kullanın.
 - **Kendi makinelerinizde self-hosted.** Ajanlar Bridge Server üzerinden Mac, Linux veya Windows bilgisayarınızda yerel olarak çalışır. QR kodu, kayıtlı sunucu veya Tailscale ile bağlanın; Bridge'i SSH üzerinden yönetin.
 
-## Neden CC Pocket'ı Forklamalısınız?
+## Neden Sozoro'yu Forklamalısınız?
 
-CC Pocket MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak değil, kendi self-hosted ADE'niz için bir başlangıç noktası olarak da kullanabilirsiniz.
+Sozoro MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak değil, kendi self-hosted ADE'niz için bir başlangıç noktası olarak da kullanabilirsiniz.
 
 - Codex, Claude veya Antigravity'yi ekibinizin Jira, Linear, GitHub veya özel REST API'leriyle birleştiren kurum içi bir istemci oluşturun.
 - İhtiyacınız olmayan yüzeyleri kaldırın ve günlük iş akışınız için odaklı bir uygulama tutun.
@@ -62,14 +64,14 @@ CC Pocket MIT lisanslıdır; bu sayede onu yalnızca bitmiş bir uygulama olarak
 - Yerel ajan araçları ve oturum geçmişleriyle uyumluluğu korurken istemlerden veya MCP'den daha kolay kullanılan iş akışına özel grafik arayüz özellikleri ekleyin.
 - Masaüstü desteğini genişletin. macOS, Linux ve Windows derlemeleri bugün mevcuttur; Linux ve Windows, proje bu ortamlar için aynı sürekli doğrulama kapsamına sahip olmadığı için deneysel kalmaktadır.
 
-Daha derin bir uygulama özeti için [teknik yığın sayfasına](https://ccpocket.k9i.app/architecture/) veya [ajanların okuyabileceği Markdown belgesine](https://ccpocket.k9i.app/architecture/stack.md) bakın.
+Daha derin bir uygulama özeti için [teknik yığın sayfasına](https://sozoro.k9i.app/architecture/) veya [ajanların okuyabileceği Markdown belgesine](https://sozoro.k9i.app/architecture/stack.md) bakın.
 
 ## Nasıl Çalışır?
 
-CC Pocket iki parçadan oluşur:
+Sozoro iki parçadan oluşur:
 
 ```text
-CC Pocket uygulaması  <->  Makinenizdeki Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro uygulaması  <->  Makinenizdeki Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 Uygulama sizin kullandığınız arayüzdür. Bridge Server projelerinize, kabuğa, git deposuna ve ajan CLI'ına erişimi olan makinede yerel olarak çalışır. Kodunuz ve kimlik bilgileriniz barındırılan bir bulut IDE'sine taşınmak yerine kendi makinenizde self-hosted olarak kalır.
@@ -82,12 +84,12 @@ Ev veya ofis dışından erişim için önerilen kurulum Tailscale'dir:
 
 1. Ana makinenize ve telefonunuza [Tailscale](https://tailscale.com/) kurun.
 2. Aynı tailnet'e katılın.
-3. CC Pocket içinden `ws://<host-tailscale-ip>:8765` adresine bağlanın.
+3. Sozoro içinden `ws://<host-tailscale-ip>:8765` adresine bağlanın.
 
 Sürekli açık bir ana makine için Bridge Server arka plan servisi olarak da kaydedilebilir:
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 Servis kurulumu macOS `launchd` ve Linux `systemd` destekler.
@@ -97,10 +99,10 @@ Bridge bayrakları ve `BRIDGE_ALLOWED_DIRS` gibi kalıcı servis ayarları için
 ## Notlar
 
 - Claude oturumları varsayılan olarak `ANTHROPIC_API_KEY` kullanır. Abonelik kimlik doğrulaması, Anthropic'in mevcut resmî yönergeleri bu mimari için net bir kapsam belirtmediğinden `BRIDGE_ALLOW_CLAUDE_OAUTH=1` ile açık Bridge onayı gerektirir. Bkz. [Claude kimlik doğrulama sorun giderme](docs/auth-troubleshooting.md).
-- Antigravity oturumları varsayılan olarak `agy` CLI tarafından saklanan Google girişini kullanır; bu nedenle Bridge makinesinde bir kez `agy` çalıştırarak giriş yapın. CC Pocket değiştirilmemiş CLI'ı çalıştırır ve her istemi siz yazarsınız; bunun yerine bir Gemini API anahtarı da kullanılabilir. `agy` bunları sunmadığı için geri sarma, çatallama (fork), mesaj düzenleme ve maliyet gösterimi mevcut değildir. Bkz. [Bridge notları](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity).
-- CC Pocket kendi sunucunuzda barındırma ve minimum veri toplama üzerine tasarlanmıştır. Destekçi satın alımları aynı Apple ID veya Google hesabı içinde geri yüklenir, ancak mağazalar arasında eşitlenmez. Bkz. [Destekçi / Satın Alımlar](docs/supporter.md).
+- Antigravity oturumları varsayılan olarak `agy` CLI tarafından saklanan Google girişini kullanır; bu nedenle Bridge makinesinde bir kez `agy` çalıştırarak giriş yapın. Sozoro değiştirilmemiş CLI'ı çalıştırır ve her istemi siz yazarsınız; bunun yerine bir Gemini API anahtarı da kullanılabilir. `agy` bunları sunmadığı için geri sarma, çatallama (fork), mesaj düzenleme ve maliyet gösterimi mevcut değildir. Bkz. [Bridge notları](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity).
+- Sozoro kendi sunucunuzda barındırma ve minimum veri toplama üzerine tasarlanmıştır. Destekçi satın alımları aynı Apple ID veya Google hesabı içinde geri yüklenir, ancak mağazalar arasında eşitlenmez. Bkz. [Destekçi / Satın Alımlar](docs/supporter.md).
 - macOS'ta ekran görüntüsü yakalamak, Bridge Server'ı çalıştıran terminal uygulaması için Ekran Kaydı izni gerektirir.
-- CC Pocket; Anthropic, OpenAI veya Google ile bağlantılı, onlar tarafından onaylı veya ilişkili değildir.
+- Sozoro; Anthropic, OpenAI veya Google ile bağlantılı, onlar tarafından onaylı veya ilişkili değildir.
 
 ## Geliştirme
 

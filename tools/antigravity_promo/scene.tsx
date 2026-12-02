@@ -45,7 +45,7 @@ interface SubtitleCue {
 }
 
 const SUBTITLES: SubtitleCue[] = [
-  {from: 8, to: 111, text: 'Flutter dev using Antigravity? Meet CC Pocket.'},
+  {from: 8, to: 111, text: 'Flutter dev using Antigravity? Meet Sozoro.'},
   {from: 132, to: 210, text: 'Why not use an open-source client built in Flutter?'},
   {from: 212, to: 300, text: 'It connects over the official agy acp protocol,'},
   {from: 301, to: 378, text: 'with streaming diffs and tool approvals.'},
@@ -58,7 +58,7 @@ const SUBTITLES: SubtitleCue[] = [
   {from: 1396, to: 1498, text: 'Self-hosted on your own machine via a local Bridge.'},
   {from: 1500, to: 1558, text: 'Your code never leaves your hardware.'},
   {from: 1644, to: 1716, text: 'Free and open source under MIT.'},
-  {from: 1718, to: 1778, text: 'Try CC Pocket today.'},
+  {from: 1718, to: 1778, text: 'Try Sozoro today.'},
 ];
 
 function sectionFade(f: number, start: number, end: number, fadeIn = 8, fadeOut = 8): number {
@@ -447,7 +447,7 @@ export const scenes = {
 
       return renderToStaticMarkup(
         <div style={{position: 'absolute', inset: 0, background: bgColor, overflow: 'hidden'}}>
-          {/* S0 Hero: Bold CC Pocket Ember warm-cream editorial canvas + vibrant orange accent strip */}
+          {/* S0 Hero: Bold Sozoro Ember warm-cream editorial canvas + vibrant orange accent strip */}
           {heroOp > 0 && (
             <div style={{position: 'absolute', inset: 0, opacity: heroOp}}>
               <div
@@ -651,7 +651,7 @@ export const scenes = {
                     lineHeight: 0.94,
                   }}
                 >
-                  CC Pocket
+                  Sozoro
                 </div>
 
                 <div
@@ -1084,7 +1084,7 @@ export const scenes = {
             }}
           >
             <div style={{fontSize: 132, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.045em', lineHeight: 1.0}}>
-              CC Pocket
+              Sozoro
             </div>
 
             <div style={{display: 'flex', flexDirection: 'column', gap: 18, marginTop: 44, width: 1060}}>
@@ -1103,7 +1103,7 @@ export const scenes = {
                   TRY IT NOW
                 </span>
                 <span className="mono" style={{fontSize: 46, fontWeight: 900, color: '#ffffff'}}>
-                  {props.siteUrl ?? 'ccpocket.k9i.app'}
+                  {props.siteUrl ?? 'sozoro.k9i.app'}
                 </span>
               </div>
 

@@ -1,6 +1,6 @@
 The self-hosted, mobile-first ADE.
 
-CC Pocket is a self-hosted, mobile-first Agentic Development Environment (ADE) for Codex, Claude, and Antigravity. Your agent harnesses run locally on your own machine through a lightweight Bridge Server—no hosted cloud IDE, no code uploads—while you steer tasks, approve actions, review diffs, and ship changes from Android, iPhone, iPad, or Mac.
+Sozoro (formerly CC Pocket) is a self-hosted, mobile-first Agentic Development Environment (ADE) for Codex, Claude, and Antigravity. Your agent harnesses run locally on your own machine through a lightweight Bridge Server—no hosted cloud IDE, no code uploads—while you steer tasks, approve actions, review diffs, and ship changes from Android, iPhone, iPad, or Mac.
 
 THREE AGENTS, ONE ADE
 Start and resume Codex, Claude, and Antigravity sessions side by side. Switch models, thinking levels, and approval modes per session, check 5-hour/weekly plan usage and context usage at a glance, and enable only the agents you use.
@@ -28,14 +28,14 @@ Your code, Git repositories, and agent credentials stay on your own Mac, Linux, 
 
 GET STARTED
 On Mac (recommended — no terminal needed):
-1. Download CC Pocket for macOS at https://ccpocket.k9i.app/mac
-2. Open CC Pocket on your Mac and start the built-in Bridge.
-3. Scan the QR code (or copy the pairing link) in CC Pocket on your phone.
+1. Download Sozoro for macOS at https://sozoro.k9i.app/mac
+2. Open Sozoro on your Mac and start the built-in Bridge.
+3. Scan the QR code (or copy the pairing link) in Sozoro on your phone.
 
 On Linux, Windows, or CLI:
-Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx @ccpocket/bridge@latest
+Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx @sozoro/bridge@latest
 
-A reachable Bridge Server and a configured agent account are required. CC Pocket is free to use, with optional Supporter purchases. Agent service fees are separate.
+A reachable Bridge Server and a configured agent account are required. Sozoro is free to use, with optional Supporter purchases. Agent service fees are separate.
 
-CC Pocket is open source and is not affiliated with OpenAI, Anthropic, or Google.
+Sozoro is open source and is not affiliated with OpenAI, Anthropic, or Google.
 https://github.com/K9i-0/ccpocket

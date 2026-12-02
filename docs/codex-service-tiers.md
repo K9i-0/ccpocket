@@ -1,6 +1,6 @@
 # Codex service tiers
 
-CC Pocket reads the current model's speed candidates from Codex app-server
+Sozoro reads the current model's speed candidates from Codex app-server
 `model/list`. The catalog is not proof of account entitlement: Codex/OpenAI still
 authorizes requests, and an advertised tier may not be usable on an account.
 

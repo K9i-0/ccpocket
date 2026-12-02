@@ -7,7 +7,7 @@
 #   bash scripts/e2e-env.sh bridge              # pick a free port, run Bridge in the foreground
 #   bash scripts/e2e-env.sh bridge --antigravity-login
 #                                               # same, but Antigravity runs on the Google login
-#                                               # (ccpocket development and verification only)
+#                                               # (Sozoro development and verification only)
 #   bash scripts/e2e-env.sh sim [name]          # create/reuse + slim + boot a simulator, print its UDID
 #   bash scripts/e2e-env.sh connect <udid> <port>   # connect the app on <udid> to the Bridge on <port>
 #   bash scripts/e2e-env.sh sim-delete [name|udid]  # shut down and delete the simulator
@@ -16,10 +16,12 @@
 #   E2E_BRIDGE_PORT       use this port instead of picking one
 #   E2E_SIM_DEVICE_TYPE   simulator device type for new simulators (default: "iPhone 17")
 #   BRIDGE_API_KEY        token for `connect` (default: ~/.ccpocket/bridge-api-key)
-#   CCPOCKET_PINS_FILE    pin file of the test Bridge (default: a temp file per port)
-#   CCPOCKET_SHARED_STATE_FILE  shared state file of the test Bridge (same default)
-#   CCPOCKET_ANTIGRAVITY_API_KEY  Gemini API key for Antigravity sessions
+#   SOZORO_PINS_FILE      pin file of the test Bridge (default: a temp file per port)
+#   SOZORO_SHARED_STATE_FILE  shared state file of the test Bridge (same default)
+#   SOZORO_ANTIGRAVITY_API_KEY  Gemini API key for Antigravity sessions
 #                         (default: GEMINI_API_KEY in .env.antigravity.local)
+#   The legacy CCPOCKET_* names of these three are still honoured when the
+#   SOZORO_* one is unset.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -89,16 +91,19 @@ cmd_bridge() {
   cd "$root"
   # Pins and shared state belong to a Bridge and reach all its clients; keep
   # the test Bridge away from the production files in ~/.ccpocket.
-  export CCPOCKET_PINS_FILE="${CCPOCKET_PINS_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-pins-$port.json}"
-  export CCPOCKET_SHARED_STATE_FILE="${CCPOCKET_SHARED_STATE_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-shared-state-$port.json}"
+  # The Bridge reads SOZORO_* first and falls back to CCPOCKET_*; a caller's
+  # legacy value is carried over to the new name.
+  export SOZORO_PINS_FILE="${SOZORO_PINS_FILE:-${CCPOCKET_PINS_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-pins-$port.json}}"
+  export SOZORO_SHARED_STATE_FILE="${SOZORO_SHARED_STATE_FILE:-${CCPOCKET_SHARED_STATE_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-shared-state-$port.json}}"
   # Settings saved through /admin/config (the Mac app's management screen)
   # must not overwrite the production Bridge's file either.
   export BRIDGE_CONFIG_FILE="${BRIDGE_CONFIG_FILE:-${TMPDIR:-/tmp}/ccpocket-e2e-bridge-config-$port.json}"
   if [[ "${1:-}" == "--antigravity-login" ]]; then
-    # Agents may drive the Google login for ccpocket development and
+    # Agents may drive the Google login for Sozoro development and
     # verification (owner's decision, 2026-12-01).
-    echo "e2e-env: Antigravity runs on the Google login. Use it for ccpocket development and verification only (docs/antigravity-acp-integration.md)." >&2
-    unset CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY CCPOCKET_ANTIGRAVITY_API_KEY
+    echo "e2e-env: Antigravity runs on the Google login. Use it for Sozoro development and verification only (docs/antigravity-acp-integration.md)." >&2
+    unset SOZORO_ANTIGRAVITY_REQUIRE_API_KEY SOZORO_ANTIGRAVITY_API_KEY \
+      CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY CCPOCKET_ANTIGRAVITY_API_KEY
     BRIDGE_PORT="$port" exec npm run bridge
   elif [[ -n "${1:-}" ]]; then
     echo "e2e-env: unknown bridge option: $1" >&2
@@ -107,11 +112,16 @@ cmd_bridge() {
   # Without --antigravity-login, Antigravity runs on the API key
   # (docs/antigravity-acp-integration.md). The Bridge refuses to send a
   # prompt unless the API key below is verified.
-  export CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY=1
+  export SOZORO_ANTIGRAVITY_REQUIRE_API_KEY=1
   local key_file="$root/.env.antigravity.local"
-  if [[ -z "${CCPOCKET_ANTIGRAVITY_API_KEY:-}" && -f "$key_file" ]]; then
-    CCPOCKET_ANTIGRAVITY_API_KEY="$(sed -n 's/^GEMINI_API_KEY=//p' "$key_file" | head -1)"
-    export CCPOCKET_ANTIGRAVITY_API_KEY
+  SOZORO_ANTIGRAVITY_API_KEY="${SOZORO_ANTIGRAVITY_API_KEY:-${CCPOCKET_ANTIGRAVITY_API_KEY:-}}"
+  if [[ -z "$SOZORO_ANTIGRAVITY_API_KEY" && -f "$key_file" ]]; then
+    SOZORO_ANTIGRAVITY_API_KEY="$(sed -n 's/^GEMINI_API_KEY=//p' "$key_file" | head -1)"
+  fi
+  if [[ -n "$SOZORO_ANTIGRAVITY_API_KEY" ]]; then
+    export SOZORO_ANTIGRAVITY_API_KEY
+  else
+    unset SOZORO_ANTIGRAVITY_API_KEY
   fi
   BRIDGE_PORT="$port" exec npm run bridge
 }

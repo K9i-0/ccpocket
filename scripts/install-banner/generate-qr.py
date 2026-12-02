@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate QR code with embedded CC Pocket icon."""
+"""Generate QR code with embedded Sozoro icon."""
 
 import argparse
 import os

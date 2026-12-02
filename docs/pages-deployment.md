@@ -31,10 +31,13 @@ runs, stale public content, and network failures.
 For 1.145.4+276, the signed feed was recovered from the original macOS workflow
 artifact and published unchanged. No app rebuild or re-signing was needed.
 
-## Cloudflare Workers primary site (`ccpocket.k9i.app`)
+## Cloudflare Workers primary site (`sozoro.k9i.app`)
 
-`ccpocket.k9i.app` is served by the Cloudflare Worker in `site/` and deployed via
-`.github/workflows/site-deploy.yml`:
+`sozoro.k9i.app` is served by the Cloudflare Worker in `site/` and deployed via
+`.github/workflows/site-deploy.yml`. The former host `ccpocket.k9i.app` is the
+same Worker and redirects with 301, except `/sparkle/appcast.xml` and
+`/download/macos`, which shipped macOS builds (1.192.0 and later) still read
+([sozoro-rename.md](sozoro-rename.md)):
 
 - `pages.yml` and `https://k9i-0.github.io/ccpocket/sparkle/appcast.xml` remain
   intact so already-installed older macOS builds keep receiving Sparkle updates.

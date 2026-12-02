@@ -1,6 +1,6 @@
-# CC Pocket — Antigravity X Promo Video Pipeline
+# Sozoro — Antigravity X Promo Video Pipeline
 
-Reproducible 60-second (1920×1080, 30fps) English announcement video pipeline for CC Pocket's Google Antigravity (`agy acp`) & Swarm support, targeted at Flutter developers.
+Reproducible 60-second (1920×1080, 30fps) English announcement video pipeline for Sozoro's Google Antigravity (`agy acp`) & Swarm support, targeted at Flutter developers.
 
 ## Pipeline Steps
 

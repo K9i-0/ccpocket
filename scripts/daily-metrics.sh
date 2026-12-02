@@ -16,13 +16,22 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="K9i-0/ccpocket"
-NPM_PACKAGE="@ccpocket/bridge"
+# The Bridge is published under both names during the rename; count both.
+NPM_PACKAGES=("@sozoro/bridge" "@ccpocket/bridge")
 BUNDLE_ID="com.k9i.ccpocket"
 TODAY=$(date -u +"%Y-%m-%d")
 
 # ── npm downloads (yesterday) ─────────────────────────────────
-npm_response=$(curl -sf "https://api.npmjs.org/downloads/point/last-day/${NPM_PACKAGE}" || echo '{}')
-npm_downloads=$(echo "$npm_response" | jq -r '.downloads // 0')
+# A package that does not exist yet (404) or a failed request counts as 0.
+npm_downloads=0
+npm_breakdown=""
+for npm_package in "${NPM_PACKAGES[@]}"; do
+  npm_response=$(curl -sf "https://api.npmjs.org/downloads/point/last-day/${npm_package}" || echo '{}')
+  npm_count=$(echo "$npm_response" | jq -r '(.downloads // 0) | tonumber? // 0' 2>/dev/null || echo 0)
+  [[ "$npm_count" =~ ^[0-9]+$ ]] || npm_count=0
+  npm_downloads=$((npm_downloads + npm_count))
+  npm_breakdown+="${npm_breakdown:+, }${npm_package}: ${npm_count}"
+done
 
 # ── GitHub stats ──────────────────────────────────────────────
 gh_response=$(curl -sf "https://api.github.com/repos/${REPO}" || echo '{}')
@@ -128,7 +137,7 @@ else
 fi
 
 description=$(cat <<EOF
-📦 **npm** (\`${NPM_PACKAGE}\`): **${npm_downloads}** downloads (yesterday)
+📦 **npm**: **${npm_downloads}** downloads (yesterday; ${npm_breakdown})
 ⭐ **GitHub**: **${gh_stars}** stars / **${gh_forks}** forks
 🔧 **Open Issues**: ${gh_issues_count} / **Open PRs**: ${gh_prs_count}
 ${ios_line}
@@ -137,7 +146,7 @@ EOF
 )
 
 payload=$(jq -n \
-  --arg title "📊 ccpocket Daily Report (${TODAY})" \
+  --arg title "📊 Sozoro Daily Report (${TODAY})" \
   --arg description "$description" \
   --argjson color 5814783 \
   '{
@@ -145,7 +154,7 @@ payload=$(jq -n \
       title: $title,
       description: $description,
       color: $color,
-      footer: { text: "ccpocket metrics bot" },
+      footer: { text: "Sozoro metrics bot" },
       timestamp: (now | todate)
     }]
   }')

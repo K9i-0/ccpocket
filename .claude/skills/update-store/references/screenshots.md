@@ -4,7 +4,7 @@
 
 ## 既定: macOS のプレビューで一括撮影
 
-[apps/mobile_preview](../../../../apps/mobile_preview/README.md) は [multi_device_preview](https://pub.dev/packages/multi_device_preview) で ccpocket を iPhone 17 Pro・iPhone Duo（閉）・iPad Pro 13-inch (M5)（横）の3台に並べて動かす macOS アプリ。1回の遷移で3台が同じシナリオを表示し、各端末の画面をストアの解像度（1206x2622 / 1398x2034 / 2752x2064、アルファなし、ステータスバー 9:41）で保存する。シミュレーター・言語設定・権限ダイアログ・iPad の回転は不要。2026-11-03 に全29枚と compose.sh を通して確認済み。
+[apps/mobile_preview](../../../../apps/mobile_preview/README.md) は [multi_device_preview](https://pub.dev/packages/multi_device_preview) で Sozoro を iPhone 17 Pro・iPhone Duo（閉）・iPad Pro 13-inch (M5)（横）の3台に並べて動かす macOS アプリ。1回の遷移で3台が同じシナリオを表示し、各端末の画面をストアの解像度（1206x2622 / 1398x2034 / 2752x2064、アルファなし、ステータスバー 9:41）で保存する。シミュレーター・言語設定・権限ダイアログ・iPad の回転は不要。2026-11-03 に全29枚と compose.sh を通して確認済み。
 
 ```bash
 bash scripts/landing-preview/prepare.sh

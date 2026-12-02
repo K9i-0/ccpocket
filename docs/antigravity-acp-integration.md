@@ -4,11 +4,11 @@
 > 状態: Bridge とアプリに実装済み（2026-11-19、agy 1.5.12 で確認）。同日、他プロバイダーとの機能差を埋める改修（`antigravity_v2`）を追加した。2026-11-24 に agy 1.5.16 で一巡し、挙動が変わった箇所を直した（「agy 1.5.15 / 1.5.16 での変化」）。
 > 公開上の位置づけ: 2026-11-19 からプレビュー機能として公開し、2026-11-20 にプレビュー表記を外して Codex / Claude と並ぶ正式なエージェントにした。`agy` があれば自動で表示する。アプリ内のバッジと注記、README・Bridge の README の preview 表記は削除済みで、ストアの説明文・スクリーンショット・LP にも Antigravity を載せている。
 
-Google Antigravity を ccpocket の3つ目のプロバイダーとして扱うための、判断・検証ルール・実装の要点をまとめる。
+Google Antigravity を Sozoro の3つ目のプロバイダーとして扱うための、判断・検証ルール・実装の要点をまとめる。
 
 ## 最重要: 検証時の認証ルール
 
-**ccpocket の開発・検証では、エージェントが Google ログイン（サブスク枠）の `agy` にプロンプトを送ってよい（2026-12-01、所有者の決定）。APIキー認証も引き続き使える。**
+**Sozoro の開発・検証では、エージェントが Google ログイン（サブスク枠）の `agy` にプロンプトを送ってよい（2026-12-01、所有者の決定）。APIキー認証も引き続き使える。**
 
 ### 経緯
 
@@ -24,7 +24,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 | エージェント（サブエージェント、E2E、スクリプトを含む） | Google ログイン、APIキー（`gemini-api-key`）、Google Cloud（`agent-platform`）のどれでも |
 | 人間が手入力する | どれでも |
 
-- **目的は ccpocket の開発・検証に限る。**
+- **目的は Sozoro の開発・検証に限る。**
 - **`agy` を生のモデルプロキシにしない**（第6項 (b)）。禁止されているのは、別のエージェントループや推論バックエンドがモデル呼び出しの口として `agy` を使うこと。`agy` が自分のエージェントループで動き、別のハーネスから依頼を受ける形（ツール・サブエージェントとしての呼び出し）は、同項が許可の例に挙げている。「生のモデルプロキシ」の定義は規約にも FAQ にもない。
 - **既定プロファイルには `authenticate` を送らない。** 普段の `agy` が APIキーモードに切り替わる恐れがあり、戻す経路を確認できていない。
 - **本番 Bridge（8765）で動いているユーザーのセッションには入力を送らない。** 検証はテスト用 Bridge で行う。
@@ -36,7 +36,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 
 課金を分けたいときや、APIキー認証そのものを確かめるときは、次の手順を使う。
 
-0. **Bridge 経由の検証は `bash scripts/e2e-env.sh bridge` のテスト用 Bridge で行う。** このスクリプトは `CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY=1` を立て、`.env.antigravity.local` のキーを `CCPOCKET_ANTIGRAVITY_API_KEY` として渡す。この状態の Bridge は、キーがなければ `agy` を起動せず、モデル一覧が Gemini のみでなければプロンプトを送らない。`agy` を直接動かす検証は `scripts/antigravity-acp-probe.mjs` を使う。以下の 1〜4 は、どちらの経路でもコードが強制している内容。
+0. **Bridge 経由の検証は `bash scripts/e2e-env.sh bridge` のテスト用 Bridge で行う。** このスクリプトは `SOZORO_ANTIGRAVITY_REQUIRE_API_KEY=1` を立て、`.env.antigravity.local` のキーを `SOZORO_ANTIGRAVITY_API_KEY` として渡す。この状態の Bridge は、キーがなければ `agy` を起動せず、モデル一覧が Gemini のみでなければプロンプトを送らない。`agy` を直接動かす検証は `scripts/antigravity-acp-probe.mjs` を使う。以下の 1〜4 は、どちらの経路でもコードが強制している内容。
 1. **APIキー用プロファイルで起動する。** `agy acp --app-data-dir <APIキー用の名前>` を使う。既定プロファイル（`~/.gemini/antigravity-cli`）は Google ログイン用で、APIキーには使わない。
 2. **毎回、最初に `authenticate`（`methodId: "gemini-api-key"`）を送る。** まっさらなプロファイルは、何もしないと Google ログインで動く（ログイン情報はプロファイル間で共有される）。
 3. **`session/new` の応答でモデル一覧を確認してから、プロンプトを送る。** APIキーモードでは Gemini のみが返る。`claude-*` や `gpt-oss-*` が含まれていたら Google ログイン側で動いているので、送らずに中止する。
@@ -51,7 +51,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 
 - **連携経路は `agy acp` を使う。** stdio 上の JSON-RPC（Agent Client Protocol）で、Codex の app-server と同じ構図になる。
 - **認証の切替はプロファイル分離で行う。** Bridge が `agy acp` を起動するときに `--app-data-dir` を選ぶ。
-- **エージェントによる開発・検証は APIキーで行う。** APIキーでは見えない機能だけ、ccpocket の UI からの検証を認める（2026-11-20）。
+- **エージェントによる開発・検証は APIキーで行う。** APIキーでは見えない機能だけ、Sozoro の UI からの検証を認める（2026-11-20）。
 
 採用しなかった経路:
 
@@ -64,7 +64,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
 ## 認証方式（2026-11-19 決定）
 
 - **既定は Google ログイン。** Bridge は既定プロファイルで `agy acp` を起動し、`authenticate` を送らない。ユーザーが `agy` でサインイン済みの状態をそのまま使う。人間が直接操作する対話クライアントとしての利用であり、下の Issue 回答で許容側とされた形にとどめる。
-- **APIキーは任意。** Bridge の環境変数 `CCPOCKET_ANTIGRAVITY_API_KEY` を設定すると、専用プロファイル `antigravity-cli-ccpocket-apikey` で起動し、`authenticate`（`gemini-api-key`、キーは `_meta.apiKey`）を送る。キーは子プロセスの環境変数には入れない（エージェントが実行するコマンドへ渡さないため）。`GEMINI_API_KEY` は読まない（グローバルに export されたキーで黙って従量課金に切り替わらないようにするため）。
+- **APIキーは任意。** Bridge の環境変数 `SOZORO_ANTIGRAVITY_API_KEY` を設定すると、専用プロファイル `antigravity-cli-ccpocket-apikey` で起動し、`authenticate`（`gemini-api-key`、キーは `_meta.apiKey`）を送る。キーは子プロセスの環境変数には入れない（エージェントが実行するコマンドへ渡さないため）。`GEMINI_API_KEY` は読まない（グローバルに export されたキーで黙って従量課金に切り替わらないようにするため）。
 - **Bridge が自分でプロンプトを作る機能は、Antigravity に送らない。** ログイン認証で禁止されている「人間以外による駆動」にあたるため。
   - 例外は、ユーザーの1回の操作をそのまま1通の発言にするものだけ。plan の承認（固定文 `Approved. Proceed with the implementation plan.`）、plan への修正指示、拒否理由がこれにあたる。Bridge はその文をユーザー発言として会話に表示する。Codex の plan 承認と同じ扱い。
   - もう1つの例外が、セッション間メッセージ（[session-messaging.md](session-messaging.md)、既定オフ）。他のセッションのエージェントが `send_message` で送った文と、その返事を、Bridge が書式を付けてプロンプトとして渡す。文面を作るのは Bridge ではなく送り手のエージェントで、会話には送り主つきで表示する。2026-12-01 改定の規約 §6 が許可の例に挙げる「別のハーネスからツールやサブエージェントとして呼ぶ」形にあたる。`BRIDGE_SESSION_MESSAGING_EXCLUDE_ANTIGRAVITY=1` で agy だけ外せる。
@@ -85,7 +85,7 @@ Google Antigravity を ccpocket の3つ目のプロバイダーとして扱う�
   - 個人・単一アカウント・非商用でも例外はない（「there is no carve-out for single-account or personal use」）。
   - APIキーと Google Cloud 認証は、それぞれの API / Cloud の規約が適用される。
 
-Issue の回答は規約本文ではない。フレームワークがシステムプロンプトや履歴を自動で付ける場合の追加質問には回答がない。**配布アプリとしての ccpocket がサブスク認証で許容されるとは確定していない。**
+Issue の回答は規約本文ではない。フレームワークがシステムプロンプトや履歴を自動で付ける場合の追加質問には回答がない。**配布アプリとしての Sozoro がサブスク認証で許容されるとは確定していない。**
 
 
 ## 検証で分かった仕様
@@ -202,7 +202,7 @@ Issue の回答は規約本文ではない。フレームワークがシステ�
 
 ### Google ログインでの確認（2026-11-19、所有者の指示による例外）
 
-所有者の明示の指示で、ccpocket のアプリ画面から 2 セッション（計 3 発言）だけ確認した（上の認証ルールは変えていない。以後もエージェントは APIキーを使う）。
+所有者の明示の指示で、Sozoro のアプリ画面から 2 セッション（計 3 発言）だけ確認した（上の認証ルールは変えていない。以後もエージェントは APIキーを使う）。
 
 - 新規セッション画面にプラン名（`Google AI Ultra`）と `auto` が出て、選べる。
 - `auto` で始めたセッションで、コマンド（`ls -1`）が承認なしで実行された。
@@ -221,7 +221,7 @@ Issue の回答は規約本文ではない。フレームワークがシステ�
 
 - coordinator のツール呼び出しは `kind: other`、`title: "Run swarm"` などで届き、`rawInput` に引数が入る。**結果（`rawOutput` / `content`）は付かない**ので、worker の一覧も会話IDもボードの中身も ACP からは分からない。
 - `swarm add` のあと coordinator のターンは `end_turn` で終わる（`swarm_wait` も即 `completed` になり、ターンを保持しない）。worker がボードに投稿すると、`agy` が coordinator を起こして自発ターンが始まる（`schedule` と同じ形。上の「自発的なターン」）。
-- **worker の `session/request_permission` と `session/update` は、coordinator の接続には届かない。** `agy` 側では承認待ちが 60 秒でタイムアウトし、worker は「承認プロンプトがタイムアウトした」とボードに書いて止まる。ccpocket で swarm が「止まって見える」原因はこれ。
+- **worker の `session/request_permission` と `session/update` は、coordinator の接続には届かない。** `agy` 側では承認待ちが 60 秒でタイムアウトし、worker は「承認プロンプトがタイムアウトした」とボードに書いて止まる。Sozoro で swarm が「止まって見える」原因はこれ。
 - **worker は coordinator のモードを引き継がない。** coordinator を `accept-edits` にしても、worker は `default` のまま承認を求めて止まる。
 - worker の会話は `session/list` に出ない。
 - **同じ接続で worker の会話を `session/resume` すると、その worker の更新と承認要求が worker の `sessionId` 付きで届く。** 承認に応答すると worker は先へ進み、swarm が完走する。`session/set_mode` も worker の会話に効く（`accept-edits` にすると承認なしで書き込む）。
@@ -286,18 +286,18 @@ Bridge はこの **2ファイルだけ** を読み取り専用で読む。各メ
 
 スラッシュコマンドとして届くのは `swarm`、`run-workflow`、`agy-customizations`、`antigravity-guide` と、CLI 自身のコマンド（`goal` / `compact` / `schedule` / `browser` / `plan` / `grill-me` / `learn`）。それ以外は `disable-slash-command` か、モデルが必要時に読むだけ。
 
-| スキル | 何をするか | ccpocket での状態 |
+| スキル | 何をするか | Sozoro での状態 |
 |---|---|---|
 | `swarm`（`native_swarm`） | 複数の会話を並行で動かす | 上のとおり対応 |
-| `swarm_narrator` / `swarm_monitor` / `swarm_pane` | swarm の特定の worker 用。Overview（`view.json` / `view.html`）を作る | 追加対応なし。worker として接続され、承認は届く。Overview の表示は CLI / IDE のペイン専用で、ccpocket には出ない |
+| `swarm_narrator` / `swarm_monitor` / `swarm_pane` | swarm の特定の worker 用。Overview（`view.json` / `view.html`）を作る | 追加対応なし。worker として接続され、承認は届く。Overview の表示は CLI / IDE のペイン専用で、Sozoro には出ない |
 | `run-workflow` | Python スクリプトで複数エージェントを起動する `run_workflow` ツール | agy 1.5.16 から動く。子エージェントの、承認が要るツール呼び出しと承認要求が親の会話に届く（下の「agy 1.5.15 / 1.5.16 での変化」）。既定モードで子エージェントのファイル書き込みを承認して完走した。子エージェントの名前は届かないので、承認に誰のものかは出ない。agy 1.5.15 以前では子エージェントが承認待ちで止まる |
-| `generative_ui` / `ui-plugin-navigation` / `mcp-app-development` | IDE のチャット内ウィジェットやサイドペイン | クライアント側の画面が要る。ccpocket では文章としての説明だけが出る |
+| `generative_ui` / `ui-plugin-navigation` / `mcp-app-development` | IDE のチャット内ウィジェットやサイドペイン | クライアント側の画面が要る。Sozoro では文章としての説明だけが出る |
 | `automation` | 定期実行の自動化を対話で作る | 通常の会話として動く（作った自動化の実行は `agy` 側） |
 | `agy-customizations` / `antigravity-guide` / `plugin` / `migrate-agent-settings` / `migrate-workflows` / `permissioned-github` | 説明・設定ファイルの作成 | 通常のツール（読み書き・コマンド）だけで動くので、追加対応は不要 |
 
 ## Orchestrator とステップのチェックリスト（2026-11-24、agy 1.5.16）
 
-`agy` 1.5.14 で Orchestrator の計画役（Planner）と実行役（Executor）を選べるようになり、1.5.16 でステップのチェックリスト（`update_steps`）が入った。ccpocket から使えるかを調べた。
+`agy` 1.5.14 で Orchestrator の計画役（Planner）と実行役（Executor）を選べるようになり、1.5.16 でステップのチェックリスト（`update_steps`）が入った。Sozoro から使えるかを調べた。
 
 トレース: [trace-update-steps.ndjson](antigravity-acp/trace-update-steps.ndjson)（APIキー。4 ステップの作業で `update_steps` が 4 回届く）
 
@@ -307,13 +307,13 @@ Bridge はこの **2ファイルだけ** を読み取り専用で読む。各メ
 - **ACP で選べるのは計画役だけ。** 上の 3 つは計画役の違い。実行役と、計画役・実行役それぞれの思考レベルを選ぶ項目は ACP にない。Orchestrator を選ぶと `configOptions` から `thought_level` が消え、`session/set_config_option` の `thought_level` は `-32602`（`Thinking level "high" is not offered for model "Orchestrator (Argon)"`）、`executor` / `planner` / `orchestrator` などの項目は `Unknown config option`。`agy acp` に `--settings` はない。
 - **CLI の `/model` で選べる組み合わせ**（Google AI Ultra、画面で確認）: 計画役は Gemini 4 Neon / Carbon / Argon / Claude Opus 5.5 の 4 つ、実行役は Gemini 4 Hydrogen / Claude Sonnet 5.5 の 2 つ。思考レベルはそれぞれ選べる（Neon と Hydrogen は low〜xhigh、ほかは low〜high）。実行役に Neon は選べない。計画役が Claude Opus 5.5 の Orchestrator は ACP の一覧に出ない。
 - **設定の保存先**: `/model` で確定すると、プロファイルの `settings.json` に `"model": "Orchestrator (Neon)"` と `"orchestrator": {"executor": "Claude Sonnet 5.5 (Low)"}` が書かれる（既定から変えた役だけが入る）。
-- **`settings.json` の `"orchestrator"` は `agy acp` に効いていないと見られる（傍証 2 点。未確定）。** 実行役を `Claude Sonnet 5.5 (Low)` にしたあとで ccpocket から `Orchestrator (Neon)` のセッションを新しく始めても（`agy acp` はセッションごとに起動する）、会話の記録 `transcript.jsonl` の `model` は、実行役のステップが設定前と同じ `gemini-flash-worker-agy`、計画役が `gemini-pro-orchestrator-neon` だった。ただし `gemini-flash-worker-agy` がモデルを表す名前なのか、実行役という役割の名前なのかは分かっていない（手元の過去の記録に、実行役のほかの名前はない）。CLI で実行役を Sonnet にしたときの記録名も確かめていない（エージェントが CLI にプロンプトを送ることになるため）。もう 1 点の傍証として、この送信のあとも利用枠の `Claude and GPT models` は未使用のままだった（`agy -p /usage` で残り 1、リセット時刻なし）。Orchestrator の実行役としての Sonnet がこの枠に計上されるかは確かめていない。決着には、人間が CLI で実行役を Sonnet にして 1 通送り、その会話の `transcript.jsonl` の `model` を見る。
+- **`settings.json` の `"orchestrator"` は `agy acp` に効いていないと見られる（傍証 2 点。未確定）。** 実行役を `Claude Sonnet 5.5 (Low)` にしたあとで Sozoro から `Orchestrator (Neon)` のセッションを新しく始めても（`agy acp` はセッションごとに起動する）、会話の記録 `transcript.jsonl` の `model` は、実行役のステップが設定前と同じ `gemini-flash-worker-agy`、計画役が `gemini-pro-orchestrator-neon` だった。ただし `gemini-flash-worker-agy` がモデルを表す名前なのか、実行役という役割の名前なのかは分かっていない（手元の過去の記録に、実行役のほかの名前はない）。CLI で実行役を Sonnet にしたときの記録名も確かめていない（エージェントが CLI にプロンプトを送ることになるため）。もう 1 点の傍証として、この送信のあとも利用枠の `Claude and GPT models` は未使用のままだった（`agy -p /usage` で残り 1、リセット時刻なし）。Orchestrator の実行役としての Sonnet がこの枠に計上されるかは確かめていない。決着には、人間が CLI で実行役を Sonnet にして 1 通送り、その会話の `transcript.jsonl` の `model` を見る。
 - **動き方**: 計画役が調査して `exit_plan_mode`（`rawInput.plan` に計画の本文）を呼び、そのあと実行役が同じ会話の中でツールを呼ぶ。サブエージェントや別の会話にはならないので、ツール呼び出し・承認・本文はこれまでどおり届く。plan モードではないので承認リクエストは出ず、計画はそのまま実行に進む。
 
-ccpocket での状態:
+Sozoro での状態:
 
 - 新規セッション画面のモデル一覧に `Orchestrator (Neon / Carbon / Argon)` が出て、選んで動かせる（一覧は `agy` の値をそのまま出している。思考レベルのスライダーは出ない）。チャット画面のモデルのチップにも `Orchestrator (Neon)` と出る。既定の承認モードで、コマンドとファイル編集の承認を返しながら最後まで動いた。
-- 実行役と思考レベルは ccpocket からは選べない。CLI の `/model` で選んだ値が ccpocket のセッションに効くかは未確定（上記）。ACP に項目が増えるまで対応しない（`settings.json` を Bridge が書き換えることはしない）。
+- 実行役と思考レベルは Sozoro からは選べない。CLI の `/model` で選んだ値が Sozoro のセッションに効くかは未確定（上記）。ACP に項目が増えるまで対応しない（`settings.json` を Bridge が書き換えることはしない）。
 - `exit_plan_mode` は、計画の本文を入れた `ExitPlanMode`（`tool_use` のみ。承認リクエストは出さない）に変換し、既存のプランカードで表示する。結果行は `Plan handed to the executor` で、アプリはこの行を隠す。plan モードの計画（文書を書いて承認を待つ流れ）は 1.5.16 でも変わっていない。
 
 ### ステップのチェックリスト（`update_steps`）
@@ -466,15 +466,15 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
   - コンテキスト圧縮は、`/compact` 送信時に `status: "compacting"` を出してターン完了時に `context_compaction`（`trigger: "manual"`）を生成するほか、通常ターン中の `usage_update` の大幅減少から自動圧縮（`trigger: "auto"`）も検知する。記録した圧縮境界は `session/load` 再生時にも同じターン位置で再送する。
   - 過去履歴閲覧（`get_session_transcript` / 「以前のやり取りを見る」）は、稼働中・再開済みセッションでは未トリムの `SessionInfo.antigravityTranscript` から返し、未ロードの過去セッションでは `~/.gemini/<プロファイル>/brain/<セッションID>/.system_generated/logs/transcript_full.jsonl`（なければ `transcript.jsonl`）から読み取る。
   - `result` に `thoughtTokens`、`duration`、`toolCalls`、`fileEdits` を付ける。
-- [antigravity-store.ts](../packages/bridge/src/antigravity-store.ts): `agy` が `session/load` で戻さない情報（ccpocket で付けた名前、最後に使ったモデル、`permissionMode`、`modeBeforePlan`、コンテキスト圧縮境界 `compactions`）を `~/.ccpocket/antigravity-sessions.json` に保存し、再開時や最近のセッション一覧に反映する。
+- [antigravity-store.ts](../packages/bridge/src/antigravity-store.ts): `agy` が `session/load` で戻さない情報（Sozoro で付けた名前、最後に使ったモデル、`permissionMode`、`modeBeforePlan`、コンテキスト圧縮境界 `compactions`）を `~/.ccpocket/antigravity-sessions.json` に保存し、再開時や最近のセッション一覧に反映する。
 - [antigravity-sessions.ts](../packages/bridge/src/antigravity-sessions.ts): 短命の `agy acp` で `session/list` を呼び、最近のセッション一覧に載せる（15 秒キャッシュ）。Worktree 配下のセッションはメインリポジトリの `projectPath` に正規化し（`WorktreeStore` またはパス規約）、Worktree が削除済みでも `resume_session` 時にメインリポジトリのパスへ自動フォールバックして再開できるようにする。`resolve_session_link` にも対応する。
 - 環境変数:
 
 | 変数 | 意味 |
 |------|------|
-| `CCPOCKET_ANTIGRAVITY_API_KEY` | Gemini APIキー。設定すると APIキー用プロファイルで動く |
-| `CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY` | `1` で、APIキー認証を確認できない限りプロンプトを送らない（エージェント検証用） |
-| `CCPOCKET_ANTIGRAVITY_BIN` | `agy` の実行ファイル（既定 `agy`） |
+| `SOZORO_ANTIGRAVITY_API_KEY` | Gemini APIキー。設定すると APIキー用プロファイルで動く |
+| `SOZORO_ANTIGRAVITY_REQUIRE_API_KEY` | `1` で、APIキー認証を確認できない限りプロンプトを送らない（エージェント検証用） |
+| `SOZORO_ANTIGRAVITY_BIN` | `agy` の実行ファイル（既定 `agy`） |
 
 - プロトコルの追加:
   - `provider: "antigravity"`（`start` / `resume_session` / `list_recent_sessions`）
@@ -494,7 +494,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 
 - `agy -p /usage --output-format json` は CLI 自身が答えるコマンドで、モデルを呼ばず会話も作らない（`num_turns: 0`、トークン 0）。`command.data.groups[]` に枠のグループ（`Gemini Models`、`Claude and GPT models`）があり、各 `buckets[]` に `window`（`5h` / `weekly`）、`remaining_fraction`、`reset_time` が入る。
 - Bridge は `get_usage` の結果に、グループごとの項目（`provider: "antigravity"`、`label` にグループ名）を足す。Claude / Codex の結果を先に返し、Antigravity の値が変わっていれば同じ `usage_result` をもう一度送る。
-- 読むのは、クライアントが利用量を求めたときに前回から 15 分以上たっている場合と、利用者が更新を押したとき（`get_usage.refreshAntigravity`、1 分に 1 回まで）だけ。タイマーでは動かさない。APIキー認証と `CCPOCKET_ANTIGRAVITY_REQUIRE_API_KEY` の Bridge では実行しない。
+- 読むのは、クライアントが利用量を求めたときに前回から 15 分以上たっている場合と、利用者が更新を押したとき（`get_usage.refreshAntigravity`、1 分に 1 回まで）だけ。タイマーでは動かさない。APIキー認証と `SOZORO_ANTIGRAVITY_REQUIRE_API_KEY` の Bridge では実行しない。
 - アプリは設定の利用量カードに全グループを、セッション一覧ヘッダーには Gemini のグループだけを出す。ヘッダーは 3 つ並ぶと名前の代わりにアイコンを使う。
 - 読める Bridge は capability `antigravity_usage_v1` を出す。ない Bridge（削除していた 1.122.1〜1.123.1 を含む）では、アプリは「更新で取得」の案内の代わりに「Antigravity 側で確認」の案内を出す。値が届けばバーはどの Bridge でも表示する。
 
@@ -562,7 +562,7 @@ Swarm と同じく、ACP に手段がない間だけ `agy` のファイルを読
 - **`antigravity_v2` のない Bridge**（1.109.0）: アプリはカタログを要求せず、新規セッション画面は承認モード 3 種だけ、チャット画面は従来のモデル一覧（`set_antigravity_model`）を出す。`set_antigravity_settings` は更新を案内し、`get_antigravity_catalog` は黙って無視する。
 - **古いアプリ（1.167.0）+ `antigravity_v2` の Bridge**: 質問フォームと plan 承認は Claude 用の画面でそのまま動く（同じ `AskUserQuestion` / `ExitPlanMode`）。`bypassPermissions` は古いアプリが一覧から読み捨てるので出ない。追加した設定の項目は無視される。
 - **古いアプリ + 新しい Bridge**: 古いアプリは Antigravity セッションを作れない。別の端末が作ったセッションは実行中の一覧に出て、古いアプリでは Claude 用の画面で開く。メッセージの形は Claude / Codex と同じなので会話と承認は動き、Claude 専用の操作（巻き戻し、フォーク、設定変更）は Bridge が明示エラーを返す。最近のセッション一覧には、`includeAntigravity` を送るアプリにだけ Antigravity の行を返す（古いアプリが Claude として再開しようとするのを防ぐ）。
-- `agy` が未導入、または ACP 非対応のバージョンのときは、`antigravity_v1` を宣言しない（`agy acp --help` で判定）。`npx @ccpocket/bridge doctor` は、導入されている場合だけ Antigravity CLI を表示する。
+- `agy` が未導入、または ACP 非対応のバージョンのときは、`antigravity_v1` を宣言しない（`agy acp --help` で判定）。`npx @sozoro/bridge doctor` は、導入されている場合だけ Antigravity CLI を表示する。
 
 ## 検証費用の目安
 

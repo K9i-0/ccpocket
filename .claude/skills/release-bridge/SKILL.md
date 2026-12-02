@@ -1,13 +1,15 @@
 ---
 name: release-bridge
-description: Bridge Server のリリース（バージョンbump + CHANGELOG + タグ → GH Actions で npm publish）
-allowed-tools: Bash(git:*), Bash(grep:*), Bash(npm run test:bridge), Bash(npx tsc:*), Bash(npm run bridge:build), Read, Edit, AskUserQuestion
+description: Bridge Server のリリース（バージョンbump + CHANGELOG + タグ → GH Actions で npm publish。`@sozoro/bridge` と旧名 `@ccpocket/bridge` の両方に公開）
+allowed-tools: Bash(git:*), Bash(grep:*), Bash(npm view:*), Bash(npm run test:bridge), Bash(npx tsc:*), Bash(npm run bridge:build), Read, Edit, AskUserQuestion
 ---
 
 # Bridge Server リリース
 
-Bridge Server (`@ccpocket/bridge`) のリリースを行う。
+Bridge Server (`@sozoro/bridge`、旧名 `@ccpocket/bridge`) のリリースを行う。
 タグ push 後は GH Actions が自動で npm publish + GitHub Release を作成する。
+
+名前変更の移行期間中は、同じビルドを **`@sozoro/bridge` と旧名 `@ccpocket/bridge` の両方** に毎回公開する。旧名を止めると、既存の launchd / systemd ユニットや macOS アプリのランチャーが使う `npx @ccpocket/bridge@1` に更新が届かなくなる（[docs/sozoro-rename.md](../../../docs/sozoro-rename.md)）。`packages/bridge/package.json` の `name` は `@sozoro/bridge` のままにし、旧名への書き換えは `bridge-release.yml` が公開時にだけ行う。手元で `name` を変えない。CLI は `sozoro-bridge`（旧 `ccpocket-bridge` も `bin` に残す）。
 
 ## 前提
 
@@ -110,11 +112,20 @@ git push origin bridge/vX.Y.Z
 
 タグ push 後、GH Actions (`bridge-release.yml`) が自動実行される:
 - テスト + 型チェック + ビルド
-- npm publish（OIDC Trusted Publishing）
+- npm publish（OIDC Trusted Publishing）: `@sozoro/bridge` を公開し、続けて同じビルドを `@ccpocket/bridge` として公開する。どちらも、そのバージョンが公開済みなら飛ばすので、片方だけ失敗したときはワークフローを再実行すればよい
 - GitHub Release 作成（CHANGELOG から自動抽出）
 
 ```bash
 gh run list --workflow=bridge-release.yml --limit 1
 ```
 
-成功を確認したら完了。
+成功したら、**両方の名前** で新バージョンが見えることを確認する:
+
+```bash
+npm view @sozoro/bridge@X.Y.Z version
+npm view @ccpocket/bridge@X.Y.Z version
+npm view @sozoro/bridge dist-tags.latest
+npm view @ccpocket/bridge dist-tags.latest
+```
+
+4つとも `X.Y.Z` を返せば完了。片方だけ古い場合は完了にせず、失敗したジョブのログを確認して再実行する。npm の Trusted Publishing の発行元はリポジトリ名に紐づくので、リポジトリ名を変えるときは [docs/sozoro-rename.md](../../../docs/sozoro-rename.md) の「Repository rename」に従う。

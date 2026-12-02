@@ -1,6 +1,6 @@
 # Background work status
 
-How ccpocket shows sessions whose turn has ended while background work keeps
+How Sozoro shows sessions whose turn has ended while background work keeps
 running, and when it sends the "completed" notification.
 
 ## Claude

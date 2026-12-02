@@ -1,16 +1,18 @@
-# CC Pocket
+# Sozoro
 
 **セルフホストで動く、モバイルファースト ADE。**
+
+> Sozoro は以前 **CC Pocket** という名前でした。旧 npm パッケージ `@ccpocket/bridge` と `ccpocket://` リンクは引き続き使えます。
 
 Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルファーストの **ADE（Agentic Development Environment）**。
 エージェントは自分のマシンで動かし、スマホから指示・承認・Git 差分レビューまで完結。タブレットや Mac でも、同じ作業の続きを開けます。
 
-[CC Pocketを見る](https://ccpocket.k9i.app/?lang=ja) · [Mac版をダウンロード](https://ccpocket.k9i.app/mac?lang=ja) · セルフホスト · 無料・オープンソース
+[Sozoroを見る](https://sozoro.k9i.app/?lang=ja) · [Mac版をダウンロード](https://sozoro.k9i.app/mac?lang=ja) · セルフホスト · 無料・オープンソース
 
 [English README](README.md) | [简体中文版 README](README.zh-CN.md) | [한국어 README](README.ko.md) | [Türkçe README](README.tr.md)
 
 <p align="center">
-  <img src="docs/images/screenshots-ja.png" alt="CC Pocket screenshots" width="800">
+  <img src="docs/images/screenshots-ja.png" alt="Sozoro screenshots" width="800">
 </p>
 
 ## インストール
@@ -19,28 +21,28 @@ Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルフ
    [Codex](https://github.com/openai/codex)、[Claude](https://docs.anthropic.com/en/docs/claude-code)、
    [Antigravity](https://antigravity.google/product/antigravity-cli) のいずれか。
 2. 同じマシンに [Node.js](https://nodejs.org/) 22.19.0 以上を入れます。
-3. CC Pocket Bridge Server を起動します。
-   - **Apple Silicon Mac（おすすめ）:** [CC Pocket for Mac](https://ccpocket.k9i.app/mac?lang=ja) を入れて「Bridge を起動」をクリックするだけ（ターミナル不要）。
+3. Sozoro Bridge Server を起動します。
+   - **Apple Silicon Mac（おすすめ）:** [Sozoro for Mac](https://sozoro.k9i.app/mac?lang=ja) を入れて「Bridge を起動」をクリックするだけ（ターミナル不要）。
    - **Linux / Windows / CLI:**
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
-4. スマホに CC Pocket をインストールし、Bridge Server が表示する QR コードをスキャンします。
+4. スマホに Sozoro をインストールし、Bridge Server が表示する QR コードをスキャンします。
 5. プロジェクトを選び、Codex / Claude / Antigravity を選択して、アプリからセッションを開始します。
 
 | プラットフォーム | インストール |
 |------------------|--------------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/jp/app/cc-pocket-%E3%81%A9%E3%81%93%E3%81%A7%E3%82%82%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0/id6759188790"><img height="40" alt="App Storeからダウンロード" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play で手に入れよう" src="docs/images/google-play-badge-ja.svg" /></a> |
-| **macOS** | [ccpocket.k9i.app/mac](https://ccpocket.k9i.app/mac?lang=ja) から最新の `.dmg` を直接ダウンロードできます（Homebrew Cask: `brew install --cask cc-pocket` にも対応）。全リリースは [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) にもあります。Apple シリコン専用です（Intel Mac は 1.179.0 が最後の対応バージョンです）。 |
+| **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ja) から最新の `.dmg` を直接ダウンロードできます（Homebrew Cask: `brew install --cask cc-pocket` にも対応）。全リリースは [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=macos) にもあります。Apple シリコン専用です（Intel Mac は 1.179.0 が最後の対応バージョンです）。 |
 | **Linux（実験的）** | 最新の `.tar.gz` は [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=linux) からダウンロードできます。`linux/v*` タグのリリースを探してください。コミュニティ管理の [AUR パッケージ](https://aur.archlinux.org/packages/cc-pocket-bin)を `yay -S cc-pocket-bin` でインストールすることもできます。 |
 | **Windows（実験的）** | 最新の `.zip` は [GitHub Releases](https://github.com/K9i-0/ccpocket/releases?q=windows) からダウンロードできます。`windows/v*` タグのリリースを探してください。 |
 
 ## 無料で利用できます
 
-CC Pocket は無料で利用できます。もし開発ワークフローに役立ったら、アプリ内の Supporter から応援してもらえると助かります。いただいた支援は、AI ツール利用料や継続開発の維持に使われます。
+Sozoro は無料で利用できます。もし開発ワークフローに役立ったら、アプリ内の Supporter から応援してもらえると助かります。いただいた支援は、AI ツール利用料や継続開発の維持に使われます。
 
 ## できること
 
@@ -51,9 +53,9 @@ CC Pocket は無料で利用できます。もし開発ワークフローに役�
 - **確認から反映まで。** ファイル閲覧、コード・画像の差分、stage、commit、push、revertに対応。並列の作業はgit worktreeで分けられます。
 - **自分のマシンでセルフホスト。** Mac・Linux・Windows上のBridge Serverでエージェントをローカル実行。QRコード、保存済みホスト、Tailscaleで接続し、SSHからBridgeを管理できます。
 
-## Why fork CC Pocket?
+## Why fork Sozoro?
 
-CC Pocket は MIT ライセンスです。完成済みアプリとして使うだけでなく、自分専用の
+Sozoro は MIT ライセンスです。完成済みアプリとして使うだけでなく、自分専用の
 セルフホスト ADE を作るための土台として fork できます。
 
 - Codex / Claude / Antigravity と、チームの Jira、Linear、GitHub、社内 REST API を組み合わせた内部向けクライアントを作れます。
@@ -62,15 +64,15 @@ CC Pocket は MIT ライセンスです。完成済みアプリとして使う�
 - ローカルのエージェントツールや既存のセッション履歴との互換性を保ちながら、プロンプトや MCP より GUI が向いている業務機能を追加できます。
 - デスクトップ対応を拡張できます。macOS / Linux / Windows ビルドは現在利用できますが、Linux / Windows は継続検証環境が限定的なため experimental 扱いです。
 
-実装の詳細は [technical stack page](https://ccpocket.k9i.app/architecture/) または
-[agent-readable Markdown](https://ccpocket.k9i.app/architecture/stack.md) を参照してください。
+実装の詳細は [technical stack page](https://sozoro.k9i.app/architecture/) または
+[agent-readable Markdown](https://sozoro.k9i.app/architecture/stack.md) を参照してください。
 
 ## 仕組み
 
-CC Pocket は2つの部分で動きます。
+Sozoro は2つの部分で動きます。
 
 ```text
-CC Pocket app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 アプリは操作画面です。Bridge Server は、プロジェクト、シェル、git リポジトリ、
@@ -86,12 +88,12 @@ CC Pocket app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude 
 
 1. ホストマシンとスマホに [Tailscale](https://tailscale.com/) を入れる
 2. 同じ tailnet に参加する
-3. CC Pocket から `ws://<host-tailscale-ip>:8765` に接続する
+3. Sozoro から `ws://<host-tailscale-ip>:8765` に接続する
 
 常時起動するホストでは、Bridge Server をバックグラウンドサービスとして登録できます。
 
 ```bash
-npx @ccpocket/bridge@1 setup
+npx @sozoro/bridge@1 setup
 ```
 
 サービス化は macOS launchd と Linux systemd に対応しています。
@@ -110,16 +112,16 @@ macOS では Mac がスリープしている間 Bridge はオフラインにな�
   Bridge 側の明示的な有効化が必要です。
   詳細は [Claude 認証トラブルシューティング](docs/auth-troubleshooting.ja.md) を参照してください。
 - Antigravity セッションは既定で `agy` CLI の Google ログインを使います。Bridge を動かす
-  マシンで `agy` を一度実行してサインインしてください。CC Pocket は改変していない CLI を
+  マシンで `agy` を一度実行してサインインしてください。Sozoro は改変していない CLI を
   起動し、プロンプトはすべてあなた自身が書きます。Gemini の APIキーも使えます。
   巻き戻し、フォーク、メッセージ編集、費用の表示は `agy` 側に手段がないため未対応です。
   詳細は [Bridge の注意事項](https://github.com/K9i-0/ccpocket/blob/main/packages/bridge/README.md#antigravity) を参照してください。
-- CC Pocket はセルフホストと最小限のデータ収集を前提にしています。Supporter 購入は
+- Sozoro はセルフホストと最小限のデータ収集を前提にしています。Supporter 購入は
   同じ Apple ID / Google アカウント内で復元できますが、ストア間では共有されません。
   詳細は [Supporter / Purchases](docs/supporter_ja.md) を参照してください。
 - macOS のスクリーンショット取得には、Bridge Server を実行するターミナルアプリへの
   画面収録権限が必要です。
-- CC Pocket は Anthropic / OpenAI / Google と提携、後援、または公式連携しているものではありません。
+- Sozoro は Anthropic / OpenAI / Google と提携、後援、または公式連携しているものではありません。
 
 ## 開発
 

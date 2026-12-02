@@ -2,19 +2,19 @@
 
 [日本語版](supporter_ja.md) | [简体中文版](supporter_zh.md) | [한국어](supporter_ko.md)
 
-CC Pocket is fully usable for free.
+Sozoro is fully usable for free.
 
 `Supporter` exists as an optional way to support ongoing development of the app. It does not unlock core features or change how the app works.
 
 ## Why It Works This Way
 
-CC Pocket is built around a self-hosted Bridge and a minimal-account design.
+Sozoro is built around a self-hosted Bridge and a minimal-account design.
 
-- The app does not require a dedicated CC Pocket account to connect to your machine.
+- The app does not require a dedicated Sozoro account to connect to your machine.
 - It avoids collecting a stable cross-platform identity for monetization.
 - Only the minimum operational data needed for features like notifications is used.
 
-This is a deliberate product choice. The goal is to keep CC Pocket usable without adding a hosted account system just to make purchases work.
+This is a deliberate product choice. The goal is to keep Sozoro usable without adding a hosted account system just to make purchases work.
 
 ## How Restore Works
 
@@ -29,9 +29,9 @@ On Android, consumed one-time support purchases cannot be restored after reinsta
 
 ## Why iOS And Android Are Not Shared
 
-CC Pocket does not maintain its own cross-platform customer account.
+Sozoro does not maintain its own cross-platform customer account.
 
-That means the app has no stable way to identify that an iPhone user and an Android user are the same person across stores. Cross-platform sharing would require CC Pocket to introduce an app-specific account or another long-lived user identifier.
+That means the app has no stable way to identify that an iPhone user and an Android user are the same person across stores. Cross-platform sharing would require Sozoro to introduce an app-specific account or another long-lived user identifier.
 
 That tradeoff is not a fit for the current product direction.
 
@@ -88,7 +88,7 @@ Support is used to keep the app moving.
 
 ## FAQ
 
-### Is CC Pocket paywalled?
+### Is Sozoro paywalled?
 
 No. The app remains fully usable without Supporter.
 
@@ -98,7 +98,7 @@ Monthly support can be restored using the same Apple ID or Google account that m
 
 ### Can I buy on iPhone and restore on Android?
 
-No. CC Pocket does not currently share support status across stores.
+No. Sozoro does not currently share support status across stores.
 
 ### What happens after a one-time support purchase?
 
@@ -108,6 +108,6 @@ It appears in the support summary on the `Support` screen. It does not unlock ap
 
 It appears in the support summary on the `Support` screen and unlocks alternate app icons in `Settings > App Icon`.
 
-### Why not add a CC Pocket account just for this?
+### Why not add a Sozoro account just for this?
 
-Because CC Pocket is intentionally designed to avoid introducing more user identity and hosted account infrastructure than it needs.
+Because Sozoro is intentionally designed to avoid introducing more user identity and hosted account infrastructure than it needs.

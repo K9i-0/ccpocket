@@ -1,6 +1,6 @@
 自托管的移动优先 ADE。
 
-CC Pocket 是面向 Codex、Claude 和 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。代理通过你电脑上的 Bridge Server 本地运行，无需将代码上传至托管云端 IDE，即可在手机、平板或 Mac 上随时发起任务、审批操作、审查代码差异并提交变更。
+Sozoro（原 CC Pocket）是面向 Codex、Claude 和 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。代理通过你电脑上的 Bridge Server 本地运行，无需将代码上传至托管云端 IDE，即可在手机、平板或 Mac 上随时发起任务、审批操作、审查代码差异并提交变更。
 
 三大代理，合一 ADE
 在同一界面中并排启动和恢复 Codex、Claude 和 Antigravity 会话。自由切换模型、思考级别和审批模式，一目了然地查看 5 小时/每周套餐用量与上下文占用，并可在设置中按需开启或关闭每个代理。
@@ -28,14 +28,14 @@ CC Pocket 是面向 Codex、Claude 和 Antigravity 的自托管、移动优先 A
 
 开始使用
 Mac 用户（推荐，无需终端命令）：
-1. 前往 https://ccpocket.k9i.app/mac 下载 macOS 版 CC Pocket
+1. 前往 https://sozoro.k9i.app/mac 下载 macOS 版 Sozoro
 2. 在 Mac 上打开应用并启动内置 Bridge
-3. 用手机上的 CC Pocket 扫描二维码（或复制配对链接）即可开始
+3. 用手机上的 Sozoro 扫描二维码（或复制配对链接）即可开始
 
 Linux、Windows 或 CLI 用户：
-安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity 后，运行：npx @ccpocket/bridge@latest
+安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity 后，运行：npx @sozoro/bridge@latest
 
-需要可连接的 Bridge Server 和已配置的代理账号。CC Pocket 免费使用，提供可选的 Supporter 内购以支持开发。代理服务费用另计。
+需要可连接的 Bridge Server 和已配置的代理账号。Sozoro 免费使用，提供可选的 Supporter 内购以支持开发。代理服务费用另计。
 
-CC Pocket 是开源软件，与 OpenAI、Anthropic 或 Google 无关。
+Sozoro 是开源软件，与 OpenAI、Anthropic 或 Google 无关。
 https://github.com/K9i-0/ccpocket

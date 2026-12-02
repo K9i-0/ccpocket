@@ -42,7 +42,7 @@ playwright-cli screenshot --filename=web-preview.png
 playwright-cli close
 ```
 
-- `document.title` が `ccpocket` であることを確認する
+- `document.title` が `Sozoro` であることを確認する
 - スクリーンショットを取得してページが正常に表示されることを確認する
 - エラーがあればユーザーに報告する
 

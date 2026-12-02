@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How to run Codex from iPhone or Android | CC Pocket</title>
-  <meta name="description" content="Use CC Pocket to run OpenAI Codex from your phone with a self-hosted Bridge Server on your Mac or Linux machine.">
+  <title>How to run Codex from iPhone or Android | Sozoro</title>
+  <meta name="description" content="Use Sozoro to run OpenAI Codex from your phone with a self-hosted Bridge Server on your Mac or Linux machine.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ccpocket.k9i.app/how-to-run-codex-from-iphone-android/">
+  <link rel="canonical" href="https://sozoro.k9i.app/how-to-run-codex-from-iphone-android/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://k9i-0.github.io/ccpocket/how-to-run-codex-from-iphone-android/">
   <meta property="og:title" content="How to run Codex from iPhone or Android">
-  <meta property="og:description" content="A short setup guide for controlling OpenAI Codex from your phone with CC Pocket.">
+  <meta property="og:description" content="A short setup guide for controlling OpenAI Codex from your phone with Sozoro.">
   <meta property="og:image" content="https://k9i-0.github.io/ccpocket/images/screenshots.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="How to run Codex from iPhone or Android">
@@ -21,13 +21,13 @@
       "@context": "https://schema.org",
       "@type": "HowTo",
       "name": "How to run Codex from iPhone or Android",
-      "description": "Use CC Pocket to control OpenAI Codex from a phone while Codex runs on your own Mac or Linux machine.",
+      "description": "Use Sozoro to control OpenAI Codex from a phone while Codex runs on your own Mac or Linux machine.",
       "image": "https://k9i-0.github.io/ccpocket/images/screenshots.png",
       "totalTime": "PT5M",
       "tool": [
         { "@type": "HowToTool", "name": "OpenAI Codex CLI" },
-        { "@type": "HowToTool", "name": "CC Pocket Bridge Server" },
-        { "@type": "HowToTool", "name": "CC Pocket mobile app" }
+        { "@type": "HowToTool", "name": "Sozoro Bridge Server" },
+        { "@type": "HowToTool", "name": "Sozoro mobile app" }
       ],
       "step": [
         {
@@ -38,17 +38,17 @@
         {
           "@type": "HowToStep",
           "name": "Start the Bridge Server",
-          "text": "Run npx @ccpocket/bridge@latest on that machine. The Bridge Server prints a QR code for pairing."
+          "text": "Run npx @sozoro/bridge@latest on that machine. The Bridge Server prints a QR code for pairing."
         },
         {
           "@type": "HowToStep",
-          "name": "Connect CC Pocket",
-          "text": "Install CC Pocket on iPhone, iPad, or Android, then scan the QR code shown by the Bridge Server."
+          "name": "Connect Sozoro",
+          "text": "Install Sozoro on iPhone, iPad, or Android, then scan the QR code shown by the Bridge Server."
         },
         {
           "@type": "HowToStep",
           "name": "Start a Codex session",
-          "text": "Pick a project in CC Pocket, choose Codex, and start coding from your phone."
+          "text": "Pick a project in Sozoro, choose Codex, and start coding from your phone."
         }
       ]
     }
@@ -182,45 +182,45 @@
 <body>
   <main class="page">
     <nav class="nav" aria-label="Navigation">
-      <a class="brand" href="../install/">CC Pocket</a>
+      <a class="brand" href="../install/">Sozoro</a>
       <a href="../install/">Install</a>
     </nav>
 
     <p class="eyebrow">Codex mobile setup</p>
     <h1>How to run Codex from iPhone or Android</h1>
     <p class="lead">
-      CC Pocket lets you control OpenAI Codex from your phone while Codex keeps running on your own Mac or Linux machine. Use it to start sessions, approve commands, answer questions, and review diffs away from your desk.
+      Sozoro lets you control OpenAI Codex from your phone while Codex keeps running on your own Mac or Linux machine. Use it to start sessions, approve commands, answer questions, and review diffs away from your desk.
     </p>
     <div class="cta-row">
-      <a class="button" href="../install/">Install CC Pocket</a>
+      <a class="button" href="../install/">Install Sozoro</a>
       <a class="button secondary" href="https://github.com/K9i-0/ccpocket">View on GitHub</a>
     </div>
 
-    <img class="hero-image" src="../images/screenshots.png" alt="CC Pocket mobile app showing Codex, Claude, and Antigravity coding-agent sessions">
+    <img class="hero-image" src="../images/screenshots.png" alt="Sozoro mobile app showing Codex, Claude, and Antigravity coding-agent sessions">
 
     <section>
       <h2>What you need</h2>
       <ul>
         <li>A Mac or Linux machine that can access your projects.</li>
         <li>OpenAI Codex installed and signed in on that machine.</li>
-        <li>Node.js 22.19.0 or newer for the CC Pocket Bridge Server.</li>
-        <li>CC Pocket installed on iPhone, iPad, or Android.</li>
+        <li>Node.js 22.19.0 or newer for the Sozoro Bridge Server.</li>
+        <li>Sozoro installed on iPhone, iPad, or Android.</li>
       </ul>
     </section>
 
     <section>
       <h2>Setup</h2>
       <h3>1. Start the Bridge Server</h3>
-      <p>On Apple Silicon Macs, you can install <a href="../mac/">CC Pocket for Mac</a> and click <strong>Start Bridge</strong> without using a terminal.</p>
+      <p>On Apple Silicon Macs, you can install <a href="../mac/">Sozoro for Mac</a> and click <strong>Start Bridge</strong> without using a terminal.</p>
       <p>On Intel Macs, Linux, or Windows (or if you prefer the CLI), run:</p>
-      <p><code>npx @ccpocket/bridge@latest</code></p>
+      <p><code>npx @sozoro/bridge@latest</code></p>
       <p>The Bridge Server runs locally and shows a QR code for pairing the mobile app.</p>
 
       <h3>2. Connect from your phone</h3>
-      <p>Open CC Pocket and scan the QR code. On the same network, this is usually enough. For remote access from outside your home or office, use Tailscale and connect to your machine's Tailscale address.</p>
+      <p>Open Sozoro and scan the QR code. On the same network, this is usually enough. For remote access from outside your home or office, use Tailscale and connect to your machine's Tailscale address.</p>
 
       <h3>3. Start a Codex session</h3>
-      <p>Choose a project, select Codex, and start the session. CC Pocket becomes the mobile control surface while the agent keeps working on your host machine.</p>
+      <p>Choose a project, select Codex, and start the session. Sozoro becomes the mobile control surface while the agent keeps working on your host machine.</p>
     </section>
 
     <section>
@@ -237,7 +237,7 @@
     <section>
       <h2>Privacy model</h2>
       <p class="note">
-        CC Pocket is self-hosted. Your code and coding-agent process stay on your own machine. The mobile app talks to your Bridge Server over your network or a private remote-access setup such as Tailscale.
+        Sozoro is self-hosted. Your code and coding-agent process stay on your own machine. The mobile app talks to your Bridge Server over your network or a private remote-access setup such as Tailscale.
       </p>
     </section>
 

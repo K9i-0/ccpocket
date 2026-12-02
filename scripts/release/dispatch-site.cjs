@@ -1,5 +1,5 @@
 // Dispatch site-deploy.yml on main after a macOS release publishes its signed
-// appcast.xml asset so ccpocket.k9i.app serves the new release immediately.
+// appcast.xml asset so sozoro.k9i.app serves the new release immediately.
 module.exports = async function dispatchSite({
   github, context, core,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

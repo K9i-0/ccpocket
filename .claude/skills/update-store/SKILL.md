@@ -1,6 +1,6 @@
 ---
 name: update-store
-description: ccpocketのストア掲載用スクリーンショットや説明文・リリースノートを作成・更新するときに使う。
+description: Sozoro（旧 CC Pocket）のストア掲載用スクリーンショットや説明文・リリースノートを作成・更新するときに使う。
 ---
 
 # Update Store

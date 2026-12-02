@@ -4,7 +4,7 @@
 
 | Component | Version | Supported |
 |-----------|---------|-----------|
-| Bridge Server (`@ccpocket/bridge`) | latest | Yes |
+| Bridge Server (`@sozoro/bridge`) | latest | Yes |
 | Mobile App | latest | Yes |
 
 ## Reporting a vulnerability
@@ -22,7 +22,7 @@ Please include:
 
 ## Security considerations
 
-CC Pocket's Bridge Server exposes filesystem operations over WebSocket. Key security measures include:
+Sozoro's Bridge Server exposes filesystem operations over WebSocket. Key security measures include:
 
 - **`BRIDGE_ALLOWED_DIRS`**: Restricts which directories can be accessed; defaults to `$HOME` and accepts the exact value `*` only for intentional unrestricted access
 - **`BRIDGE_API_KEY`**: Optional API key authentication for connections

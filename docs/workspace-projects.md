@@ -1,12 +1,12 @@
-# ccpocket Projects
+# Sozoro Projects
 
 ## Goal
 
-Provide one ccpocket-owned workspace model that works with both Claude and
+Provide one Sozoro-owned workspace model that works with both Claude and
 Codex, restores the same folder access when a session is resumed, and groups
 recent sessions independently of the provider-reported working directory.
 
-ccpocket does not write Codex Desktop's private `~/.codex` project state.
+Sozoro does not write Codex Desktop's private `~/.codex` project state.
 Importing that state may be added later as a read-only migration feature.
 
 ## Persistent model
@@ -52,7 +52,7 @@ cannot collide.
 
 ## Execution mapping
 
-| ccpocket workspace | Claude Agent SDK | Codex App Server |
+| Sozoro workspace | Claude Agent SDK | Codex App Server |
 | --- | --- | --- |
 | primary root | `cwd` | `cwd` |
 | secondary roots | `additionalDirectories` | workspace-write writable roots |
@@ -82,14 +82,14 @@ name snapshot remains available after deletion.
 
 Recent sessions use a workspace key rather than `projectPath`:
 
-- `project:<projectId>`: display the ccpocket Project name.
+- `project:<projectId>`: display the Sozoro Project name.
 - `<primaryPath>`: legacy or externally-created provider sessions retain the
   existing path key for backward-compatible collapse and pin state.
 
 Project identity is based only on an explicit session assignment. A legacy or
 externally-created session stays Unassigned even when its `cwd` matches a
 Project's primary root. This keeps ordinary folder sessions distinct from
-sessions that were actually started through a ccpocket Project.
+sessions that were actually started through a Sozoro Project.
 
 Project-scoped filtering and pagination happen after provider results are
 enriched, so two Projects sharing one primary root do not leak sessions into
@@ -129,7 +129,7 @@ because it is their execution root, not a grouping identity.
   folder-based new-session and Recent Sessions behavior.
 - Existing `~/.ccpocket/project-history.json` paths remain folder suggestions.
   They are not silently converted into named Projects.
-- Codex/Claude sessions without ccpocket assignments remain accessible as
+- Codex/Claude sessions without Sozoro assignments remain accessible as
   Unassigned sessions.
 
 ## First implementation boundary

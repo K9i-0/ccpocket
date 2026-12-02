@@ -1,6 +1,6 @@
-# Contributing to CC Pocket
+# Contributing to Sozoro
 
-Thank you for your interest in contributing to CC Pocket!
+Thank you for your interest in contributing to Sozoro!
 
 ## Quick start: submitting a PR
 
@@ -20,11 +20,11 @@ Issue or Prompt Request instead.
 
 ## Prompt Request — Contributing in the AI Era
 
-CC Pocket is a mobile client for Claude / Codex.
+Sozoro is a mobile client for Claude / Codex.
 Given the nature of the project, we embrace an **AI-driven contribution style**.
 
 In traditional OSS, the standard workflow is "write code and send a Pull Request."
-In CC Pocket, we encourage **Prompt Requests** instead.
+In Sozoro, we encourage **Prompt Requests** instead.
 
 ### What is a Prompt Request?
 
@@ -58,7 +58,7 @@ In addition to Prompt Requests, regular Issues are always welcome.
 
 ### Platform Support Status
 
-CC Pocket is developed primarily on macOS.
+Sozoro is developed primarily on macOS.
 Some environments are currently handled on a best-effort basis rather than as fully supported targets.
 
 - Bridge Server on Windows: experimental / best-effort
@@ -73,7 +73,7 @@ For these environments:
 If a fix can be scoped cleanly to the Bridge Server, please also consider
 whether a fork is a better fit than asking the main project to carry long-term
 support for a niche environment. The MIT license allows compatibility forks,
-but they should remain clearly separate from official CC Pocket releases unless
+but they should remain clearly separate from official Sozoro releases unless
 the changes are merged upstream.
 
 If you file an Issue for one of these environments, please include:
@@ -113,7 +113,7 @@ and continue discussion in an Issue instead.
 
 ### Review Expectations
 
-CC Pocket is maintained as a personal project.
+Sozoro is maintained as a personal project.
 PR review happens on an availability basis, not in submission order.
 
 Opening a PR does **not** guarantee review or acceptance. Authors prepare the
@@ -344,7 +344,7 @@ PR を送っていただいた場合でも、コードベースの規約やア�
 
 #### レビュー方針
 
-CC Pocket は個人プロジェクトとして運営しており、PR レビューは投稿順ではなく
+Sozoro は個人プロジェクトとして運営しており、PR レビューは投稿順ではなく
 メンテナの余力ベースで行います。
 
 PR を開いただけでは、すぐにレビューが始まるとは限りません。
@@ -410,7 +410,7 @@ Request Changes を返して往復を増やしません。fork を編集でき�
 
 ### プラットフォームのサポート状況
 
-CC Pocket は主に macOS 上で開発しています。
+Sozoro は主に macOS 上で開発しています。
 一部の環境は正式サポートではなく、`best-effort` で扱っています。
 
 - Windows 上の Bridge Server: experimental / best-effort
@@ -425,7 +425,7 @@ CC Pocket は主に macOS 上で開発しています。
 また、修正が Bridge Server の範囲にきれいに閉じる場合は、メインプロジェクトが
 特殊環境を長期サポートし続ける前提にするのではなく、fork の方が適切かも併せて
 検討してください。MIT ライセンスでは互換性対応の fork が可能ですが、upstream に
-取り込まれていない変更は公式 CC Pocket リリースとは明確に分けて扱ってください。
+取り込まれていない変更は公式 Sozoro リリースとは明確に分けて扱ってください。
 
 該当環境の Issue では、次の情報を含めてください:
 

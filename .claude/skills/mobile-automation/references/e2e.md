@@ -23,7 +23,7 @@ bash scripts/e2e-env.sh sim
 
 # Step 4: Bridge 接続（ディープリンクで URL と APIキーを渡す）
 bash scripts/e2e-env.sh connect <UDID> <Step 1のポート>
-# 新規シミュレーターでは初回だけ iOS の「“CC Pocket”で開きますか?」が出る（下記）。
+# 新規シミュレーターでは初回だけ iOS の「“Sozoro”で開きますか?」が出る（下記）。
 # 続けて通知の権限ダイアログが出たら alert accept で許可する。
 
 # Step 5: セッション作成

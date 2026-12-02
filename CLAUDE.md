@@ -1,4 +1,4 @@
-# ccpocket
+# Sozoro（旧 CC Pocket）
 
 Claude Code / Codex / Antigravity 対応モバイルクライアント。Bridge は `packages/bridge/`（TypeScript / WebSocket）、アプリは `apps/mobile/`（Flutter / Dart）。npm workspaces を使う。
 
@@ -26,6 +26,7 @@ Claude Code / Codex / Antigravity 対応モバイルクライアント。Bridge 
 - ブラウザでのプレビューが必要な場合: [.claude/skills/web-preview/SKILL.md](.claude/skills/web-preview/SKILL.md)
 - シミュレーターをリモートで見せる場合: [.claude/skills/sim-preview/SKILL.md](.claude/skills/sim-preview/SKILL.md)
 - プロジェクト構成・接続設定・環境変数・プロトコルの概要: [docs/agent-project-reference.md](docs/agent-project-reference.md)。実際の型・設定はコードと照合する。
+- 製品名の変更（CC Pocket → Sozoro）で変える名前・残す識別子・互換性方針: [docs/sozoro-rename.md](docs/sozoro-rename.md)。リポジトリ名・`com.k9i.ccpocket`・`~/.ccpocket` などは旧名のまま。
 - Antigravity（`agy acp`）連携の開発・改修・検証: [docs/antigravity-acp-integration.md](docs/antigravity-acp-integration.md)。着手前に認証ルールを読む。
 
 Bridge と Flutter の両方を変更する場合は両方の検証を選ぶ。文書のみの変更は参照・形式・内容を検証する。
@@ -36,7 +37,7 @@ Bridge と Flutter の両方を変更する場合は両方の検証を選ぶ。�
 - ランタイム操作は dart-mcp / Marionette（debug・profile）、権限ダイアログ等のネイティブUIは `mise exec -- agent-device`、テスト・静的解析・フォーマットはCLIを使う。詳細は `mobile-automation` を参照。
 - 新しいクライアントメッセージは古いBridgeの `unsupported_message` に対応する。通常チャットは `_unsupportedActions`、直接応答を待つ専用UIはそのUI内で更新案内を扱う。
 - TypeScript は ESM / strict / NodeNext module resolution。
-- Antigravity（`agy`）の開発・検証では、エージェントが Google ログイン（サブスク枠）でプロンプトを送ってよい（2026-12-01 の規約改定を受けた所有者の決定。サブエージェント・E2E を含む）。目的は ccpocket の開発・検証に限り、`agy` を生のモデルプロキシ（別のエージェントループがモデル呼び出しの口として使う形）にしない。Google ログインで動かすときは `bash scripts/e2e-env.sh bridge --antigravity-login` か `node scripts/antigravity-acp-probe.mjs --login` を使う。APIキー認証（`bash scripts/e2e-env.sh bridge`、フラグなしの probe）も引き続き使える。既定プロファイルには `authenticate` を送らない。本番 Bridge の Antigravity セッションには入力を送らない。ユーザーに影響する製品側の変更（`agy -p /usage` の復活など）はこの対象外。詳細は [docs/antigravity-acp-integration.md](docs/antigravity-acp-integration.md)。
+- Antigravity（`agy`）の開発・検証では、エージェントが Google ログイン（サブスク枠）でプロンプトを送ってよい（2026-12-01 の規約改定を受けた所有者の決定。サブエージェント・E2E を含む）。目的は Sozoro の開発・検証に限り、`agy` を生のモデルプロキシ（別のエージェントループがモデル呼び出しの口として使う形）にしない。Google ログインで動かすときは `bash scripts/e2e-env.sh bridge --antigravity-login` か `node scripts/antigravity-acp-probe.mjs --login` を使う。APIキー認証（`bash scripts/e2e-env.sh bridge`、フラグなしの probe）も引き続き使える。既定プロファイルには `authenticate` を送らない。本番 Bridge の Antigravity セッションには入力を送らない。ユーザーに影響する製品側の変更（`agy -p /usage` の復活など）はこの対象外。詳細は [docs/antigravity-acp-integration.md](docs/antigravity-acp-integration.md)。
 
 ## リリース・配布
 

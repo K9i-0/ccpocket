@@ -2,7 +2,7 @@
 
 ## Scope
 
-CC Pocket can download any regular file visible in Explorer from the active
+Sozoro can download any regular file visible in Explorer from the active
 project, show transfer progress, cancel an in-flight transfer, and pass the
 completed file to the platform share sheet. On iOS and Android the share sheet
 also provides Save to Files and Open In actions. The action is available on

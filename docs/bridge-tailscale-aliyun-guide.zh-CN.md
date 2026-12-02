@@ -1,11 +1,11 @@
-# 让 Codex Desktop 自动部署 CC Pocket Bridge：手机连接个人电脑上的 Codex 或 Claude Code
+# 让 Codex Desktop 自动部署 Sozoro Bridge：手机连接个人电脑上的 Codex 或 Claude Code
 
 > 将本文件完整发送给 Codex Desktop。Codex 负责检查、安装、配置、排错和端到端验证；用户只在必须购买、登录、授权或操作手机时介入。
 
 ## 1. 部署目标
 
 ```text
-iPhone / iPad（Tailscale + CC Pocket）
+iPhone / iPad（Tailscale + Sozoro）
         │
         │ ws://<BRIDGE_HOST_TAILSCALE_IP>:<BRIDGE_PORT>
         │ 优先直连；必要时经阿里云 Peer Relay
@@ -14,7 +14,7 @@ iPhone / iPad（Tailscale + CC Pocket）
   ├─ Tailscale
   ├─ Node.js 22.19.0+
   ├─ Codex CLI 和/或 Claude Code
-  └─ CC Pocket Bridge（只允许访问用户批准的目录）
+  └─ Sozoro Bridge（只允许访问用户批准的目录）
 
 远程 Linux / GPU 服务器（可选 Bridge 主机）
   └─ 仅当用户希望代理在远程项目上运行或需要常驻在线时使用
@@ -23,7 +23,7 @@ iPhone / iPad（Tailscale + CC Pocket）
   └─ Tailscale Peer Relay，开放一个 UDP 端口
 ```
 
-CC Pocket 是第三方开源项目，不是 OpenAI 或 Anthropic 官方产品。Bridge 默认运行在用户自己的个人电脑上，手机通过 WebSocket 控制这台电脑上的 Codex 或 Claude Code。远程 Linux/GPU 服务器和阿里云 Peer Relay 都是选配，不是基本连接的前提。
+Sozoro 是第三方开源项目，不是 OpenAI 或 Anthropic 官方产品。Bridge 默认运行在用户自己的个人电脑上，手机通过 WebSocket 控制这台电脑上的 Codex 或 Claude Code。远程 Linux/GPU 服务器和阿里云 Peer Relay 都是选配，不是基本连接的前提。
 
 后文中的“Bridge 主机”默认指用户运行 Codex Desktop、Codex CLI 或 Claude Code 的个人电脑。只有用户明确选择远程方案时，它才指远程 Linux/GPU 服务器。
 
@@ -31,7 +31,7 @@ CC Pocket 是第三方开源项目，不是 OpenAI 或 Anthropic 官方产品。
 
 1. 先只读检查，再决定安装方案。不要覆盖已有服务、端口、配置或 Tailnet 策略。
 2. 如有会影响方案、执行或结果判断的实质性不确定项，集中向用户提问，优先提供互斥选项并标注推荐项；没有就直接执行。
-3. 执行前查阅当前官方文档，核对 Codex、CC Pocket Bridge 和 Tailscale 的安装方式、最低版本与参数。
+3. 执行前查阅当前官方文档，核对 Codex、Sozoro Bridge 和 Tailscale 的安装方式、最低版本与参数。
 4. 不要求用户在聊天中粘贴 Tailscale auth key、OpenAI API key、Bridge key、SSH 私钥或密码。优先使用浏览器授权 URL。
 5. 所有 `<PLACEHOLDER>` 必须先探测或确认，禁止原样执行。
 6. 修改文件前备份。编辑 Tailscale Access Controls 时只合并最小规则，不覆盖已有 ACL、grants、SSH 规则、tests 或注释。
@@ -49,7 +49,7 @@ Codex 应按阶段一次性提出所需问题，不要让用户逐条运行普�
 
 - Bridge 安装在当前个人电脑（推荐）还是可选的远程 Linux/GPU 服务器；
 - 若选择远程服务器：SSH 别名或地址、用户名，以及 Codex Desktop 能否 SSH 登录；
-- CC Pocket 可访问的项目目录；
+- Sozoro 可访问的项目目录；
 - 准备使用 Codex、Claude Code，还是两者都用；
 - 若选择远程服务器：远程主机是否有 `sudo`；
 - 是否已有阿里云中国内地服务器；
@@ -78,12 +78,12 @@ Codex 把命令产生的登录 URL 发给用户，等待其完成：
 手机 App 的安装和账号登录无法由远程 Codex 代办，必须由用户亲自在手机上完成：
 
 - 从官方应用商店安装并登录 Tailscale；
-- 从 [CC Pocket 项目官网](https://k9i-0.github.io/ccpocket/install/) 提供的商店链接安装正版 CC Pocket；
-- iPhone/iPad 的中国大陆区 App Store 可能搜索不到 CC Pocket。若项目官网链接提示当前地区不可用，用户需要切换到能够下载该应用的非中国大陆区 Apple ID（例如美区或日区），安装后再切回日常账号；
+- 从 [Sozoro 项目官网](https://k9i-0.github.io/ccpocket/install/) 提供的商店链接安装正版 Sozoro；
+- iPhone/iPad 的中国大陆区 App Store 可能搜索不到 Sozoro。若项目官网链接提示当前地区不可用，用户需要切换到能够下载该应用的非中国大陆区 Apple ID（例如美区或日区），安装后再切回日常账号；
 - 填写 Bridge 地址和 key；
 - 最终关闭 Wi-Fi、切换移动网络测试。
 
-不要仅凭应用名称下载同名软件。应核对链接来自 CC Pocket 官方项目页面，并核对商店中的开发者信息。
+不要仅凭应用名称下载同名软件。应核对链接来自 Sozoro 官方项目页面，并核对商店中的开发者信息。
 
 ## 4. 选择 Bridge 主机并做只读检查
 
@@ -117,7 +117,7 @@ ss -lntp 2>/dev/null | grep -E ':(8765|8766)\b' || true
 仅当用户明确选择远程 Bridge 主机时执行本节。将 `<REMOTE_SSH>` 替换为已确认的 SSH 别名或 `user@host`：
 
 ```powershell
-ssh -o BatchMode=yes -o ConnectTimeout=10 <REMOTE_SSH> "bash -lc 'whoami; hostname; uname -a; command -v node || true; node --version 2>/dev/null || true; command -v codex || true; codex --version 2>/dev/null || true; command -v ccpocket-bridge || true; ccpocket-bridge --version 2>/dev/null || true; command -v tailscale || true; tailscale version 2>/dev/null || true'"
+ssh -o BatchMode=yes -o ConnectTimeout=10 <REMOTE_SSH> "bash -lc 'whoami; hostname; uname -a; command -v node || true; node --version 2>/dev/null || true; command -v codex || true; codex --version 2>/dev/null || true; command -v sozoro-bridge || true; sozoro-bridge --version 2>/dev/null || true; command -v tailscale || true; tailscale version 2>/dev/null || true'"
 ```
 
 在远程主机继续检查：
@@ -239,7 +239,7 @@ Bridge 主机至少安装一种受支持的代理 CLI。用户可只配置 Codex
 bash -lc 'command -v codex; codex --version'
 ```
 
-若缺失，按当前 OpenAI Codex 官方文档安装。CC Pocket 项目当前在 macOS/Linux 推荐 standalone installer：
+若缺失，按当前 OpenAI Codex 官方文档安装。Sozoro 项目当前在 macOS/Linux 推荐 standalone installer：
 
 ```bash
 curl -fsSL https://chatgpt.com/codex/install.sh | sh
@@ -258,40 +258,40 @@ claude --version
 
 缺失时按当前 Claude Code 官方文档安装，并确认 Bridge 服务环境可直接执行 `claude`。
 
-当前 CC Pocket Bridge 对 Claude 会话默认使用 `ANTHROPIC_API_KEY`。Codex 应让用户通过安全方式在 Bridge 的私有环境文件中配置该变量，不得在聊天、命令输出、Git 或报告中暴露其值。
+当前 Sozoro Bridge 对 Claude 会话默认使用 `ANTHROPIC_API_KEY`。Codex 应让用户通过安全方式在 Bridge 的私有环境文件中配置该变量，不得在聊天、命令输出、Git 或报告中暴露其值。
 
-Claude 订阅登录不是默认路径。当前 Bridge 只有在显式设置 `BRIDGE_ALLOW_CLAUDE_OAUTH=1` 时才允许订阅认证，而且 CC Pocket 项目明确提示 Anthropic 对这种架构的官方政策范围并不清晰。因此公开教程默认推荐 API key；只有用户理解该风险并明确选择时，才启用 OAuth 选项。
+Claude 订阅登录不是默认路径。当前 Bridge 只有在显式设置 `BRIDGE_ALLOW_CLAUDE_OAUTH=1` 时才允许订阅认证，而且 Sozoro 项目明确提示 Anthropic 对这种架构的官方政策范围并不清晰。因此公开教程默认推荐 API key；只有用户理解该风险并明确选择时，才启用 OAuth 选项。
 
 除上述认证差异外，Claude Code 与 Codex 共用同一个 Bridge、Tailnet 地址、手机配对、Peer Relay 和网络验证流程。手机新建任务时选择相应 Provider 即可。
 
-### CC Pocket Bridge
+### Sozoro Bridge
 
 ```bash
-npm install -g @ccpocket/bridge@latest
-ccpocket-bridge --version
+npm install -g @sozoro/bridge@latest
+sozoro-bridge --version
 ```
 
 若全局 npm 不可靠，使用绝对 Node 与 `npm-cli.js`。快速启动及长期服务命令应先检查当前帮助：
 
 ```bash
-npx @ccpocket/bridge@latest --help
-npx @ccpocket/bridge@latest setup --help
+npx @sozoro/bridge@latest --help
+npx @sozoro/bridge@latest setup --help
 ```
 
-官方快速启动为 `npx @ccpocket/bridge@latest`。长期运行优先使用当前可用的 `npx @ccpocket/bridge@latest setup`；若主机存在特殊 Node 路径、userspace Tailscale 或端口布局，则创建下述用户服务。
+官方快速启动为 `npx @sozoro/bridge@latest`。长期运行优先使用当前可用的 `npx @sozoro/bridge@latest setup`；若主机存在特殊 Node 路径、userspace Tailscale 或端口布局，则创建下述用户服务。
 
 ## 7. 启动并服务化 Bridge
 
 在个人电脑上，先通过真实命令验证 Bridge：
 
 ```bash
-npx @ccpocket/bridge@latest
+npx @sozoro/bridge@latest
 ```
 
 确认它能发现已安装的 Codex 和/或 Claude Code，再使用当前版本提供的服务安装器：
 
 ```bash
-npx @ccpocket/bridge@latest setup
+npx @sozoro/bridge@latest setup
 ```
 
 当前项目的服务化支持 macOS launchd 和 Linux systemd。Windows 上若 `setup` 未提供合适的常驻方式，Codex 应创建用户可见、可审计的启动脚本或计划任务，并通过实际重启/登录路径验证；不能只验证脚本语法。
@@ -302,7 +302,7 @@ npx @ccpocket/bridge@latest setup
 
 ```ini
 [Unit]
-Description=CC Pocket Bridge
+Description=Sozoro Bridge
 After=network-online.target
 Wants=network-online.target
 
@@ -313,7 +313,7 @@ Environment=PATH=<NODE_ROOT>/bin:<HOME>/.local/bin:/usr/local/sbin:/usr/local/bi
 Environment=BRIDGE_PORT=<BRIDGE_PORT>
 Environment=BRIDGE_HOST=127.0.0.1
 Environment=BRIDGE_ALLOWED_DIRS=<PROJECT_DIR_1>,<PROJECT_DIR_2>
-ExecStart=<ABSOLUTE_PATH_TO_CCPOCKET_BRIDGE>
+ExecStart=<ABSOLUTE_PATH_TO_SOZORO_BRIDGE>
 Restart=on-failure
 RestartSec=5
 
@@ -342,7 +342,7 @@ ss -lntp | grep ":<BRIDGE_PORT>"
 进入用户关口 D，让用户：
 
 1. 自行从官方应用商店安装 Tailscale，登录与 Bridge 主机相同的 Tailnet，并允许 iOS/Android 创建 VPN 配置；
-2. 自行通过 [CC Pocket 官方安装页](https://k9i-0.github.io/ccpocket/install/) 跳转到应用商店安装正版 CC Pocket；
+2. 自行通过 [Sozoro 官方安装页](https://k9i-0.github.io/ccpocket/install/) 跳转到应用商店安装正版 Sozoro；
 3. iPhone/iPad 若使用中国大陆区 Apple ID 且提示不可用或搜索不到，应改用可下载该应用的非中国大陆区 Apple ID（例如美区或日区）完成安装；
 4. 添加 Bridge：Host 为 `<BRIDGE_HOST_TAILSCALE_IP>`，Port 为 `<BRIDGE_PORT>`，URL 如需填写则为 `ws://<BRIDGE_HOST_TAILSCALE_IP>:<BRIDGE_PORT>`；
 5. API key 与 Bridge 一致，未配置则留空；
@@ -458,7 +458,7 @@ journalctl --user -u ccpocket-bridge.service -n 80 --no-pager
 Test-NetConnection <BRIDGE_HOST_TAILSCALE_IP> -Port <BRIDGE_PORT>
 ```
 
-进入用户关口 D：用户关闭 Wi-Fi、保持 Tailscale 打开，用 CC Pocket 加载任务并完成真实对话。Codex 在 Bridge 主机执行数次：
+进入用户关口 D：用户关闭 Wi-Fi、保持 Tailscale 打开，用 Sozoro 加载任务并完成真实对话。Codex 在 Bridge 主机执行数次：
 
 ```bash
 tailscale ping <PHONE_NODE_NAME_OR_IP>
@@ -515,7 +515,7 @@ userspace 安装需加 `--socket=<TAILSCALE_SOCKET>`。
 - 阿里云地域与 Relay 公网端点：
 - Workbench 复测：
 - Peer Relay grant 范围：
-- 手机 CC Pocket 实测：
+- 手机 Sozoro 实测：
 - 移动网络路径及延迟/带宽观察：
 - 服务持久性：
 - 备份：
@@ -524,9 +524,9 @@ userspace 安装需加 `--socket=<TAILSCALE_SOCKET>`。
 
 ## 15. 参考资料
 
-- [CC Pocket 中文 README](https://github.com/K9i-0/ccpocket/blob/main/README.zh-CN.md)
-- [CC Pocket 安装页](https://k9i-0.github.io/ccpocket/install/)
-- [CC Pocket Claude 认证排错](https://github.com/K9i-0/ccpocket/blob/main/docs/auth-troubleshooting.md)
+- [Sozoro 中文 README](https://github.com/K9i-0/ccpocket/blob/main/README.zh-CN.md)
+- [Sozoro 安装页](https://k9i-0.github.io/ccpocket/install/)
+- [Sozoro Claude 认证排错](https://github.com/K9i-0/ccpocket/blob/main/docs/auth-troubleshooting.md)
 - [Tailscale Linux 安装](https://tailscale.com/docs/install/linux)
 - [Tailscale iOS 安装](https://tailscale.com/docs/install/ios)
 - [Tailscale Peer Relay](https://tailscale.com/docs/features/peer-relay)

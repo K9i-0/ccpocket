@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ccpocket.k9i.app/sitemap.xml
+Sitemap: https://sozoro.k9i.app/sitemap.xml

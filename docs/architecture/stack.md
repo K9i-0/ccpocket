@@ -1,18 +1,18 @@
-# CC Pocket Technical Stack
+# Sozoro Technical Stack
 
-This document is the agent-readable version of the CC Pocket architecture page.
-Human-readable HTML is available at `https://ccpocket.k9i.app/architecture/`.
+This document is the agent-readable version of the Sozoro architecture page.
+Human-readable HTML is available at `https://sozoro.k9i.app/architecture/`.
 
 ## Product Shape
 
-CC Pocket is an MIT-licensed, self-hosted, mobile-first ADE (Agentic Development
+Sozoro is an MIT-licensed, self-hosted, mobile-first ADE (Agentic Development
 Environment) for controlling local Codex, Claude, and Antigravity agent sessions
 from mobile and desktop surfaces.
 
 The project is designed around self-hosting:
 
 ```text
-CC Pocket app
+Sozoro app
   <-> JSON WebSocket protocol
 Bridge Server on the user's machine
   <-> local agent tools, shell, git repository, filesystem
@@ -29,8 +29,8 @@ operations.
 ```text
 ccpocket/
 ├── apps/mobile/             # Flutter app for iOS, iPadOS, Android, macOS, Linux, Windows
-├── packages/bridge/         # TypeScript Bridge Server published as @ccpocket/bridge
-├── site/                    # Cloudflare Workers site (ccpocket.k9i.app) and /download/macos redirect
+├── packages/bridge/         # TypeScript Bridge Server published as @sozoro/bridge
+├── site/                    # Cloudflare Workers site (sozoro.k9i.app) and /download/macos redirect
 ├── docs/                    # Site source files, legacy GitHub Pages, and design notes
 ├── scripts/                 # Release, development, and asset automation
 ├── functions/               # Firebase Cloud Functions for push relay support
@@ -55,7 +55,7 @@ Core stack:
 
 Key responsibilities:
 
-- Expose a JSON WebSocket protocol to CC Pocket clients.
+- Expose a JSON WebSocket protocol to Sozoro clients.
 - Manage concurrent agent sessions.
 - Start, resume, stop, and reconnect sessions.
 - Route streaming assistant output and status changes to clients.
@@ -71,7 +71,7 @@ Key responsibilities:
 Important files:
 
 - `src/index.ts`: server entry point
-- `src/cli.ts`: `ccpocket-bridge` CLI
+- `src/cli.ts`: `sozoro-bridge` CLI (the legacy `ccpocket-bridge` command still works)
 - `src/websocket.ts`: WebSocket server and message routing
 - `src/websocket/handlers/`: one function per client message type, grouped by domain
 - `src/session.ts`: session lifecycle and multi-session coordination
@@ -163,7 +163,7 @@ older Bridge versions.
 
 ## Persistence and Sync
 
-CC Pocket does not move the user's project into a hosted IDE.
+Sozoro does not move the user's project into a hosted IDE.
 
 State is split by responsibility:
 
@@ -226,6 +226,6 @@ npm run dev -- <device-id>
 
 ## Licensing
 
-CC Pocket is MIT licensed. Forks can reuse, modify, and specialize both the app
+Sozoro is MIT licensed. Forks can reuse, modify, and specialize both the app
 and Bridge Server, subject to the MIT license notice requirements and any
 third-party service terms that apply to the fork's integrations.

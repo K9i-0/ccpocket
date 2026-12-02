@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in CC Pocket
+description: Report a bug in Sozoro
 labels: ["bug"]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
     id: component
     attributes:
       label: Component
-      description: Which part of CC Pocket is affected?
+      description: Which part of Sozoro is affected?
       options:
         - Mobile App (iOS)
         - Mobile App (Android)

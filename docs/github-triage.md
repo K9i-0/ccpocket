@@ -1,10 +1,10 @@
-# GitHub Triage in ccpocket
+# GitHub Triage in Sozoro
 
 Status: implemented on main (not yet released)
 
 ## Goal
 
-Finish the `/triage` loop inside ccpocket instead of opening github.com to
+Finish the `/triage` loop inside Sozoro instead of opening github.com to
 look up Issue / PR numbers.
 
 Observed usage of `/triage` (2026-11) always follows one loop:
@@ -13,7 +13,7 @@ Observed usage of `/triage` (2026-11) always follows one loop:
 2. hand them to an agent with an intent (merge, review only, close resolved)
 3. optionally continue to a release ("リリースして", "そのままリリースもして")
 
-ccpocket covers that loop only. It is not a general GitHub client.
+Sozoro covers that loop only. It is not a general GitHub client.
 
 ## Decisions
 
@@ -134,7 +134,7 @@ message.
   the URLs (media feedback allows the same). The selection is cleared only
   after the send is accepted; a rejected send keeps it. Nothing is ever sent
   by the screen itself. (2026-11-16: replaced the earlier triage-specific
-  presets; ccpocket's `/triage` is a repository skill, not a product
+  presets; Sozoro's `/triage` is a repository skill, not a product
   feature.)
 - Opened from a project (recent-session menu item / group header icon): the
   app opens `NewSessionSheet` with the project locked and starts the session

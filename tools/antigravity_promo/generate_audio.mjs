@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates English male narration (Vertex AI Gemini 2.5 Flash Preview TTS, voice "Charon")
- * and subtle ambient tech BGM (Vertex AI Lyria 2 "lyria-002") for the CC Pocket Antigravity promo video.
+ * and subtle ambient tech BGM (Vertex AI Lyria 2 "lyria-002") for the Sozoro Antigravity promo video.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,7 @@ export const NARRATION_SEGMENTS = [
     id: '01_hero',
     targetFromFrame: 8,
     maxDurationSec: 3.6,
-    text: 'Flutter dev using Antigravity? Meet C C Pocket.',
+    text: 'Flutter dev using Antigravity? Meet Sozoro.',
   },
   {
     id: '02_acp',
@@ -57,7 +57,7 @@ export const NARRATION_SEGMENTS = [
     id: '06_outro',
     targetFromFrame: 1644,
     maxDurationSec: 4.5,
-    text: 'Free and open source under M I T. Try C C Pocket today.',
+    text: 'Free and open source under M I T. Try Sozoro today.',
   },
 ];
 

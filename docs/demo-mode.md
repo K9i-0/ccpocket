@@ -1,6 +1,6 @@
 # Offline demo
 
-CC Pocket's connection screen includes **Try without connecting** (Japanese:
+Sozoro's connection screen includes **Try without connecting** (Japanese:
 **接続せずに試す**). It is available in release builds to all users, without a
 Bridge server, AI account, or purchase.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Captures the raw store screenshots from apps/mobile_preview, which runs
-// ccpocket on iPhone 17 Pro, iPhone Duo (closed) and iPad Pro 13" (M5,
+// Sozoro on iPhone 17 Pro, iPhone Duo (closed) and iPad Pro 13" (M5,
 // landscape) side by side with multi_device_preview.
 //
 //   cd apps/mobile_preview && flutter run -d macos   # keep the window visible

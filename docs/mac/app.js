@@ -7,9 +7,9 @@ const english = Object.fromEntries(
   ]),
 );
 Object.assign(english, {
-  metaTitle: "CC Pocket for Mac — Download & Setup",
+  metaTitle: "Sozoro for Mac — Download & Setup",
   metaDescription:
-    "Download CC Pocket for macOS (Apple Silicon). Launch the built-in Bridge Server and connect your phone in minutes—no terminal commands required.",
+    "Download Sozoro for macOS (Apple Silicon). Launch the built-in Bridge Server and connect your phone in minutes—no terminal commands required.",
   copyBrew: "Copy Homebrew command",
   copyCli: "Copy Bridge CLI command",
   copied: "Copied to clipboard",
@@ -19,12 +19,12 @@ Object.assign(english, {
 const translations = {
   en: english,
   ja: {
-    metaTitle: "CC Pocket for Mac — ダウンロード & セットアップ",
+    metaTitle: "Sozoro for Mac — ダウンロード & セットアップ",
     metaDescription:
-      "CC Pocket macOS版（Apple Silicon対応）をダウンロード。内蔵Bridge Serverを起動して、スマホからQRスキャンするだけですぐ使えます。",
+      "Sozoro macOS版（Apple Silicon対応）をダウンロード。内蔵Bridge Serverを起動して、スマホからQRスキャンするだけですぐ使えます。",
     skip: "本文へ移動",
     navAllPlatforms: "すべてのプラットフォーム",
-    eyebrow: "CC POCKET FOR MAC",
+    eyebrow: "SOZORO FOR MAC",
     hero1: "Macの準備を、",
     hero2: "2分で完了。",
     heroLead:
@@ -38,13 +38,13 @@ const translations = {
       "MacにNode.js 22.19以上と、Codex・Claude・Antigravity（agy）のいずれかが必要です。",
     step1Title: "DMGを開く",
     step1Desc:
-      "ダウンロードした .dmg を開き、CC Pocket を「アプリケーション」フォルダへドラッグして起動します。",
+      "ダウンロードした .dmg を開き、Sozoro を「アプリケーション」フォルダへドラッグして起動します。",
     step2Title: "Bridgeを起動",
     step2Desc:
       "アプリ内で「Bridgeを起動」をクリック。内蔵Bridge Serverが立ち上がり、ペアリング用QRコードが表示されます。",
     step3Title: "スマホでQRをスキャン",
     step3Desc:
-      "iPhone・AndroidのCC PocketでQRコードを読み取ります。ユニバーサルクリップボードでリンクをコピーして接続もできます。",
+      "iPhone・AndroidのSozoroでQRコードを読み取ります。ユニバーサルクリップボードでリンクをコピーして接続もできます。",
     altTitle: "Intel Mac・CLIのみで使う場合",
     altDesc:
       "MacアプリはApple Silicon（macOS 13以上）専用です。Intel Mac（最終対応アプリ: v1.179.0）やターミナルのみで動かす場合は、Node.jsでBridge CLIを実行してください。",
@@ -59,12 +59,12 @@ const translations = {
     copyFailed: "上のコマンドを選択してコピーしてください。",
   },
   zh: {
-    metaTitle: "CC Pocket for Mac — 下载与安装",
+    metaTitle: "Sozoro for Mac — 下载与安装",
     metaDescription:
-      "下载 CC Pocket macOS 版（Apple Silicon）。启动内置 Bridge Server 并用手机扫码连接，无需终端命令。",
+      "下载 Sozoro macOS 版（Apple Silicon）。启动内置 Bridge Server 并用手机扫码连接，无需终端命令。",
     skip: "跳转到正文",
     navAllPlatforms: "全部平台",
-    eyebrow: "CC POCKET FOR MAC",
+    eyebrow: "SOZORO FOR MAC",
     hero1: "2 分钟完成",
     hero2: "Mac 配置。",
     heroLead:
@@ -77,13 +77,13 @@ const translations = {
     prereq:
       "Mac 需安装 Node.js 22.19+，以及 Codex、Claude 或 Antigravity（agy）。",
     step1Title: "打开 DMG",
-    step1Desc: "打开下载的 .dmg 文件，将 CC Pocket 拖入「应用程序」文件夹并启动。",
+    step1Desc: "打开下载的 .dmg 文件，将 Sozoro 拖入「应用程序」文件夹并启动。",
     step2Title: "启动 Bridge",
     step2Desc:
       "在应用内点击启动 Bridge。内置 Bridge Server 会自动启动并显示配对二维码。",
     step3Title: "手机扫码连接",
     step3Desc:
-      "打开 iPhone 或 Android 上的 CC Pocket 扫描二维码，或通过通用剪贴板复制链接直接连接。",
+      "打开 iPhone 或 Android 上的 Sozoro 扫描二维码，或通过通用剪贴板复制链接直接连接。",
     altTitle: "使用 Intel Mac 或仅用 CLI？",
     altDesc:
       "Mac 应用仅支持 Apple Silicon（macOS 13+）。Intel Mac（最后一个支持的应用版本为 v1.179.0）或纯命令行环境可直接运行 Bridge CLI：",
@@ -97,12 +97,12 @@ const translations = {
     copyFailed: "请选择并复制上方命令。",
   },
   ko: {
-    metaTitle: "CC Pocket for Mac — 다운로드 및 설정",
+    metaTitle: "Sozoro for Mac — 다운로드 및 설정",
     metaDescription:
-      "CC Pocket macOS(Apple Silicon) 앱을 다운로드하세요. 내장 Bridge Server를 실행하고 휴대폰으로 QR 코드를 스캔하면 터미널 없이 바로 연결됩니다.",
+      "Sozoro macOS(Apple Silicon) 앱을 다운로드하세요. 내장 Bridge Server를 실행하고 휴대폰으로 QR 코드를 스캔하면 터미널 없이 바로 연결됩니다.",
     skip: "본문으로 이동",
     navAllPlatforms: "모든 플랫폼",
-    eyebrow: "CC POCKET FOR MAC",
+    eyebrow: "SOZORO FOR MAC",
     hero1: "Mac 설정을",
     hero2: "2분 만에.",
     heroLead:
@@ -116,13 +116,13 @@ const translations = {
       "Mac에 Node.js 22.19 이상과 Codex, Claude 또는 Antigravity(agy)가 필요합니다.",
     step1Title: "DMG 열기",
     step1Desc:
-      "다운로드한 .dmg 파일을 열고 CC Pocket을 응용 프로그램 폴더로 끌어다 놓은 뒤 실행하세요.",
+      "다운로드한 .dmg 파일을 열고 Sozoro를 응용 프로그램 폴더로 끌어다 놓은 뒤 실행하세요.",
     step2Title: "Bridge 시작",
     step2Desc:
       "앱 안에서 Bridge 시작을 클릭하세요. 내장 Bridge Server가 실행되며 페어링 QR 코드가 표시됩니다.",
     step3Title: "QR 코드 스캔",
     step3Desc:
-      "iPhone이나 Android에서 CC Pocket을 열어 QR 코드를 스캔하거나 공통 클립보드로 연결 링크를 복사해 바로 연결하세요.",
+      "iPhone이나 Android에서 Sozoro를 열어 QR 코드를 스캔하거나 공통 클립보드로 연결 링크를 복사해 바로 연결하세요.",
     altTitle: "Intel Mac 또는 CLI만 사용하시나요?",
     altDesc:
       "Mac 앱은 Apple Silicon(macOS 13+) 전용입니다. Intel Mac(마지막 지원 앱 버전: v1.179.0)이나 터미널 환경에서는 Node.js로 Bridge CLI를 실행하세요.",

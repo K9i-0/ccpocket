@@ -12,7 +12,7 @@ and only the Bridge implementation changed.
 BRIDGE_PORT=8766 BRIDGE_HOST=0.0.0.0 npm run bridge
 ```
 
-Then connect from CC Pocket:
+Then connect from Sozoro:
 
 - Simulator on the same machine: `ws://localhost:8766`
 - Physical phone: `ws://<host-lan-vpn-or-tailscale-ip>:8766`
@@ -89,8 +89,11 @@ not require a Bridge connection.
 ## Android deep-link task regression
 
 Use an Android emulator or device to verify that external deep links reach the
-existing CC Pocket task without creating a second `MainActivity` or Bridge
+existing Sozoro task without creating a second `MainActivity` or Bridge
 connection. Test both `ccpocket://session/<id>` and `ccpocket://connect`.
+The app accepts the `sozoro://` scheme for the same links (1.196.0 and later);
+repeat one cold and one warm launch with `sozoro://session/<id>`. The Bridge
+still prints `ccpocket://connect` in its QR codes.
 
 For cold and warm launches, run the supported flag combinations:
 

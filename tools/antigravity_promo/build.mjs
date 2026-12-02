@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds manifest.json for the CC Pocket Antigravity X promo video (1920x1080, 30fps, 60.0s).
+ * Builds manifest.json for the Sozoro Antigravity X promo video (1920x1080, 30fps, 60.0s).
  * Kinetic Bento & Bold Type layout: Ember Hero, Bento ACP, Center-Stage Swarm, Oversized Desktop, Big-Metric Self-Host.
  */
 import fs from 'node:fs';
@@ -291,7 +291,7 @@ const manifest = {
     : {}),
   props: {
     timeline,
-    siteUrl: 'ccpocket.k9i.app',
+    siteUrl: 'sozoro.k9i.app',
     githubRepo: 'github.com/K9i-0/ccpocket',
   },
 };

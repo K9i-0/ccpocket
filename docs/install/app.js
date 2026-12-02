@@ -8,7 +8,7 @@ const english = Object.fromEntries(
   ]),
 );
 Object.assign(english, {
-  metaTitle: "CC Pocket — Your agents. In your pocket.",
+  metaTitle: "Sozoro — Your agents. In your pocket.",
   metaDescription:
     "Control Codex, Claude, and Antigravity from one chat-first app. Track live activity, approve in a tap, review diffs, and pick up the same work on iPad and Mac. Free and open source.",
   copy: "Copy command",
@@ -30,7 +30,7 @@ Object.assign(english, {
 const translations = {
   en: english,
   ja: {
-    metaTitle: "CC Pocket — エージェントを、ポケットに。",
+    metaTitle: "Sozoro — エージェントを、ポケットに。",
     metaDescription:
       "Codex・Claude・AntigravityをひとつのチャットUIで。ライブ進捗、ワンタップ承認、Git差分レビュー、iPad・Mac連携まで。無料・オープンソース。",
     skip: "本文へ移動",
@@ -43,7 +43,7 @@ const translations = {
     hero2: "ポケットに。",
     heroDesc:
       "Codex・Claude・Antigravityを、スマホのためのチャットUIにひとつに統合。指示・承認・差分レビューから、iPadやMacでの続きまでどこからでも。",
-    getApp: "CC Pocketを入手",
+    getApp: "Sozoroを入手",
     quickStart: "はじめ方",
     freeNote: "無料・オープンソース（MIT）。自分のPCのBridge Serverで動作します。",
     artNote: "次の一手は、ワンタップで。",
@@ -105,17 +105,17 @@ const translations = {
     macBrewPrefix: "または",
     macStep2: "アプリを開いてBridgeを起動。",
     macStep2Desc:
-      "CC Pocketをアプリケーションフォルダに入れて起動し、「Bridgeを起動」をクリック。ペアリング用QRコードが表示されます。",
+      "Sozoroをアプリケーションフォルダに入れて起動し、「Bridgeを起動」をクリック。ペアリング用QRコードが表示されます。",
     macPrereq:
       "Node.js 22.19以上と、Codex・Claude・Antigravity（agy）のいずれかが必要です。",
     macStep3: "スマホでQRをスキャン。",
     macStep3Desc:
-      "iPhone・AndroidにCC Pocketを入れてQRコードを読み取るだけで、どこからでもコーディングを始められます。",
+      "iPhone・AndroidにSozoroを入れてQRコードを読み取るだけで、どこからでもコーディングを始められます。",
     step1: "Bridgeを起動。",
     step1Desc:
       "エージェントを使うMac・Linux・Windowsマシンで実行します（Node.js 22.19.0以上が必要）。",
     step2: "QRをスキャン。",
-    step2Desc: "CC Pocketを入れて、ターミナルに表示されたQRコードを読み取ります。",
+    step2Desc: "Sozoroを入れて、ターミナルに表示されたQRコードを読み取ります。",
     step3: "あとは、話しかけるだけ。",
     step3Desc:
       "プロジェクトとエージェントを選ぶか、GitHub Issue / PRから会話を始めましょう。",
@@ -128,7 +128,7 @@ const translations = {
     faqTitle: "気になること。",
     faq1Q: "エージェントはどこで動きますか？",
     faq1A:
-      "自分のPC上で、セルフホストのBridge Serverを通じて動きます。CC PocketはそのPCに直接接続するクライアントです。AIへのリクエストは、お使いのCodex・Claude・Antigravityの設定に従って各プロバイダーで処理されます。",
+      "自分のPC上で、セルフホストのBridge Serverを通じて動きます。SozoroはそのPCに直接接続するクライアントです。AIへのリクエストは、お使いのCodex・Claude・Antigravityの設定に従って各プロバイダーで処理されます。",
     faq4Q: "3つのエージェントすべてが必要ですか？",
     faq4A:
       "いいえ。Codex、Claude、Antigravity（agy）のうちお使いのものだけで利用できます。設定画面から各エージェントをいつでもオン・オフできます。",
@@ -137,7 +137,7 @@ const translations = {
       "送信メッセージをキューに保持し、再接続後や使用量制限のリセット後に自動で送信します。取りこぼした更新も復元されます。エージェントの作業継続にはPC側のオンライン接続が必要です。",
     faq3Q: "無料で使えますか？",
     faq3A:
-      "はい。CC PocketはMITライセンスの無料アプリで、任意のアプリ内Supporter購入を用意しています。Codex・Claude・Antigravityの利用環境は別途必要です。",
+      "はい。SozoroはMITライセンスの無料アプリで、任意のアプリ内Supporter購入を用意しています。Codex・Claude・Antigravityの利用環境は別途必要です。",
     footerNote:
       "個人開発のオープンソースツールです。OpenAI・Anthropic・Googleの公式アプリではありません。",
     footerMacLink: "macOS版",
@@ -157,7 +157,7 @@ const translations = {
     zoomAudio: "音声プレイヤーを拡大",
   },
   zh: {
-    metaTitle: "CC Pocket — 把编程代理，装进口袋。",
+    metaTitle: "Sozoro — 把编程代理，装进口袋。",
     metaDescription:
       "用一个聊天界面操控 Codex、Claude 和 Antigravity。实时动态、一键审批、Git 差异审查、iPad 与 Mac 无缝续接。免费开源。",
     skip: "跳转到正文",
@@ -170,7 +170,7 @@ const translations = {
     hero2: "装进口袋。",
     heroDesc:
       "将 Codex、Claude 和 Antigravity 汇聚到为手机打造的聊天式工作空间。随时发起任务、审批操作、审查差异，并在 iPad 或 Mac 上无缝续接。",
-    getApp: "获取 CC Pocket",
+    getApp: "获取 Sozoro",
     quickStart: "快速开始",
     freeNote: "免费且开源（MIT）。通过自托管 Bridge Server 运行在你自己的电脑上。",
     artNote: "下一步，轻点即批。",
@@ -226,23 +226,23 @@ const translations = {
     setupTabsLabel: "选择设置方式",
     setupTabMac: "Mac（推荐）",
     setupTabCli: "Linux / Windows / CLI",
-    macStep1: "下载 CC Pocket for Mac。",
+    macStep1: "下载 Sozoro for Mac。",
     macStep1Desc:
       "支持 Apple Silicon（macOS 13+）。已签名并公证，内置 Bridge Server，无需终端操作。",
     macBrewPrefix: "或使用",
     macStep2: "打开应用并启动 Bridge。",
     macStep2Desc:
-      "将 CC Pocket 拖入应用程序文件夹并打开，点击启动 Bridge，应用内会直接显示配对二维码。",
+      "将 Sozoro 拖入应用程序文件夹并打开，点击启动 Bridge，应用内会直接显示配对二维码。",
     macPrereq:
       "需要 Node.js 22.19+，以及 Codex、Claude 或 Antigravity（agy）。",
     macStep3: "用手机扫码连接。",
     macStep3Desc:
-      "在 iPhone 或 Android 上安装 CC Pocket，扫描二维码即可随时随地开始编程。",
+      "在 iPhone 或 Android 上安装 Sozoro，扫描二维码即可随时随地开始编程。",
     step1: "启动 Bridge。",
     step1Desc:
       "在运行代理的 Mac、Linux 或 Windows 电脑上执行此命令（需要 Node.js 22.19.0+）。",
     step2: "扫码连接。",
-    step2Desc: "安装 CC Pocket，扫描终端中显示的二维码。",
+    step2Desc: "安装 Sozoro，扫描终端中显示的二维码。",
     step3: "开始对话。",
     step3Desc: "选择项目和代理，或直接挑选 GitHub Issue / PR 发起任务。",
     setupGuide: "阅读设置指南",
@@ -253,7 +253,7 @@ const translations = {
     faqTitle: "你可能想知道。",
     faq1Q: "代理在哪里运行？",
     faq1A:
-      "通过自托管 Bridge Server 运行在你自己的电脑上。CC Pocket 直接连接到你的主机，AI 请求仍按你现有的 Codex、Claude 或 Antigravity 配置交由对应服务商处理。",
+      "通过自托管 Bridge Server 运行在你自己的电脑上。Sozoro 直接连接到你的主机，AI 请求仍按你现有的 Codex、Claude 或 Antigravity 配置交由对应服务商处理。",
     faq4Q: "必须同时安装三个代理吗？",
     faq4A:
       "不需要。只用其中任意一个或任意组合即可，在设置中可以随时开启或关闭各个代理。",
@@ -262,7 +262,7 @@ const translations = {
       "待发消息会自动排队，在恢复网络或额度重置后自动发送，并补齐错过的更新。代理持续工作需要电脑保持联网。",
     faq3Q: "免费吗？",
     faq3A:
-      "是的。CC Pocket 基于 MIT 协议免费开源，提供可选的应用内 Supporter 内购支持。你需要自行准备 Codex、Claude 或 Antigravity 的使用权限。",
+      "是的。Sozoro 基于 MIT 协议免费开源，提供可选的应用内 Supporter 内购支持。你需要自行准备 Codex、Claude 或 Antigravity 的使用权限。",
     footerNote: "独立开源工具，与 OpenAI、Anthropic 或 Google 无官方关联。",
     footerMacLink: "macOS 版",
     privacyLink: "隐私政策 ↗",
@@ -281,7 +281,7 @@ const translations = {
     zoomAudio: "放大音频播放器截图",
   },
   ko: {
-    metaTitle: "CC Pocket — 에이전트를 주머니에.",
+    metaTitle: "Sozoro — 에이전트를 주머니에.",
     metaDescription:
       "Codex, Claude, Antigravity를 하나의 채팅 UI로. 실시간 활동, 원탭 승인, Git diff 검토, iPad·Mac 연동까지. 무료 오픈 소스.",
     skip: "본문으로 이동",
@@ -294,7 +294,7 @@ const translations = {
     hero2: "주머니에.",
     heroDesc:
       "Codex, Claude, Antigravity를 휴대폰에 맞춘 하나의 채팅 워크스페이스로. 작업 지시, 원탭 승인, diff 검토부터 iPad와 Mac에서의 이어가기까지 어디서든.",
-    getApp: "CC Pocket 받기",
+    getApp: "Sozoro 받기",
     quickStart: "시작하기",
     freeNote: "무료 오픈 소스(MIT). 내 컴퓨터의 Bridge Server에서 실행됩니다.",
     artNote: "다음 결정도 탭 한 번으로.",
@@ -350,23 +350,23 @@ const translations = {
     setupTabsLabel: "설정 방법 선택",
     setupTabMac: "Mac (추천)",
     setupTabCli: "Linux / Windows / CLI",
-    macStep1: "CC Pocket for Mac 다운로드.",
+    macStep1: "Sozoro for Mac 다운로드.",
     macStep1Desc:
       "Apple Silicon(macOS 13+) 지원. Bridge Server가 내장된 서명·공증 앱으로 터미널 명령이 필요 없습니다.",
     macBrewPrefix: "또는",
     macStep2: "앱을 열고 Bridge 시작.",
     macStep2Desc:
-      "CC Pocket을 응용 프로그램 폴더로 옮겨 실행한 뒤 Bridge 시작을 클릭하세요. 페어링 QR 코드가 앱 안에 바로 표시됩니다.",
+      "Sozoro를 응용 프로그램 폴더로 옮겨 실행한 뒤 Bridge 시작을 클릭하세요. 페어링 QR 코드가 앱 안에 바로 표시됩니다.",
     macPrereq:
       "Node.js 22.19 이상과 Codex, Claude 또는 Antigravity(agy)가 필요합니다.",
     macStep3: "휴대폰에서 QR 스캔.",
     macStep3Desc:
-      "iPhone이나 Android에 CC Pocket을 설치하고 QR 코드를 스캔하면 어디서든 바로 코딩을 시작할 수 있습니다.",
+      "iPhone이나 Android에 Sozoro를 설치하고 QR 코드를 스캔하면 어디서든 바로 코딩을 시작할 수 있습니다.",
     step1: "Bridge 실행.",
     step1Desc:
       "에이전트가 설치된 Mac, Linux, Windows 컴퓨터에서 실행하세요(Node.js 22.19.0 이상 필요).",
     step2: "QR로 연결.",
-    step2Desc: "CC Pocket을 설치하고 터미널의 QR 코드를 스캔하세요.",
+    step2Desc: "Sozoro를 설치하고 터미널의 QR 코드를 스캔하세요.",
     step3: "대화를 시작하세요.",
     step3Desc:
       "프로젝트와 에이전트를 고르거나 GitHub Issue / PR을 선택해 바로 시작하세요.",
@@ -379,7 +379,7 @@ const translations = {
     faqTitle: "몇 가지 알아둘 점.",
     faq1Q: "에이전트는 어디서 실행되나요?",
     faq1A:
-      "셀프 호스팅 Bridge Server를 통해 내 컴퓨터에서 실행됩니다. CC Pocket은 내 컴퓨터에 직접 연결하는 클라이언트이며, AI 요청은 기존 Codex, Claude 또는 Antigravity 설정에 따라 각 제공업체가 처리합니다.",
+      "셀프 호스팅 Bridge Server를 통해 내 컴퓨터에서 실행됩니다. Sozoro는 내 컴퓨터에 직접 연결하는 클라이언트이며, AI 요청은 기존 Codex, Claude 또는 Antigravity 설정에 따라 각 제공업체가 처리합니다.",
     faq4Q: "세 에이전트를 모두 설치해야 하나요?",
     faq4A:
       "아니요. Codex, Claude, Antigravity(agy) 중 원하는 것만 골라 사용할 수 있으며 설정에서 언제든 켜고 끌 수 있습니다.",
@@ -388,7 +388,7 @@ const translations = {
       "메시지가 전송 대기열에 보관되어 연결이 복원되거나 사용량 제한이 리셋되면 자동 전송되고 놓친 업데이트도 복구됩니다. 에이전트가 계속 작업하려면 컴퓨터가 온라인 상태여야 합니다.",
     faq3Q: "무료인가요?",
     faq3A:
-      "네. CC Pocket은 MIT 라이선스의 무료 앱이며 선택적인 앱 내 Supporter 구매가 있습니다. Codex, Claude 또는 Antigravity 이용 권한은 별도로 필요합니다.",
+      "네. Sozoro는 MIT 라이선스의 무료 앱이며 선택적인 앱 내 Supporter 구매가 있습니다. Codex, Claude 또는 Antigravity 이용 권한은 별도로 필요합니다.",
     footerNote:
       "독립 오픈 소스 도구입니다. OpenAI, Anthropic 또는 Google의 공식 앱이 아닙니다.",
     footerMacLink: "macOS",

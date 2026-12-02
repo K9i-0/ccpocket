@@ -1,6 +1,6 @@
 셀프 호스팅, 모바일 퍼스트 ADE.
 
-CC Pocket은 Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment)입니다. 에이전트는 내 컴퓨터의 Bridge Server에서 로컬로 실행되므로 클라우드 IDE로 코드를 올릴 필요 없이 휴대폰·태블릿·Mac 어디서든 작업 지시, 승인, diff 검토, 커밋과 푸시까지 이어갈 수 있습니다.
+Sozoro(구 CC Pocket)는 Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment)입니다. 에이전트는 내 컴퓨터의 Bridge Server에서 로컬로 실행되므로 클라우드 IDE로 코드를 올릴 필요 없이 휴대폰·태블릿·Mac 어디서든 작업 지시, 승인, diff 검토, 커밋과 푸시까지 이어갈 수 있습니다.
 
 세 에이전트를 하나의 ADE에서
 Codex, Claude, Antigravity 세션을 나란히 시작하고 이어가세요. 세션마다 모델, 사고 수준, 승인 모드를 전환하고 5시간·주간 플랜 사용량과 컨텍스트 사용률을 한눈에 확인하며, 사용하는 에이전트만 설정에서 켜고 끌 수 있습니다.
@@ -28,16 +28,16 @@ Codex Imagegen과 Antigravity로 이미지를 생성해 채팅과 갤러리에�
 
 시작하기
 Mac 사용자 (추천 · 터미널 명령 불필요):
-1. https://ccpocket.k9i.app/mac 에서 macOS용 CC Pocket 다운로드
+1. https://sozoro.k9i.app/mac 에서 macOS용 Sozoro 다운로드
 2. Mac에서 앱을 열고 내장 Bridge 시작
-3. 스마트폰 CC Pocket에서 QR 코드를 스캔(또는 연결 링크 복사)하여 바로 시작
+3. 스마트폰 Sozoro에서 QR 코드를 스캔(또는 연결 링크 복사)하여 바로 시작
 
 Linux, Windows 또는 CLI 사용자:
-Node.js 22.19.0 이상과 Codex, Claude 또는 Antigravity를 설치한 뒤 npx @ccpocket/bridge@latest 실행
+Node.js 22.19.0 이상과 Codex, Claude 또는 Antigravity를 설치한 뒤 npx @sozoro/bridge@latest 실행
 
-연결 가능한 Bridge Server와 설정된 에이전트 계정이 필요합니다. CC Pocket은 무료로 사용할 수 있으며 선택적인 Supporter 구매로 개발을 지원할 수 있습니다. 에이전트 서비스 이용료는 별도입니다.
+연결 가능한 Bridge Server와 설정된 에이전트 계정이 필요합니다. Sozoro는 무료로 사용할 수 있으며 선택적인 Supporter 구매로 개발을 지원할 수 있습니다. 에이전트 서비스 이용료는 별도입니다.
 
-CC Pocket은 오픈 소스이며 OpenAI, Anthropic 또는 Google의 공식 앱이 아닙니다.
+Sozoro는 오픈 소스이며 OpenAI, Anthropic 또는 Google의 공식 앱이 아닙니다.
 https://github.com/K9i-0/ccpocket
 
 이용 약관
