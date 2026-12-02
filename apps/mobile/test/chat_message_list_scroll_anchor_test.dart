@@ -338,22 +338,187 @@ void main() {
     );
     expect(controller.offset, closeTo(offsetBeforeInlineDelta, 0.1));
 
+    // A finger resting on the text must not let new output push it away.
     final gesture = await tester.startGesture(const Offset(200, 300));
     await gesture.moveBy(const Offset(0, -24));
     await tester.pump();
+    final topDuringDrag = tester.getTopLeft(streamingEntry).dy;
     final offsetDuringDrag = controller.offset;
-    final correctionsDuringDrag = <double>[];
-    controller.onLayoutAnchorCorrected = correctionsDuringDrag.add;
+    final heightDuringDrag = tester.getSize(streamingEntry).height;
     streamingCubit.appendText(
       List.generate(8, (index) => '\n\nmore line $index').join(),
     );
+    // The first interval flushes the earlier one-character delta; the new
+    // lines are rendered by the next throttled update.
+    await tester.pump(const Duration(milliseconds: 32));
     await tester.pump(const Duration(milliseconds: 32));
 
-    expect(controller.offset, closeTo(offsetDuringDrag, 0.1));
-    expect(correctionsDuringDrag, isEmpty);
+    final growthDuringDrag =
+        tester.getSize(streamingEntry).height - heightDuringDrag;
+    expect(growthDuringDrag, greaterThan(100));
+    expect(tester.getTopLeft(streamingEntry).dy, closeTo(topDuringDrag, 1));
+    expect(controller.offset - offsetDuringDrag, closeTo(growthDuringDrag, 1));
+
+    // The drag itself keeps working from the corrected position.
+    await gesture.moveBy(const Offset(0, -20));
+    await tester.pump();
+    expect(
+      tester.getTopLeft(streamingEntry).dy,
+      closeTo(topDuringDrag - 20, 1),
+    );
     expect(tester.takeException(), isNull);
     await gesture.up();
   });
+
+  testWidgets('streaming growth does not add to a fling in progress', (
+    tester,
+  ) async {
+    final chat = await _pumpChatReadingInsideStream(tester);
+    final streamingEntry = chat.streamingEntry;
+
+    await tester.fling(find.byType(ListView), const Offset(0, 100), 1500);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(chat.controller.position.isScrollingNotifier.value, isTrue);
+
+    final topBefore = tester.getTopLeft(streamingEntry).dy;
+    final heightBefore = tester.getSize(streamingEntry).height;
+    chat.streamingCubit.appendText(
+      List.generate(
+        12,
+        (index) => '\n\nlong enough to render at once $index',
+      ).join(),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final growth = tester.getSize(streamingEntry).height - heightBefore;
+    expect(growth, greaterThan(100));
+    // Only the fling moves the text, by far less than the new output.
+    final moved = tester.getTopLeft(streamingEntry).dy - topBefore;
+    expect(moved, greaterThan(0));
+    expect(moved, lessThan(30));
+    expect(chat.controller.position.isScrollingNotifier.value, isTrue);
+
+    // The fling carries on instead of stopping at the correction.
+    final topMidFling = tester.getTopLeft(streamingEntry).dy;
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.getTopLeft(streamingEntry).dy, greaterThan(topMidFling));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('committing the stream keeps the text being read in place', (
+    tester,
+  ) async {
+    final chat = await _pumpChatReadingInsideStream(tester);
+    final line = find.text('streaming line 25', findRichText: true);
+    expect(line, findsOneWidget);
+    final lineTop = tester.getTopLeft(line).dy;
+    expect(lineTop, inInclusiveRange(0, 600));
+
+    chat.bridge.emit(
+      AssistantServerMessage(
+        message: AssistantMessage(
+          id: 'committed',
+          role: 'assistant',
+          content: [TextContent(text: chat.streamingCubit.state.text)],
+          model: 'model',
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(chat.streamingEntry, findsNothing);
+    expect(line, findsOneWidget);
+    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+    expect(tester.takeException(), isNull);
+  });
+}
+
+typedef _ReadingChat = ({
+  _ScrollTestBridge bridge,
+  StreamingStateCubit streamingCubit,
+  IndexedScrollController controller,
+  Finder streamingEntry,
+});
+
+/// A running session whose long streaming answer is scrolled to its middle.
+Future<_ReadingChat> _pumpChatReadingInsideStream(WidgetTester tester) async {
+  final bridge = _ScrollTestBridge();
+  final streamingCubit = StreamingStateCubit();
+  final chatCubit = ChatSessionCubit(
+    sessionId: 'scroll-anchor',
+    bridge: bridge,
+    streamingCubit: streamingCubit,
+  );
+  final controller = IndexedScrollController();
+  addTearDown(controller.dispose);
+  addTearDown(chatCubit.close);
+  addTearDown(streamingCubit.close);
+  addTearDown(bridge.dispose);
+
+  await tester.pumpWidget(
+    MultiRepositoryProvider(
+      providers: [RepositoryProvider<BridgeService>.value(value: bridge)],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ChatSessionCubit>.value(value: chatCubit),
+          BlocProvider<StreamingStateCubit>.value(value: streamingCubit),
+          BlocProvider<FileListCubit>(
+            create: (_) => FileListCubit(const [], const Stream.empty()),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: ChatMessageList(
+              sessionId: 'scroll-anchor',
+              scrollController: controller,
+              httpBaseUrl: null,
+              onRetryMessage: null,
+              collapseToolResults: null,
+              isReadingHistory: true,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  bridge.emit(
+    PastHistoryMessage(
+      claudeSessionId: 'past',
+      messages: List.generate(
+        40,
+        (index) => PastMessage(
+          role: 'user',
+          content: [TextContent(text: 'older message $index')],
+        ),
+      ),
+    ),
+  );
+  bridge.emit(const StatusMessage(status: ProcessStatus.running));
+  await tester.pump(const Duration(milliseconds: 100));
+  bridge.emit(
+    StreamDeltaMessage(
+      text: List.generate(60, (index) => 'streaming line $index').join('\n\n'),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 100));
+  controller.jumpTo(700);
+  await tester.pump(const Duration(milliseconds: 100));
+
+  return (
+    bridge: bridge,
+    streamingCubit: streamingCubit,
+    controller: controller,
+    streamingEntry: find.byWidgetPredicate(
+      (widget) =>
+          widget is ChatEntryWidget && widget.entry is StreamingChatEntry,
+    ),
+  );
 }
 
 class _ScrollTestBridge extends BridgeService {

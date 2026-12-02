@@ -423,6 +423,14 @@ class IndexedScrollTagState extends State<IndexedScrollTag> {
   }
 
   @override
+  void deactivate() {
+    // A deactivated element has no render object to measure, and it stays
+    // deactivated until the end of the frame, including the layout pass.
+    widget.controller._unregisterTag(widget.index, this);
+    super.deactivate();
+  }
+
+  @override
   void activate() {
     super.activate();
     widget.controller._registerTag(widget.index, this);

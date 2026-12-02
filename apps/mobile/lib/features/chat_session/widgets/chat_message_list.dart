@@ -684,7 +684,9 @@ class _ChatMessageListState extends State<ChatMessageList> {
   double _measuredResizeOffset = 0;
   bool _anchorMeasurementScheduled = false;
   bool _metricsNotificationScheduled = false;
-  double? _streamingRowHeight;
+
+  /// Scroll offset the pending anchor's edge was last expressed against.
+  double _anchorTrackedPixels = 0;
 
   void _notifyScrollMetricsAfterLayout() {
     if (_metricsNotificationScheduled ||
@@ -747,11 +749,13 @@ class _ChatMessageListState extends State<ChatMessageList> {
   void _attachLayoutAnchorCorrection() {
     final controller = widget.scrollController;
     controller.addListener(_scheduleAnchorMeasurement);
+    controller.addListener(_followScrollWithPendingAnchor);
     controller.layoutAnchorCorrection = _pendingAnchorCorrection;
   }
 
   void _detachLayoutAnchorCorrection(IndexedScrollController controller) {
     controller.removeListener(_scheduleAnchorMeasurement);
+    controller.removeListener(_followScrollWithPendingAnchor);
     // Instance method tear-offs are equal but never identical, so compare
     // with `==`; `identical` would leave this State attached forever.
     if (controller.layoutAnchorCorrection == _pendingAnchorCorrection) {
@@ -789,6 +793,9 @@ class _ChatMessageListState extends State<ChatMessageList> {
   /// Records one measured, visible message before a state change. After the
   /// next layout, the same keyed message is restored to the same screen Y.
   /// This avoids relying on the lazy list's estimated maxScrollExtent.
+  ///
+  /// This also runs while the user drags or flings: content growing below
+  /// the reading position must not push the text under their finger.
   void _captureVisibleAnchor() {
     if (!widget.isReadingHistory ||
         !widget.scrollController.hasClients ||
@@ -796,12 +803,12 @@ class _ChatMessageListState extends State<ChatMessageList> {
         _anchorCorrectionScheduled) {
       return;
     }
-    if (widget.scrollController.position.isScrollingNotifier.value) return;
 
     final best = _measureVisibleAnchor();
     if (best == null) return;
 
     _pendingAnchor = best;
+    _anchorTrackedPixels = widget.scrollController.position.pixels;
     _anchorCorrectionScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _restoreVisibleAnchor(),
@@ -835,15 +842,32 @@ class _ChatMessageListState extends State<ChatMessageList> {
       final distance = ((top + bottom) / 2 - viewportCenter).abs();
       if (distance < bestDistance) {
         bestDistance = distance;
+        // The streaming row grows downwards and is later replaced by the
+        // committed message, so its top edge is the part that must not move.
         final isStreaming = tagState.widget.key == _streamingEntryKey;
+        final rowBottom = _sliverChildBottomInViewport(renderObject) ?? bottom;
         best = _VisibleAnchor(
           key: tagState.widget.key,
-          bottom: _sliverChildBottomInViewport(renderObject) ?? bottom,
-          streamingHeight: isStreaming ? _streamingRowHeight : null,
+          index: tagState.widget.index,
+          edge: isStreaming ? rowBottom - renderObject.size.height : rowBottom,
+          isTopEdge: isStreaming,
         );
       }
     }
     return best;
+  }
+
+  /// Moves the pending anchor along with scrolling that happens between its
+  /// capture and the next layout (a drag or fling in progress), so only the
+  /// content change is corrected and the user's own scrolling is kept.
+  ///
+  /// Layout corrections use [ScrollPosition.correctPixels], which does not
+  /// notify listeners, so they are never mistaken for scrolling here.
+  void _followScrollWithPendingAnchor() {
+    if (!widget.scrollController.hasClients) return;
+    final pixels = widget.scrollController.position.pixels;
+    _pendingAnchor?.edge += pixels - _anchorTrackedPixels;
+    _anchorTrackedPixels = pixels;
   }
 
   void _scheduleAnchorMeasurement() {
@@ -873,11 +897,12 @@ class _ChatMessageListState extends State<ChatMessageList> {
     // an unrelated ancestor's layout pass (and may already be partially new).
     _pendingAnchor = _VisibleAnchor(
       key: anchor.key,
-      bottom:
-          anchor.bottom +
-          widget.scrollController.offset -
-          _measuredResizeOffset,
+      index: anchor.index,
+      edge:
+          anchor.edge + widget.scrollController.offset - _measuredResizeOffset,
+      isTopEdge: anchor.isTopEdge,
     );
+    _anchorTrackedPixels = widget.scrollController.position.pixels;
     _anchorCorrectionScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _restoreVisibleAnchor(),
@@ -893,6 +918,8 @@ class _ChatMessageListState extends State<ChatMessageList> {
         !widget.isReadingHistory ||
         !widget.scrollController.hasClients ||
         widget.scrollController.isAutoScrolling ||
+        // A jump would cancel the user's drag or fling. While scrolling, the
+        // correction applied during layout is the only one.
         widget.scrollController.position.isScrollingNotifier.value) {
       return;
     }
@@ -913,51 +940,52 @@ class _ChatMessageListState extends State<ChatMessageList> {
     if (!mounted ||
         !widget.isReadingHistory ||
         !widget.scrollController.hasClients ||
-        widget.scrollController.isAutoScrolling ||
-        widget.scrollController.position.isScrollingNotifier.value) {
+        widget.scrollController.isAutoScrolling) {
       return null;
     }
     final anchor = _pendingAnchor;
     if (anchor == null) return null;
-    final correction = _anchorCorrection(anchor);
-    final currentStreamingHeight = _streamingRowHeight;
-    if (correction != null &&
-        anchor.streamingHeight != null &&
-        currentStreamingHeight != null) {
-      _pendingAnchor = _VisibleAnchor(
-        key: anchor.key,
-        bottom: anchor.bottom,
-        streamingHeight: currentStreamingHeight,
-      );
-    }
-    return correction;
+    // A correction applied earlier in this layout pass moved the anchor
+    // without notifying listeners; it is not scrolling to follow.
+    _anchorTrackedPixels = widget.scrollController.position.pixels;
+    return _anchorCorrection(anchor);
   }
 
   double? _anchorCorrection(_VisibleAnchor anchor) {
-    final previousStreamingHeight = anchor.streamingHeight;
-    if (previousStreamingHeight != null) {
-      final currentStreamingHeight = _streamingRowHeight;
-      return currentStreamingHeight == null
-          ? null
-          : currentStreamingHeight - previousStreamingHeight;
+    final row = _attachedRowFor(anchor);
+    if (row == null) return null;
+    final bottom = _sliverChildBottomInViewport(row);
+    if (bottom == null) return null;
+    if (!anchor.isTopEdge) return anchor.edge - bottom;
+    // This can run inside the viewport's layout pass, where the row's size
+    // may not be read; use the height the row reported from its own layout.
+    final height = row is _LayoutSizeReporterRenderBox
+        ? row.reportedHeight
+        : null;
+    return height == null ? null : anchor.edge - (bottom - height);
+  }
+
+  RenderBox? _attachedRowFor(_VisibleAnchor anchor) {
+    RenderBox? attachedRow(IndexedScrollTagState? state) {
+      if (state == null || !state.mounted) return null;
+      final renderObject = state.context.findRenderObject();
+      return renderObject is RenderBox &&
+              renderObject.attached &&
+              renderObject.hasSize
+          ? renderObject
+          : null;
     }
 
-    IndexedScrollTagState? matchingState;
-    for (final state in widget.scrollController.tagMap.values) {
-      if (state.mounted && state.widget.key == anchor.key) {
-        matchingState = state;
-        break;
-      }
+    final tagMap = widget.scrollController.tagMap;
+    for (final state in tagMap.values) {
+      if (state.widget.key != anchor.key) continue;
+      final row = attachedRow(state);
+      if (row != null) return row;
     }
-    final renderObject = matchingState?.context.findRenderObject();
-    if (renderObject is! RenderBox ||
-        !renderObject.attached ||
-        !renderObject.hasSize) {
-      return null;
-    }
-
-    final newBottom = _sliverChildBottomInViewport(renderObject);
-    return newBottom == null ? null : anchor.bottom - newBottom;
+    // When the stream is committed, the streaming row is replaced by the
+    // message that takes its index. Keep reading from that message's top.
+    if (anchor.key != _streamingEntryKey) return null;
+    return attachedRow(tagMap[anchor.index]);
   }
 
   /// Measures the item's trailing edge without reading a descendant's size.
@@ -1205,7 +1233,6 @@ class _ChatMessageListState extends State<ChatMessageList> {
                         controller: widget.scrollController,
                         index: entryIndex,
                         child: _LayoutSizeReporter(
-                          onLayout: (size) => _streamingRowHeight = size.height,
                           child:
                               BlocBuilder<StreamingStateCubit, StreamingState>(
                                 builder: (context, streamingState) {
@@ -1341,7 +1368,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
                       key: ValueKey(entryKeys[entryIndex]),
                       controller: widget.scrollController,
                       index: entryIndex,
-                      child: child,
+                      child: _LayoutSizeReporter(child: child),
                     );
                   },
                 ),
@@ -1527,45 +1554,44 @@ class _ChatMessageListState extends State<ChatMessageList> {
   }
 }
 
+/// A row and the screen Y of the edge that should stay where it is.
 class _VisibleAnchor {
   final Key? key;
-  final double bottom;
-  final double? streamingHeight;
 
-  const _VisibleAnchor({
+  /// The row's [IndexedScrollTag.index].
+  final int index;
+
+  /// Y of the tracked edge within the viewport.
+  double edge;
+
+  /// Tracks the row's top edge instead of its bottom edge.
+  final bool isTopEdge;
+
+  _VisibleAnchor({
     required this.key,
-    required this.bottom,
-    this.streamingHeight,
+    required this.index,
+    required this.edge,
+    required this.isTopEdge,
   });
 }
 
+/// Remembers a row's laid-out height so it can be read from the viewport's
+/// layout pass, where the row's size itself is off limits.
 class _LayoutSizeReporter extends SingleChildRenderObjectWidget {
-  const _LayoutSizeReporter({required this.onLayout, required super.child});
-
-  final ValueChanged<Size> onLayout;
+  const _LayoutSizeReporter({required super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _LayoutSizeReporterRenderBox(onLayout);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _LayoutSizeReporterRenderBox renderObject,
-  ) {
-    renderObject.onLayout = onLayout;
-  }
+      _LayoutSizeReporterRenderBox();
 }
 
 class _LayoutSizeReporterRenderBox extends RenderProxyBox {
-  _LayoutSizeReporterRenderBox(this.onLayout);
-
-  ValueChanged<Size> onLayout;
+  double? reportedHeight;
 
   @override
   void performLayout() {
     super.performLayout();
-    onLayout(size);
+    reportedHeight = size.height;
   }
 }
 
