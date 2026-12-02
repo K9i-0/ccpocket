@@ -2,6 +2,12 @@
 
 All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
 
+## [1.126.1] - 2026-12-03
+
+### Fixed
+
+- File downloads now allow files in any directory listed in `BRIDGE_ALLOWED_DIRS` (as well as read-only allowed directories), matching file previews, instead of restricting downloads to the current project directory.
+
 ## [1.126.0] - 2026-12-02
 
 ### Changed
