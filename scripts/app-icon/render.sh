@@ -60,6 +60,8 @@ img="$ROOT/docs/images"
 magick "$ASSETS/icon.png" -resize 512x512 "$img/cc-pocket-icon.png"
 magick "$ASSETS/icon.png" -resize 180x180 "$img/apple-touch-icon.png"
 magick "$ASSETS/icon.png" -resize 32x32 "$img/favicon-32x32.png"
-# The feature graphic shows the icon too.
+# The feature graphic, QR codes, banners, and social cards show the icon too.
 bash "$ROOT/scripts/feature-graphic/generate.sh" >/dev/null
+bash "$ROOT/scripts/install-banner/generate.sh" >/dev/null
+node "$ROOT/scripts/social-card/generate.mjs" >/dev/null
 echo "Rendered the Sozoro icon."
