@@ -16,6 +16,12 @@ import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/widgets/indexed_scroll_controller.dart';
 import 'package:ccpocket/widgets/message_bubble.dart';
 
+/// Clamping (Android) and bouncing (iOS) physics restart a fling differently.
+const _scrollPlatforms = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
+
 void main() {
   testWidgets('width reflow retains the visible message in the first frame', (
     tester,
@@ -238,201 +244,231 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('streaming keeps text fixed while reading inside its own row', (
-    tester,
-  ) async {
-    addTearDown(tester.view.resetViewInsets);
-    final bridge = _ScrollTestBridge();
-    final streamingCubit = StreamingStateCubit();
-    final chatCubit = ChatSessionCubit(
-      sessionId: 'scroll-anchor',
-      bridge: bridge,
-      streamingCubit: streamingCubit,
-    );
-    final controller = IndexedScrollController();
-    addTearDown(controller.dispose);
-    addTearDown(chatCubit.close);
-    addTearDown(streamingCubit.close);
-    addTearDown(bridge.dispose);
+  testWidgets(
+    'streaming keeps text fixed while reading inside its own row',
+    variant: _scrollPlatforms,
+    (tester) async {
+      addTearDown(tester.view.resetViewInsets);
+      final bridge = _ScrollTestBridge();
+      final streamingCubit = StreamingStateCubit();
+      final chatCubit = ChatSessionCubit(
+        sessionId: 'scroll-anchor',
+        bridge: bridge,
+        streamingCubit: streamingCubit,
+      );
+      final controller = IndexedScrollController();
+      addTearDown(controller.dispose);
+      addTearDown(chatCubit.close);
+      addTearDown(streamingCubit.close);
+      addTearDown(bridge.dispose);
 
-    streamingCubit.appendText(
-      List.generate(100, (index) => 'streaming line $index').join('\n\n'),
-    );
-    await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [RepositoryProvider<BridgeService>.value(value: bridge)],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider<ChatSessionCubit>.value(value: chatCubit),
-            BlocProvider<StreamingStateCubit>.value(value: streamingCubit),
-            BlocProvider<FileListCubit>(
-              create: (_) => FileListCubit(const [], const Stream.empty()),
-            ),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: Scaffold(
-              body: ChatMessageList(
-                sessionId: 'scroll-anchor',
-                scrollController: controller,
-                httpBaseUrl: null,
-                onRetryMessage: null,
-                collapseToolResults: null,
-                isReadingHistory: true,
+      streamingCubit.appendText(
+        List.generate(100, (index) => 'streaming line $index').join('\n\n'),
+      );
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [RepositoryProvider<BridgeService>.value(value: bridge)],
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<ChatSessionCubit>.value(value: chatCubit),
+              BlocProvider<StreamingStateCubit>.value(value: streamingCubit),
+              BlocProvider<FileListCubit>(
+                create: (_) => FileListCubit(const [], const Stream.empty()),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: Scaffold(
+                body: ChatMessageList(
+                  sessionId: 'scroll-anchor',
+                  scrollController: controller,
+                  httpBaseUrl: null,
+                  onRetryMessage: null,
+                  collapseToolResults: null,
+                  isReadingHistory: true,
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    bridge.emit(
-      PastHistoryMessage(
-        claudeSessionId: 'past',
-        messages: List.generate(
-          40,
-          (index) => PastMessage(
-            role: 'user',
-            content: [TextContent(text: 'older message $index')],
+      );
+      await tester.pump();
+      bridge.emit(
+        PastHistoryMessage(
+          claudeSessionId: 'past',
+          messages: List.generate(
+            40,
+            (index) => PastMessage(
+              role: 'user',
+              content: [TextContent(text: 'older message $index')],
+            ),
           ),
         ),
-      ),
-    );
-    bridge.emit(const StatusMessage(status: ProcessStatus.idle));
-    await tester.pump(const Duration(milliseconds: 100));
+      );
+      bridge.emit(const StatusMessage(status: ProcessStatus.idle));
+      await tester.pump(const Duration(milliseconds: 100));
 
-    expect(controller.position.maxScrollExtent, greaterThan(500));
-    controller.jumpTo(400);
-    await tester.pump();
-    final streamingEntry = find.byWidgetPredicate(
-      (widget) =>
-          widget is ChatEntryWidget && widget.entry is StreamingChatEntry,
-    );
+      expect(controller.position.maxScrollExtent, greaterThan(500));
+      controller.jumpTo(400);
+      await tester.pump();
+      final streamingEntry = find.byWidgetPredicate(
+        (widget) =>
+            widget is ChatEntryWidget && widget.entry is StreamingChatEntry,
+      );
 
-    final topBefore = tester.getTopLeft(streamingEntry).dy;
-    final offsetBefore = controller.offset;
-    final streamingHeightBefore = tester.getSize(streamingEntry).height;
-    streamingCubit.appendText(
-      List.generate(12, (index) => '\n\nnew line $index').join(),
-    );
-    await tester.pump();
+      final topBefore = tester.getTopLeft(streamingEntry).dy;
+      final offsetBefore = controller.offset;
+      final streamingHeightBefore = tester.getSize(streamingEntry).height;
+      streamingCubit.appendText(
+        List.generate(12, (index) => '\n\nnew line $index').join(),
+      );
+      await tester.pump();
 
-    final streamingHeightAfter = tester.getSize(streamingEntry).height;
-    expect(tester.getTopLeft(streamingEntry).dy, closeTo(topBefore, 1));
-    expect(
-      controller.offset - offsetBefore,
-      closeTo(streamingHeightAfter - streamingHeightBefore, 1),
-    );
+      final streamingHeightAfter = tester.getSize(streamingEntry).height;
+      expect(tester.getTopLeft(streamingEntry).dy, closeTo(topBefore, 1));
+      expect(
+        controller.offset - offsetBefore,
+        closeTo(streamingHeightAfter - streamingHeightBefore, 1),
+      );
 
-    final heightBeforeInlineDelta = tester.getSize(streamingEntry).height;
-    final offsetBeforeInlineDelta = controller.offset;
-    streamingCubit.appendText('x');
-    await tester.pump();
+      final heightBeforeInlineDelta = tester.getSize(streamingEntry).height;
+      final offsetBeforeInlineDelta = controller.offset;
+      streamingCubit.appendText('x');
+      await tester.pump();
 
-    expect(
-      tester.getSize(streamingEntry).height,
-      closeTo(heightBeforeInlineDelta, 0.1),
-    );
-    expect(controller.offset, closeTo(offsetBeforeInlineDelta, 0.1));
+      expect(
+        tester.getSize(streamingEntry).height,
+        closeTo(heightBeforeInlineDelta, 0.1),
+      );
+      expect(controller.offset, closeTo(offsetBeforeInlineDelta, 0.1));
 
-    // A finger resting on the text must not let new output push it away.
-    final gesture = await tester.startGesture(const Offset(200, 300));
-    await gesture.moveBy(const Offset(0, -24));
-    await tester.pump();
-    final topDuringDrag = tester.getTopLeft(streamingEntry).dy;
-    final offsetDuringDrag = controller.offset;
-    final heightDuringDrag = tester.getSize(streamingEntry).height;
-    streamingCubit.appendText(
-      List.generate(8, (index) => '\n\nmore line $index').join(),
-    );
-    // The first interval flushes the earlier one-character delta; the new
-    // lines are rendered by the next throttled update.
-    await tester.pump(const Duration(milliseconds: 32));
-    await tester.pump(const Duration(milliseconds: 32));
+      // A finger resting on the text must not let new output push it away.
+      final gesture = await tester.startGesture(const Offset(200, 300));
+      await gesture.moveBy(const Offset(0, -24));
+      // iOS shortens the first movement of a drag; get past it so the
+      // movement checked below is applied in full.
+      await gesture.moveBy(const Offset(0, -12));
+      await tester.pump();
+      final topDuringDrag = tester.getTopLeft(streamingEntry).dy;
+      final offsetDuringDrag = controller.offset;
+      final heightDuringDrag = tester.getSize(streamingEntry).height;
+      streamingCubit.appendText(
+        List.generate(8, (index) => '\n\nmore line $index').join(),
+      );
+      // The first interval flushes the earlier one-character delta; the new
+      // lines are rendered by the next throttled update.
+      await tester.pump(const Duration(milliseconds: 32));
+      await tester.pump(const Duration(milliseconds: 32));
 
-    final growthDuringDrag =
-        tester.getSize(streamingEntry).height - heightDuringDrag;
-    expect(growthDuringDrag, greaterThan(100));
-    expect(tester.getTopLeft(streamingEntry).dy, closeTo(topDuringDrag, 1));
-    expect(controller.offset - offsetDuringDrag, closeTo(growthDuringDrag, 1));
+      final growthDuringDrag =
+          tester.getSize(streamingEntry).height - heightDuringDrag;
+      expect(growthDuringDrag, greaterThan(100));
+      expect(tester.getTopLeft(streamingEntry).dy, closeTo(topDuringDrag, 1));
+      expect(
+        controller.offset - offsetDuringDrag,
+        closeTo(growthDuringDrag, 1),
+      );
 
-    // The drag itself keeps working from the corrected position.
-    await gesture.moveBy(const Offset(0, -20));
-    await tester.pump();
-    expect(
-      tester.getTopLeft(streamingEntry).dy,
-      closeTo(topDuringDrag - 20, 1),
-    );
-    expect(tester.takeException(), isNull);
-    await gesture.up();
-  });
+      // The drag itself keeps working from the corrected position.
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      expect(
+        tester.getTopLeft(streamingEntry).dy,
+        closeTo(topDuringDrag - 20, 1),
+      );
+      expect(tester.takeException(), isNull);
+      await gesture.up();
+    },
+  );
 
-  testWidgets('streaming growth does not add to a fling in progress', (
-    tester,
-  ) async {
-    final chat = await _pumpChatReadingInsideStream(tester);
-    final streamingEntry = chat.streamingEntry;
+  testWidgets(
+    'streaming growth does not add to a fling in progress',
+    variant: _scrollPlatforms,
+    (tester) async {
+      final chat = await _pumpChatReadingInsideStream(tester);
+      final streamingEntry = chat.streamingEntry;
 
-    await tester.fling(find.byType(ListView), const Offset(0, 100), 1500);
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(chat.controller.position.isScrollingNotifier.value, isTrue);
+      await tester.fling(find.byType(ListView), const Offset(0, 100), 1500);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(chat.controller.position.isScrollingNotifier.value, isTrue);
 
-    final topBefore = tester.getTopLeft(streamingEntry).dy;
-    final heightBefore = tester.getSize(streamingEntry).height;
-    chat.streamingCubit.appendText(
-      List.generate(
-        12,
-        (index) => '\n\nlong enough to render at once $index',
-      ).join(),
-    );
-    await tester.pump(const Duration(milliseconds: 16));
+      final topBefore = tester.getTopLeft(streamingEntry).dy;
+      final heightBefore = tester.getSize(streamingEntry).height;
+      chat.streamingCubit.appendText(
+        List.generate(
+          12,
+          (index) => '\n\nlong enough to render at once $index',
+        ).join(),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
 
-    final growth = tester.getSize(streamingEntry).height - heightBefore;
-    expect(growth, greaterThan(100));
-    // Only the fling moves the text, by far less than the new output.
-    final moved = tester.getTopLeft(streamingEntry).dy - topBefore;
-    expect(moved, greaterThan(0));
-    expect(moved, lessThan(30));
-    expect(chat.controller.position.isScrollingNotifier.value, isTrue);
+      final growth = tester.getSize(streamingEntry).height - heightBefore;
+      expect(growth, greaterThan(100));
+      // Only the fling moves the text, by far less than the new output.
+      final moved = tester.getTopLeft(streamingEntry).dy - topBefore;
+      expect(moved, greaterThan(0));
+      expect(moved, lessThan(30));
+      expect(chat.controller.position.isScrollingNotifier.value, isTrue);
 
-    // The fling carries on instead of stopping at the correction.
-    final topMidFling = tester.getTopLeft(streamingEntry).dy;
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(tester.getTopLeft(streamingEntry).dy, greaterThan(topMidFling));
-    expect(tester.takeException(), isNull);
-  });
+      // The fling carries on instead of stopping at the correction.
+      final topMidFling = tester.getTopLeft(streamingEntry).dy;
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getTopLeft(streamingEntry).dy, greaterThan(topMidFling));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('committing the stream keeps the text being read in place', (
-    tester,
-  ) async {
-    final chat = await _pumpChatReadingInsideStream(tester);
-    final line = find.text('streaming line 25', findRichText: true);
-    expect(line, findsOneWidget);
-    final lineTop = tester.getTopLeft(line).dy;
-    expect(lineTop, inInclusiveRange(0, 600));
+  for (final scenario in const [
+    (name: 'plain text', richMarkdown: false, thinking: false, tool: false),
+    (name: 'rich markdown', richMarkdown: true, thinking: false, tool: false),
+    (name: 'thinking', richMarkdown: true, thinking: true, tool: false),
+    (name: 'tool call', richMarkdown: true, thinking: false, tool: true),
+  ]) {
+    testWidgets('committing the stream keeps the text being read in place: '
+        '${scenario.name}', (tester) async {
+      final chat = await _pumpChatReadingInsideStream(
+        tester,
+        richMarkdown: scenario.richMarkdown,
+        thinking: scenario.thinking ? 'weighing the options' : '',
+      );
+      final line = find.text('streaming line 25', findRichText: true);
+      expect(line, findsOneWidget);
+      final lineTop = tester.getTopLeft(line).dy;
+      expect(lineTop, inInclusiveRange(0, 600));
 
-    chat.bridge.emit(
-      AssistantServerMessage(
-        message: AssistantMessage(
-          id: 'committed',
-          role: 'assistant',
-          content: [TextContent(text: chat.streamingCubit.state.text)],
-          model: 'model',
+      chat.bridge.emit(
+        AssistantServerMessage(
+          message: AssistantMessage(
+            id: 'committed',
+            role: 'assistant',
+            content: [
+              if (scenario.thinking)
+                const ThinkingContent(thinking: 'weighing the options'),
+              TextContent(text: chat.streamingCubit.state.text),
+              if (scenario.tool)
+                const ToolUseContent(
+                  id: 'tool-1',
+                  name: 'Bash',
+                  input: {'command': 'ls'},
+                ),
+            ],
+            model: 'model',
+          ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(chat.streamingEntry, findsNothing);
-    expect(line, findsOneWidget);
-    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
-    expect(tester.takeException(), isNull);
-  });
+      expect(chat.streamingEntry, findsNothing);
+      expect(line, findsOneWidget);
+      expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.getTopLeft(line).dy, closeTo(lineTop, 1));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 typedef _ReadingChat = ({
@@ -443,7 +479,11 @@ typedef _ReadingChat = ({
 });
 
 /// A running session whose long streaming answer is scrolled to its middle.
-Future<_ReadingChat> _pumpChatReadingInsideStream(WidgetTester tester) async {
+Future<_ReadingChat> _pumpChatReadingInsideStream(
+  WidgetTester tester, {
+  bool richMarkdown = false,
+  String thinking = '',
+}) async {
   final bridge = _ScrollTestBridge();
   final streamingCubit = StreamingStateCubit();
   final chatCubit = ChatSessionCubit(
@@ -501,9 +541,20 @@ Future<_ReadingChat> _pumpChatReadingInsideStream(WidgetTester tester) async {
   );
   bridge.emit(const StatusMessage(status: ProcessStatus.running));
   await tester.pump(const Duration(milliseconds: 100));
+  if (thinking.isNotEmpty) bridge.emit(ThinkingDeltaMessage(text: thinking));
+  // Blocks above the text being read are where a streamed and a committed
+  // answer are most likely to be laid out differently.
+  const richBlocks =
+      '# Heading\n\n'
+      '```dart\nvoid main() {\n  print("hello");\n}\n```\n\n'
+      '| a | b |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |\n\n'
+      '- first item\n- second item\n  - nested item\n\n'
+      '> quoted text\n\n';
   bridge.emit(
     StreamDeltaMessage(
-      text: List.generate(60, (index) => 'streaming line $index').join('\n\n'),
+      text:
+          (richMarkdown ? richBlocks : '') +
+          List.generate(60, (index) => 'streaming line $index').join('\n\n'),
     ),
   );
   await tester.pump(const Duration(milliseconds: 100));
