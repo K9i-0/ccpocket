@@ -122,4 +122,8 @@ further updates.
    pushed first; `main` (and with it the site) follows once both names are on
    npm.
 4. App released on every platform, store listing uploaded.
-5. Homebrew cask rename. App icon in a later release.
+5. New app icon (three rings, "stepping stones") from 1.196.1, rendered by
+   `scripts/app-icon/render.sh` from `apps/mobile/assets/icon_source/`. The
+   former CC icon becomes a supporter icon in a later release. The Homebrew
+   cask (`cc-pocket`) was added by a user and is not an official channel; it
+   is left as it is.

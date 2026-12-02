@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="mid" gradientUnits="userSpaceOnUse" x1="396.800000" y1="627.200000" x2="627.200000" y2="396.800000">
+<stop offset="0.38" stop-color="#FF7A45"/><stop offset="0.62" stop-color="#2EE496"/></linearGradient>
+<linearGradient id="midc" gradientUnits="userSpaceOnUse" x1="396.800000" y1="627.200000" x2="627.200000" y2="396.800000">
+<stop offset="0.38" stop-color="#FFC4A0"/><stop offset="0.62" stop-color="#B0FFD8"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="19.800000"/></filter>
+<filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5.400000"/></filter>
+</defs>
+<circle cx="314.0" cy="715.4" r="115.2" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+<circle cx="314.0" cy="715.4" r="75.60000000000001" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+<circle cx="512.0" cy="512.0" r="115.2" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+<circle cx="512.0" cy="512.0" r="75.60000000000001" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+<circle cx="710.0" cy="308.6" r="115.2" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+<circle cx="710.0" cy="308.6" r="75.60000000000001" fill="none" stroke="#fff" stroke-width="23.400000000000002"/>
+</svg>
