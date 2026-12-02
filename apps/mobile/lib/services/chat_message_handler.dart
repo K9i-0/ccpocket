@@ -446,7 +446,7 @@ class ChatMessageHandler {
               ErrorMessage(
                 message:
                     'This feature requires a newer Bridge server.\n'
-                    'Run: npm update -g @sozoro/bridge',
+                    'Run: npm update -g sozoro-bridge',
                 errorCode: 'bridge_update_required',
               ),
             ),

@@ -44,7 +44,7 @@ Using the same Apple ID on Mac and iPhone? You can connect without even aiming t
 On Linux, Windows, Intel Macs, or headless servers, start Bridge directly with one command:
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 Bridge prints a **pairing QR code** and connection URL in your terminal. Scan it from the mobile app to connect.
@@ -52,7 +52,7 @@ Bridge prints a **pairing QR code** and connection URL in your terminal. Scan it
 To keep Bridge running in the background across reboots (macOS `launchd` or Linux `systemd`):
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 ## Next steps

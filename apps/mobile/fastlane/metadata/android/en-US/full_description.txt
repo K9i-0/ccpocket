@@ -33,7 +33,7 @@ On Mac (recommended — no terminal needed):
 3. Scan the QR code (or copy the pairing link) in Sozoro on your phone.
 
 On Linux, Windows, or CLI:
-Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx @sozoro/bridge@latest
+Install Node.js 22.19.0+ and Codex, Claude, or Antigravity, then run: npx sozoro-bridge@latest
 
 A reachable Bridge Server and a configured agent account are required. Sozoro is free to use, with optional Supporter purchases. Agent service fees are separate.
 

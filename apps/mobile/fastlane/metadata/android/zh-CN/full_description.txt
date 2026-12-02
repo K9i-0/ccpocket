@@ -33,7 +33,7 @@ Mac 用户（推荐，无需终端命令）：
 3. 用手机上的 Sozoro 扫描二维码（或复制配对链接）即可开始
 
 Linux、Windows 或 CLI 用户：
-安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity 后，运行：npx @sozoro/bridge@latest
+安装 Node.js 22.19.0+ 以及 Codex、Claude 或 Antigravity 后，运行：npx sozoro-bridge@latest
 
 需要可连接的 Bridge Server 和已配置的代理账号。Sozoro 免费使用，提供可选的 Supporter 内购以支持开发。代理服务费用另计。
 

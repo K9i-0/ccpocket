@@ -32,7 +32,7 @@ To avoid this uncertainty, configure `ANTHROPIC_API_KEY`. If you understand the
 risk and choose subscription authentication, run Bridge with:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 If subscription authentication then fails, sign in to Claude Code again on the

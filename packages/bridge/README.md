@@ -1,4 +1,4 @@
-# @sozoro/bridge
+# sozoro-bridge
 
 Bridge server that connects Claude sessions powered by the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk), [Codex CLI](https://github.com/openai/codex) and [Antigravity CLI](https://antigravity.google/product/antigravity-cli) to mobile and desktop clients via WebSocket.
 
@@ -15,7 +15,7 @@ Website: [sozoro.k9i.app](https://sozoro.k9i.app).
 ## Quick Start
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 A QR code will appear in your terminal. Scan it with the Sozoro mobile app to connect.
@@ -32,10 +32,10 @@ neither of those; see [Claude on Amazon Bedrock](#claude-on-amazon-bedrock) and
 
 ```bash
 # Recommended: run the latest Bridge directly
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 
 # Optional: install globally
-npm install -g @sozoro/bridge
+npm install -g sozoro-bridge
 sozoro-bridge
 
 # Show CLI help or version
@@ -170,7 +170,7 @@ and want to use the Bridge machine's Claude Code subscription login, enable it
 explicitly and restart Bridge:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 Only the exact value `1` enables this behavior. Service setup preserves the
@@ -178,13 +178,13 @@ setting when it is present in the setup environment.
 
 ```bash
 # Example: custom port with API key
-BRIDGE_PORT=9000 BRIDGE_API_KEY=my-secret npx @sozoro/bridge@latest
+BRIDGE_PORT=9000 BRIDGE_API_KEY=my-secret npx sozoro-bridge@latest
 
 # Example: allow projects outside $HOME
-BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" npx @sozoro/bridge@latest
+BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" npx sozoro-bridge@latest
 
 # Example: expose Bridge through a reverse proxy / ngrok
-BRIDGE_PUBLIC_WS_URL=wss://example.ngrok-free.app npx @sozoro/bridge@latest
+BRIDGE_PUBLIC_WS_URL=wss://example.ngrok-free.app npx sozoro-bridge@latest
 
 # Example: same setting via CLI flag
 sozoro-bridge --public-ws-url wss://example.ngrok-free.app
@@ -192,7 +192,7 @@ sozoro-bridge --public-ws-url wss://example.ngrok-free.app
 # Example: use an assist model provided by a custom Codex gateway
 BRIDGE_CODEX_ASSIST_MODEL=gpt-oss:20b-cloud \
 BRIDGE_CODEX_ASSIST_REASONING_EFFORT=none \
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 When `BRIDGE_PUBLIC_WS_URL` is set, the startup deep link and terminal QR code
@@ -212,12 +212,12 @@ the Bridge requires neither `ANTHROPIC_API_KEY` nor the subscription opt-in:
 ```bash
 CLAUDE_CODE_USE_BEDROCK=1 \
 AWS_REGION=us-west-2 \
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 
 # AWS_PROFILE optionally selects a specific credential profile. AWS_REGION is
 # still required because Claude Code does not read it from the AWS profile:
 CLAUDE_CODE_USE_BEDROCK=1 AWS_REGION=us-west-2 AWS_PROFILE=my-profile \
-  npx @sozoro/bridge@latest
+  npx sozoro-bridge@latest
 ```
 
 AWS credentials remain on the Bridge host and are resolved through the normal
@@ -244,7 +244,7 @@ documentation. Sozoro adds no Bedrock-specific configuration of its own.
 Verify the result with the doctor command:
 
 ```bash
-npx @sozoro/bridge@latest doctor
+npx sozoro-bridge@latest doctor
 ```
 
 The Claude Code CLI line then reads
@@ -281,7 +281,7 @@ Bridge requires neither `ANTHROPIC_API_KEY` nor the subscription opt-in when
 CLAUDE_CODE_USE_VERTEX=1 \
 CLOUD_ML_REGION=global \
 ANTHROPIC_VERTEX_PROJECT_ID=my-project \
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 The flag is read from the Bridge environment or from the `env` block of the
@@ -300,7 +300,7 @@ verified`. It checks the flag only and does not call Google Cloud.
 Register the Bridge as a user-level background service:
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 Setup supports macOS launchd and Linux systemd. It persists the Bridge settings
@@ -325,13 +325,13 @@ Example:
 ```bash
 BRIDGE_ALLOWED_DIRS="$HOME,/scratch/$USER" \
 BRIDGE_API_KEY=my-secret \
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 To persist the explicit subscription-authentication opt-in:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@1 setup
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@1 setup
 ```
 
 Custom gateway users can persist assist overrides in the same way:
@@ -339,7 +339,7 @@ Custom gateway users can persist assist overrides in the same way:
 ```bash
 BRIDGE_CODEX_ASSIST_MODEL=gpt-oss:20b-cloud \
 BRIDGE_CODEX_ASSIST_REASONING_EFFORT=none \
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 ### Showing the pairing QR code again
@@ -348,8 +348,8 @@ A background service writes its startup output to a log file. To pair another
 device, print the QR code of the Bridge running on this machine:
 
 ```bash
-npx @sozoro/bridge@1 qr            # default port 8765
-npx @sozoro/bridge@1 qr --port 9000
+npx sozoro-bridge@1 qr            # default port 8765
+npx sozoro-bridge@1 qr --port 9000
 ```
 
 The QR code includes the API key, so only show it to devices you trust. Run
@@ -365,7 +365,7 @@ The Bridge always requires an API key unless you pass `--insecure-no-auth`.
 If you do not set `BRIDGE_API_KEY`, the first start generates a key and stores
 it in `~/.ccpocket/bridge-api-key`; later starts reuse it. Pair devices with
 the QR code shown when the Bridge starts in a terminal, or with
-`npx @sozoro/bridge@1 qr` for a background service. Desktop apps take the
+`npx sozoro-bridge@1 qr` for a background service. Desktop apps take the
 API key printed by the same command. To rotate the key, delete the file and
 restart the Bridge, then pair your devices again.
 
@@ -387,7 +387,7 @@ app-server mode:
 ```bash
 BRIDGE_CODEX_APP_SERVER_MODE=managed \
 BRIDGE_CODEX_SHARED_APP_SERVER_URL=ws://127.0.0.1:8767 \
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 Then start or resume a Codex session from Sozoro. When the session is ready,
@@ -423,7 +423,7 @@ the Antigravity CLI's Agent Client Protocol server (`agy acp`).
 1. Install the Antigravity CLI on the Bridge machine so that `agy` is on the `PATH`
    the Bridge runs with.
 2. Sign in once by running `agy` in a terminal.
-3. Restart the Bridge. `npx @sozoro/bridge@latest doctor` lists
+3. Restart the Bridge. `npx sozoro-bridge@latest doctor` lists
    `Antigravity CLI` when it is found, and the app shows an Antigravity tab in the
    new session sheet.
 
@@ -489,7 +489,7 @@ curl -fsSL https://chatgpt.com/codex/install.sh | sh
 Run the built-in doctor command to verify your environment:
 
 ```bash
-npx @sozoro/bridge@latest doctor
+npx sozoro-bridge@latest doctor
 ```
 
 It checks Node.js, Git, CLI providers, macOS permissions (Screen Recording, Keychain), macOS sleep settings, network connectivity, and more.
@@ -516,7 +516,7 @@ and `BRIDGE_ALLOWED_DIRS`, or inside a `BRIDGE_READONLY_DIRS` entry.
 To explicitly allow sharing files from any location:
 
 ```bash
-BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS=1 npx @sozoro/bridge@latest
+BRIDGE_FILE_DOWNLOAD_ALLOW_ALL_PATHS=1 npx sozoro-bridge@latest
 ```
 
 This opt-in grants connected clients download access to all regular files readable

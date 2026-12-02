@@ -27,7 +27,7 @@ phone, review Git diffs, and pick up the same session on your tablet or Mac.
    - **On Linux, Windows, or CLI:**
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 4. Install Sozoro on your phone and scan the QR code shown by the Bridge Server.
@@ -102,7 +102,7 @@ For access away from home or the office, Tailscale is the recommended setup:
 For an always-on host, the Bridge Server can also be registered as a background service:
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 Service setup supports macOS launchd and Linux systemd.

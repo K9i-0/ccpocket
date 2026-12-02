@@ -43,11 +43,11 @@ claude auth login
 
 ## Bridge Server を最新バージョンに更新したい
 
-- **Mac アプリ内蔵の Bridge（「この Mac の Bridge」）**: アプリ内の「この Mac の Bridge」画面を開き、**「再起動」** を押すだけで最新の `@sozoro/bridge@1` が自動で取得・起動されます。
-- **CLI で起動している場合**: 実行中のプロセスを停止（`Ctrl+C`）して `npx @sozoro/bridge@latest` を再実行します。
+- **Mac アプリ内蔵の Bridge（「この Mac の Bridge」）**: アプリ内の「この Mac の Bridge」画面を開き、**「再起動」** を押すだけで最新の `sozoro-bridge@1` が自動で取得・起動されます。
+- **CLI で起動している場合**: 実行中のプロセスを停止（`Ctrl+C`）して `npx sozoro-bridge@latest` を再実行します。
 
 ## ログを確認したい
 
 - **Mac アプリ**: **設定 > 接続 > この Mac の Bridge > ログを表示** から最新ログを確認できます。
 - **ファイル直接確認**: `~/.ccpocket/logs/bridge.log` に出力されています。
-- **環境診断**: ターミナルで `npx @sozoro/bridge@latest doctor` を実行すると、Node.js・エージェント CLI・スリープ設定・ポート状態を一括診断できます。
+- **環境診断**: ターミナルで `npx sozoro-bridge@latest doctor` を実行すると、Node.js・エージェント CLI・スリープ設定・ポート状態を一括診断できます。

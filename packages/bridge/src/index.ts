@@ -492,7 +492,7 @@ export async function startServer() {
     // Background services write stdout to log files other users may read, so
     // the token-bearing QR code is only shown on demand.
     console.log(
-      `[bridge] Run \`npx --yes @sozoro/bridge@1 qr${PORT === 8765 ? "" : ` --port ${PORT}`}\` on this machine to show the pairing QR code.`,
+      `[bridge] Run \`npx --yes sozoro-bridge@1 qr${PORT === 8765 ? "" : ` --port ${PORT}`}\` on this machine to show the pairing QR code.`,
     );
   }
 

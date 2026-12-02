@@ -25,7 +25,7 @@ Codex, Claude ve Antigravity için kendi makinenizde barındırılan (self-hoste
    - **Linux, Windows veya CLI:**
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 4. Telefonunuza Sozoro'yu kurun ve Bridge Server'ın gösterdiği QR kodunu tarayın.
@@ -89,7 +89,7 @@ Ev veya ofis dışından erişim için önerilen kurulum Tailscale'dir:
 Sürekli açık bir ana makine için Bridge Server arka plan servisi olarak da kaydedilebilir:
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 Servis kurulumu macOS `launchd` ve Linux `systemd` destekler.

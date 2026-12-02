@@ -25,7 +25,7 @@ Sozoro 本身不会复制、保存或刷新 Claude OAuth 凭据。
 若要避免这种不确定性，请设置 `ANTHROPIC_API_KEY`。如果你理解风险并选择订阅认证，请运行：
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 启用后若订阅认证失败，请在 Bridge 机器上重新登录 Claude Code，并重启 Bridge。

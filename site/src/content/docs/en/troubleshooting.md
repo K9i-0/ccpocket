@@ -43,11 +43,11 @@ Connect via SSH from your phone (e.g., Termius, Blink, or Moshi), run `claude` �
 
 ## Updating Bridge Server
 
-- **Mac app managed Bridge**: Open **Bridge on this Mac** and click **Restart**—it automatically fetches and launches the latest `@sozoro/bridge@1`.
-- **CLI managed Bridge**: Stop the running process (`Ctrl+C`) and run `npx @sozoro/bridge@latest` again.
+- **Mac app managed Bridge**: Open **Bridge on this Mac** and click **Restart**—it automatically fetches and launches the latest `sozoro-bridge@1`.
+- **CLI managed Bridge**: Stop the running process (`Ctrl+C`) and run `npx sozoro-bridge@latest` again.
 
 ## Inspecting logs & diagnostics
 
 - **Mac app**: Open **Settings > Connection > Bridge on this Mac > View Logs**.
 - **Log file**: `~/.ccpocket/logs/bridge.log`.
-- **Diagnostics**: Run `npx @sozoro/bridge@latest doctor` to inspect Node.js, installed agent CLIs, sleep settings, and port availability in one pass.
+- **Diagnostics**: Run `npx sozoro-bridge@latest doctor` to inspect Node.js, installed agent CLIs, sleep settings, and port availability in one pass.

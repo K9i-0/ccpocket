@@ -34,7 +34,7 @@ Closing a MacBook lid puts it to sleep unless it is in **clamshell mode** (conne
 Check your sleep settings and host health anytime with:
 
 ```bash
-npx @sozoro/bridge@latest doctor
+npx sozoro-bridge@latest doctor
 ```
 
 ## Background auto-start
@@ -46,7 +46,7 @@ Starting Bridge from **Bridge on this Mac** registers a macOS Login Item. Bridge
 Register Bridge as a `launchd` (macOS) or `systemd` (Linux) user service:
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 Your login shell `PATH` (Homebrew, nvm, mise, etc.) is preserved automatically.

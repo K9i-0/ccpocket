@@ -26,7 +26,7 @@ Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルフ
    - **Linux / Windows / CLI:**
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 4. スマホに Sozoro をインストールし、Bridge Server が表示する QR コードをスキャンします。
@@ -93,7 +93,7 @@ Sozoro app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude / A
 常時起動するホストでは、Bridge Server をバックグラウンドサービスとして登録できます。
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 サービス化は macOS launchd と Linux systemd に対応しています。

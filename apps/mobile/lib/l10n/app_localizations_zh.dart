@@ -433,13 +433,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupStep1Title => '启动 Bridge 服务器';
 
   @override
-  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get setupStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get setupStep2Title => '如需常驻运行，请注册为服务';
 
   @override
-  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get setupNetworkHint => '请确认两台设备位于同一网络中（或使用 Tailscale）。';
@@ -868,7 +868,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeUpdateSetupRunCommand => '在目标机器上运行设置命令。';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx sozoro-bridge@1 setup';
 
   @override
   String get bridgeUpdateFromDesktopApp => '在 Mac 上的 Sozoro 中重启即可更新';
@@ -1746,14 +1746,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideBridgeStep1 => '使用 npx 运行（推荐）';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get guideBridgeStep2 => '或全局安装';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @sozoro/bridge\nsozoro-bridge';
+      'npm install -g sozoro-bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote => '启动后，终端中会显示二维码和连接地址';
@@ -1815,7 +1815,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideLaunchdCommand => '设置命令';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation => '建议先通过手动启动验证一切正常，再在稳定后注册为服务。';

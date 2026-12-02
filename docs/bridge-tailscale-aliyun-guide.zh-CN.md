@@ -267,31 +267,31 @@ Claude 订阅登录不是默认路径。当前 Bridge 只有在显式设置 `BRI
 ### Sozoro Bridge
 
 ```bash
-npm install -g @sozoro/bridge@latest
+npm install -g sozoro-bridge@latest
 sozoro-bridge --version
 ```
 
 若全局 npm 不可靠，使用绝对 Node 与 `npm-cli.js`。快速启动及长期服务命令应先检查当前帮助：
 
 ```bash
-npx @sozoro/bridge@latest --help
-npx @sozoro/bridge@latest setup --help
+npx sozoro-bridge@latest --help
+npx sozoro-bridge@latest setup --help
 ```
 
-官方快速启动为 `npx @sozoro/bridge@latest`。长期运行优先使用当前可用的 `npx @sozoro/bridge@latest setup`；若主机存在特殊 Node 路径、userspace Tailscale 或端口布局，则创建下述用户服务。
+官方快速启动为 `npx sozoro-bridge@latest`。长期运行优先使用当前可用的 `npx sozoro-bridge@latest setup`；若主机存在特殊 Node 路径、userspace Tailscale 或端口布局，则创建下述用户服务。
 
 ## 7. 启动并服务化 Bridge
 
 在个人电脑上，先通过真实命令验证 Bridge：
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 确认它能发现已安装的 Codex 和/或 Claude Code，再使用当前版本提供的服务安装器：
 
 ```bash
-npx @sozoro/bridge@latest setup
+npx sozoro-bridge@latest setup
 ```
 
 当前项目的服务化支持 macOS launchd 和 Linux systemd。Windows 上若 `setup` 未提供合适的常驻方式，Codex 应创建用户可见、可审计的启动脚本或计划任务，并通过实际重启/登录路径验证；不能只验证脚本语法。

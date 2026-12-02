@@ -162,7 +162,7 @@ void main() {
         command,
         contains('npx is not available in the remote login shell'),
       );
-      expect(command, contains('npx @sozoro/bridge@1 setup'));
+      expect(command, contains('npx sozoro-bridge@1 setup'));
     });
 
     test('checks npx availability for the systemd service', () {
@@ -185,14 +185,14 @@ void main() {
 
       // Units written under either package name are matched, and keep the
       // name they were written with.
-      expect(command, contains('(@(ccpocket|sozoro)/bridge)@(latest|1)'));
+      expect(command, contains('(@ccpocket/bridge|sozoro-bridge)@(latest|1)'));
       expect(command, contains(r'exec npx --yes $BRIDGE_PACKAGE@1'));
       expect(
         command,
-        contains(r's#\@(ccpocket|sozoro)/bridge\@latest#\@$1/bridge\@1#g'),
+        contains(r's#(\@ccpocket/bridge|sozoro-bridge)\@latest#$1\@1#g'),
       );
-      expect(command, contains(r'--yes \@$2/bridge\@1'));
-      expect(command, isNot(contains('exec npx --yes @sozoro/bridge@1')));
+      expect(command, contains(r'--yes $2\@1'));
+      expect(command, isNot(contains('exec npx --yes sozoro-bridge@1')));
     });
 
     test('update preflight can fail before stop command runs', () {

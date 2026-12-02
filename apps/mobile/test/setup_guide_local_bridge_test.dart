@@ -182,7 +182,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('guide_cli_copy_npx_button')));
       await tester.pump();
-      expect(copiedText, 'npx --yes @sozoro/bridge@latest');
+      expect(copiedText, 'npx --yes sozoro-bridge@latest');
 
       // Expand optional auto-start section
       await tester.tap(

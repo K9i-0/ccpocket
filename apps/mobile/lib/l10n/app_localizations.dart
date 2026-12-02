@@ -914,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStep1Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @sozoro/bridge@latest'**
+  /// **'npx --yes sozoro-bridge@latest'**
   String get setupStep1Command;
 
   /// No description provided for @setupStep2Title.
@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStep2Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @sozoro/bridge@1 setup'**
+  /// **'npx --yes sozoro-bridge@1 setup'**
   String get setupStep2Command;
 
   /// No description provided for @setupNetworkHint.
@@ -1724,7 +1724,7 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateSetupCommand.
   ///
   /// In ja, this message translates to:
-  /// **'npx @sozoro/bridge@1 setup'**
+  /// **'npx sozoro-bridge@1 setup'**
   String get bridgeUpdateSetupCommand;
 
   /// No description provided for @bridgeUpdateFromDesktopApp.
@@ -3362,7 +3362,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeStep1Command.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @sozoro/bridge@latest'**
+  /// **'npx --yes sozoro-bridge@latest'**
   String get guideBridgeStep1Command;
 
   /// No description provided for @guideBridgeStep2.
@@ -3374,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeStep2Command.
   ///
   /// In ja, this message translates to:
-  /// **'npm install -g @sozoro/bridge\nsozoro-bridge'**
+  /// **'npm install -g sozoro-bridge\nsozoro-bridge'**
   String get guideBridgeStep2Command;
 
   /// No description provided for @guideBridgeQrNote.
@@ -3488,7 +3488,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideLaunchdCommandValue.
   ///
   /// In ja, this message translates to:
-  /// **'npx --yes @sozoro/bridge@1 setup'**
+  /// **'npx --yes sozoro-bridge@1 setup'**
   String get guideLaunchdCommandValue;
 
   /// No description provided for @guideLaunchdRecommendation.

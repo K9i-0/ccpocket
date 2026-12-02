@@ -29,7 +29,7 @@ operations.
 ```text
 ccpocket/
 ├── apps/mobile/             # Flutter app for iOS, iPadOS, Android, macOS, Linux, Windows
-├── packages/bridge/         # TypeScript Bridge Server published as @sozoro/bridge
+├── packages/bridge/         # TypeScript Bridge Server published as sozoro-bridge
 ├── site/                    # Cloudflare Workers site (sozoro.k9i.app) and /download/macos redirect
 ├── docs/                    # Site source files, legacy GitHub Pages, and design notes
 ├── scripts/                 # Release, development, and asset automation

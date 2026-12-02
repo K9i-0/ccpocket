@@ -45,7 +45,7 @@ Sozoro uses `ANTHROPIC_API_KEY` by default. Because Anthropic's documentation co
 - **CLI**:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 If OAuth expires, see [Troubleshooting](/docs/troubleshooting/) for local and remote SSH re-login steps.

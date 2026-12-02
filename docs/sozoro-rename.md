@@ -9,7 +9,7 @@ them would need data migration on user machines for no visible gain.
 | Old | New | Notes |
 |---|---|---|
 | `CC Pocket` (display name, UI, store, site, docs) | `Sozoro` | Also `CC-Pocket`, `CCPocket`, and `ccpocket` used as a product name in prose |
-| `@ccpocket/bridge` (npm) | `@sozoro/bridge` | Every release is published under both names during the transition |
+| `@ccpocket/bridge` (npm) | `sozoro-bridge` | Every release is published under both names during the transition |
 | `ccpocket-bridge` (CLI command) | `sozoro-bridge` | Both `bin` entries ship; docs and help show the new one |
 | `ccpocket.k9i.app` | `sozoro.k9i.app` | Same Worker. The old host redirects with 301, except `/sparkle/appcast.xml` and `/download/macos` |
 | `ccpocket://` (deep link) | `sozoro://` | The app accepts both forever. See "QR codes" below |
@@ -70,7 +70,7 @@ them would need data migration on user machines for no visible gain.
 - **Setup files written by older versions** (`npx @ccpocket/bridge@1` in
   launchd / systemd units, the macOS app's launcher) keep working because the
   old npm name keeps receiving every release. `doctor` flags
-  `@ccpocket/bridge@latest` and `@sozoro/bridge@latest` alike.
+  `@ccpocket/bridge@latest` and `sozoro-bridge@latest` alike.
 - **macOS updates**: shipped apps read their Sparkle feed from
   `ccpocket.k9i.app/sparkle/appcast.xml` (1.192.0 and later) or
   `k9i-0.github.io/ccpocket/sparkle/appcast.xml` (before 1.192.0). Both must
@@ -101,7 +101,7 @@ do **not** follow the rename:
 
 `K9i-0/ccpocket` URLs in the code are therefore switched in the same commit
 that goes out with the rename, and the rename happens before the first
-`@sozoro/bridge` release: a Trusted Publisher entry cannot be edited, and a new
+`sozoro-bridge` release: a Trusted Publisher entry cannot be edited, and a new
 one has to publish within two days.
 
 The feed copy in `K9i-0/k9i-0.github.io` is static. Replace it once after the
@@ -113,7 +113,7 @@ further updates.
 1. Receivers for the new names (deep link, env vars, site domain). Shipped.
 2. Repository rename, with the URLs that depend on it, and the npm Trusted
    Publisher entries for both package names.
-3. Bridge released as `@sozoro/bridge` and `@ccpocket/bridge`. Only the tag is
+3. Bridge released as `sozoro-bridge` and `@ccpocket/bridge`. Only the tag is
    pushed first; `main` (and with it the site) follows once both names are on
    npm.
 4. App released on every platform, store listing uploaded.

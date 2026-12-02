@@ -454,13 +454,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupStep1Title => 'Start the Bridge server';
 
   @override
-  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get setupStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get setupStep2Title => 'For persistent startup, register as service';
 
   @override
-  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get setupNetworkHint =>
@@ -903,7 +903,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Run the setup command on the target machine.';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx sozoro-bridge@1 setup';
 
   @override
   String get bridgeUpdateFromDesktopApp =>
@@ -1849,14 +1849,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideBridgeStep1 => 'Run with npx (recommended)';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get guideBridgeStep2 => 'Or install globally';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @sozoro/bridge\nsozoro-bridge';
+      'npm install -g sozoro-bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote =>
@@ -1922,7 +1922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideLaunchdCommand => 'Setup Command';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation =>

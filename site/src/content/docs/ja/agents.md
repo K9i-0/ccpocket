@@ -45,7 +45,7 @@ Sozoro はデフォルトで `ANTHROPIC_API_KEY` を使用します。Anthropic 
 - **CLI で起動する場合**:
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 認証切れ時の再ログイン手順は [トラブルシューティング](/ja/docs/troubleshooting/) を参照してください。

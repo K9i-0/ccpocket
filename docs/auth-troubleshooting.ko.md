@@ -29,7 +29,7 @@ Anthropic이 향후 이 인증 방식을 제한할 수 있습니다.
 선택한다면 다음과 같이 Bridge를 실행하세요.
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 활성화 후 구독 인증에 실패하면 Bridge 컴퓨터에서 Claude Code에 다시 로그인하고 Bridge를

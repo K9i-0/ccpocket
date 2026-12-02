@@ -4,7 +4,7 @@
 
 | Component | Version | Supported |
 |-----------|---------|-----------|
-| Bridge Server (`@sozoro/bridge`) | latest | Yes |
+| Bridge Server (`sozoro-bridge`) | latest | Yes |
 | Mobile App | latest | Yes |
 
 ## Reporting a vulnerability

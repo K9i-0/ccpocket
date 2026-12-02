@@ -7,7 +7,7 @@
 // See docs/design/local-bridge-management.md.
 import Foundation
 
-let bridgePackage = "@sozoro/bridge@1"
+let bridgePackage = "sozoro-bridge@1"
 let bridgeCommand = "exec npx --yes \(bridgePackage)"
 /// A first install downloads the Bridge and its dependencies.
 let installTimeout: TimeInterval = 300

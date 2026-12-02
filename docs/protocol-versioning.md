@@ -76,7 +76,7 @@ supports and the release condition for deleting it.
 
 ## Bridge distribution requirement
 
-Generated launchd/systemd services run `@sozoro/bridge@1` (services written
+Generated launchd/systemd services run `sozoro-bridge@1` (services written
 before the rename run `@ccpocket/bridge@1`, which receives the same releases),
 so restarts remain within the current major. `doctor` warns about legacy services that still track
 the unbounded npm `latest` tag, and running `sozoro-bridge setup` rewrites the

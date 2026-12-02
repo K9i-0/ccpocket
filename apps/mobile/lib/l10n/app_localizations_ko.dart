@@ -436,13 +436,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupStep1Title => 'Bridge 서버 시작';
 
   @override
-  String get setupStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get setupStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get setupStep2Title => '항상 실행하려면 서비스로 등록';
 
   @override
-  String get setupStep2Command => 'npx --yes @sozoro/bridge@1 setup';
+  String get setupStep2Command => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get setupNetworkHint => '두 기기가 같은 네트워크에 있는지 확인하세요(또는 Tailscale 사용).';
@@ -876,7 +876,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bridgeUpdateSetupRunCommand => '대상 컴퓨터에서 설정 명령을 실행하세요.';
 
   @override
-  String get bridgeUpdateSetupCommand => 'npx @sozoro/bridge@1 setup';
+  String get bridgeUpdateSetupCommand => 'npx sozoro-bridge@1 setup';
 
   @override
   String get bridgeUpdateFromDesktopApp => 'Mac의 Sozoro에서 재시작하면 업데이트됩니다';
@@ -1784,14 +1784,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideBridgeStep1 => 'npx로 실행(권장)';
 
   @override
-  String get guideBridgeStep1Command => 'npx --yes @sozoro/bridge@latest';
+  String get guideBridgeStep1Command => 'npx --yes sozoro-bridge@latest';
 
   @override
   String get guideBridgeStep2 => '또는 전역 설치';
 
   @override
   String get guideBridgeStep2Command =>
-      'npm install -g @sozoro/bridge\nsozoro-bridge';
+      'npm install -g sozoro-bridge\nsozoro-bridge';
 
   @override
   String get guideBridgeQrNote => '시작하면 터미널에 QR 코드와 연결 URL이 표시됩니다';
@@ -1854,7 +1854,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideLaunchdCommand => '설정 명령';
 
   @override
-  String get guideLaunchdCommandValue => 'npx --yes @sozoro/bridge@1 setup';
+  String get guideLaunchdCommandValue => 'npx --yes sozoro-bridge@1 setup';
 
   @override
   String get guideLaunchdRecommendation =>

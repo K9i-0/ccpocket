@@ -26,7 +26,7 @@ Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스
    - **Linux / Windows / CLI:**
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 4. 휴대폰에 Sozoro를 설치하고 Bridge Server가 표시하는 QR 코드를 스캔합니다.
@@ -77,7 +77,7 @@ Sozoro app  <->  사용자의 머신에서 실행되는 Bridge Server  <->  Code
 항상 켜두는 호스트라면 Bridge Server를 백그라운드 서비스로 등록할 수도 있습니다.
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 서비스 설정은 macOS launchd와 Linux systemd를 지원합니다.

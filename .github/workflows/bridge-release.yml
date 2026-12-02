@@ -101,11 +101,11 @@ jobs:
             git checkout -- packages/bridge/package.json
           fi
 
-      - name: Publish @sozoro/bridge to npm
+      - name: Publish sozoro-bridge to npm
         run: |
           NAME="$(node -p "require('./packages/bridge/package.json').name")"
           VERSION="$(node -p "require('./packages/bridge/package.json').version")"
-          if [ "$NAME" != "@sozoro/bridge" ]; then
+          if [ "$NAME" != "sozoro-bridge" ]; then
             echo "Unexpected package name: $NAME" >&2
             exit 1
           fi
@@ -126,5 +126,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "@sozoro/bridge ${{ steps.version.outputs.version }}" \
+            --title "sozoro-bridge ${{ steps.version.outputs.version }}" \
             --notes-file /tmp/release-notes.md

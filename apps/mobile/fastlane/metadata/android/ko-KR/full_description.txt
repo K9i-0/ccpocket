@@ -33,7 +33,7 @@ Mac 사용자 (추천 · 터미널 명령 불필요):
 3. 스마트폰 Sozoro에서 QR 코드를 스캔(또는 연결 링크 복사)하여 바로 시작
 
 Linux, Windows 또는 CLI 사용자:
-Node.js 22.19.0 이상과 Codex, Claude 또는 Antigravity를 설치한 뒤 npx @sozoro/bridge@latest 실행
+Node.js 22.19.0 이상과 Codex, Claude 또는 Antigravity를 설치한 뒤 npx sozoro-bridge@latest 실행
 
 연결 가능한 Bridge Server와 설정된 에이전트 계정이 필요합니다. Sozoro는 무료로 사용할 수 있으며 선택적인 Supporter 구매로 개발을 지원할 수 있습니다. 에이전트 서비스 이용료는 별도입니다.
 

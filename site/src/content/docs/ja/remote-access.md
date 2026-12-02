@@ -36,7 +36,7 @@ MacBook は通常、蓋を閉じるとスリープします。蓋を閉じたま
 現在のスリープ設定やホスト状態は CLI の診断コマンドでも確認できます。
 
 ```bash
-npx @sozoro/bridge@latest doctor
+npx sozoro-bridge@latest doctor
 ```
 
 ## 常時起動の設定
@@ -48,11 +48,11 @@ npx @sozoro/bridge@latest doctor
 `setup` コマンドを実行すると、macOS では `launchd`、Linux では `systemd` のユーザーサービスが自動登録されます。
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 - シェル環境（Homebrew・nvm・mise など）の `PATH` が自動で引き継がれます。
-- まずは `npx @sozoro/bridge@latest` で手動起動して接続を確認してからサービス登録するのがおすすめです。
+- まずは `npx sozoro-bridge@latest` で手動起動して接続を確認してからサービス登録するのがおすすめです。
 
 ## SSH 経由でのリモート管理
 

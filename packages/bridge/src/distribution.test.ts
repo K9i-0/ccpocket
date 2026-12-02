@@ -7,7 +7,7 @@ import {
 
 describe("Bridge distribution channel", () => {
   it("pins persistent services to the current major", () => {
-    expect(BRIDGE_STABLE_PACKAGE_SPEC).toBe("@sozoro/bridge@1");
+    expect(BRIDGE_STABLE_PACKAGE_SPEC).toBe("sozoro-bridge@1");
   });
 
   it("detects an unbounded latest service", () => {
@@ -23,17 +23,17 @@ describe("Bridge distribution channel", () => {
 
   it("detects an unbounded latest service under the Sozoro name", () => {
     expect(
-      usesUnboundedBridgeLatest("exec npx --yes @sozoro/bridge@latest"),
+      usesUnboundedBridgeLatest("exec npx --yes sozoro-bridge@latest"),
     ).toBe(true);
     expect(
-      usesUnboundedBridgeLatest("exec npx --yes @sozoro/bridge@1"),
+      usesUnboundedBridgeLatest("exec npx --yes sozoro-bridge@1"),
     ).toBe(false);
   });
 
   it.each([
-    "npx --yes @sozoro/bridge@latest setup",
-    "ExecStart='npx' '@sozoro/bridge@latest'",
-    "<string>@sozoro/bridge@latest</string>",
+    "npx --yes sozoro-bridge@latest setup",
+    "ExecStart='npx' 'sozoro-bridge@latest'",
+    "<string>sozoro-bridge@latest</string>",
     "npx --yes @ccpocket/bridge@latest setup",
     "npx --yes @ccpocket/bridge@latest\n",
     "ExecStart='npx' '@ccpocket/bridge@latest'",
@@ -46,7 +46,7 @@ describe("Bridge distribution channel", () => {
   it.each([
     "npx --yes @ccpocket/bridge@latest-1",
     "npx --yes @ccpocket/bridge@latestish setup",
-    "npx --yes @sozoro/bridge@latest-1",
+    "npx --yes sozoro-bridge@latest-1",
     "npx --yes @other/bridge@latest",
     "",
   ])("ignores other specs that merely start with latest: %j", (contents) => {
@@ -54,6 +54,6 @@ describe("Bridge distribution channel", () => {
   });
 
   it("builds the setup command from the pinned spec", () => {
-    expect(BRIDGE_STABLE_SETUP_COMMAND).toBe("npx --yes @sozoro/bridge@1 setup");
+    expect(BRIDGE_STABLE_SETUP_COMMAND).toBe("npx --yes sozoro-bridge@1 setup");
   });
 });

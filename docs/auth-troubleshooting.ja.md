@@ -29,7 +29,7 @@ API キーを使うよう案内する記載も残っています。これらの�
 サブスクリプション認証を選ぶ場合は、次のように Bridge を起動します。
 
 ```bash
-BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx @sozoro/bridge@latest
+BRIDGE_ALLOW_CLAUDE_OAUTH=1 npx sozoro-bridge@latest
 ```
 
 有効化後に認証エラーが出た場合は、Bridge マシンで Claude Code に再ログインして

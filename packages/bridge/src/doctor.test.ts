@@ -86,7 +86,7 @@ describe("doctor checks", () => {
         const result = await checkLaunchdService();
         expect(result.status).toBe("warn");
         expect(result.remediation).toContain(
-          "npx --yes @sozoro/bridge@1 setup",
+          "npx --yes sozoro-bridge@1 setup",
         );
       } finally {
         Object.defineProperty(process, "platform", {
@@ -109,7 +109,7 @@ describe("doctor checks", () => {
         const result = await checkSystemdService();
         expect(result.status).toBe("warn");
         expect(result.remediation).toContain(
-          "npx --yes @sozoro/bridge@1 setup",
+          "npx --yes sozoro-bridge@1 setup",
         );
         expect(mockExecSync).not.toHaveBeenCalled();
       } finally {

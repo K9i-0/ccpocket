@@ -16,8 +16,8 @@ export const APP_LINKS = {
   aur: 'https://aur.archlinux.org/packages/cc-pocket-bin',
   // Cask name: src/data/install.json (still `cc-pocket` until the cask is renamed).
   brewCommand: `brew install --cask ${install.homebrewCask}`,
-  npxCommand: 'npx @sozoro/bridge@latest',
-  setupCommand: 'npx @sozoro/bridge@1 setup',
+  npxCommand: 'npx sozoro-bridge@latest',
+  setupCommand: 'npx sozoro-bridge@1 setup',
 } as const;
 
 export const translations = {

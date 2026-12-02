@@ -225,7 +225,7 @@ WantedBy=default.target
     console.log(`==> Bridge Server started on port ${port}`);
     if (!insecureNoAuth) {
       console.log(
-        `==> To pair a device, run: npx --yes @sozoro/bridge@1 qr${port === 8765 ? "" : ` --port ${port}`}`,
+        `==> To pair a device, run: npx --yes sozoro-bridge@1 qr${port === 8765 ? "" : ` --port ${port}`}`,
       );
     }
     if (codexAppServerMode && codexAppServerUrl) {

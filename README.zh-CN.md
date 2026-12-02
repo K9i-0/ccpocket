@@ -26,7 +26,7 @@
    - **Linux / Windows / CLI：**
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 4. 在手机上安装 Sozoro，并扫描 Bridge Server 显示的二维码。
@@ -78,7 +78,7 @@ App 是操作界面。Bridge Server 在能够访问你的项目、shell、git �
 对于长期在线的主机，也可以把 Bridge Server 注册为后台服务：
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 服务化设置支持 macOS launchd 和 Linux systemd。

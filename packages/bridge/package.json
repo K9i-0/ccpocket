@@ -1,5 +1,5 @@
 {
-  "name": "@sozoro/bridge",
+  "name": "sozoro-bridge",
   "version": "1.125.0",
   "description": "Self-hosted WebSocket bridge server for Sozoro, a mobile-first ADE for Claude Agent SDK, Codex CLI, and Antigravity CLI",
   "private": false,

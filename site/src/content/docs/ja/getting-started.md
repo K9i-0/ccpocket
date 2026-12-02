@@ -44,7 +44,7 @@ brew install --cask {{homebrewCask}}
 Linux、Windows、Intel Mac、またはターミナルで直接管理したい場合は、`npx` コマンド 1 つで Bridge Server を起動できます。
 
 ```bash
-npx @sozoro/bridge@latest
+npx sozoro-bridge@latest
 ```
 
 起動するとターミナルに **QR コード** と接続 URL が表示されます。モバイル版 Sozoro でスキャンすれば接続完了です。
@@ -52,7 +52,7 @@ npx @sozoro/bridge@latest
 毎回手動で起動する手間を省きたい場合は、常時起動サービス（macOS `launchd` / Linux `systemd`）として登録できます。
 
 ```bash
-npx @sozoro/bridge@1 setup
+npx sozoro-bridge@1 setup
 ```
 
 ## 接続したら
