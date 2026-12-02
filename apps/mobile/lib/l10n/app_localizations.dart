@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTransferErrorNotAllowed.
   ///
   /// In ja, this message translates to:
-  /// **'このファイルは現在のプロジェクト外にあるか、アクセスが許可されていません。'**
+  /// **'このファイルは許可されたフォルダ外にあるか、アクセスが許可されていません。'**
   String get fileTransferErrorNotAllowed;
 
   /// No description provided for @fileTransferErrorNotFound.

@@ -115,7 +115,7 @@
   "fileTransferPreparing": "正在准备下载…",
   "fileTransferDownloading": "正在下载…",
   "fileTransferOpeningShareSheet": "正在打开分享菜单…",
-  "fileTransferErrorNotAllowed": "此文件不在当前项目中或不允许访问。",
+  "fileTransferErrorNotAllowed": "此文件不在允许的文件夹中或不允许访问。",
   "fileTransferErrorNotFound": "文件已不存在。",
   "fileTransferErrorNotFile": "只能下载普通文件。",
   "fileTransferErrorTooLarge": "此文件超过 Bridge 的下载大小限制。",

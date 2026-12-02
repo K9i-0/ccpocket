@@ -321,7 +321,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fileTransferErrorNotAllowed =>
-      '이 파일은 현재 프로젝트 외부에 있거나 접근이 허용되지 않았습니다.';
+      '이 파일은 허용된 폴더 외부에 있거나 접근이 허용되지 않았습니다.';
 
   @override
   String get fileTransferErrorNotFound => '파일이 더 이상 존재하지 않습니다.';

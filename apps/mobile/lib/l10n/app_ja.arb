@@ -113,7 +113,7 @@
   "fileTransferPreparing": "ダウンロードを準備中…",
   "fileTransferDownloading": "ダウンロード中…",
   "fileTransferOpeningShareSheet": "共有シートを開いています…",
-  "fileTransferErrorNotAllowed": "このファイルは現在のプロジェクト外にあるか、アクセスが許可されていません。",
+  "fileTransferErrorNotAllowed": "このファイルは許可されたフォルダ外にあるか、アクセスが許可されていません。",
   "fileTransferErrorNotFound": "ファイルが見つかりません。",
   "fileTransferErrorNotFile": "通常のファイルのみダウンロードできます。",
   "fileTransferErrorTooLarge": "Bridge のダウンロード上限を超えています。",

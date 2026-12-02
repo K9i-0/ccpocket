@@ -322,7 +322,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileTransferErrorNotAllowed =>
-      'このファイルは現在のプロジェクト外にあるか、アクセスが許可されていません。';
+      'このファイルは許可されたフォルダ外にあるか、アクセスが許可されていません。';
 
   @override
   String get fileTransferErrorNotFound => 'ファイルが見つかりません。';

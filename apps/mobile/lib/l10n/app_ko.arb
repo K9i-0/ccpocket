@@ -113,7 +113,7 @@
   "fileTransferPreparing": "다운로드 준비 중…",
   "fileTransferDownloading": "다운로드 중…",
   "fileTransferOpeningShareSheet": "공유 시트를 여는 중…",
-  "fileTransferErrorNotAllowed": "이 파일은 현재 프로젝트 외부에 있거나 접근이 허용되지 않았습니다.",
+  "fileTransferErrorNotAllowed": "이 파일은 허용된 폴더 외부에 있거나 접근이 허용되지 않았습니다.",
   "fileTransferErrorNotFound": "파일이 더 이상 존재하지 않습니다.",
   "fileTransferErrorNotFile": "일반 파일만 다운로드할 수 있습니다.",
   "fileTransferErrorTooLarge": "이 파일은 Bridge 다운로드 크기 제한을 초과합니다.",

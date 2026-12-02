@@ -319,7 +319,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTransferOpeningShareSheet => '正在打开分享菜单…';
 
   @override
-  String get fileTransferErrorNotAllowed => '此文件不在当前项目中或不允许访问。';
+  String get fileTransferErrorNotAllowed => '此文件不在允许的文件夹中或不允许访问。';
 
   @override
   String get fileTransferErrorNotFound => '文件已不存在。';

@@ -333,7 +333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileTransferErrorNotAllowed =>
-      'This file is outside the current project or is not allowed.';
+      'This file is outside the allowed folders or is not allowed.';
 
   @override
   String get fileTransferErrorNotFound => 'The file no longer exists.';

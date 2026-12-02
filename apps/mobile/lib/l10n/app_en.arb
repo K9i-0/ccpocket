@@ -136,7 +136,7 @@
   "fileTransferPreparing": "Preparing download…",
   "fileTransferDownloading": "Downloading…",
   "fileTransferOpeningShareSheet": "Opening share sheet…",
-  "fileTransferErrorNotAllowed": "This file is outside the current project or is not allowed.",
+  "fileTransferErrorNotAllowed": "This file is outside the allowed folders or is not allowed.",
   "fileTransferErrorNotFound": "The file no longer exists.",
   "fileTransferErrorNotFile": "Only regular files can be downloaded.",
   "fileTransferErrorTooLarge": "This file exceeds the Bridge download size limit.",
