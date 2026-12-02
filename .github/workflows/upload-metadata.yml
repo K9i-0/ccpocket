@@ -42,11 +42,6 @@ on:
         required: false
         type: string
         default: ''
-      android_hold_for_review:
-        description: 'Android: save the listing without sending it for review (the next submit-store-review run sends it with the app update)'
-        required: false
-        type: boolean
-        default: false
       expected_ref_sha:
         description: 'Exact 40-character commit SHA approved for this upload'
         required: true
@@ -188,5 +183,4 @@ jobs:
           SKIP_UPLOAD_SCREENSHOTS: ${{ inputs.upload_screenshots == false }}
           SKIP_UPLOAD_IMAGES: ${{ inputs.upload_images == false }}
           ANDROID_VERSION_CODE: ${{ inputs.android_version_code || steps.android_version.outputs.code }}
-          ANDROID_HOLD_FOR_REVIEW: ${{ inputs.android_hold_for_review }}
         run: bundle exec fastlane android metadata

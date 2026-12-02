@@ -65,3 +65,7 @@ fastlane/metadata/android/zh-CN/changelogs/<N>.txt
 別の `upload-metadata.yml` のAndroid jobを先行させない。先行する素材審査と
 ビルド提出が競合することを避け、`ERROR_IF_IN_REVIEW` による既存審査の保護を維持する。
 アイコン・feature graphicはこのオプションでは変更しない。
+
+## 掲載情報（タイトル・説明文・画像）を同時に変えるとき
+
+`upload-metadata.yml` の Android アップロードは、その場で掲載情報の変更を審査へ送る（`changes_not_sent_for_review` を付けても、2026-12-02 の Sozoro 改名時は審査中になった）。審査中の変更があると `submit-store-review.yml` の Android job は `ERROR_IF_IN_REVIEW` で止まる。掲載情報の審査が終わってから Android の審査提出を再実行する（失敗した job の `gh run rerun --failed` でよい）。既存の審査を取り消して一緒に送り直すことはしない。
