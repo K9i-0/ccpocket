@@ -151,7 +151,7 @@ describe('prepareAssets and Astro dist output', () => {
       });
 
       expect(release.dmgUrl).toMatch(
-        /^https:\/\/github\.com\/K9i-0\/ccpocket\/releases\/download\/.*\.dmg$/,
+        /^https:\/\/github\.com\/K9i-0\/(ccpocket|sozoro)\/releases\/download\/.*\.dmg$/,
       );
       expect(
         JSON.parse(fs.readFileSync(path.join(publicDir, 'latest-release.json'), 'utf8')),
