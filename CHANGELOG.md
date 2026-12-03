@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.199.3] - 2026-12-03
+
+### Fixed
+
+- macOS: fixed the release build so the Swift Package Manager change from 1.199.2 ships on macOS as well. 1.199.2 was not released for macOS.
+
 ## [1.199.2] - 2026-12-03
 
 ### Changed
