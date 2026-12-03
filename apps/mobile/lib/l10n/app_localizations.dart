@@ -9823,6 +9823,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'トラブルシューティング'**
   String get openTroubleshootingDocs;
+
+  /// No description provided for @fileEditorDiscardTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更を破棄しますか？'**
+  String get fileEditorDiscardTitle;
+
+  /// No description provided for @fileEditorDiscardBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルへの編集は保存されていません。'**
+  String get fileEditorDiscardBody;
+
+  /// No description provided for @fileEditorDiscard.
+  ///
+  /// In ja, this message translates to:
+  /// **'破棄'**
+  String get fileEditorDiscard;
+
+  /// No description provided for @fileEditorConflictTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルが変更されています'**
+  String get fileEditorConflictTitle;
+
+  /// No description provided for @fileEditorConflictBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'開いた後にこのファイルが書き換えられました。読み込み直して自分の編集を捨てるか、自分の編集で上書きできます。'**
+  String get fileEditorConflictBody;
+
+  /// No description provided for @fileEditorReload.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込み直す'**
+  String get fileEditorReload;
+
+  /// No description provided for @fileEditorOverwrite.
+  ///
+  /// In ja, this message translates to:
+  /// **'上書きする'**
+  String get fileEditorOverwrite;
+
+  /// No description provided for @fileEditorSaveFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを保存できませんでした'**
+  String get fileEditorSaveFailed;
+
+  /// No description provided for @fileEditorErrorTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルは編集できません'**
+  String get fileEditorErrorTitle;
+
+  /// No description provided for @fileEditorErrorUnsupportedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'この Bridge はまだファイルの編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。'**
+  String get fileEditorErrorUnsupportedBody;
+
+  /// No description provided for @fileEditorErrorNotAllowedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。'**
+  String get fileEditorErrorNotAllowedBody;
+
+  /// No description provided for @fileEditorErrorTooLargeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 MB を超えるファイルはここでは編集できません。'**
+  String get fileEditorErrorTooLargeBody;
+
+  /// No description provided for @fileEditorErrorNotTextBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集できるのは UTF-8 のテキストファイルだけです。'**
+  String get fileEditorErrorNotTextBody;
 }
 
 class _AppLocalizationsDelegate

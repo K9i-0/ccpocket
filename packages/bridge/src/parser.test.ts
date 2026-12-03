@@ -3162,6 +3162,51 @@ describe("parseClientMessage field contracts", () => {
     },
   );
 
+  it("read_file_for_edit and write_file", () => {
+    expectContract(
+      {
+        type: "read_file_for_edit",
+        projectPath: "/p",
+        filePath: "CLAUDE.md",
+        requestId: "r1",
+      },
+      {
+        reject: [
+          { requestId: undefined },
+          { requestId: "" },
+          { projectPath: "" },
+          { filePath: "" },
+          { filePath: 5 },
+          { extra: true },
+        ],
+      },
+    );
+    expectContract(
+      {
+        type: "write_file",
+        projectPath: "/p",
+        filePath: "CLAUDE.md",
+        content: "# Rules\n",
+        baseSha256: "a".repeat(64),
+        requestId: "r1",
+      },
+      {
+        accept: [{ content: "" }, { baseSha256: "A".repeat(64) }],
+        reject: [
+          { requestId: undefined },
+          { projectPath: "" },
+          { filePath: "" },
+          { content: undefined },
+          { content: 5 },
+          { baseSha256: undefined },
+          { baseSha256: "abc" },
+          { baseSha256: "g".repeat(64) },
+          { force: true },
+        ],
+      },
+    );
+  });
+
   it("git_log and git_commit_diff", () => {
     expectContract(
       { type: "git_log", projectPath: "/p", requestId: "r1" },

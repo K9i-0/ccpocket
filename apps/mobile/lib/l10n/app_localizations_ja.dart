@@ -5293,4 +5293,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get openTroubleshootingDocs => 'トラブルシューティング';
+
+  @override
+  String get fileEditorDiscardTitle => '変更を破棄しますか？';
+
+  @override
+  String get fileEditorDiscardBody => 'このファイルへの編集は保存されていません。';
+
+  @override
+  String get fileEditorDiscard => '破棄';
+
+  @override
+  String get fileEditorConflictTitle => 'ファイルが変更されています';
+
+  @override
+  String get fileEditorConflictBody =>
+      '開いた後にこのファイルが書き換えられました。読み込み直して自分の編集を捨てるか、自分の編集で上書きできます。';
+
+  @override
+  String get fileEditorReload => '読み込み直す';
+
+  @override
+  String get fileEditorOverwrite => '上書きする';
+
+  @override
+  String get fileEditorSaveFailed => 'ファイルを保存できませんでした';
+
+  @override
+  String get fileEditorErrorTitle => 'このファイルは編集できません';
+
+  @override
+  String get fileEditorErrorUnsupportedBody =>
+      'この Bridge はまだファイルの編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。';
+
+  @override
+  String get fileEditorErrorNotAllowedBody =>
+      '編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。';
+
+  @override
+  String get fileEditorErrorTooLargeBody => '1 MB を超えるファイルはここでは編集できません。';
+
+  @override
+  String get fileEditorErrorNotTextBody => '編集できるのは UTF-8 のテキストファイルだけです。';
 }

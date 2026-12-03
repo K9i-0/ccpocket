@@ -184,6 +184,8 @@ import {
   handleCancelFileUpload,
   handleRevealFileLocal,
   handleReadFile,
+  handleReadFileForEdit,
+  handleWriteFile,
   handleListFiles,
 } from "./websocket/handlers/files.js";
 import {
@@ -1641,6 +1643,14 @@ export class BridgeWebSocketServer {
       case "read_media_file":
       case "read_model_file":
         await handleReadFile(this, msg, ws);
+        break;
+
+      case "read_file_for_edit":
+        await handleReadFileForEdit(this, msg, ws);
+        break;
+
+      case "write_file":
+        await handleWriteFile(this, msg, ws);
         break;
 
       case "list_files":

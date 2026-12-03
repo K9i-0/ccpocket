@@ -2061,5 +2061,18 @@
   "guideOpenDocsSubtitle": "安装指南、代理配置、远程访问与故障排查",
   "serverUnreachableMacStepTitle": "使用 macOS 版 Sozoro？",
   "serverUnreachableMacStepBody": "在 Mac 应用中打开“此 Mac 上的 Bridge”，确认 Bridge 正在运行。",
-  "openTroubleshootingDocs": "故障排查"
+  "openTroubleshootingDocs": "故障排查",
+  "fileEditorDiscardTitle": "放弃更改？",
+  "fileEditorDiscardBody": "对此文件的编辑尚未保存。",
+  "fileEditorDiscard": "放弃",
+  "fileEditorConflictTitle": "文件已被更改",
+  "fileEditorConflictBody": "打开后此文件已被更改。可以重新加载并放弃你的编辑，或用你的编辑覆盖它。",
+  "fileEditorReload": "重新加载",
+  "fileEditorOverwrite": "覆盖",
+  "fileEditorSaveFailed": "无法保存文件",
+  "fileEditorErrorTitle": "无法编辑此文件",
+  "fileEditorErrorUnsupportedBody": "此 Bridge 尚不支持编辑文件。请将 Bridge 更新到最新版本后重试。",
+  "fileEditorErrorNotAllowedBody": "只能编辑此 Bridge 已知项目内的文件。",
+  "fileEditorErrorTooLargeBody": "超过 1 MB 的文件无法在此编辑。",
+  "fileEditorErrorNotTextBody": "只能编辑 UTF-8 文本文件。"
 }

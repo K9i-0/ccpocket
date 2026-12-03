@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { lstat, readFile, readlink, realpath, stat } from "node:fs/promises";
 import { resolve, extname } from "node:path";
 import { WebSocket } from "ws";
@@ -27,8 +28,16 @@ import {
   isPathReadable,
   isCanonicalPathReadable,
   isPathAllowed,
+  isCanonicalPathAllowed,
   buildPathNotAllowedError,
 } from "../file-access.js";
+import {
+  FileEditError,
+  readEditableFile,
+  resolveEditableFile,
+  writeEditableFile,
+  type FileEditScope,
+} from "../../file-edit.js";
 
 export async function handlePrepareFileDownload(
   server: BridgeWebSocketServer,
@@ -398,4 +407,102 @@ export async function handleListFiles(
       });
     }
   })();
+}
+
+// ---- In-app editor (docs/design/file-editor.md) ----
+
+function fileEditScope(server: BridgeWebSocketServer): FileEditScope {
+  const knownRoots = new Set<string>();
+  for (const project of server.workspaceStore?.listProjects() ?? []) {
+    for (const root of project.rootPaths) knownRoots.add(root);
+  }
+  for (const path of server.projectHistory?.getProjects() ?? []) {
+    knownRoots.add(path);
+  }
+  for (const session of server.sessionManager.list()) {
+    knownRoots.add(session.projectPath);
+    if (session.worktreePath) knownRoots.add(session.worktreePath);
+  }
+  return {
+    knownRoots: [...knownRoots],
+    homeDir: homedir(),
+    platform: server.platform,
+    // BRIDGE_READONLY_DIRS grants reading only, so it is not consulted here.
+    isAllowed: (canonicalPath) => isCanonicalPathAllowed(server, canonicalPath),
+  };
+}
+
+function fileEditFailure(error: unknown): {
+  error: string;
+  errorCode: string;
+  currentSha256?: string;
+} {
+  if (error instanceof FileEditError) {
+    return {
+      error: error.message,
+      errorCode: error.code,
+      ...(error.currentSha256 ? { currentSha256: error.currentSha256 } : {}),
+    };
+  }
+  return {
+    error: error instanceof Error ? error.message : String(error),
+    errorCode: "file_write_failed",
+  };
+}
+
+export async function handleReadFileForEdit(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "read_file_for_edit" }>,
+  ws: WebSocket,
+): Promise<void> {
+  const base = {
+    type: "file_edit_content" as const,
+    projectPath: msg.projectPath,
+    requestId: msg.requestId,
+    filePath: msg.filePath,
+  };
+  try {
+    const file = await resolveEditableFile(
+      msg.projectPath,
+      msg.filePath,
+      fileEditScope(server),
+    );
+    server.send(ws, { ...base, ...(await readEditableFile(file)) });
+  } catch (error) {
+    const { currentSha256: _unused, ...failure } = fileEditFailure(error);
+    server.send(ws, {
+      ...base,
+      content: "",
+      ...failure,
+      // A read never "fails to write"; report an unexpected error as such.
+      errorCode:
+        failure.errorCode === "file_write_failed"
+          ? "file_edit_failed"
+          : failure.errorCode,
+    });
+  }
+}
+
+export async function handleWriteFile(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "write_file" }>,
+  ws: WebSocket,
+): Promise<void> {
+  const base = {
+    type: "write_file_result" as const,
+    projectPath: msg.projectPath,
+    requestId: msg.requestId,
+    filePath: msg.filePath,
+  };
+  try {
+    const file = await resolveEditableFile(
+      msg.projectPath,
+      msg.filePath,
+      fileEditScope(server),
+    );
+    const saved = await writeEditableFile(file, msg.content, msg.baseSha256);
+    server.send(ws, { ...base, ...saved });
+  } catch (error) {
+    server.send(ws, { ...base, ...fileEditFailure(error) });
+  }
 }

@@ -425,6 +425,12 @@ export type AppSent =
       sometimes: "maxLines" | "requestId";
     }
   | {
+      type: "read_file_for_edit";
+      from: "ClientMessage.readFileForEdit";
+      always: "filePath" | "projectPath" | "requestId" | "type";
+      sometimes: never;
+    }
+  | {
       type: "read_media_file";
       from: "ClientMessage.readMediaFile";
       always: "filePath" | "projectPath" | "type";
@@ -652,6 +658,12 @@ export type AppSent =
       always: "itemId" | "sessionId" | "text" | "type";
       sometimes: "mentions" | "skills";
     }
+  | {
+      type: "write_file";
+      from: "ClientMessage.writeFile";
+      always: "baseSha256" | "content" | "filePath" | "projectPath" | "requestId" | "type";
+      sometimes: never;
+    }
 ;
 
 /** The keys the app reads from one server message type. */
@@ -740,6 +752,11 @@ export type AppRead =
       type: "file_download_ready";
       required: "downloadUrl" | "fileName" | "filePath" | "requestId";
       optional: "mimeType" | "sizeBytes";
+    }
+  | {
+      type: "file_edit_content";
+      required: never;
+      optional: "content" | "error" | "errorCode" | "filePath" | "projectPath" | "requestId" | "sha256" | "sizeBytes";
     }
   | {
       type: "file_list";
@@ -1115,6 +1132,11 @@ export type AppRead =
       type: "worktree_removed";
       required: "worktreePath";
       optional: "error" | "projectPath" | "requestId";
+    }
+  | {
+      type: "write_file_result";
+      required: never;
+      optional: "currentSha256" | "error" | "errorCode" | "filePath" | "projectPath" | "requestId" | "sha256" | "sizeBytes";
     }
 ;
 

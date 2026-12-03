@@ -18,6 +18,13 @@ class MockBridgeService extends BridgeService {
 
   /// Optional real file fixtures for screenshot and media playback previews.
   Map<String, FileContentMessage> mockFileContents = const {};
+
+  /// Files saved from the editor during this mock session.
+  final Map<String, String> _mockEditedFiles = {};
+
+  /// Stands in for the Bridge's content hash; only equality matters here.
+  static String _mockSha(String content) =>
+      '${content.length}-${content.hashCode}';
   Object? inputQueueError;
 
   /// Original diff text split by file for stateful stage/unstage tracking.
@@ -364,6 +371,43 @@ class MockBridgeService extends BridgeService {
             ),
           );
         }
+      case 'read_file_for_edit':
+        final filePath = json['filePath'] as String? ?? '';
+        final content =
+            _mockEditedFiles[filePath] ?? _mockFileContent(filePath);
+        _scheduleMessage(
+          const Duration(milliseconds: 250),
+          FileEditContentMessage(
+            requestId: json['requestId'] as String?,
+            projectPath: json['projectPath'] as String?,
+            filePath: filePath,
+            content: content,
+            sha256: _mockSha(content),
+            sizeBytes: utf8.encode(content).length,
+          ),
+        );
+      case 'write_file':
+        final filePath = json['filePath'] as String? ?? '';
+        final content = json['content'] as String? ?? '';
+        final current = _mockSha(
+          _mockEditedFiles[filePath] ?? _mockFileContent(filePath),
+        );
+        final conflict =
+            json['baseSha256'] != current && _mockSha(content) != current;
+        if (!conflict) _mockEditedFiles[filePath] = content;
+        _scheduleMessage(
+          const Duration(milliseconds: 250),
+          WriteFileResultMessage(
+            requestId: json['requestId'] as String?,
+            projectPath: json['projectPath'] as String?,
+            filePath: filePath,
+            sha256: conflict ? null : _mockSha(content),
+            sizeBytes: conflict ? null : utf8.encode(content).length,
+            currentSha256: conflict ? current : null,
+            error: conflict ? 'File changed on disk' : null,
+            errorCode: conflict ? 'file_write_conflict' : null,
+          ),
+        );
       case 'read_file':
       case 'read_media_file':
         final filePath = json['filePath'] as String? ?? '';
@@ -377,9 +421,13 @@ class MockBridgeService extends BridgeService {
               FileContentMessage(
                 filePath: filePath,
                 kind: 'text',
-                content: _mockFileContent(filePath),
+                content:
+                    _mockEditedFiles[filePath] ?? _mockFileContent(filePath),
                 language: _mockFileLanguage(filePath),
-                totalLines: _mockFileContent(filePath).split('\n').length,
+                totalLines:
+                    (_mockEditedFiles[filePath] ?? _mockFileContent(filePath))
+                        .split('\n')
+                        .length,
               ),
         );
       // ---- Git Operations (mock, stateful) ----

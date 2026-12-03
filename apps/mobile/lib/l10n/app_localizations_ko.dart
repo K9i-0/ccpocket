@@ -5332,4 +5332,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get openTroubleshootingDocs => '문제 해결 가이드';
+
+  @override
+  String get fileEditorDiscardTitle => '변경 사항을 버릴까요?';
+
+  @override
+  String get fileEditorDiscardBody => '이 파일의 편집 내용이 저장되지 않았습니다.';
+
+  @override
+  String get fileEditorDiscard => '버리기';
+
+  @override
+  String get fileEditorConflictTitle => '파일이 변경되었습니다';
+
+  @override
+  String get fileEditorConflictBody =>
+      '파일을 연 뒤에 내용이 바뀌었습니다. 다시 불러와 내 편집을 버리거나, 내 편집으로 덮어쓸 수 있습니다.';
+
+  @override
+  String get fileEditorReload => '다시 불러오기';
+
+  @override
+  String get fileEditorOverwrite => '덮어쓰기';
+
+  @override
+  String get fileEditorSaveFailed => '파일을 저장하지 못했습니다';
+
+  @override
+  String get fileEditorErrorTitle => '이 파일은 편집할 수 없습니다';
+
+  @override
+  String get fileEditorErrorUnsupportedBody =>
+      '이 Bridge는 아직 파일 편집을 지원하지 않습니다. Bridge를 최신 버전으로 업데이트한 뒤 다시 시도하세요.';
+
+  @override
+  String get fileEditorErrorNotAllowedBody =>
+      '이 Bridge가 알고 있는 프로젝트 안의 파일만 편집할 수 있습니다.';
+
+  @override
+  String get fileEditorErrorTooLargeBody => '1 MB를 넘는 파일은 여기서 편집할 수 없습니다.';
+
+  @override
+  String get fileEditorErrorNotTextBody => 'UTF-8 텍스트 파일만 편집할 수 있습니다.';
 }

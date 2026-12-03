@@ -2008,5 +2008,18 @@
   "guideOpenDocsSubtitle": "Setup guides, agents, remote access, and troubleshooting",
   "serverUnreachableMacStepTitle": "Using Sozoro for macOS?",
   "serverUnreachableMacStepBody": "Open \"Bridge on this Mac\" in the Mac app and make sure the Bridge is running.",
-  "openTroubleshootingDocs": "Troubleshooting"
+  "openTroubleshootingDocs": "Troubleshooting",
+  "fileEditorDiscardTitle": "Discard changes?",
+  "fileEditorDiscardBody": "Your edits to this file have not been saved.",
+  "fileEditorDiscard": "Discard",
+  "fileEditorConflictTitle": "File changed on disk",
+  "fileEditorConflictBody": "This file was changed after you opened it. Reload it and lose your edits, or overwrite it with yours.",
+  "fileEditorReload": "Reload",
+  "fileEditorOverwrite": "Overwrite",
+  "fileEditorSaveFailed": "Couldn't save the file",
+  "fileEditorErrorTitle": "Can't edit this file",
+  "fileEditorErrorUnsupportedBody": "This Bridge does not support editing files yet. Update Bridge to the latest version, then try again.",
+  "fileEditorErrorNotAllowedBody": "Only files inside a project known to this Bridge can be edited.",
+  "fileEditorErrorTooLargeBody": "Files over 1 MB can't be edited here.",
+  "fileEditorErrorNotTextBody": "Only UTF-8 text files can be edited."
 }

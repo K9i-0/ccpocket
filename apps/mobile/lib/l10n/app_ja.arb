@@ -2228,5 +2228,18 @@
   "guideOpenDocsSubtitle": "セットアップ・エージェント設定・外出先からの接続・トラブル対処",
   "serverUnreachableMacStepTitle": "macOS 版 Sozoro をお使いの場合",
   "serverUnreachableMacStepBody": "Mac 版アプリの「この Mac の Bridge」を開き、Bridge が起動中か確認してください。",
-  "openTroubleshootingDocs": "トラブルシューティング"
+  "openTroubleshootingDocs": "トラブルシューティング",
+  "fileEditorDiscardTitle": "変更を破棄しますか？",
+  "fileEditorDiscardBody": "このファイルへの編集は保存されていません。",
+  "fileEditorDiscard": "破棄",
+  "fileEditorConflictTitle": "ファイルが変更されています",
+  "fileEditorConflictBody": "開いた後にこのファイルが書き換えられました。読み込み直して自分の編集を捨てるか、自分の編集で上書きできます。",
+  "fileEditorReload": "読み込み直す",
+  "fileEditorOverwrite": "上書きする",
+  "fileEditorSaveFailed": "ファイルを保存できませんでした",
+  "fileEditorErrorTitle": "このファイルは編集できません",
+  "fileEditorErrorUnsupportedBody": "この Bridge はまだファイルの編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。",
+  "fileEditorErrorNotAllowedBody": "編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。",
+  "fileEditorErrorTooLargeBody": "1 MB を超えるファイルはここでは編集できません。",
+  "fileEditorErrorNotTextBody": "編集できるのは UTF-8 のテキストファイルだけです。"
 }

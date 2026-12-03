@@ -9,6 +9,7 @@ import '../media_feedback/media_feedback_scope.dart';
 import '../media_feedback/state/media_feedback_state.dart';
 import '../media_feedback/widgets/media_feedback_editor.dart';
 import '../file_browser/open_file_browser.dart';
+import '../file_editor/file_editor_screen.dart';
 import '../../services/photo_library_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/messages.dart';
@@ -409,6 +410,17 @@ class FilePeekContentState extends State<FilePeekContent> {
     );
   }
 
+  Future<void> _edit() async {
+    final saved = await showFileEditor(
+      context,
+      bridge: widget.bridge,
+      projectPath: widget.projectPath,
+      filePath: widget.filePath,
+      language: _result?.language,
+    );
+    if (saved && mounted) _loadFile();
+  }
+
   @override
   Widget build(BuildContext context) {
     final feedback = MediaFeedbackBinding.maybeOf(context);
@@ -471,6 +483,19 @@ class FilePeekContentState extends State<FilePeekContent> {
                   tooltip: _showRaw
                       ? AppLocalizations.of(context).filePreviewShowPreview
                       : AppLocalizations.of(context).filePreviewShowSource,
+                ),
+              if (_result != null &&
+                  !_loading &&
+                  _result?.error == null &&
+                  !isImage &&
+                  !isMedia &&
+                  !isModel &&
+                  !isPdf)
+                IconButton(
+                  key: const ValueKey('file_peek_edit_button'),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  onPressed: _edit,
+                  tooltip: AppLocalizations.of(context).edit,
                 ),
               if (isMacOSPlatform)
                 FinderRevealButton(

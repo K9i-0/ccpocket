@@ -4,7 +4,7 @@ Sozoro の中でテキストファイルを直して保存する。`.claude` の
 少し書き換えるために別のエディタを開かなくて済むようにするのが目的で、
 IDE の代わりにはしない。
 
-状態: 設計のみ（未実装）。コミット履歴（[git-history.md](git-history.md)）の次に着手する。
+状態: 第1段（プロジェクト内の既存ファイルの編集）を実装済み。第2段（グローバルの AI 設定）は未実装。
 
 ## 決定済み（2026-12-04、所有者）
 
@@ -15,12 +15,13 @@ IDE の代わりにはしない。
    引き続き書かない（[workspace-projects.md](../workspace-projects.md)）。
 3. **モバイルにも出す。** デスクトップ専用にしない。
 
-これにより、[file-peek.md](file-peek.md) と [file-browser.md](file-browser.md) の
-「読み取り専用・書き込みAPIなし」は、実装時に「閲覧は読み取り専用、編集は本書の範囲」に改める。
+プレビュー（[file-peek.md](file-peek.md)）とファイルブラウザ（[file-browser.md](file-browser.md)）の
+読み取りはこれまでどおりで、書き込みは本書のメッセージだけが行う。
 
 ## 段階
 
-- **第1段: プロジェクト内のファイル。** ファイルプレビューに「編集」を足す。
+- **第1段（実装済み）: プロジェクト内の既存ファイル。** ファイルプレビューに「編集」を足す。
+  新規作成・改名・削除はない。
 - **第2段: グローバルの AI 設定。** ファイルブラウザに「AI 設定」の入口を足し、
   既知の場所を一覧する。ホームを自由に辿る画面は作らない。
 
@@ -28,18 +29,30 @@ IDE の代わりにはしない。
 
 ### プロジェクト（第1段）
 
-`projectPath` が次のいずれかと一致し、対象がその配下（symlink 解決後も）にあること。
+`projectPath` が次のいずれかと（実パスで）一致し、対象がその配下（symlink 解決後も）にあること。
+実装は [file-edit.ts](../../packages/bridge/src/file-edit.ts) の `resolveEditableFile` と、
+[handlers/files.ts](../../packages/bridge/src/websocket/handlers/files.ts) の `fileEditScope`。
 
 - ワークスペースに登録されたプロジェクトのルート（`WorkspaceStore`）
 - プロジェクト履歴にあるパス（`ProjectHistory`）
 - 実行中セッションの `projectPath` / `worktreePath`
 
-加えて `isPathAllowed` を満たすこと。`BRIDGE_READONLY_DIRS` は対象外。
-`.git/` の中は書かない。
+加えて次を満たすこと。
+
+- `isPathAllowed` を満たす（`BRIDGE_READONLY_DIRS` だけに入る場所は書けない）。
+- プロジェクトのルートがホームそのもの、またはホームの祖先ではない。ホームでセッションを
+  動かした履歴があっても、ホーム全体が書き込み対象になることはない。
+- `.git/` の中ではない。
+- 既にある通常ファイルである。
 
 読み取りと違い、`projectPath` をホームなどに差し替えて範囲を広げることはできない。
 
-### AI 設定（第2段）
+この制限は **誤操作の防止** が目的で、悪意のあるクライアントへの防壁ではない。Bridge に
+接続できるクライアントはセッションを開始してエージェントに任意の書き込みをさせられるので、
+認証（Bridge の APIキー）より強い保証にはならない。過去にセッションを動かしたフォルダは
+履歴に残るので、広いフォルダ（例: `~/Workspace`）で動かしたことがあれば、その配下は書ける。
+
+### AI 設定（第2段・未実装）
 
 Bridge が持つ固定の一覧に一致する場所だけ。候補:
 
@@ -51,34 +64,49 @@ Bridge が持つ固定の一覧に一致する場所だけ。候補:
 認証情報（`.credentials.json`、`auth.json` など）、履歴、セッション記録、キャッシュは
 一覧に入れない。新規作成は一覧にあるファイル名とフォルダの中に限る。
 
-## プロトコル（案）
+## プロトコル
 
 | メッセージ | 内容 |
 | --- | --- |
 | `read_file_for_edit` | `projectPath`, `filePath`, `requestId` |
-| `file_edit_content` | `requestId`, `projectPath`, `filePath`, `content`, `sha256`, `sizeBytes`, `error?`, `errorCode?` |
+| `file_edit_content` | `requestId`, `projectPath`, `filePath`, `content`, `sha256?`, `sizeBytes?`, `error?`, `errorCode?` |
 | `write_file` | `projectPath`, `filePath`, `content`, `baseSha256`, `requestId` |
 | `write_file_result` | `requestId`, `projectPath`, `filePath`, `sha256?`, `sizeBytes?`, `currentSha256?`, `error?`, `errorCode?` |
 
+`errorCode`: `file_edit_not_allowed` / `file_edit_not_found` / `file_edit_not_file` /
+`file_edit_not_text` / `file_edit_too_large` / `file_write_conflict` / `file_write_failed`。
+
 - 編集用の読み取りは全文を返す。`read_file` の 5000 行切り詰めは使わない
   （切り詰めた内容を保存するとファイルが壊れる）。
-- 対象は UTF-8 のテキストで、上限は 1MB。超える・バイナリ・UTF-8 でないものは
-  `errorCode` を返し、編集を始めさせない。
-- 保存は `baseSha256` が現在のファイルと一致するときだけ行う。違えば
-  `file_write_conflict` と `currentSha256` を返し、上書きしない。エージェントが同じ
-  ファイルを書き換えた場合に、どちらかを黙って失うのを防ぐ。
+- 対象は UTF-8 のテキストで、上限は 1MB。超える・NUL を含む・UTF-8 として不正なものは
+  `errorCode` を返し、編集を始めさせない。BOM は内容の一部として往復させる。
+- `sha256` はディスク上のバイト列のハッシュ。保存は `baseSha256` が現在のファイルと一致する
+  ときだけ行う。違えば `file_write_conflict` と `currentSha256` を返し、上書きしない。
+  エージェントが同じファイルを書き換えた場合に、どちらかを黙って失うのを防ぐ。
+- ディスク上の内容が送られた `content` と既に同じなら、`baseSha256` が違っても成功を返す。
+  応答を受け取れなかった保存をやり直しても競合にならない。
 - 書き込みは同じフォルダの一時ファイルに書いてから rename する。パーミッションは引き継ぐ。
-- 書き込み可否は、読み取り時にも同じ検査で判定して返す（編集ボタンを出すかどうかに使う）。
+  symlink は実体のファイルに書き、リンク自体は置き換えない。
+- 読み取りも書き込みと同じ検査を通す。編集できないファイルは読み取りの時点で断る。
+- Bridge の受信ログに出るのはメッセージ種別だけで、`content` は記録しない。
 
 ## アプリ
 
-- エディタ部品は `re_editor` を第一候補にする（`re_highlight` と同じ発行元。行番号・検索・
-  ハイライト）。採用前に macOS / Windows / Linux / iOS / Android での入力と IME を確かめる。
-  問題があれば等幅 `TextField` に落とす。
+- 入口はファイルプレビューの鉛筆ボタン（`file_peek_edit_button`）。画像・動画・音声・PDF・
+  3D モデルには出さない。編集できるかどうかは開いてから Bridge が判定する。
+- 幅 720 以上ではダイアログ、それ未満では全画面で開く。保存して閉じるとプレビューを読み直す。
+- 入力欄は等幅の `TextField` と `re_highlight` による色付け（6000 文字まで。超えると色なし）。
+  IME の変換中は色付けを止め、変換下線を標準の描画に任せる。`re_editor` は IME を各 OS で
+  確かめられていないので採用していない。行番号・検索はない。
 - 保存は Cmd/Ctrl+S とボタン。未保存の変更があるまま閉じるときは確認する。
-- 競合時は「読み込み直す」「上書きする」を選ばせる。
-- 改行コードは読み込み時のもの（LF / CRLF）を保存時に維持する。
-- 編集されるのは Bridge が動いているマシンのファイル。リモート接続時はその旨が分かる表示にする。
+- 競合時は「読み込み直す」「上書きする」を選ばせる。上書きは `currentSha256` を新しい
+  `baseSha256` にして送り直すので、その間にさらに変わっていれば再び競合になる。
+- 全行が CRLF のファイルは LF で編集し、保存時に CRLF へ戻す。改行が混在するファイルは
+  変換せずそのまま扱う。
+- どちらの要求もオフライン時のキューと端末への保存の対象外。接続が切れたら待機中の要求は
+  失敗にし、後から自動で再送しない（古い内容で上書きしないため）。
+- requestId の系統は `edit-read` / `edit-write`。`file-list` や `git-commit` など既存の系統と
+  前方一致させない（[request-correlation.md](../request-correlation.md)）。
 
 ## 互換性
 

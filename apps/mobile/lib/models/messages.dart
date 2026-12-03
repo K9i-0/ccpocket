@@ -1771,6 +1771,26 @@ sealed class ServerMessage {
         error: json['error'] as String?,
         errorCode: json['errorCode'] as String?,
       ),
+      'file_edit_content' => FileEditContentMessage(
+        requestId: json['requestId'] as String?,
+        projectPath: json['projectPath'] as String?,
+        filePath: json['filePath'] as String? ?? '',
+        content: json['content'] as String? ?? '',
+        sha256: json['sha256'] as String?,
+        sizeBytes: (json['sizeBytes'] as num?)?.toInt(),
+        error: json['error'] as String?,
+        errorCode: json['errorCode'] as String?,
+      ),
+      'write_file_result' => WriteFileResultMessage(
+        requestId: json['requestId'] as String?,
+        projectPath: json['projectPath'] as String?,
+        filePath: json['filePath'] as String? ?? '',
+        sha256: json['sha256'] as String?,
+        sizeBytes: (json['sizeBytes'] as num?)?.toInt(),
+        currentSha256: json['currentSha256'] as String?,
+        error: json['error'] as String?,
+        errorCode: json['errorCode'] as String?,
+      ),
       'github_list_result' => GitHubListResultMessage(
         requestId: json['requestId'] as String?,
         projectPath: json['projectPath'] as String?,
@@ -4296,6 +4316,64 @@ class GitCommitDiffResultMessage
     this.projectPath,
     required this.commit,
     this.diff = '',
+    this.error,
+    this.errorCode,
+  });
+}
+
+/// The whole text of a file, loaded for editing (never truncated).
+class FileEditContentMessage
+    implements ServerMessage, ProjectCorrelatedMessage {
+  @override
+  final String? requestId;
+  @override
+  final String? projectPath;
+  final String filePath;
+  final String content;
+
+  /// Hash of the bytes on disk; sent back as `baseSha256` when saving.
+  final String? sha256;
+  final int? sizeBytes;
+  final String? error;
+  final String? errorCode;
+
+  const FileEditContentMessage({
+    this.requestId,
+    this.projectPath,
+    required this.filePath,
+    this.content = '',
+    this.sha256,
+    this.sizeBytes,
+    this.error,
+    this.errorCode,
+  });
+}
+
+/// Outcome of saving a file from the editor.
+class WriteFileResultMessage
+    implements ServerMessage, ProjectCorrelatedMessage {
+  @override
+  final String? requestId;
+  @override
+  final String? projectPath;
+  final String filePath;
+
+  /// Hash of the saved bytes; absent when nothing was written.
+  final String? sha256;
+  final int? sizeBytes;
+
+  /// Hash on disk when the save was refused as a conflict.
+  final String? currentSha256;
+  final String? error;
+  final String? errorCode;
+
+  const WriteFileResultMessage({
+    this.requestId,
+    this.projectPath,
+    required this.filePath,
+    this.sha256,
+    this.sizeBytes,
+    this.currentSha256,
     this.error,
     this.errorCode,
   });
@@ -6957,6 +7035,34 @@ class ClientMessage {
     'type': 'git_commit_diff',
     'projectPath': projectPath,
     'commit': commit,
+    'requestId': requestId,
+  });
+
+  factory ClientMessage.readFileForEdit({
+    required String projectPath,
+    required String filePath,
+    required String requestId,
+  }) => ClientMessage._(<String, dynamic>{
+    'type': 'read_file_for_edit',
+    'projectPath': projectPath,
+    'filePath': filePath,
+    'requestId': requestId,
+  });
+
+  /// Saves [content] only while the file on disk still hashes to
+  /// [baseSha256].
+  factory ClientMessage.writeFile({
+    required String projectPath,
+    required String filePath,
+    required String content,
+    required String baseSha256,
+    required String requestId,
+  }) => ClientMessage._(<String, dynamic>{
+    'type': 'write_file',
+    'projectPath': projectPath,
+    'filePath': filePath,
+    'content': content,
+    'baseSha256': baseSha256,
     'requestId': requestId,
   });
 

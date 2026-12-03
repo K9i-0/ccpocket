@@ -1489,6 +1489,9 @@ class BridgeService implements BridgeServiceBase {
               case GitLogResultMessage() || GitCommitDiffResultMessage():
                 // The history screens correlate these by requestId.
                 _messageController.add(msg);
+              case FileEditContentMessage() || WriteFileResultMessage():
+                // The editor correlates these by requestId.
+                _messageController.add(msg);
               case GitHubListResultMessage() || GitHubItemResultMessage():
                 // The GitHub screen correlates these by requestId. They are
                 // project-scoped and never belong to a chat transcript.
@@ -2319,6 +2322,12 @@ class BridgeService implements BridgeServiceBase {
     }
     // The history screens do the same for their reads.
     if (message.type == 'git_log' || message.type == 'git_commit_diff') {
+      return;
+    }
+    // The editor fails its pending request on disconnect. A save must never
+    // replay later: the file may have changed, and the text would otherwise
+    // sit in the persisted queue.
+    if (message.type == 'read_file_for_edit' || message.type == 'write_file') {
       return;
     }
     // SharedStateSync keeps its own pending writes and sends them again
@@ -4282,6 +4291,44 @@ class BridgeService implements BridgeServiceBase {
       ClientMessage.gitCommitDiff(
         projectPath: projectPath,
         commit: commit,
+        requestId: requestId,
+      ),
+    );
+    return requestId;
+  }
+
+  /// Loads a file for editing; answered by a [FileEditContentMessage] on
+  /// [messages], or by an `unsupported_message` [ErrorMessage] from a Bridge
+  /// that predates the editor.
+  String requestFileForEdit({
+    required String projectPath,
+    required String filePath,
+  }) {
+    final requestId = createProjectRequestId('edit-read');
+    send(
+      ClientMessage.readFileForEdit(
+        projectPath: projectPath,
+        filePath: filePath,
+        requestId: requestId,
+      ),
+    );
+    return requestId;
+  }
+
+  /// Saves a file from the editor; answered by a [WriteFileResultMessage].
+  String requestWriteFile({
+    required String projectPath,
+    required String filePath,
+    required String content,
+    required String baseSha256,
+  }) {
+    final requestId = createProjectRequestId('edit-write');
+    send(
+      ClientMessage.writeFile(
+        projectPath: projectPath,
+        filePath: filePath,
+        content: content,
+        baseSha256: baseSha256,
         requestId: requestId,
       ),
     );

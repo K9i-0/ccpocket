@@ -512,6 +512,23 @@ export type ClientMessage =
       requestId?: string;
     }
   | {
+      /** Full text of one file for the in-app editor. */
+      type: "read_file_for_edit";
+      projectPath: string;
+      filePath: string;
+      requestId: string;
+    }
+  | {
+      /** Saves a file opened with `read_file_for_edit`. */
+      type: "write_file";
+      projectPath: string;
+      filePath: string;
+      content: string;
+      /** `sha256` of the file as the editor loaded it. */
+      baseSha256: string;
+      requestId: string;
+    }
+  | {
       type: "prepare_file_download";
       projectPath: string;
       filePath: string;
@@ -1230,6 +1247,31 @@ export type ServerMessage =
       mimeType?: string;
       sizeBytes?: number;
       mediaUrl?: string;
+    }
+  | {
+      type: "file_edit_content";
+      projectPath: string;
+      requestId: string;
+      filePath: string;
+      content: string;
+      /** Hash of the file's bytes; send it back as `baseSha256`. */
+      sha256?: string;
+      sizeBytes?: number;
+      error?: string;
+      errorCode?: string;
+    }
+  | {
+      type: "write_file_result";
+      projectPath: string;
+      requestId: string;
+      filePath: string;
+      /** Hash and size of the saved file. Absent on failure. */
+      sha256?: string;
+      sizeBytes?: number;
+      /** Hash of the file on disk when `errorCode` is `file_write_conflict`. */
+      currentSha256?: string;
+      error?: string;
+      errorCode?: string;
     }
   | {
       type: "file_list";
@@ -2513,6 +2555,35 @@ export function parseClientMessage(data: string): ClientMessage | null {
       case "read_model_file":
         if (typeof msg.projectPath !== "string") return null;
         if (typeof msg.filePath !== "string") return null;
+        break;
+      case "read_file_for_edit":
+        if (!hasOnlyKeys(["type", "projectPath", "filePath", "requestId"]))
+          return null;
+        if (!isNonEmptyString(msg.requestId)) return null;
+        if (!isNonEmptyString(msg.projectPath)) return null;
+        if (!isNonEmptyString(msg.filePath)) return null;
+        break;
+      case "write_file":
+        if (
+          !hasOnlyKeys([
+            "type",
+            "projectPath",
+            "filePath",
+            "content",
+            "baseSha256",
+            "requestId",
+          ])
+        )
+          return null;
+        if (!isNonEmptyString(msg.requestId)) return null;
+        if (!isNonEmptyString(msg.projectPath)) return null;
+        if (!isNonEmptyString(msg.filePath)) return null;
+        if (typeof msg.content !== "string") return null;
+        if (
+          typeof msg.baseSha256 !== "string" ||
+          !/^[0-9a-f]{64}$/i.test(msg.baseSha256)
+        )
+          return null;
         break;
       case "prepare_file_download":
         if (

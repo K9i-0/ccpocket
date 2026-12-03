@@ -5503,4 +5503,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openTroubleshootingDocs => 'Troubleshooting';
+
+  @override
+  String get fileEditorDiscardTitle => 'Discard changes?';
+
+  @override
+  String get fileEditorDiscardBody =>
+      'Your edits to this file have not been saved.';
+
+  @override
+  String get fileEditorDiscard => 'Discard';
+
+  @override
+  String get fileEditorConflictTitle => 'File changed on disk';
+
+  @override
+  String get fileEditorConflictBody =>
+      'This file was changed after you opened it. Reload it and lose your edits, or overwrite it with yours.';
+
+  @override
+  String get fileEditorReload => 'Reload';
+
+  @override
+  String get fileEditorOverwrite => 'Overwrite';
+
+  @override
+  String get fileEditorSaveFailed => 'Couldn\'t save the file';
+
+  @override
+  String get fileEditorErrorTitle => 'Can\'t edit this file';
+
+  @override
+  String get fileEditorErrorUnsupportedBody =>
+      'This Bridge does not support editing files yet. Update Bridge to the latest version, then try again.';
+
+  @override
+  String get fileEditorErrorNotAllowedBody =>
+      'Only files inside a project known to this Bridge can be edited.';
+
+  @override
+  String get fileEditorErrorTooLargeBody =>
+      'Files over 1 MB can\'t be edited here.';
+
+  @override
+  String get fileEditorErrorNotTextBody =>
+      'Only UTF-8 text files can be edited.';
 }

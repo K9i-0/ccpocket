@@ -1,8 +1,10 @@
 # Unified file browsing
 
 Explorer, chat paths (files and directories), and Git previews share one browser.
-The browser is read-only; upload remains an explicit action and chat references
-are inserted into the originating draft without sending it.
+Browsing is read-only; upload remains an explicit action and chat references
+are inserted into the originating draft without sending it. Editing a text file
+is a separate action from its preview, with its own narrower write scope
+([file-editor.md](file-editor.md)).
 
 ## Presentation and navigation
 

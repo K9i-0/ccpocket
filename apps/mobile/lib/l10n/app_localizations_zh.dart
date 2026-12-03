@@ -5233,4 +5233,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openTroubleshootingDocs => '故障排查';
+
+  @override
+  String get fileEditorDiscardTitle => '放弃更改？';
+
+  @override
+  String get fileEditorDiscardBody => '对此文件的编辑尚未保存。';
+
+  @override
+  String get fileEditorDiscard => '放弃';
+
+  @override
+  String get fileEditorConflictTitle => '文件已被更改';
+
+  @override
+  String get fileEditorConflictBody => '打开后此文件已被更改。可以重新加载并放弃你的编辑，或用你的编辑覆盖它。';
+
+  @override
+  String get fileEditorReload => '重新加载';
+
+  @override
+  String get fileEditorOverwrite => '覆盖';
+
+  @override
+  String get fileEditorSaveFailed => '无法保存文件';
+
+  @override
+  String get fileEditorErrorTitle => '无法编辑此文件';
+
+  @override
+  String get fileEditorErrorUnsupportedBody =>
+      '此 Bridge 尚不支持编辑文件。请将 Bridge 更新到最新版本后重试。';
+
+  @override
+  String get fileEditorErrorNotAllowedBody => '只能编辑此 Bridge 已知项目内的文件。';
+
+  @override
+  String get fileEditorErrorTooLargeBody => '超过 1 MB 的文件无法在此编辑。';
+
+  @override
+  String get fileEditorErrorNotTextBody => '只能编辑 UTF-8 文本文件。';
 }
