@@ -196,9 +196,21 @@ final List<MockScenario> storeScreenshotScenarios = [
 List<SessionInfo> storeHomeRunningSessions() => [
   SessionInfo(
     id: 'store-home-1',
-    provider: 'codex',
+    provider: 'antigravity',
     projectPath: '/Users/dev/projects/web-store',
+    name: 'Checkout Redesign',
     status: 'running',
+    antigravitySettings: const AntigravitySettings(
+      model: 'gemini-4-neon-high',
+      baseModel: 'gemini-4-neon',
+      thoughtLevel: 'High',
+      models: [
+        AntigravityModel(
+          id: 'gemini-4-neon-high',
+          name: 'Gemini 4 Neon · High',
+        ),
+      ],
+    ),
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 15))
         .toIso8601String(),
@@ -219,7 +231,10 @@ List<SessionInfo> storeHomeRunningSessions() => [
     id: 'store-home-2',
     provider: 'claude',
     projectPath: '/Users/dev/projects/docs-site',
+    name: 'Setup Guide Refresh',
     status: 'running',
+    model: 'claude-opus-5-5',
+    claudeEffort: 'high',
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 9))
         .toIso8601String(),
@@ -234,9 +249,21 @@ List<SessionInfo> storeHomeRunningSessions() => [
 List<SessionInfo> storeApprovalRunningSessions() => [
   SessionInfo(
     id: 'store-run-1',
-    provider: 'codex',
+    provider: 'antigravity',
     projectPath: '/Users/dev/projects/web-store',
+    name: 'Checkout Redesign',
     status: 'running',
+    antigravitySettings: const AntigravitySettings(
+      model: 'gemini-4-neon-high',
+      baseModel: 'gemini-4-neon',
+      thoughtLevel: 'High',
+      models: [
+        AntigravityModel(
+          id: 'gemini-4-neon-high',
+          name: 'Gemini 4 Neon · High',
+        ),
+      ],
+    ),
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 15))
         .toIso8601String(),
@@ -251,7 +278,10 @@ List<SessionInfo> storeApprovalRunningSessions() => [
     id: 'store-run-2',
     provider: 'codex',
     projectPath: '/Users/dev/projects/api-server',
+    name: 'API Rate Limits',
     status: 'waiting_approval',
+    codexModel: 'gpt-5.5',
+    codexModelReasoningEffort: 'high',
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 8))
         .toIso8601String(),
@@ -268,9 +298,12 @@ List<SessionInfo> storeApprovalRunningSessions() => [
   ),
   SessionInfo(
     id: 'store-run-3',
-    provider: 'codex',
+    provider: 'claude',
     projectPath: '/Users/dev/projects/dashboard',
+    name: 'Offline Resend',
     status: 'waiting_approval',
+    model: 'claude-opus-5-5',
+    claudeEffort: 'high',
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 5))
         .toIso8601String(),
@@ -301,10 +334,10 @@ List<SessionInfo> storeRunningSessionsMinimal() => [
 List<RecentSession> storeRecentSessions() => [
   RecentSession(
     sessionId: 'store-recent-1',
-    provider: 'codex',
+    provider: 'antigravity',
     name: 'Stripe Checkout Redesign',
-    summary: 'Codex refactored the checkout flow with Stripe integration',
-    firstPrompt: 'Use Codex to redesign the checkout page with Stripe Elements',
+    summary: 'Antigravity refactored the checkout flow with Stripe integration',
+    firstPrompt: 'Redesign the checkout page with Stripe Elements',
     created: DateTime.now()
         .subtract(const Duration(hours: 1))
         .toIso8601String(),
@@ -317,9 +350,11 @@ List<RecentSession> storeRecentSessions() => [
   ),
   RecentSession(
     sessionId: 'store-recent-2',
-    provider: 'antigravity',
+    provider: 'codex',
+    codexModel: 'gpt-5.5',
+    codexModelReasoningEffort: 'high',
     name: 'WebSocket Bug Fix',
-    summary: 'Antigravity fixed WebSocket reconnection on network change',
+    summary: 'Codex fixed WebSocket reconnection on network change',
     firstPrompt: 'Fix the WebSocket drop when switching from WiFi to cellular',
     created: DateTime.now()
         .subtract(const Duration(hours: 3))
@@ -349,9 +384,9 @@ List<RecentSession> storeRecentSessions() => [
   ),
   RecentSession(
     sessionId: 'store-recent-4',
-    provider: 'codex',
+    provider: 'antigravity',
     name: 'CI/CD Pipeline',
-    summary: 'Codex set up CI/CD with GitHub Actions',
+    summary: 'Antigravity set up CI/CD with GitHub Actions',
     firstPrompt: 'Create a CI/CD pipeline for build, test, and deploy',
     created: DateTime.now()
         .subtract(const Duration(days: 1, hours: 2))
@@ -367,7 +402,7 @@ List<RecentSession> storeRecentSessions() => [
     sessionId: 'store-recent-5',
     provider: 'claude',
     name: 'OAuth 2.0 Migration',
-    summary: 'Claude Code session is also available in the same list',
+    summary: 'Claude migrated auth to OAuth 2.0 PKCE',
     firstPrompt:
         'Migrate authentication from session-based auth to OAuth 2.0 PKCE',
     created: DateTime.now()
@@ -383,6 +418,8 @@ List<RecentSession> storeRecentSessions() => [
   RecentSession(
     sessionId: 'store-recent-6',
     provider: 'codex',
+    codexModel: 'gpt-5.5',
+    codexModelReasoningEffort: 'high',
     name: 'API Test Coverage',
     summary: 'Write unit tests for request validation',
     firstPrompt: 'Add comprehensive tests for request validation middleware',
@@ -396,7 +433,7 @@ List<RecentSession> storeRecentSessions() => [
   ),
   RecentSession(
     sessionId: 'store-recent-7',
-    provider: 'codex',
+    provider: 'antigravity',
     name: 'Responsive Layout',
     summary: 'Add responsive layout for tablet and desktop',
     firstPrompt: 'Make the app responsive across phone, tablet, and desktop',

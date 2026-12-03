@@ -560,9 +560,20 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
         onToggleNamed: () {},
         usageOverride: const [
           UsageInfo(
+            provider: 'antigravity',
+            label: 'Gemini Models',
+            fiveHour: UsageWindow(utilization: 24, resetsAt: ''),
+            sevenDay: UsageWindow(utilization: 41, resetsAt: ''),
+          ),
+          UsageInfo(
             provider: 'codex',
             fiveHour: UsageWindow(utilization: 32, resetsAt: ''),
             sevenDay: UsageWindow(utilization: 58, resetsAt: ''),
+          ),
+          UsageInfo(
+            provider: 'claude',
+            fiveHour: UsageWindow(utilization: 18, resetsAt: ''),
+            sevenDay: UsageWindow(utilization: 47, resetsAt: ''),
           ),
         ],
       ),
