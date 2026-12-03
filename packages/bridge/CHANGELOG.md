@@ -2,6 +2,15 @@
 
 All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
 
+## [1.128.0] - 2026-12-04
+
+### Added
+
+- Commit history: `git_log` returns the commits reachable from HEAD page by page, and `git_commit_diff` returns one commit's diff against its first parent.
+- In-app editor: `read_file_for_edit` returns the whole text of a file and `write_file` saves it. A save goes through only while the file still has the bytes the editor loaded, so a change made by an agent in the meantime is reported as a conflict instead of being overwritten. Files are UTF-8 text up to 1 MB; saving keeps the file's permissions and writes through symlinks.
+- Project files can be edited only inside a project this Bridge knows (workspaces, project history, running sessions), never the home directory as a whole, `.git`, read-only files or hard-linked files.
+- Global AI settings: `list_ai_settings` lists the hand-written settings under `~/.claude`, `~/.codex` and `~/.agents` (`CLAUDE.md`, `settings.json`, `config.toml`, `AGENTS.md`, skills, agents, commands, hooks, rules, prompts), honoring `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. These files can be edited regardless of `BRIDGE_ALLOWED_DIRS`. Credentials, history, session records and files named like tokens, secrets or keys are never listed or editable.
+
 ## [1.127.0] - 2026-12-03
 
 ### Added
