@@ -68,4 +68,6 @@ gh workflow run withdraw-ios-review.yml \
 
 `scripts/store-review/withdraw-ios.sh` が、審査提出の取り消し（`asc submit cancel`）→ 版が編集可能になるまで待機 → 版名の変更（`asc versions update --version`）→ 新しいビルドの添付、を行う。`WAITING_FOR_REVIEW` の版だけが対象で、審査が始まっている（`IN_REVIEW`）版は止める。途中で失敗しても、再実行すれば見つけた状態から続ける。
 
-成功後は通常どおり `upload-metadata.yml`（`ios_version=<新しい X.Y.Z>`）→ `submit-store-review.yml` の順に進める。新しい `ios/v*` タグのビルドが TestFlight で処理済みであることが前提（未処理なら最大30分待つ）。
+成功後は通常どおり `upload-metadata.yml`（`ios_version=<新しい X.Y.Z>`）→ `submit-store-review.yml` の順に進める。
+
+同じ版の画像や説明文を差し替えるために審査を取り下げるときは、`pending_version` と `version` に同じ `X.Y.Z` を渡す（`confirmation='WITHDRAW X.Y.Z FOR X.Y.Z+N'`）。提出の取り消しとビルドの再添付だけを行い、版名は変えない。新しい `ios/v*` タグのビルドが TestFlight で処理済みであることが前提（未処理なら最大30分待つ）。
