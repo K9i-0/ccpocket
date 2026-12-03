@@ -286,6 +286,103 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets(
+      'shows direct Restart to update button when local Bridge can restart',
+      (tester) async {
+        var restarted = 0;
+        await tester.pumpWidget(
+          _wrap(
+            BridgeUpdateStatusTile(
+              machineWithStatus: _machine(ssh: false, managedBy: 'desktop-app'),
+              isUpdating: false,
+              onRestartLocalBridge: () => restarted++,
+            ),
+          ),
+        );
+        final l = AppLocalizations.of(
+          tester.element(find.byType(BridgeUpdateStatusTile)),
+        );
+
+        expect(
+          find.text(
+            l.bridgeUpdateVersionRestartHint(
+              olderThanRecommendedBridgeVersion,
+              recommendedBridgeVersion,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byIcon(Icons.chevron_right), findsNothing);
+        expect(
+          find.byKey(const ValueKey('settings_restart_update_bridge_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings_restart_update_bridge_button')),
+        );
+        await tester.pump();
+        expect(restarted, 1);
+      },
+    );
+
+    testWidgets('shows restarting progress while local Bridge restarts', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          BridgeUpdateStatusTile(
+            machineWithStatus: _machine(ssh: false, managedBy: 'desktop-app'),
+            isUpdating: false,
+            onRestartLocalBridge: () {},
+            isRestartingLocalBridge: true,
+          ),
+        ),
+      );
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BridgeUpdateStatusTile)),
+      );
+
+      expect(find.text(l.localBridgeRestartingToUpdate), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('settings_restart_update_bridge_button')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'shows manual restart guidance when local Bridge is not supervised',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            BridgeUpdateStatusTile(
+              machineWithStatus: _machine(ssh: false, managedBy: 'desktop-app'),
+              isUpdating: false,
+              localBridgeNotSupervised: true,
+            ),
+          ),
+        );
+        final l = AppLocalizations.of(
+          tester.element(find.byType(BridgeUpdateStatusTile)),
+        );
+
+        expect(
+          find.text(
+            l.bridgeUpdateVersionManualRestartHint(
+              olderThanRecommendedBridgeVersion,
+              recommendedBridgeVersion,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings_restart_update_bridge_button')),
+          findsNothing,
+        );
+      },
+    );
   });
 
   group('MachineWithStatus.canStopOverSsh', () {

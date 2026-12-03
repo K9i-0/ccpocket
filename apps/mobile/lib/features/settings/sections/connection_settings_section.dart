@@ -197,6 +197,13 @@ class ConnectionSettingsSection extends StatelessWidget {
         isLocalLoopback &&
         localCubit!.state.phase == LocalBridgePhase.ready &&
         loopbackBridgePort(bridge.lastUrl) == localCubit.state.port;
+    final localStatus = managedHere ? localCubit.state.status : null;
+    final canRestartLocal = managedHere && localStatus?.supervised == true;
+    final localNotSupervised = managedHere && localStatus?.supervised == false;
+    final isRestartingLocal =
+        managedHere && localCubit.state.busy == LocalBridgeBusy.restarting;
+    final localBusy =
+        managedHere && localCubit.state.busy != LocalBridgeBusy.none;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -284,10 +291,28 @@ class ConnectionSettingsSection extends StatelessWidget {
                   onUpdate: machineWithStatus == null
                       ? null
                       : () => onUpdateBridge(machineWithStatus),
-                  onOpenLocalBridge: !isLocalLoopback
+                  onRestartLocalBridge: canRestartLocal
+                      ? () => confirmLocalBridgeRestart(
+                          context,
+                          currentVersion:
+                              machineWithStatus?.versionInfo?.version ??
+                              localStatus?.version,
+                          updateTargetVersion:
+                              BridgeUpdateStatus.resolveTargetVersion(
+                                latestBridgeVersion:
+                                    machineState.latestBridgeVersion,
+                              ),
+                          refreshMachineId: machine?.id,
+                        )
+                      : null,
+                  isRestartingLocalBridge: isRestartingLocal,
+                  localBridgeBusy: localBusy,
+                  localBridgeNotSupervised: localNotSupervised,
+                  onOpenLocalBridge: !isLocalLoopback || canRestartLocal
                       ? null
                       : merged
-                      // The restart button is in the section below.
+                      // Fallback when the local Bridge is loading, not
+                      // supervised, or too old for admin restart.
                       ? () {
                           final target = GlobalObjectKey(localCubit!)
                               .currentContext;
@@ -341,6 +366,7 @@ class ConnectionSettingsSection extends StatelessWidget {
               inline: true,
               portLocked: isLocalLoopback,
               connectedHere: isLocalLoopback && visibility.bridgeConnected,
+              refreshMachineId: machine?.id,
               onClose: onCloseSettings,
             ),
           ),

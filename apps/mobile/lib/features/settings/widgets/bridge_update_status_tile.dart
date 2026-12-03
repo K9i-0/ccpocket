@@ -20,6 +20,29 @@ class BridgeUpdateStatus {
     required this.isKnownUpToDate,
   });
 
+  /// Resolves the target Bridge version (the newer of expected and latest).
+  static String resolveTargetVersion({String? latestBridgeVersion}) {
+    final expectedVersion = AppConstants.expectedBridgeVersion;
+    return latestBridgeVersion != null &&
+            compareSemanticVersions(latestBridgeVersion, expectedVersion) > 0
+        ? latestBridgeVersion
+        : expectedVersion;
+  }
+
+  /// Returns the target version if [currentVersion] needs an update, or null.
+  static String? resolveUpdateTargetForVersion(
+    String? currentVersion, {
+    String? latestBridgeVersion,
+  }) {
+    if (currentVersion == null) return null;
+    final target = resolveTargetVersion(
+      latestBridgeVersion: latestBridgeVersion,
+    );
+    return BridgeVersionInfo(version: currentVersion).needsUpdate(target)
+        ? target
+        : null;
+  }
+
   factory BridgeUpdateStatus.resolve({
     required MachineWithStatus? machineWithStatus,
     String? latestBridgeVersion,
@@ -28,11 +51,9 @@ class BridgeUpdateStatus {
     bool isLocalBridge = false,
   }) {
     final expectedVersion = AppConstants.expectedBridgeVersion;
-    final updateTargetVersion =
-        latestBridgeVersion != null &&
-            compareSemanticVersions(latestBridgeVersion, expectedVersion) > 0
-        ? latestBridgeVersion
-        : expectedVersion;
+    final updateTargetVersion = resolveTargetVersion(
+      latestBridgeVersion: latestBridgeVersion,
+    );
     final machine = machineWithStatus?.machine;
     final versionInfo = machineWithStatus?.versionInfo;
     final hasSshSetup = machine?.canStartRemotely ?? false;
@@ -108,6 +129,19 @@ class BridgeUpdateStatusTile extends StatelessWidget {
   /// hosts the connected Bridge.
   final VoidCallback? onOpenLocalBridge;
 
+  /// Restarts the supervised local Bridge directly to apply an update.
+  final VoidCallback? onRestartLocalBridge;
+
+  /// Whether the local Bridge is currently restarting to update.
+  final bool isRestartingLocalBridge;
+
+  /// Whether another local Bridge action is in progress.
+  final bool localBridgeBusy;
+
+  /// Whether the local Bridge was started manually (cannot be restarted by the
+  /// app).
+  final bool localBridgeNotSupervised;
+
   const BridgeUpdateStatusTile({
     super.key,
     required this.machineWithStatus,
@@ -118,6 +152,10 @@ class BridgeUpdateStatusTile extends StatelessWidget {
     this.onRefreshLatestVersion,
     this.onUpdate,
     this.onOpenLocalBridge,
+    this.onRestartLocalBridge,
+    this.isRestartingLocalBridge = false,
+    this.localBridgeBusy = false,
+    this.localBridgeNotSupervised = false,
   });
 
   @override
@@ -129,7 +167,10 @@ class BridgeUpdateStatusTile extends StatelessWidget {
       latestBridgeVersion: latestBridgeVersion,
       isCheckingLatestBridgeVersion: isCheckingLatestBridgeVersion,
       latestBridgeVersionError: latestBridgeVersionError,
-      isLocalBridge: onOpenLocalBridge != null,
+      isLocalBridge:
+          onRestartLocalBridge != null ||
+          onOpenLocalBridge != null ||
+          localBridgeNotSupervised,
     );
     final expectedVersion = status.expectedVersion;
     final updateTargetVersion = status.updateTargetVersion;
@@ -140,7 +181,13 @@ class BridgeUpdateStatusTile extends StatelessWidget {
     final canShowSetupHelp = status.canShowSetupHelp;
     final isKnownUpToDate = status.isKnownUpToDate;
     final fromDesktopApp = status.updateFromDesktopApp;
-    final openLocalBridge = fromDesktopApp ? onOpenLocalBridge : null;
+    final canRestartLocalBridge =
+        fromDesktopApp && onRestartLocalBridge != null;
+    final isManualLocalBridge =
+        fromDesktopApp && !canRestartLocalBridge && localBridgeNotSupervised;
+    final openLocalBridge = fromDesktopApp && !canRestartLocalBridge
+        ? onOpenLocalBridge
+        : null;
 
     final title = bridgeNeedsUpdate
         ? l.bridgeUpdateAvailable
@@ -149,7 +196,19 @@ class BridgeUpdateStatusTile extends StatelessWidget {
         : isKnownUpToDate
         ? l.bridgeIsUpToDate
         : l.updateBridge;
-    final subtitle = openLocalBridge != null
+    final subtitle = isRestartingLocalBridge
+        ? l.localBridgeRestartingToUpdate
+        : canRestartLocalBridge && versionInfo != null
+        ? l.bridgeUpdateVersionRestartHint(
+            versionInfo.version,
+            updateTargetVersion,
+          )
+        : isManualLocalBridge && versionInfo != null
+        ? l.bridgeUpdateVersionManualRestartHint(
+            versionInfo.version,
+            updateTargetVersion,
+          )
+        : openLocalBridge != null
         ? l.bridgeUpdateRestartHere
         : fromDesktopApp
         ? l.bridgeUpdateFromDesktopApp
@@ -177,54 +236,109 @@ class BridgeUpdateStatusTile extends StatelessWidget {
         ? settingsSuccessColor(Theme.of(context).brightness)
         : cs.onSurfaceVariant;
 
+    final showChevron =
+        canShowSetupHelp ||
+        (fromDesktopApp &&
+            !canRestartLocalBridge &&
+            (openLocalBridge != null || !isManualLocalBridge));
+
+    final tileKey = fromDesktopApp
+        ? const ValueKey('settings_bridge_update_desktop_tile')
+        : canShowSetupHelp
+        ? const ValueKey('settings_bridge_update_setup_tile')
+        : null;
+    final onTap = canRestartLocalBridge
+        ? null
+        : openLocalBridge ??
+              (fromDesktopApp && !isManualLocalBridge
+                  ? () => _showBridgeUpdateDesktopSheet(context)
+                  : canShowSetupHelp
+                  ? () => _showBridgeUpdateSetupSheet(
+                      context,
+                      showDesktopNote: status.setupMayNotApply,
+                    )
+                  : null);
+
+    Widget? trailing({required bool inlineRestartButton}) {
+      if (isUpdating || isRestartingLocalBridge) {
+        return const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        );
+      }
+      if (isCheckingLatestBridgeVersion) {
+        return const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        );
+      }
+      if (canRestartLocalBridge && inlineRestartButton) {
+        return _RestartToUpdateButton(
+          onPressed: localBridgeBusy ? null : onRestartLocalBridge,
+        );
+      }
+      if (needsUpdate) {
+        return FilledButton.tonalIcon(
+          key: const ValueKey('settings_update_bridge_button'),
+          onPressed: onUpdate,
+          icon: const Icon(Icons.system_update, size: 18),
+          label: Text(l.update),
+        );
+      }
+      if (showChevron) {
+        return Icon(Icons.chevron_right, color: cs.onSurfaceVariant);
+      }
+      if (latestCheckFailed) {
+        return IconButton(
+          key: const ValueKey('settings_bridge_latest_retry_button'),
+          onPressed: onRefreshLatestVersion,
+          icon: const Icon(Icons.refresh),
+          tooltip: l.bridgeLatestVersionRetry,
+        );
+      }
+      return null;
+    }
+
+    if (canRestartLocalBridge && !isRestartingLocalBridge) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final inlineButton = constraints.maxWidth >= 400;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                key: tileKey,
+                leading: SettingsLeadingIcon(icon, color: iconColor),
+                title: Text(title),
+                subtitle: Text(subtitle),
+                onTap: onTap,
+                trailing: trailing(inlineRestartButton: inlineButton),
+              ),
+              if (!inlineButton)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(68, 0, 16, 12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _RestartToUpdateButton(
+                      onPressed: localBridgeBusy ? null : onRestartLocalBridge,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    }
+
     return ListTile(
-      key: fromDesktopApp
-          ? const ValueKey('settings_bridge_update_desktop_tile')
-          : canShowSetupHelp
-          ? const ValueKey('settings_bridge_update_setup_tile')
-          : null,
+      key: tileKey,
       leading: SettingsLeadingIcon(icon, color: iconColor),
       title: Text(title),
       subtitle: Text(subtitle),
-      onTap:
-          openLocalBridge ??
-          (fromDesktopApp
-              ? () => _showBridgeUpdateDesktopSheet(context)
-              : canShowSetupHelp
-              ? () => _showBridgeUpdateSetupSheet(
-                  context,
-                  showDesktopNote: status.setupMayNotApply,
-                )
-              : null),
-      trailing: isUpdating
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : isCheckingLatestBridgeVersion
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : needsUpdate
-          ? FilledButton.tonalIcon(
-              key: const ValueKey('settings_update_bridge_button'),
-              onPressed: onUpdate,
-              icon: const Icon(Icons.system_update, size: 18),
-              label: Text(l.update),
-            )
-          : canShowSetupHelp || fromDesktopApp
-          ? Icon(Icons.chevron_right, color: cs.onSurfaceVariant)
-          : latestCheckFailed
-          ? IconButton(
-              key: const ValueKey('settings_bridge_latest_retry_button'),
-              onPressed: onRefreshLatestVersion,
-              icon: const Icon(Icons.refresh),
-              tooltip: l.bridgeLatestVersionRetry,
-            )
-          : null,
+      onTap: onTap,
+      trailing: trailing(inlineRestartButton: true),
     );
   }
 
@@ -380,6 +494,27 @@ class _BridgeUpdateSetupStep extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(child: Text(text)),
       ],
+    );
+  }
+}
+
+class _RestartToUpdateButton extends StatelessWidget {
+  const _RestartToUpdateButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return FilledButton.tonalIcon(
+      key: const ValueKey('settings_restart_update_bridge_button'),
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      icon: const Icon(Icons.restart_alt_rounded, size: 18),
+      label: Text(l.localBridgeRestartToUpdate),
     );
   }
 }

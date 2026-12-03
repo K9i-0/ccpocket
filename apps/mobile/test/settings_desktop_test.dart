@@ -1283,6 +1283,76 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'restarts local Bridge directly from the Bridge update tile without scrolling',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        final fakeLocal = FakeLocalBridge()
+          ..version = olderThanRecommendedBridgeVersion
+          ..versionAfterRestart = recommendedBridgeVersion;
+        final machine = Machine(
+          id: 'local-mac',
+          name: 'localhost:8765',
+          host: 'localhost',
+          port: 8765,
+        );
+        await pumpSettings(
+          tester,
+          bridge: _TestBridgeService(
+            connected: true,
+            fakeLastUrl: 'ws://localhost:8765',
+            fakeBridgeVersion: olderThanRecommendedBridgeVersion,
+          ),
+          fakeLocal: fakeLocal,
+          initialCategory: SettingsCategory.connection,
+          machines: [
+            MachineWithStatus(
+              machine: machine,
+              status: MachineStatus.online,
+              versionInfo: BridgeVersionInfo(
+                version: olderThanRecommendedBridgeVersion,
+                platform: 'darwin',
+                managedBy: 'desktop-app',
+              ),
+            ),
+          ],
+          activeMachineId: machine.id,
+        );
+
+        // Status card shows a concise restart-to-update hint.
+        expect(
+          find.text('v$recommendedBridgeVersion available · restart to update'),
+          findsOneWidget,
+        );
+        // The update tile exposes the direct Restart to update button.
+        final restartButton = find.byKey(
+          const ValueKey('settings_restart_update_bridge_button'),
+        );
+        expect(restartButton, findsOneWidget);
+        expect(
+          find.text(
+            'v$olderThanRecommendedBridgeVersion → '
+            'v$recommendedBridgeVersion (restarts to update)',
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(restartButton);
+        await tester.pumpAndSettle();
+        expect(find.text('Restart the Bridge to update?'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('local_bridge_restart_confirm_button')),
+        );
+        await tester.pumpAndSettle();
+        expect(fakeLocal.pid, 101);
+        expect(
+          find.byKey(const ValueKey('local_bridge_update_available_banner')),
+          findsNothing,
+        );
+      },
+    );
   });
 
   group('Two-pane Usage detail pane', () {

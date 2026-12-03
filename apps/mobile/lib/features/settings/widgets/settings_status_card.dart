@@ -273,7 +273,9 @@ class _ConnectedStatus extends StatelessWidget {
                     child: Text(
                       updateStatus.updateFromDesktopApp
                           ? (isLocalBridge
-                                ? l.bridgeUpdateRestartHere
+                                ? l.bridgeUpdateShortRestartHint(
+                                    updateStatus.updateTargetVersion,
+                                  )
                                 : l.bridgeUpdateFromDesktopApp)
                           : updateStatus.canShowSetupHelp
                           ? l.bridgeUpdateRequiresSetup

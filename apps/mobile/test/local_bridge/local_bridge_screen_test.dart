@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/bridge_version_test_values.dart';
 import 'local_bridge_fakes.dart';
 
 class _FakeSecureStorage extends Fake implements FlutterSecureStorage {
@@ -128,7 +129,7 @@ void main() {
   testWidgets('saves an edited setting and restarts to apply it', (
     tester,
   ) async {
-    final bridge = FakeLocalBridge();
+    final bridge = FakeLocalBridge()..version = recommendedBridgeVersion;
     await pumpScreen(tester, bridge);
     expect(key('local_bridge_unsaved_bar'), findsNothing);
 
@@ -535,4 +536,75 @@ void main() {
     await pumpScreen(tester, FakeLocalBridge()..adminSupported = false);
     expect(find.text('The Bridge needs an update'), findsOneWidget);
   });
+
+  testWidgets(
+    'shows restart-to-update CTA and banner when Bridge is outdated',
+    (tester) async {
+      final bridge = FakeLocalBridge()
+        ..version = olderThanRecommendedBridgeVersion
+        ..versionAfterRestart = recommendedBridgeVersion;
+      await pumpScreen(tester, bridge);
+
+      expect(key('local_bridge_update_available_banner'), findsOneWidget);
+      expect(
+        find.text(
+          'v$recommendedBridgeVersion is available. '
+          'Restart to update to the latest version.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: key('local_bridge_restart_button'),
+          matching: find.text('Restart to update'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(key('local_bridge_restart_button'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restart the Bridge to update?'), findsOneWidget);
+      expect(
+        find.text(
+          'Updates from v$olderThanRecommendedBridgeVersion '
+          'to v$recommendedBridgeVersion.\n'
+          '2 running sessions will be interrupted.\n'
+          'Connected devices reconnect automatically.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(key('local_bridge_restart_confirm_button'));
+      await tester.pumpAndSettle();
+      expect(bridge.pid, 101);
+      expect(key('local_bridge_update_available_banner'), findsNothing);
+      expect(
+        find.descendant(
+          of: key('local_bridge_restart_button'),
+          matching: find.text('Restart'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'explains manual restart when outdated Bridge is not supervised',
+    (tester) async {
+      final bridge = FakeLocalBridge()
+        ..version = olderThanRecommendedBridgeVersion
+        ..supervised = false;
+      await pumpScreen(tester, bridge);
+
+      expect(key('local_bridge_restart_button'), findsNothing);
+      expect(key('local_bridge_update_available_banner'), findsOneWidget);
+      expect(
+        find.text(
+          'v$recommendedBridgeVersion is available. '
+          'Restart it manually to update.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

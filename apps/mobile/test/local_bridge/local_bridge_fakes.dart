@@ -14,6 +14,8 @@ class FakeLocalBridge {
   bool adminSupported = true;
   bool toolsSupported = true;
   bool supervised = true;
+  String version = '1.120.0';
+  String? versionAfterRestart;
   String apiKeySource = 'stored';
   int pid = 100;
   Map<String, Object?> fileSettings = {};
@@ -158,7 +160,7 @@ class FakeLocalBridge {
       case 'GET /admin/status':
         return _json({
           'adminApiVersion': 1,
-          'version': '1.120.0',
+          'version': version,
           'port': request.url.port,
           'pid': pid,
           'supervised': supervised,
@@ -192,6 +194,7 @@ class FakeLocalBridge {
       case 'POST /admin/restart':
         if (!supervised) return _json({'error': 'not_supervised'}, 409);
         pid += 1;
+        if (versionAfterRestart != null) version = versionAfterRestart!;
         loadedSettings = {...fileSettings};
         return _json({'restarting': true}, 202);
       case 'POST /admin/api-key/rotate':

@@ -889,6 +889,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bridgeUpdateRestartHere => '「このMacのBridge」から再起動すると更新されます';
 
   @override
+  String bridgeUpdateVersionRestartHint(String current, String target) {
+    return 'v$current → v$target（再起動で更新）';
+  }
+
+  @override
+  String bridgeUpdateVersionManualRestartHint(String current, String target) {
+    return 'v$current → v$target（手動で再起動すると更新されます）';
+  }
+
+  @override
+  String bridgeUpdateShortRestartHint(String version) {
+    return 'v$version あり・再起動で更新';
+  }
+
+  @override
   String get bridgeUpdateDesktopTitle => 'デスクトップ版から更新';
 
   @override
@@ -4135,7 +4150,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get localBridgeRestarting => '再起動中…';
 
   @override
+  String get localBridgeRestartToUpdate => '再起動して更新';
+
+  @override
+  String get localBridgeRestartingToUpdate => '再起動して更新中…';
+
+  @override
   String get localBridgeRestartConfirmTitle => 'Bridgeを再起動しますか？';
+
+  @override
+  String get localBridgeRestartToUpdateConfirmTitle => 'Bridgeを再起動して更新しますか？';
+
+  @override
+  String localBridgeRestartToUpdateConfirmVersion(
+    String current,
+    String target,
+  ) {
+    return 'v$current → v$target に更新されます。';
+  }
+
+  @override
+  String localBridgeUpdateRestartBanner(String version) {
+    return 'v$version があります。再起動すると最新版に更新されます';
+  }
+
+  @override
+  String localBridgeUpdateManualRestartBanner(String version) {
+    return 'v$version があります。手動で再起動すると最新版に更新されます';
+  }
 
   @override
   String get localBridgeRestartConfirmBody => '接続中の端末は自動で再接続します。';

@@ -1745,6 +1745,24 @@ abstract class AppLocalizations {
   /// **'「このMacのBridge」から再起動すると更新されます'**
   String get bridgeUpdateRestartHere;
 
+  /// No description provided for @bridgeUpdateVersionRestartHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{current} → v{target}（再起動で更新）'**
+  String bridgeUpdateVersionRestartHint(String current, String target);
+
+  /// No description provided for @bridgeUpdateVersionManualRestartHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{current} → v{target}（手動で再起動すると更新されます）'**
+  String bridgeUpdateVersionManualRestartHint(String current, String target);
+
+  /// No description provided for @bridgeUpdateShortRestartHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{version} あり・再起動で更新'**
+  String bridgeUpdateShortRestartHint(String version);
+
   /// No description provided for @bridgeUpdateDesktopTitle.
   ///
   /// In ja, this message translates to:
@@ -7691,11 +7709,50 @@ abstract class AppLocalizations {
   /// **'再起動中…'**
   String get localBridgeRestarting;
 
+  /// No description provided for @localBridgeRestartToUpdate.
+  ///
+  /// In ja, this message translates to:
+  /// **'再起動して更新'**
+  String get localBridgeRestartToUpdate;
+
+  /// No description provided for @localBridgeRestartingToUpdate.
+  ///
+  /// In ja, this message translates to:
+  /// **'再起動して更新中…'**
+  String get localBridgeRestartingToUpdate;
+
   /// No description provided for @localBridgeRestartConfirmTitle.
   ///
   /// In ja, this message translates to:
   /// **'Bridgeを再起動しますか？'**
   String get localBridgeRestartConfirmTitle;
+
+  /// No description provided for @localBridgeRestartToUpdateConfirmTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Bridgeを再起動して更新しますか？'**
+  String get localBridgeRestartToUpdateConfirmTitle;
+
+  /// No description provided for @localBridgeRestartToUpdateConfirmVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{current} → v{target} に更新されます。'**
+  String localBridgeRestartToUpdateConfirmVersion(
+    String current,
+    String target,
+  );
+
+  /// No description provided for @localBridgeUpdateRestartBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{version} があります。再起動すると最新版に更新されます'**
+  String localBridgeUpdateRestartBanner(String version);
+
+  /// No description provided for @localBridgeUpdateManualRestartBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{version} があります。手動で再起動すると最新版に更新されます'**
+  String localBridgeUpdateManualRestartBanner(String version);
 
   /// No description provided for @localBridgeRestartConfirmBody.
   ///

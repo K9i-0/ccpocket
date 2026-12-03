@@ -13,6 +13,7 @@ class LocalBridgeStatusCard extends StatelessWidget {
     required this.restartRequired,
     required this.busy,
     required this.onRestart,
+    this.updateTargetVersion,
     this.onConnectHere,
     this.onStop,
   });
@@ -22,6 +23,10 @@ class LocalBridgeStatusCard extends StatelessWidget {
 
   /// Connects this app to the Bridge over loopback; null hides the action.
   final VoidCallback? onConnectHere;
+
+  /// Target version available when restarting updates the Bridge; null when up
+  /// to date.
+  final String? updateTargetVersion;
   final LocalBridgeStatus status;
   final bool restartRequired;
   final LocalBridgeBusy busy;
@@ -34,6 +39,7 @@ class LocalBridgeStatusCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final restarting = busy == LocalBridgeBusy.restarting;
     final stopping = busy == LocalBridgeBusy.stopping;
+    final hasUpdate = updateTargetVersion != null;
 
     return SettingsCard(
       key: const ValueKey('local_bridge_status_card'),
@@ -53,7 +59,9 @@ class LocalBridgeStatusCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     restarting
-                        ? l.localBridgeRestarting
+                        ? (hasUpdate
+                              ? l.localBridgeRestartingToUpdate
+                              : l.localBridgeRestarting)
                         : stopping
                         ? l.localBridgeStopping
                         : l.localBridgeStatusRunning,
@@ -72,7 +80,16 @@ class LocalBridgeStatusCard extends StatelessWidget {
                       onPressed: busy == LocalBridgeBusy.none ? onStop : null,
                       child: Text(l.localBridgeStop),
                     ),
-                  if (status.supervised)
+                  if (status.supervised && hasUpdate)
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('local_bridge_restart_button'),
+                      onPressed: busy == LocalBridgeBusy.none
+                          ? onRestart
+                          : null,
+                      icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                      label: Text(l.localBridgeRestartToUpdate),
+                    )
+                  else if (status.supervised)
                     OutlinedButton.icon(
                       key: const ValueKey('local_bridge_restart_button'),
                       onPressed: busy == LocalBridgeBusy.none
@@ -136,6 +153,13 @@ class LocalBridgeStatusCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (updateTargetVersion != null && !restarting && !stopping) ...[
+              const SizedBox(height: 12),
+              LocalBridgeUpdateBanner(
+                targetVersion: updateTargetVersion!,
+                supervised: status.supervised,
+              ),
+            ],
             if (restartRequired && !restarting && !stopping) ...[
               const SizedBox(height: 12),
               LocalBridgeRestartBanner(
@@ -145,6 +169,50 @@ class LocalBridgeStatusCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Notice explaining that restarting the Bridge updates it to [targetVersion].
+class LocalBridgeUpdateBanner extends StatelessWidget {
+  const LocalBridgeUpdateBanner({
+    super.key,
+    required this.targetVersion,
+    required this.supervised,
+  });
+
+  final String targetVersion;
+  final bool supervised;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('local_bridge_update_available_banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.tertiaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.system_update_rounded,
+            size: 18,
+            color: cs.onTertiaryContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              supervised
+                  ? l.localBridgeUpdateRestartBanner(targetVersion)
+                  : l.localBridgeUpdateManualRestartBanner(targetVersion),
+              style: TextStyle(color: cs.onTertiaryContainer),
+            ),
+          ),
+        ],
       ),
     );
   }

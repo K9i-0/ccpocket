@@ -340,6 +340,26 @@
   "bridgeUpdateSetupCommand": "npx sozoro-bridge@1 setup",
   "bridgeUpdateFromDesktopApp": "Mac の Sozoro から再起動すると更新されます",
   "bridgeUpdateRestartHere": "「このMacのBridge」から再起動すると更新されます",
+  "bridgeUpdateVersionRestartHint": "v{current} → v{target}（再起動で更新）",
+  "@bridgeUpdateVersionRestartHint": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "target": { "type": "String" }
+    }
+  },
+  "bridgeUpdateVersionManualRestartHint": "v{current} → v{target}（手動で再起動すると更新されます）",
+  "@bridgeUpdateVersionManualRestartHint": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "target": { "type": "String" }
+    }
+  },
+  "bridgeUpdateShortRestartHint": "v{version} あり・再起動で更新",
+  "@bridgeUpdateShortRestartHint": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
   "bridgeUpdateDesktopTitle": "デスクトップ版から更新",
   "bridgeUpdateDesktopDescription": "この Bridge は Mac の Sozoro が起動しています。そちらで再起動すると最新版になります。",
   "bridgeUpdateDesktopStepOpen": "Bridge が動いている Mac で Sozoro を開きます。",
@@ -1823,7 +1843,29 @@
   "localBridgeRestartRequired": "一部の変更は再起動後に反映されます",
   "localBridgeRestartNow": "再起動して反映",
   "localBridgeRestarting": "再起動中…",
+  "localBridgeRestartToUpdate": "再起動して更新",
+  "localBridgeRestartingToUpdate": "再起動して更新中…",
   "localBridgeRestartConfirmTitle": "Bridgeを再起動しますか？",
+  "localBridgeRestartToUpdateConfirmTitle": "Bridgeを再起動して更新しますか？",
+  "localBridgeRestartToUpdateConfirmVersion": "v{current} → v{target} に更新されます。",
+  "@localBridgeRestartToUpdateConfirmVersion": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "target": { "type": "String" }
+    }
+  },
+  "localBridgeUpdateRestartBanner": "v{version} があります。再起動すると最新版に更新されます",
+  "@localBridgeUpdateRestartBanner": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "localBridgeUpdateManualRestartBanner": "v{version} があります。手動で再起動すると最新版に更新されます",
+  "@localBridgeUpdateManualRestartBanner": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
   "localBridgeRestartConfirmBody": "接続中の端末は自動で再接続します。",
   "localBridgeRestartConfirmSessions": "実行中のセッション {count} 件が中断されます。",
   "@localBridgeRestartConfirmSessions": { "placeholders": { "count": { "type": "int" } } },

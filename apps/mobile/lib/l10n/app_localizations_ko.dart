@@ -888,6 +888,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bridgeUpdateRestartHere => '\"이 Mac의 Bridge\"에서 재시작하면 업데이트됩니다';
 
   @override
+  String bridgeUpdateVersionRestartHint(String current, String target) {
+    return 'v$current → v$target (재시작하면 업데이트)';
+  }
+
+  @override
+  String bridgeUpdateVersionManualRestartHint(String current, String target) {
+    return 'v$current → v$target (수동으로 재시작하면 업데이트됩니다)';
+  }
+
+  @override
+  String bridgeUpdateShortRestartHint(String version) {
+    return 'v$version 있음 · 재시작으로 업데이트';
+  }
+
+  @override
   String get bridgeUpdateDesktopTitle => '데스크톱 앱에서 업데이트';
 
   @override
@@ -4168,7 +4183,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localBridgeRestarting => '재시작 중…';
 
   @override
+  String get localBridgeRestartToUpdate => '재시작하여 업데이트';
+
+  @override
+  String get localBridgeRestartingToUpdate => '재시작하여 업데이트 중…';
+
+  @override
   String get localBridgeRestartConfirmTitle => 'Bridge를 재시작할까요?';
+
+  @override
+  String get localBridgeRestartToUpdateConfirmTitle => 'Bridge를 재시작하여 업데이트할까요?';
+
+  @override
+  String localBridgeRestartToUpdateConfirmVersion(
+    String current,
+    String target,
+  ) {
+    return 'v$current → v$target(으)로 업데이트됩니다.';
+  }
+
+  @override
+  String localBridgeUpdateRestartBanner(String version) {
+    return 'v$version이(가) 있습니다. 재시작하면 최신 버전으로 업데이트됩니다';
+  }
+
+  @override
+  String localBridgeUpdateManualRestartBanner(String version) {
+    return 'v$version이(가) 있습니다. 수동으로 재시작하면 최신 버전으로 업데이트됩니다';
+  }
 
   @override
   String get localBridgeRestartConfirmBody => '연결된 기기는 자동으로 다시 연결됩니다.';

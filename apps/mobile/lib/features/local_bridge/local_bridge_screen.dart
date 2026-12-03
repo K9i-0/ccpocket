@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,7 @@ import '../../services/connect_deep_link_scope.dart';
 import '../../services/connection_url_parser.dart';
 import '../../widgets/workspace_pane_chrome.dart';
 import '../session_list/workspace_shell_screen.dart';
+import '../settings/widgets/bridge_update_status_tile.dart';
 import '../settings/widgets/settings_tiles.dart';
 import 'data/local_bridge_client.dart';
 import 'data/local_bridge_launcher.dart';
@@ -102,6 +105,7 @@ class LocalBridgeView extends StatefulWidget {
     this.inline = false,
     this.portLocked = false,
     this.connectedHere = false,
+    this.refreshMachineId,
     this.onClose,
     this.firstRunFlow,
     this.launchExternalUrl,
@@ -121,6 +125,9 @@ class LocalBridgeView extends StatefulWidget {
   /// This app is connected to the Bridge being managed: the page around
   /// already shows the connection and its tools.
   final bool connectedHere;
+
+  /// Machine ID to re-check health/version after a restart completes.
+  final String? refreshMachineId;
   final VoidCallback? onClose;
   final bool? firstRunFlow;
   final ExternalUrlLauncher? launchExternalUrl;
@@ -295,6 +302,7 @@ class _LocalBridgeViewState extends State<LocalBridgeView> {
                       (isFirstRun && !widget.connectedHere) ||
                       _startedInSession,
                   connectedHere: widget.connectedHere,
+                  refreshMachineId: widget.refreshMachineId,
                 ),
                 _ => unavailable(scrollable: false),
               },
@@ -424,6 +432,61 @@ class LocalBridgeReadyBody extends StatelessWidget {
   }
 }
 
+/// Confirms and restarts the local Bridge.
+///
+/// When [updateTargetVersion] is provided, the dialog explains that restarting
+/// updates the Bridge to that version.
+Future<bool> confirmLocalBridgeRestart(
+  BuildContext context, {
+  String? currentVersion,
+  String? updateTargetVersion,
+  String? refreshMachineId,
+}) async {
+  final l = AppLocalizations.of(context);
+  final cubit = context.read<LocalBridgeCubit>();
+  final machineCubit = context.read<MachineManagerCubit?>();
+  final sessions = cubit.state.status?.sessions ?? 0;
+  final isUpdate = updateTargetVersion != null;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(
+        isUpdate
+            ? l.localBridgeRestartToUpdateConfirmTitle
+            : l.localBridgeRestartConfirmTitle,
+      ),
+      content: Text(
+        [
+          if (isUpdate && currentVersion != null)
+            l.localBridgeRestartToUpdateConfirmVersion(
+              currentVersion,
+              updateTargetVersion,
+            ),
+          if (sessions > 0) l.localBridgeRestartConfirmSessions(sessions),
+          l.localBridgeRestartConfirmBody,
+        ].join('\n'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('local_bridge_restart_confirm_button'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(isUpdate ? l.localBridgeRestartToUpdate : l.restart),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return false;
+  final restarted = await cubit.restart();
+  if (restarted && refreshMachineId != null && machineCubit != null) {
+    unawaited(machineCubit.checkHealth(refreshMachineId));
+  }
+  return restarted;
+}
+
 /// Status, pairing, tools, permissions, settings and logs of a running
 /// Bridge, without a scroll view of its own.
 class LocalBridgeReadyContent extends StatelessWidget {
@@ -434,6 +497,7 @@ class LocalBridgeReadyContent extends StatelessWidget {
     this.firstRunFlow = false,
     this.initiallyShowQr = false,
     this.connectedHere = false,
+    this.refreshMachineId,
   });
 
   final VoidCallback onClose;
@@ -444,35 +508,8 @@ class LocalBridgeReadyContent extends StatelessWidget {
   /// This app is connected to this Bridge: nothing to connect.
   final bool connectedHere;
 
-  Future<void> _confirmRestart(BuildContext context) async {
-    final l = AppLocalizations.of(context);
-    final cubit = context.read<LocalBridgeCubit>();
-    final sessions = state.status?.sessions ?? 0;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.localBridgeRestartConfirmTitle),
-        content: Text(
-          [
-            if (sessions > 0) l.localBridgeRestartConfirmSessions(sessions),
-            l.localBridgeRestartConfirmBody,
-          ].join('\n'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            key: const ValueKey('local_bridge_restart_confirm_button'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.restart),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) await cubit.restart();
-  }
+  /// Machine ID to re-check health/version after a restart completes.
+  final String? refreshMachineId;
 
   /// Reuse the host of a machine already saved for this Bridge
   /// (`localhost` or `127.0.0.1`) so connecting does not add a duplicate.
@@ -545,9 +582,18 @@ class LocalBridgeReadyContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cubit = context.read<LocalBridgeCubit>();
+    final latestBridgeVersion = context
+        .watch<MachineManagerCubit?>()
+        ?.state
+        .latestBridgeVersion;
     final status = state.status;
     final pairing = state.pairing;
     if (status == null) return const SizedBox.shrink();
+    final updateTargetVersion =
+        BridgeUpdateStatus.resolveUpdateTargetForVersion(
+          status.version,
+          latestBridgeVersion: latestBridgeVersion,
+        );
     // Handled by the session list exactly like a scanned pairing QR code.
     final connectLinks = ConnectDeepLinkScope.maybeOf(context);
     final VoidCallback? onConnectHere =
@@ -591,7 +637,13 @@ class LocalBridgeReadyContent extends StatelessWidget {
           status: status,
           restartRequired: state.restartRequired,
           busy: state.busy,
-          onRestart: () => _confirmRestart(context),
+          updateTargetVersion: updateTargetVersion,
+          onRestart: () => confirmLocalBridgeRestart(
+            context,
+            currentVersion: status.version,
+            updateTargetVersion: updateTargetVersion,
+            refreshMachineId: refreshMachineId,
+          ),
           onStop: state.managedByApp ? () => _confirmStop(context) : null,
           onConnectHere: firstRunFlow ? null : onConnectHere,
         ),

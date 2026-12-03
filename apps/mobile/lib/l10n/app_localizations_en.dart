@@ -917,6 +917,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restart it from \"Bridge on this Mac\" to update';
 
   @override
+  String bridgeUpdateVersionRestartHint(String current, String target) {
+    return 'v$current → v$target (restarts to update)';
+  }
+
+  @override
+  String bridgeUpdateVersionManualRestartHint(String current, String target) {
+    return 'v$current → v$target (restart manually to update)';
+  }
+
+  @override
+  String bridgeUpdateShortRestartHint(String version) {
+    return 'v$version available · restart to update';
+  }
+
+  @override
   String get bridgeUpdateDesktopTitle => 'Update from the desktop app';
 
   @override
@@ -4292,7 +4307,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localBridgeRestarting => 'Restarting…';
 
   @override
+  String get localBridgeRestartToUpdate => 'Restart to update';
+
+  @override
+  String get localBridgeRestartingToUpdate => 'Restarting to update…';
+
+  @override
   String get localBridgeRestartConfirmTitle => 'Restart the Bridge?';
+
+  @override
+  String get localBridgeRestartToUpdateConfirmTitle =>
+      'Restart the Bridge to update?';
+
+  @override
+  String localBridgeRestartToUpdateConfirmVersion(
+    String current,
+    String target,
+  ) {
+    return 'Updates from v$current to v$target.';
+  }
+
+  @override
+  String localBridgeUpdateRestartBanner(String version) {
+    return 'v$version is available. Restart to update to the latest version.';
+  }
+
+  @override
+  String localBridgeUpdateManualRestartBanner(String version) {
+    return 'v$version is available. Restart it manually to update.';
+  }
 
   @override
   String get localBridgeRestartConfirmBody =>

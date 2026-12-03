@@ -880,6 +880,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeUpdateRestartHere => '在“这台 Mac 的 Bridge”中重启即可更新';
 
   @override
+  String bridgeUpdateVersionRestartHint(String current, String target) {
+    return 'v$current → v$target（重启即可更新）';
+  }
+
+  @override
+  String bridgeUpdateVersionManualRestartHint(String current, String target) {
+    return 'v$current → v$target（手动重启即可更新）';
+  }
+
+  @override
+  String bridgeUpdateShortRestartHint(String version) {
+    return '有 v$version 可用 · 重启即可更新';
+  }
+
+  @override
   String get bridgeUpdateDesktopTitle => '从桌面版更新';
 
   @override
@@ -4090,7 +4105,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localBridgeRestarting => '正在重新启动…';
 
   @override
+  String get localBridgeRestartToUpdate => '重启并更新';
+
+  @override
+  String get localBridgeRestartingToUpdate => '正在重启并更新…';
+
+  @override
   String get localBridgeRestartConfirmTitle => '要重新启动 Bridge 吗？';
+
+  @override
+  String get localBridgeRestartToUpdateConfirmTitle => '要重启 Bridge 以更新吗？';
+
+  @override
+  String localBridgeRestartToUpdateConfirmVersion(
+    String current,
+    String target,
+  ) {
+    return '将从 v$current 更新到 v$target。';
+  }
+
+  @override
+  String localBridgeUpdateRestartBanner(String version) {
+    return '有 v$version 可用。重启后将更新至最新版本';
+  }
+
+  @override
+  String localBridgeUpdateManualRestartBanner(String version) {
+    return '有 v$version 可用。手动重启后将更新至最新版本';
+  }
 
   @override
   String get localBridgeRestartConfirmBody => '已连接的设备会自动重新连接。';
