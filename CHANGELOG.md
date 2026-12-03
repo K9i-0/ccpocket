@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.201.0] - 2026-12-04
+
+### Added
+
+- Git: a history button in the Git screen opens the commits of the project, newest first. Selecting a commit shows its message and diff.
+- Files: text files can be edited from the file preview. Save with the button or Cmd/Ctrl+S. If the file was changed after you opened it (for example by an agent), you choose between reloading it and overwriting it.
+- Settings: "AI settings files" under Agents lists the global settings of Claude Code and Codex (CLAUDE.md, settings.json, config.toml, AGENTS.md, skills, commands, hooks and more) and opens them in the editor. Credentials and history are never listed.
+
+These features need Bridge 1.128.0 or later.
+
 ## [1.200.0] - 2026-12-03
 
 ### Added
