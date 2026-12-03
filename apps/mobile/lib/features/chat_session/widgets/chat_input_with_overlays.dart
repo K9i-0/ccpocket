@@ -1036,6 +1036,7 @@ class ChatInputWithOverlays extends HookWidget {
       if (isIOSPlatform && !useLegacyIOS) {
         await showModalBottomSheet<void>(
           context: context,
+          showDragHandle: true,
           builder: (sheetContext) => IOSImagePasteSheet(
             onImage: (bytes, mimeType) {
               Navigator.pop(sheetContext);
@@ -1126,6 +1127,7 @@ class ChatInputWithOverlays extends HookWidget {
     Future<void> showAttachOptions() async {
       await showModalBottomSheet<void>(
         context: context,
+        showDragHandle: true,
         builder: (sheetContext) => ImageAttachmentSheet(
           clipboardHasImage: hasContextMenuClipboardImage(),
           onNativeImage: isIOSPlatform

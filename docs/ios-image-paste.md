@@ -6,11 +6,15 @@ programmatically. An unclassified custom menu item that subsequently calls
 
 There are two native paste paths:
 
-- The attachment menu embeds `UIPasteControl` directly across the clipboard row,
-  using neutral sheet colors. Its standard label and icon are centered because
-  UIKit ignores content alignment on this control. The full-width system control
-  receives taps directly; no synthetic action or enlarged invisible hit target is
-  used. A tap attaches immediately without an intermediate sheet.
+- The attachment menu embeds `UIPasteControl` directly across the clipboard row
+  as a full-width capsule button, and styles the sibling gallery and sketch
+  actions as matching centered capsule buttons using the same surface fill,
+  height, and Cupertino icon styling. `UIPasteControl`'s standard label and icon
+  are centered because UIKit ignores content alignment on this control, so
+  aligning the surrounding sheet to the native control keeps the three choices
+  visually unified while preserving direct taps across the full row with no
+  synthetic action or enlarged invisible hit target. A tap attaches immediately
+  without an intermediate sheet.
 - Long-press **Paste Image** uses a native `UIEditMenuInteraction` action with
   `UIAction.Identifier.paste`. Tapping that item attaches immediately, with no
   intermediate sheet. UIKit's suggested text actions remain in the menu.

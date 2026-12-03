@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'ios_image_paste_button.dart';
@@ -24,6 +25,38 @@ class ImageAttachmentSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (onNativeImage != null) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IOSAttachmentActionButton(
+                key: const ValueKey('attach_from_gallery'),
+                icon: CupertinoIcons.photo_on_rectangle,
+                label: l.selectFromGallery,
+                onPressed: onGallery,
+              ),
+              const SizedBox(height: 10),
+              IOSImagePasteButton(
+                key: const ValueKey('attach_from_clipboard'),
+                menuStyle: true,
+                onImage: onNativeImage!,
+                onLegacyPaste: onClipboard,
+              ),
+              const SizedBox(height: 10),
+              IOSAttachmentActionButton(
+                key: const ValueKey('attach_sketch'),
+                icon: CupertinoIcons.scribble,
+                label: l.drawSketch,
+                onPressed: onSketch,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -34,24 +67,16 @@ class ImageAttachmentSheet extends StatelessWidget {
             title: Text(l.selectFromGallery),
             onTap: onGallery,
           ),
-          if (onNativeImage != null)
-            IOSImagePasteButton(
+          FutureBuilder<bool>(
+            future: clipboardHasImage,
+            builder: (context, snapshot) => ListTile(
               key: const ValueKey('attach_from_clipboard'),
-              menuStyle: true,
-              onImage: onNativeImage!,
-              onLegacyPaste: onClipboard,
-            )
-          else
-            FutureBuilder<bool>(
-              future: clipboardHasImage,
-              builder: (context, snapshot) => ListTile(
-                key: const ValueKey('attach_from_clipboard'),
-                leading: const Icon(Icons.content_paste),
-                title: Text(l.pasteFromClipboard),
-                enabled: snapshot.data == true,
-                onTap: snapshot.data == true ? onClipboard : null,
-              ),
+              leading: const Icon(Icons.content_paste),
+              title: Text(l.pasteFromClipboard),
+              enabled: snapshot.data == true,
+              onTap: snapshot.data == true ? onClipboard : null,
             ),
+          ),
           ListTile(
             key: const ValueKey('attach_sketch'),
             leading: const Icon(Icons.draw_outlined),
