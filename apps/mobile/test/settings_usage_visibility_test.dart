@@ -2491,6 +2491,7 @@ void main() {
         'auto_rename_claude',
         'show_hidden_directories',
         'show_bridge_name',
+        'prioritize_pinned_running_sessions',
         'terminal_app',
         'git_diff_mode',
         'git_diff_auto_landscape',

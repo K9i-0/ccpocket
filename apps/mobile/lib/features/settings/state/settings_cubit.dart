@@ -64,6 +64,8 @@ class SettingsCubit extends Cubit<SettingsState> {
       'settings_show_remote_git_status_badge';
   static const _keyShowBridgeNameInSessionList =
       'settings_show_bridge_name_in_session_list';
+  static const _keyPrioritizePinnedRunningSessions =
+      'settings_prioritize_pinned_running_sessions';
   static const _keySelectedAppIcon = 'settings_selected_app_icon';
   static const _keyTerminalApp = 'settings_terminal_app';
   static const _keyNewSessionTabs = 'settings_new_session_tabs';
@@ -248,6 +250,8 @@ class SettingsCubit extends Cubit<SettingsState> {
         prefs.getBool(_keyShowRemoteGitStatusBadge) ?? false;
     final showBridgeNameInSessionList =
         prefs.getBool(_keyShowBridgeNameInSessionList) ?? true;
+    final prioritizePinnedRunningSessions =
+        prefs.getBool(_keyPrioritizePinnedRunningSessions) ?? false;
     final selectedAppIcon = appIconVariantFromId(
       prefs.getString(_keySelectedAppIcon),
     );
@@ -346,6 +350,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       gitDiffFocusAutoLandscape: gitDiffFocusAutoLandscape,
       showRemoteGitStatusBadge: showRemoteGitStatusBadge,
       showBridgeNameInSessionList: showBridgeNameInSessionList,
+      prioritizePinnedRunningSessions: prioritizePinnedRunningSessions,
       selectedAppIcon: selectedAppIcon,
       terminalApp: terminalApp,
       newSessionTabs: newSessionTabs,
@@ -596,6 +601,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   void setShowBridgeNameInSessionList(bool show) {
     _prefs.setBool(_keyShowBridgeNameInSessionList, show);
     emit(state.copyWith(showBridgeNameInSessionList: show));
+  }
+
+  void setPrioritizePinnedRunningSessions(bool prioritize) {
+    _prefs.setBool(_keyPrioritizePinnedRunningSessions, prioritize);
+    emit(state.copyWith(prioritizePinnedRunningSessions: prioritize));
   }
 
   Future<void> setSelectedAppIcon(AppIconVariant icon) async {

@@ -980,6 +980,8 @@
   "showHiddenDirectoriesSubtitle": "Include folders beginning with . when choosing a folder for a new session.",
   "showBridgeNameInSessionList": "Show Bridge name",
   "showBridgeNameInSessionListSubtitle": "Show the connected Bridge name in the session list when multiple Bridges are registered.",
+  "prioritizePinnedRunningSessions": "Pinned running sessions first",
+  "prioritizePinnedRunningSessionsSubtitle": "Move pinned sessions and sessions of pinned projects to the top of the running sessions list. When off, pinning does not change their order.",
   "autoRenameCodexSessions": "Auto Rename (Codex)",
   "autoRenameCodexSessionsSubtitle": "Name Codex sessions automatically after the first agent response",
   "showExtendedCodexEfforts": "Max / Ultra in Effort slider",

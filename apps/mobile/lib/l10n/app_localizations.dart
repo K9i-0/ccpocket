@@ -4751,6 +4751,18 @@ abstract class AppLocalizations {
   /// **'複数のBridgeが登録されているとき、接続中のBridge名をセッション一覧に表示します。'**
   String get showBridgeNameInSessionListSubtitle;
 
+  /// No description provided for @prioritizePinnedRunningSessions.
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めした実行中セッションを上に表示'**
+  String get prioritizePinnedRunningSessions;
+
+  /// No description provided for @prioritizePinnedRunningSessionsSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めしたセッションと、ピン留めしたプロジェクトのセッションを実行中セッションの先頭に並べます。オフにすると、ピン留めしても並び順は変わりません。'**
+  String get prioritizePinnedRunningSessionsSubtitle;
+
   /// No description provided for @autoRenameCodexSessions.
   ///
   /// In ja, this message translates to:

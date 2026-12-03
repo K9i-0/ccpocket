@@ -90,9 +90,11 @@ SessionInfo _runningSession({
   String projectPath = '/home/user/project-a',
   String? projectId,
   String? projectName,
+  String? claudeSessionId,
 }) {
   return SessionInfo.fromJson({
     'id': id,
+    'claudeSessionId': ?claudeSessionId,
     'projectPath': projectPath,
     'status': 'running',
     'createdAt': '2025-01-01T12:00:00Z',
@@ -118,6 +120,7 @@ Widget _buildHomeContent({
   Set<String> accumulatedProjectPaths = const {},
   Set<String> pinnedProjectPaths = const {},
   Set<String> pinnedSessionKeys = const {},
+  bool prioritizePinnedRunningSessions = false,
   String searchQuery = '',
   RecentSessionFilters filters = const RecentSessionFilters(),
   bool supportsAdvancedFilters = false,
@@ -162,6 +165,7 @@ Widget _buildHomeContent({
             accumulatedProjectPaths: accumulatedProjectPaths,
             pinnedProjectPaths: pinnedProjectPaths,
             pinnedSessionKeys: pinnedSessionKeys,
+            prioritizePinnedRunningSessions: prioritizePinnedRunningSessions,
             filters: filters,
             supportsAdvancedFilters: supportsAdvancedFilters,
             exhaustedProjectPaths: exhaustedProjectPaths,
@@ -382,6 +386,58 @@ void main() {
       },
     );
 
+    testWidgets('keeps running sessions in the given order unless pinned '
+        'priority is on', (tester) async {
+      Widget build({required bool prioritize}) => _buildHomeContent(
+        sessions: [
+          _runningSession(
+            id: 'other',
+            projectPath: '/workspace/other',
+            projectId: 'other',
+            projectName: 'Other Project',
+          ),
+          _runningSession(
+            id: 'pinned-project',
+            projectPath: '/workspace/pinned',
+            projectId: 'pinned',
+            projectName: 'Pinned Project',
+          ),
+          _runningSession(
+            id: 'pinned-session',
+            projectPath: '/workspace/third',
+            projectId: 'third',
+            projectName: 'Third Project',
+            claudeSessionId: 'provider-session',
+          ),
+        ],
+        pinnedProjectPaths: const {'project:pinned'},
+        pinnedSessionKeys: {
+          sessionPinKey(
+            provider: null,
+            projectPath: '/workspace/third',
+            sessionId: 'provider-session',
+          ),
+        },
+        prioritizePinnedRunningSessions: prioritize,
+        cubit: cubit,
+        draftService: draftService,
+        revenueCatService: revenueCatService,
+        supportBannerService: supportBannerService,
+      );
+      double top(String id) =>
+          tester.getTopLeft(find.byKey(ValueKey('running_session_$id'))).dy;
+
+      await tester.pumpWidget(build(prioritize: false));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(top('other'), lessThan(top('pinned-project')));
+      expect(top('pinned-project'), lessThan(top('pinned-session')));
+
+      await tester.pumpWidget(build(prioritize: true));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(top('pinned-session'), lessThan(top('pinned-project')));
+      expect(top('pinned-project'), lessThan(top('other')));
+    });
+
     testWidgets('prioritizes a pinned workspace Project in running sessions '
         'and the project filter', (tester) async {
       await tester.pumpWidget(
@@ -417,6 +473,7 @@ void main() {
             ),
           ],
           pinnedProjectPaths: const {'project:pinned'},
+          prioritizePinnedRunningSessions: true,
           cubit: cubit,
           draftService: draftService,
           revenueCatService: revenueCatService,

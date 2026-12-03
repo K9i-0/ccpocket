@@ -2499,6 +2499,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '注册多个 Bridge 时，在会话列表中显示当前连接的 Bridge 名称。';
 
   @override
+  String get prioritizePinnedRunningSessions => '置顶的运行中会话优先显示';
+
+  @override
+  String get prioritizePinnedRunningSessionsSubtitle =>
+      '将置顶的会话以及置顶项目的会话排在运行中会话列表的最前面。关闭后，置顶不会改变排列顺序。';
+
+  @override
   String get autoRenameCodexSessions => '自动 Rename (Codex)';
 
   @override

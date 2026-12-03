@@ -108,6 +108,11 @@ abstract class SettingsState with _$SettingsState {
     /// Whether to show the connected Bridge name in the session list.
     @Default(true) bool showBridgeNameInSessionList,
 
+    /// Whether pinned sessions (and sessions of pinned projects) move to the
+    /// top of the running sessions list. Off keeps the Bridge's order, so
+    /// pinning never reorders running sessions. Recent sessions are unaffected.
+    @Default(false) bool prioritizePinnedRunningSessions,
+
     /// Selected app icon preference for monthly Supporter perks.
     @Default(AppIconVariant.defaultIcon) AppIconVariant selectedAppIcon,
 

@@ -2624,6 +2624,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show the connected Bridge name in the session list when multiple Bridges are registered.';
 
   @override
+  String get prioritizePinnedRunningSessions => 'Pinned running sessions first';
+
+  @override
+  String get prioritizePinnedRunningSessionsSubtitle =>
+      'Move pinned sessions and sessions of pinned projects to the top of the running sessions list. When off, pinning does not change their order.';
+
+  @override
   String get autoRenameCodexSessions => 'Auto Rename (Codex)';
 
   @override

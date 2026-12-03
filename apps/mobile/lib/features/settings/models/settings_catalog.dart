@@ -143,6 +143,8 @@ abstract final class SettingsEntryIds {
   static const autoRenameClaude = 'auto_rename_claude';
   static const showHiddenDirectories = 'show_hidden_directories';
   static const showBridgeName = 'show_bridge_name';
+  static const prioritizePinnedRunningSessions =
+      'prioritize_pinned_running_sessions';
   static const terminalApp = 'terminal_app';
   static const gitDiffMode = 'git_diff_mode';
   static const gitDiffAutoLandscape = 'git_diff_auto_landscape';
@@ -428,6 +430,12 @@ final List<SettingsEntry> settingsEntries = [
     category: SettingsCategory.agents,
     title: (l) => l.showBridgeNameInSessionList,
     keywords: 'bridge name session list マシン名',
+  ),
+  SettingsEntry(
+    id: SettingsEntryIds.prioritizePinnedRunningSessions,
+    category: SettingsCategory.agents,
+    title: (l) => l.prioritizePinnedRunningSessions,
+    keywords: 'pin pinned running session order sort ピン留め 実行中 並び 順番',
   ),
   SettingsEntry(
     id: SettingsEntryIds.terminalApp,

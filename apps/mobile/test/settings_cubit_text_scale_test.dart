@@ -195,6 +195,29 @@ void main() {
       await restored.close();
     });
 
+    test('pinned running session priority defaults off and persists', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cubit = SettingsCubit(prefs);
+
+      expect(cubit.state.prioritizePinnedRunningSessions, isFalse);
+
+      cubit.setPrioritizePinnedRunningSessions(true);
+
+      expect(cubit.state.prioritizePinnedRunningSessions, isTrue);
+      expect(
+        prefs.getBool('settings_prioritize_pinned_running_sessions'),
+        isTrue,
+      );
+
+      await cubit.close();
+
+      final restored = SettingsCubit(prefs);
+      expect(restored.state.prioritizePinnedRunningSessions, isTrue);
+
+      await restored.close();
+    });
+
     test('Bridge name display defaults on and persists', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

@@ -2545,6 +2545,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '여러 Bridge가 등록되어 있을 때 세션 목록에 연결된 Bridge 이름을 표시합니다.';
 
   @override
+  String get prioritizePinnedRunningSessions => '고정한 실행 중 세션을 위에 표시';
+
+  @override
+  String get prioritizePinnedRunningSessionsSubtitle =>
+      '고정한 세션과 고정한 프로젝트의 세션을 실행 중 세션 목록의 맨 위에 표시합니다. 끄면 고정해도 순서가 바뀌지 않습니다.';
+
+  @override
   String get autoRenameCodexSessions => '자동 Rename (Codex)';
 
   @override

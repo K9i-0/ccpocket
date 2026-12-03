@@ -212,6 +212,19 @@ class AgentsSettingsSection extends StatelessWidget {
                 onChanged: cubit.setShowBridgeNameInSessionList,
               ),
             ),
+            SettingsItem(
+              id: SettingsEntryIds.prioritizePinnedRunningSessions,
+              child: SettingsSwitchTile(
+                key: const ValueKey(
+                  'prioritize_pinned_running_sessions_toggle',
+                ),
+                icon: Icons.push_pin_outlined,
+                title: l.prioritizePinnedRunningSessions,
+                subtitle: l.prioritizePinnedRunningSessionsSubtitle,
+                value: state.prioritizePinnedRunningSessions,
+                onChanged: cubit.setPrioritizePinnedRunningSessions,
+              ),
+            ),
             if (visibility.terminalAppEnabled)
               SettingsItem(
                 id: SettingsEntryIds.terminalApp,

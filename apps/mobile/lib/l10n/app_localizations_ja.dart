@@ -2528,6 +2528,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数のBridgeが登録されているとき、接続中のBridge名をセッション一覧に表示します。';
 
   @override
+  String get prioritizePinnedRunningSessions => 'ピン留めした実行中セッションを上に表示';
+
+  @override
+  String get prioritizePinnedRunningSessionsSubtitle =>
+      'ピン留めしたセッションと、ピン留めしたプロジェクトのセッションを実行中セッションの先頭に並べます。オフにすると、ピン留めしても並び順は変わりません。';
+
+  @override
   String get autoRenameCodexSessions => '自動Rename (Codex)';
 
   @override

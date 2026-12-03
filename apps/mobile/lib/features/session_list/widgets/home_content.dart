@@ -107,6 +107,10 @@ class HomeContent extends StatefulWidget {
   final Map<String, int> projectSessionDisplayLimits;
   final Set<String> pinnedSessionKeys;
   final Set<String> pinnedProjectPaths;
+
+  /// Whether pinned sessions and sessions of pinned projects move to the top
+  /// of the running sessions list. Off keeps [sessions] in the given order.
+  final bool prioritizePinnedRunningSessions;
   final String searchQuery;
   final bool isLoadingMore;
   final bool isInitialLoading;
@@ -200,6 +204,7 @@ class HomeContent extends StatefulWidget {
     this.projectSessionDisplayLimits = const {},
     this.pinnedSessionKeys = const {},
     this.pinnedProjectPaths = const {},
+    this.prioritizePinnedRunningSessions = false,
     required this.searchQuery,
     required this.isLoadingMore,
     required this.isInitialLoading,
@@ -798,12 +803,14 @@ class HomeContentState extends State<HomeContent> {
                   keepEmptyGroups.contains(group.groupKey),
             )
             .toList();
-    final runningSessions = prioritizePinned(
-      widget.sessions,
-      isPinned: isRunningPinned,
-      isProjectPinned: (session) =>
-          widget.pinnedProjectPaths.contains(session.workspaceGroupKey),
-    );
+    final runningSessions = widget.prioritizePinnedRunningSessions
+        ? prioritizePinned(
+            widget.sessions,
+            isPinned: isRunningPinned,
+            isProjectPinned: (session) =>
+                widget.pinnedProjectPaths.contains(session.workspaceGroupKey),
+          )
+        : widget.sessions;
     final projectOptions = prioritizePinned(
       projectFilterNames.entries,
       isPinned: (entry) => widget.pinnedProjectPaths.contains(entry.key),
