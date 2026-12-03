@@ -25,6 +25,10 @@ class _StatusDotState extends State<SessionStatusDot>
   late final Animation<double> _pulseAnimation;
   late final AnimationController _orbitController;
 
+  /// Opacity currently applied to the dot (0.4–1.0).
+  @visibleForTesting
+  double get dotOpacity => _pulseAnimation.value;
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +43,13 @@ class _StatusDotState extends State<SessionStatusDot>
       vsync: this,
       duration: const Duration(milliseconds: 2000),
     );
-    if (widget.animate) _pulseController.repeat(reverse: true);
+    if (widget.animate) {
+      _pulseController.repeat(reverse: true);
+    } else {
+      // Match the resting state didUpdateWidget leaves after a pulse stops,
+      // so a dot built idle is not dimmer than one that stopped animating.
+      _pulseController.value = 1.0;
+    }
     if (widget.inPlanMode) _orbitController.repeat();
   }
 
