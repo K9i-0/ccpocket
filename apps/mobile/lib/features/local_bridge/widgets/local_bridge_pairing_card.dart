@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../settings/widgets/settings_tiles.dart';
 import '../data/local_bridge_models.dart';
 import '../../../widgets/app_toast.dart';
+import '../../../widgets/qr_code_view.dart';
 
 /// Pairing QR code for the addresses other devices can reach.
 ///
@@ -132,11 +132,7 @@ class _LocalBridgePairingCardState extends State<LocalBridgePairingCard> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: QrImageView(
-                      data: selected.deepLink,
-                      size: 220,
-                      backgroundColor: Colors.white,
-                    ),
+                    child: QrCodeView(data: selected.deepLink, size: 220),
                   ),
                 ),
                 const SizedBox(height: 8),

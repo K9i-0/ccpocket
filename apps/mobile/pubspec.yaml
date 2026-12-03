@@ -88,7 +88,7 @@ dependencies:
   # Runtime for the FFIgen bindings in lib/services/native/.
   ffi: ^2.1.4
   objective_c: ^9.6.4
-  qr_flutter: ^4.1.0
+  qr: ^4.0.1
   flutter_math_fork: ^0.7.4
 
 dev_dependencies:
