@@ -539,49 +539,43 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(
-          child: Row(
-            children: [
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 148),
-                  child: SessionProjectBadge(
-                    projectName: projectName,
-                    provider: provider,
-                    providerStyle: providerStyle,
-                    heroTag: 'project_name_${session.id}',
-                  ),
-                ),
-              ),
-              if (hasSettings) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: isCodexSession
-                      ? CodexEnvironmentSummary(
-                          leadingLabel: codexLeadingLabel,
-                          model: session.codexModel,
-                          reasoningEffort: session.codexModelReasoningEffort,
-                          serviceTier: session.codexServiceTier,
-                          approvalPolicy: session.codexApprovalPolicy,
-                          approvalsReviewer: session.codexApprovalsReviewer,
-                          sandboxMode: session.codexSandboxMode,
-                          showDefaultReasoning: false,
-                          showApprovalMode: false,
-                          compact: true,
-                          iconOnlyMeta: true,
-                          singleLine: true,
-                        )
-                      : SessionSettingsCompactSummary(
-                          model: claudeOrAgModel,
-                          effort: session.claudeEffort,
-                          fastMode: session.claudeFastMode,
-                          ultracode: session.claudeUltracode,
-                        ),
-                ),
-              ],
-            ],
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 148),
+            child: SessionProjectBadge(
+              projectName: projectName,
+              provider: provider,
+              providerStyle: providerStyle,
+              heroTag: 'project_name_${session.id}',
+            ),
           ),
         ),
+        if (hasSettings) ...[
+          const SizedBox(width: 6),
+          Flexible(
+            child: isCodexSession
+                ? CodexEnvironmentSummary(
+                    leadingLabel: codexLeadingLabel,
+                    model: session.codexModel,
+                    reasoningEffort: session.codexModelReasoningEffort,
+                    serviceTier: session.codexServiceTier,
+                    approvalPolicy: session.codexApprovalPolicy,
+                    approvalsReviewer: session.codexApprovalsReviewer,
+                    sandboxMode: session.codexSandboxMode,
+                    showDefaultReasoning: false,
+                    showApprovalMode: false,
+                    compact: true,
+                    iconOnlyMeta: true,
+                    singleLine: true,
+                  )
+                : SessionSettingsCompactSummary(
+                    model: claudeOrAgModel,
+                    effort: session.claudeEffort,
+                    fastMode: session.claudeFastMode,
+                    ultracode: session.claudeUltracode,
+                  ),
+          ),
+        ],
         if (isWorktree) ...[
           const SizedBox(width: 6),
           Tooltip(
