@@ -107,9 +107,11 @@ class _CheckForUpdatesDialogState extends State<_CheckForUpdatesDialog> {
     return AlertDialog(
       key: const ValueKey('check_for_updates_dialog'),
       icon: switch (_phase) {
-        _UpdateCheckPhase.checking => const SizedBox.square(
-          dimension: 28,
-          child: CircularProgressIndicator(strokeWidth: 2.5),
+        _UpdateCheckPhase.checking => const Center(
+          child: SizedBox.square(
+            dimension: 32,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
         ),
         _UpdateCheckPhase.upToDate => Icon(
           Icons.check_circle_rounded,

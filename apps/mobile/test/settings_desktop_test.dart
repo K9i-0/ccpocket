@@ -1589,5 +1589,34 @@ void main() {
       expect(attempts, 2);
       expect(find.text("You're up to date"), findsOneWidget);
     });
+
+    testWidgets('keeps loading spinner square while checking for updates', (
+      tester,
+    ) async {
+      final completer = Completer<AppUpdateInfo?>();
+      await tester.pumpWidget(
+        _wrapWithApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showCheckForUpdatesDialog(
+                context,
+                checkForUpdates: () => completer.future,
+              ),
+              child: const Text('Check'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Check'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final spinner = find.byType(CircularProgressIndicator);
+      expect(spinner, findsOneWidget);
+      expect(tester.getSize(spinner), const Size(32, 32));
+
+      completer.complete(null);
+      await tester.pumpAndSettle();
+    });
   });
 }
