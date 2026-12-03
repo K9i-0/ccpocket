@@ -706,9 +706,15 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('session_card_queue_badge')), findsOne);
-      expect(find.text('Queued'), findsOneWidget);
-      expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+      expect(find.text('Queued'), findsNothing);
+      expect(find.byIcon(Icons.schedule_send_outlined), findsOneWidget);
       expect(find.text('Follow up after this finishes'), findsNothing);
+      // Queue icon lives on the meta row alongside the project badge.
+      final queueRect = tester.getRect(
+        find.byKey(const ValueKey('session_card_queue_badge')),
+      );
+      final projectRect = tester.getRect(find.text('my-app'));
+      expect((queueRect.center.dy - projectRect.center.dy).abs(), lessThan(4));
     });
 
     testWidgets('hides queue badge when queued input is absent', (
@@ -838,7 +844,7 @@ void main() {
           _wrap(RunningSessionCard(session: session, onTap: () {})),
         );
 
-        expect(find.text('GPT-5.3 High'), findsOneWidget);
+        expect(find.text('GPT-5.3 H'), findsOneWidget);
         expect(find.byIcon(Icons.flash_on), findsOneWidget);
         expect(find.byTooltip('Never Ask'), findsOneWidget);
         expect(find.byIcon(Icons.warning_amber), findsOneWidget);
@@ -976,7 +982,7 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('Opus 5.5 · X High'), findsOneWidget);
+      expect(find.text('Opus 5.5 · XH'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('session_card_fast_mode_icon')),
         findsOneWidget,
@@ -1017,12 +1023,24 @@ void main() {
         formatCompactModelName('claude-3-5-sonnet-20241022'),
         'Sonnet 3.5',
       );
-      expect(formatCompactModelName('Gemini 4 Neon · High'), '4 Neon · High');
+      expect(formatCompactModelName('Gemini 4 Neon · High'), '4 Neon · H');
+      expect(formatCompactModelName('Gemini 4 Neon · XHigh'), '4 Neon · XH');
+      expect(
+        formatCompactModelName('Gemini 3.8 Flash · Medium'),
+        '3.8 Flash · M',
+      );
       expect(formatCompactModelName('Gemini 3.8 Flash'), '3.8 Flash');
       expect(formatCompactModelName('gpt-5.4'), 'GPT-5.4');
       expect(formatCompactModelName('gpt-5.3-codex'), 'GPT-5.3');
       expect(formatCompactModelName('gpt-5.3-codex-spark'), '5.3 Spark');
       expect(formatCompactModelName('gpt-5.4-mini'), '5.4 Mini');
+      expect(formatCompactEffortLabel('high'), 'H');
+      expect(formatCompactEffortLabel('xhigh'), 'XH');
+      expect(formatCompactEffortLabel('X High'), 'XH');
+      expect(formatCompactEffortLabel('medium'), 'M');
+      expect(formatCompactEffortLabel('low'), 'L');
+      expect(formatCompactEffortLabel('minimal'), 'Min');
+      expect(formatCompactEffortLabel('max'), 'Max');
     });
 
     testWidgets('omits default main branch and hides status label when named', (

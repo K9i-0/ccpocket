@@ -44,6 +44,25 @@ String buildSessionSettingsSummary({
   return parts.join('  ');
 }
 
+/// Abbreviate an effort / thinking level for compact session cards.
+///
+/// Examples: `high` -> `H`, `xhigh` / `X High` -> `XH`, `medium` -> `M`,
+/// `low` -> `L`, `minimal` -> `Min`, `max` -> `Max`.
+String? formatCompactEffortLabel(String? raw) {
+  final value = raw?.trim();
+  if (value == null || value.isEmpty) return null;
+  final normalized = value.toLowerCase().replaceAll(RegExp(r'[\s_-]+'), '');
+  return switch (normalized) {
+    'minimal' => 'Min',
+    'low' => 'L',
+    'medium' => 'M',
+    'high' => 'H',
+    'xhigh' || 'extrahigh' => 'XH',
+    'max' => 'Max',
+    _ => value,
+  };
+}
+
 /// Shorten a raw model id or display name for compact session card footers.
 ///
 /// Examples:
@@ -51,17 +70,28 @@ String buildSessionSettingsSummary({
 /// - `claude-opus-4-6` -> `Opus 4.6`
 /// - `claude-sonnet-4-20250514` -> `Sonnet 4`
 /// - `claude-3-5-sonnet-20241022` -> `Sonnet 3.5`
-/// - `Gemini 4 Neon · High` -> `4 Neon · High`
+/// - `Gemini 4 Neon · High` -> `4 Neon · H`
 /// - `gpt-5.3-codex` -> `GPT-5.3`
 /// - `gpt-5.4` -> `GPT-5.4`
 String formatCompactModelName(String raw) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return '';
 
-  // Antigravity display names: drop the leading "Gemini " prefix.
+  // Antigravity display names: drop the leading "Gemini " prefix and
+  // abbreviate trailing thinking levels ("· High" -> "· H").
   final geminiDisplay = RegExp(r'^gemini\s+', caseSensitive: false);
   if (geminiDisplay.hasMatch(trimmed)) {
-    return trimmed.replaceFirst(geminiDisplay, '');
+    final withoutPrefix = trimmed.replaceFirst(geminiDisplay, '');
+    final dotIndex = withoutPrefix.lastIndexOf('·');
+    if (dotIndex > 0) {
+      final base = withoutPrefix.substring(0, dotIndex).trim();
+      final level = withoutPrefix.substring(dotIndex + 1).trim();
+      final shortLevel = formatCompactEffortLabel(level);
+      if (shortLevel != null && shortLevel.isNotEmpty) {
+        return '$base · $shortLevel';
+      }
+    }
+    return withoutPrefix;
   }
 
   // Claude API ids:
@@ -144,7 +174,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
   final String? permissionMode;
   final String? executionMode;
   final bool planMode;
-  final int? contextPercent;
 
   const SessionSettingsCompactSummary({
     super.key,
@@ -155,7 +184,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     this.permissionMode,
     this.executionMode,
     this.planMode = false,
-    this.contextPercent,
   });
 
   static bool hasVisibleContent({
@@ -166,11 +194,10 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     String? permissionMode,
     String? executionMode,
     bool planMode = false,
-    int? contextPercent,
   }) {
     if (model != null && model.isNotEmpty) return true;
     if (claudeEffortByValue(effort) != null) return true;
-    if (fastMode || ultracode || contextPercent != null) {
+    if (fastMode || ultracode) {
       return true;
     }
     return permissionMode == PermissionMode.auto.value ||
@@ -188,7 +215,9 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     final compactModel = model != null && model!.isNotEmpty
         ? formatCompactModelName(model!)
         : null;
-    final effortLabel = claudeEffortByValue(effort)?.label;
+    final effortLabel = formatCompactEffortLabel(
+      claudeEffortByValue(effort)?.value,
+    );
     final modelParts = <String>[
       if (compactModel != null && compactModel.isNotEmpty) compactModel,
       ?effortLabel,
@@ -250,26 +279,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
           icon: Icons.edit_outlined,
           label: 'Accept edits',
           color: appColors.subtleText,
-        ),
-      if (contextPercent != null)
-        Tooltip(
-          message: 'Context $contextPercent%',
-          child: Text(
-            '$contextPercent%',
-            key: const ValueKey('session_card_context_percent'),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: contextPercent! >= 60
-                  ? FontWeight.w600
-                  : FontWeight.normal,
-              color: contextPercent! >= 80
-                  ? colorScheme.error
-                  : contextPercent! >= 60
-                  ? appColors.statusApproval
-                  : appColors.subtleText,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
         ),
     ];
 

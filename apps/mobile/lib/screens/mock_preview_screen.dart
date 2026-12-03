@@ -1342,6 +1342,8 @@ class _MockSessionListWrapperState extends State<_MockSessionListWrapper> {
                   RunningSessionCard(
                     session: session,
                     isUnseen: _unseenSessionIds.contains(session.id),
+                    onTogglePinned: () => _addLog('Pin: ${session.id}'),
+                    onStop: () => _addLog('Stop: ${session.id}'),
                     onTap: () {
                       if (_unseenSessionIds.contains(session.id)) {
                         setState(() => _unseenSessionIds.remove(session.id));

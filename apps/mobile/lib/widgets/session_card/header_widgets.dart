@@ -230,31 +230,36 @@ class SessionInboxBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
-    return Container(
-      key: const ValueKey('session_card_inbox_badge'),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-      decoration: BoxDecoration(
-        color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: colorScheme.secondary.withValues(alpha: 0.32),
-          width: 0.6,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.forum_outlined, size: 11, color: colorScheme.secondary),
-          const SizedBox(width: 3),
-          Text(
-            l.sessionInboxBadge(count),
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSecondaryContainer,
-            ),
+    final label = l.sessionInboxBadge(count);
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: Padding(
+          key: const ValueKey('session_card_inbox_badge'),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.forum_outlined,
+                size: 13,
+                color: colorScheme.secondary,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.secondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -278,37 +283,13 @@ class SessionQueuedInputBadge extends StatelessWidget {
       label: semanticsLabel,
       child: Tooltip(
         message: semanticsLabel,
-        child: Container(
+        child: Padding(
           key: const ValueKey('session_card_queue_badge'),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.32),
-              width: 0.6,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.chat_bubble_outline,
-                size: 11,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(width: 3),
-              Text(
-                l.sessionCardQueuedInput,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onPrimaryContainer,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Icon(
+            Icons.schedule_send_outlined,
+            size: 14,
+            color: colorScheme.primary,
           ),
         ),
       ),

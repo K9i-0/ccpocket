@@ -84,6 +84,7 @@ class CodexEnvironmentSummary extends StatelessWidget {
       iconOnlyMeta && model != null ? formatCompactModelName(model!) : model,
       reasoningEffort,
       showDefaultWhenUnset: showDefaultReasoning,
+      abbreviateEffort: iconOnlyMeta,
     );
 
     final children = <Widget>[
@@ -220,6 +221,7 @@ String? _displayModelSummary(
   String? model,
   String? raw, {
   required bool showDefaultWhenUnset,
+  bool abbreviateEffort = false,
 }) {
   if (model == null || model.isEmpty) return null;
   if (raw == null || raw.isEmpty) {
@@ -232,7 +234,9 @@ String? _displayModelSummary(
       break;
     }
   }
-  final effortLabel = effort == null ? raw : effort.label;
+  final effortLabel = abbreviateEffort
+      ? (formatCompactEffortLabel(effort?.value ?? raw) ?? raw)
+      : (effort == null ? raw : effort.label);
   return '$model $effortLabel';
 }
 
