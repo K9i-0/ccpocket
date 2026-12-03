@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.199.0] - 2026-12-03
+
+### Added
+
+- Local Bridge: added a direct "Restart to update" action in Settings and the local Bridge screen when an update is available, with a confirmation dialog and a manual restart hint for unsupervised Bridges.
+- Usage: added a visibility filter in Settings to choose which tools and quota groups appear in the session list and settings usage card.
+
+### Changed
+
+- Usage summary: unified the session list usage bar into a compact provider-icon layout regardless of how many providers are visible.
+
+### Fixed
+
+- Update check dialog: kept the loading spinner square instead of stretching horizontally.
+
 ## [1.198.0] - 2026-12-03
 
 ### Added
