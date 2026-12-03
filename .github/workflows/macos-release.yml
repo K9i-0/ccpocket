@@ -20,7 +20,9 @@ jobs:
   release:
     needs: test-gate
     # Quality checks run once in the Test workflow and are enforced by test-gate.
-    runs-on: macos-15
+    # Plugins come in through Swift Package Manager, and firebase-ios-sdk 13
+    # needs Swift tools 6.2, which the macos-15 default Xcode does not have.
+    runs-on: macos-26
     outputs:
       version: ${{ steps.version.outputs.version }}
       semver: ${{ steps.version.outputs.semver }}
