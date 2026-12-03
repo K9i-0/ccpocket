@@ -64,7 +64,15 @@ jobs:
           P12_PATH="$RUNNER_TEMP/certificate.p12"
           CERT_KEY_PATH="$RUNNER_TEMP/certificate-key.pem"
           echo "$MACOS_CERTIFICATE_P12" | base64 --decode > "$P12_PATH"
+          # The .p12 is encrypted with RC2-40, which OpenSSL 3 (the macos-26
+          # default) only reads with its legacy provider. LibreSSL reads it as
+          # is and does not know the flag.
+          LEGACY_FLAG=()
+          if openssl version | grep -q '^OpenSSL 3'; then
+            LEGACY_FLAG=(-legacy)
+          fi
           openssl pkcs12 \
+            "${LEGACY_FLAG[@]}" \
             -in "$P12_PATH" \
             -nocerts \
             -nodes \
