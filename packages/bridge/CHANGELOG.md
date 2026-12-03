@@ -2,6 +2,12 @@
 
 All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
 
+## [1.127.0] - 2026-12-03
+
+### Added
+
+- Antigravity recent sessions now extract `firstPrompt`, `lastPrompt`, `summary` (last assistant response when unrenamed), and `created` from local transcript logs (`transcript.jsonl` / `transcript_full.jsonl`) with head/tail chunk reads and an `mtimeMs`+`size` cache, matching Claude and Codex recent session previews and metadata search.
+
 ## [1.126.1] - 2026-12-03
 
 ### Fixed
