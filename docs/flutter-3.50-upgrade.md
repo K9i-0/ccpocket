@@ -78,10 +78,11 @@ release.
 
 ## Not done
 
-- **Swift Package Manager** stays disabled. `media_kit_video`,
-  `media_kit_libs_ios_video`, and `speech_to_text` still block SwiftPM
-  (`irondash_engine_context` and `super_native_extensions` have been removed),
-  and Flutter 3.50 warns about it on every command. CocoaPods trunk becomes
-  read-only in December 2026, so this needs revisiting.
+- **Swift Package Manager** was enabled on 2026-12-03 (#198). media_kit
+  supports SwiftPM on its main branch but has not published it to pub.dev
+  (media-kit/media-kit#1473), so `pubspec.yaml` pins all eight media_kit
+  packages to one commit through `dependency_overrides`; drop the overrides
+  once a release ships. CocoaPods integration is still in place: the Podfiles
+  are non-standard, and macOS takes Sparkle from CocoaPods.
 - **firebase 5 / purchases_flutter 11 / flutter_local_notifications 23** major
   upgrades are left for separate changes.
