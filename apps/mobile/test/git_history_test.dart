@@ -143,6 +143,19 @@ void main() {
       expect(failed.errorCode, 'diff_too_large');
     });
 
+    test('request ids stay clear of the git-commit family', () {
+      // BridgeService routes correlated errors by requestId prefix; a
+      // 'git-commit-…' id would be reported as a failed commit.
+      final service = _Bridge();
+      addTearDown(service.dispose);
+      service
+        ..requestGitLog(projectPath: _project)
+        ..requestGitCommitDiff(projectPath: _project, commit: 'abc1234');
+      for (final message in service.sent) {
+        expect(message['requestId'], startsWith('git-history-'));
+      }
+    });
+
     test('requests carry a requestId and optional paging', () {
       final first = jsonDecode(
         ClientMessage.gitLog(projectPath: _project, requestId: 'r1').toJson(),

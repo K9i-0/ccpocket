@@ -4257,7 +4257,7 @@ class BridgeService implements BridgeServiceBase {
   /// The answer arrives on [messages] as a [GitLogResultMessage], or as an
   /// `unsupported_message` [ErrorMessage] from a Bridge that predates it.
   String requestGitLog({required String projectPath, int? limit, int? skip}) {
-    final requestId = createProjectRequestId('git-log');
+    final requestId = createProjectRequestId('git-history-log');
     send(
       ClientMessage.gitLog(
         projectPath: projectPath,
@@ -4275,7 +4275,9 @@ class BridgeService implements BridgeServiceBase {
     required String projectPath,
     required String commit,
   }) {
-    final requestId = createProjectRequestId('git-commit-diff');
+    // Not 'git-commit-diff': its ids would match the 'git-commit' family in
+    // _routeProjectRequestError and surface as a failed commit.
+    final requestId = createProjectRequestId('git-history-diff');
     send(
       ClientMessage.gitCommitDiff(
         projectPath: projectPath,

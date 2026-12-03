@@ -359,6 +359,17 @@ class _GitScreenBodyState extends State<_GitScreenBody> {
             icon: const Icon(Icons.close),
             tooltip: 'Close',
           )
+        // A screen pushed inside a macOS pane (a commit from the history)
+        // gets a back button sized for the compact toolbar; elsewhere the
+        // app bar implies its own.
+        : chrome.useMacOSAdaptiveChrome
+        ? IconButton(
+            key: const ValueKey('git_pane_back_button'),
+            onPressed: () => Navigator.of(context).maybePop(),
+            style: focusMode ? null : chrome.compactButtonStyle(),
+            icon: const Icon(Icons.arrow_back),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          )
         : null;
 
     final duoPolicy = WorkspacePaneScope.duoStripPolicyOf(context);
