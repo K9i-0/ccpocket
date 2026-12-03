@@ -1,0 +1,6 @@
+• Compact session cards with provider icons and one-line previews for all agents.
+• Tap "No Name" on an unnamed session to rename it.
+• Compact usage bar, plus a Settings filter for which tools and quotas appear.
+• Local Bridge: "Restart to update" applies an available update after you confirm.
+• @session mentions are highlighted in the message box.
+• Fixed the file download permission message and the update dialog spinner.

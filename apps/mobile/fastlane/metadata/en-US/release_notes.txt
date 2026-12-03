@@ -1,5 +1,8 @@
-• CC Pocket is now Sozoro. The app, website (sozoro.k9i.app) and Bridge package (sozoro-bridge) have a new name. Your settings, saved machines, sessions and supporter status stay as they are, and existing Bridge setups keep working without changes.
-• New app icon: three glowing rings, like stepping stones, in the same orange and emerald.
-• Bridge commands shown in the app now use sozoro-bridge (for example npx sozoro-bridge@1 setup). Connection links starting with sozoro:// open the app too.
-• Chat scrolling: the text you are reading stays in place while an answer streams, when it finishes or a tool call starts, and when the message box changes height.
-• Usage card: Antigravity has a heading like the other providers, and its second quota group reads "Claude·GPT".
+• Session cards: a more compact layout fits more sessions on screen, with provider icons, shorter model and effort labels, and a one-line preview of the latest message for Claude, Codex and Antigravity alike.
+• Unnamed sessions show a "No Name" label in the title row. Tap it to rename the session.
+• Usage: the session list shows a compact usage bar with provider icons, and a new filter in Settings lets you choose which tools and quota groups appear.
+• Local Bridge: when an update is available, a "Restart to update" action in Settings and on the local Bridge screen applies it after you confirm.
+• Composer: @session mentions are highlighted in the message box, like file mentions and commands.
+• File downloads: the permission error now describes the allowed folders correctly.
+• The loading spinner in the update check dialog no longer stretches.
+• Antigravity recent-session previews need Bridge v1.127.0 or later.
