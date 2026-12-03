@@ -518,7 +518,16 @@ pre,
 
 .eyebrow-pill {
   max-width: 100%;
-  flex-wrap: wrap;
+}
+
+/* Long labels wrap inside the pill; the dot stays on the first line's side
+   instead of dropping onto a row of its own. */
+.eyebrow-pill > span:not(.status-dot) {
+  min-width: 0;
+}
+
+.eyebrow-pill > .status-dot {
+  flex: none;
 }
 
 .hero-desc {
