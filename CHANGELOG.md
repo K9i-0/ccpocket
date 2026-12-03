@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.200.0] - 2026-12-03
+
+### Added
+
+- Settings: added "Pinned running sessions first" to move pinned sessions and sessions of pinned projects to the top of the running sessions list.
+
+### Changed
+
+- Session list: pinning a session or a project no longer moves running sessions to the top by default. Recent sessions keep their pinned section.
+- iOS: the image attachment sheet now matches the look of the native paste control.
+
+### Fixed
+
+- Session cards: Claude model ids of any family are now shortened, so ids such as claude-fable-5-2 no longer appear in full.
+
 ## [1.199.3] - 2026-12-03
 
 ### Fixed
