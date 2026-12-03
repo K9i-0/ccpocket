@@ -84,6 +84,24 @@ If you file an Issue for one of these environments, please include:
 - Logs, screenshots, or terminal output
 - Any workaround you found
 
+### Integration With Other Clients
+
+Sozoro aims to be a client where you can start and finish your work on its own,
+across phone, tablet, and desktop. We do not plan to invest in live integration
+with other clients of the same agent, such as the Codex App.
+
+- **Out of scope:** following or steering in real time a session that another
+  client is running, and viewing or taking over a thread that another client
+  holds. These are limited by the other client, and supporting them in Sozoro
+  would need workarounds outside the interfaces the agents provide.
+- **Unchanged:** session history stays shared with the agent CLIs, so a session
+  can be resumed from either side. The experimental Codex CLI co-presence in the
+  Bridge remains available as it is.
+- **Where the effort goes instead:** the desktop experience on Windows and
+  Linux, which are still experimental.
+- **Welcome:** requests for anything that is missing for doing your work
+  entirely in Sozoro, on any platform including macOS.
+
 ## Pull Requests
 
 ### Contribution License
@@ -434,6 +452,16 @@ Sozoro は主に macOS 上で開発しています。
 - 明確な再現手順
 - ログ、スクリーンショット、ターミナル出力
 - 回避策があればその内容
+
+### 他クライアントとの連携について
+
+Sozoro は、スマホ・タブレット・デスクトップのどれでも、Sozoro だけで作業を始めて終えられるクライアントを目指しています。
+Codex App など、同じエージェントの別クライアントとのリアルタイム連携には力を入れない方針です。
+
+- **対象外:** 別クライアントで実行中のセッションをリアルタイムに追う・操作すること、別クライアントが保持しているスレッドを閲覧する・引き継ぐこと。これらは相手側クライアントの制約によるもので、Sozoro で対応するにはエージェントが提供するインターフェース外の回避策が必要になります。
+- **変わらないこと:** セッション履歴はエージェントの CLI と共有されており、どちらからでも再開できます。Bridge の実験的な Codex CLI co-presence は現状のまま使えます。
+- **代わりに力を入れること:** experimental のままになっている Windows / Linux のデスクトップ版の体験改善。
+- **歓迎すること:** macOS 版を含め、Sozoro だけで作業を完結させるうえで足りない機能の要望。
 
 ### Pull Request
 
