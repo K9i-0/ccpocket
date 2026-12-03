@@ -202,6 +202,11 @@ Implementation notes (Bridge):
   or a Codex thread whose `projectPath` differs between listing shapes, is still
   recognized as pinned and sorted to the top. Toggling removes every stored
   key with the same `provider:sessionId`, so a duplicate key is never added.
+- Running sessions keep the order the Bridge sent them in, pinned or not. The
+  "Pinned running sessions first" setting (`prioritizePinnedRunningSessions`,
+  default off) moves pinned sessions and sessions of pinned projects to the
+  top of the running list, as before app 1.199.3. Recent sessions always sort
+  pins first.
 - Favorite (pinned) project groups stay visible in Grouped mode even when the
   loaded pages contain none of their sessions; the header's "show more" loads
   that project with a project-scoped request.
