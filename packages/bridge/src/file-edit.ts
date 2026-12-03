@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
+import { constants } from "node:fs";
 import {
+  access,
   chmod,
   open,
   readFile,
@@ -8,7 +10,7 @@ import {
   stat,
   unlink,
 } from "node:fs/promises";
-import { basename, dirname, join, posix, win32 } from "node:path";
+import { dirname, join, posix, win32 } from "node:path";
 import { isPathWithinAllowedDirectory } from "./path-utils.js";
 
 /**
@@ -102,7 +104,9 @@ export async function resolveEditableFile(
     }
   }
   if (!known) {
-    throw notAllowed("Files can be edited only inside a project of this Bridge.");
+    throw notAllowed(
+      "Files can be edited only inside a project of this Bridge.",
+    );
   }
 
   // A session started in the home directory (or above it) must not turn the
@@ -119,8 +123,11 @@ export async function resolveEditableFile(
   if (!sameOrInside(target, root) || target === root) {
     throw notAllowed("The file is outside the current project.");
   }
-  const segments = pathApi.relative(root, target).split(pathApi.sep);
-  if (segments.some((segment) => segment.toLowerCase() === ".git")) {
+  // The whole path is checked, so a project that is itself a `.git` folder
+  // (or sits inside one) exposes nothing either.
+  if (
+    target.split(/[\\/]/).some((segment) => segment.toLowerCase() === ".git")
+  ) {
     throw notAllowed("Files inside .git cannot be edited.");
   }
   if (!(await scope.isAllowed(target))) {
@@ -204,8 +211,39 @@ export async function readEditableFile(
  * - Otherwise: written to a temporary file beside it and renamed over it,
  *   keeping the file's permissions.
  */
-export async function writeEditableFile(
+export function writeEditableFile(
   file: EditableFile,
+  content: string,
+  baseSha256: string,
+): Promise<{ sha256: string; sizeBytes: number }> {
+  // One save per file at a time: two clients saving against the same base
+  // must not both pass the conflict check.
+  const path = file.canonicalPath;
+  const previous = writeQueues.get(path) ?? Promise.resolve();
+  const run = previous.then(() => writeUnlocked(path, content, baseSha256));
+  const settled = run.then(
+    () => {},
+    () => {},
+  );
+  writeQueues.set(path, settled);
+  void settled.then(() => {
+    if (writeQueues.get(path) === settled) writeQueues.delete(path);
+  });
+  return run;
+}
+
+const writeQueues = new Map<string, Promise<void>>();
+
+function conflict(currentSha256?: string): FileEditError {
+  return new FileEditError(
+    "file_write_conflict",
+    "The file changed on disk since it was opened.",
+    currentSha256,
+  );
+}
+
+async function writeUnlocked(
+  path: string,
   content: string,
   baseSha256: string,
 ): Promise<{ sha256: string; sizeBytes: number }> {
@@ -225,23 +263,37 @@ export async function writeEditableFile(
     );
   }
   const nextSha = sha256Hex(next);
-  const path = file.canonicalPath;
   const info = await stat(path);
+  // It grew past what the editor loads, so it cannot match the base; do not
+  // read it into memory to prove that.
+  if (info.size > FILE_EDIT_MAX_BYTES) throw conflict();
   const currentSha = sha256Hex(await readFile(path));
   if (currentSha === nextSha) {
     return { sha256: nextSha, sizeBytes: next.byteLength };
   }
-  if (currentSha !== baseSha256.toLowerCase()) {
+  const base = baseSha256.toLowerCase();
+  if (currentSha !== base) throw conflict(currentSha);
+
+  // Replacing the file by rename would otherwise get around a read-only
+  // file, and would detach the other names of a hard-linked one.
+  const writable = await access(path, constants.W_OK).then(
+    () => true,
+    () => false,
+  );
+  if (!writable) {
+    throw new FileEditError("file_edit_not_allowed", "This file is read-only.");
+  }
+  if (info.nlink > 1) {
     throw new FileEditError(
-      "file_write_conflict",
-      "The file changed on disk since it was opened.",
-      currentSha,
+      "file_edit_not_allowed",
+      "This file has hard links and cannot be edited here.",
     );
   }
 
+  // A short name: appending to the file's own name could exceed the limit.
   const temporary = join(
     dirname(path),
-    `.${basename(path)}.sozoro-${randomBytes(6).toString("hex")}.tmp`,
+    `.sozoro-edit-${randomBytes(6).toString("hex")}.tmp`,
   );
   try {
     const handle = await open(temporary, "wx", info.mode & 0o777);
@@ -253,9 +305,13 @@ export async function writeEditableFile(
     }
     // `open` applies the umask; restore the exact permission bits.
     await chmod(temporary, info.mode & 0o777);
+    // Narrow the window in which another writer could slip in unnoticed.
+    const latest = sha256Hex(await readFile(path));
+    if (latest !== base) throw conflict(latest);
     await rename(temporary, path);
   } catch (error) {
     await unlink(temporary).catch(() => {});
+    if (error instanceof FileEditError) throw error;
     throw new FileEditError(
       "file_write_failed",
       `The file could not be saved: ${error instanceof Error ? error.message : String(error)}`,

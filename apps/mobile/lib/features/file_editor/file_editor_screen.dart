@@ -115,7 +115,8 @@ class _FileEditorScreenState extends State<FileEditorScreen> {
       );
       if (discard != true || !mounted) return;
     }
-    navigator.pop(cubit.state.saveCount > 0);
+    // A save whose answer was lost may still have been written.
+    navigator.pop(cubit.state.saveAttempted);
   }
 
   Future<void> _resolveConflict() async {
@@ -266,7 +267,10 @@ class _FileEditorScreenState extends State<FileEditorScreen> {
                             failure: loadFailure,
                             onRetry: context.read<FileEditorCubit>().load,
                           )
-                        : _buildField(context),
+                        : _FileEditorField(
+                            controller: _controller,
+                            focusNode: _focusNode,
+                          ),
                   ),
                 ],
               ),
@@ -276,14 +280,23 @@ class _FileEditorScreenState extends State<FileEditorScreen> {
       },
     );
   }
+}
 
-  Widget _buildField(BuildContext context) {
+/// The text being edited, in the code font.
+class _FileEditorField extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  const _FileEditorField({required this.controller, required this.focusNode});
+
+  @override
+  Widget build(BuildContext context) {
     final style = codeTextSettingsOf(context)
         .style(height: 1.5, color: Theme.of(context).colorScheme.onSurface);
     return TextField(
       key: const ValueKey('file_editor_field'),
-      controller: _controller,
-      focusNode: _focusNode,
+      controller: controller,
+      focusNode: focusNode,
       autofocus: true,
       expands: true,
       maxLines: null,

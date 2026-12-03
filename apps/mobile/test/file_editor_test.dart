@@ -187,10 +187,11 @@ void main() {
       expect(c.state.crlf, isTrue);
       expect(c.state.baseText, 'a\nb\n');
 
-      c.save('a\nb\nc\n');
+      // A pasted CRLF must not become CR CR LF.
+      c.save('a\nb\r\nc\n');
       expect(bridge.sent.last['content'], 'a\r\nb\r\nc\r\n');
       answerSave(sha256: 'sha-2');
-      expect(c.state.baseText, 'a\nb\nc\n');
+      expect(c.state.baseText, 'a\nb\r\nc\n');
     });
 
     test('a conflict keeps the base and overwrites against the new hash', () {
@@ -448,6 +449,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(field, findsNothing);
       expect(find.text('saved=false'), findsOneWidget);
+    });
+
+    testWidgets('reports a save whose answer never came', (tester) async {
+      await open(tester, bridge);
+      answerLoad('a\n');
+      await tester.pump();
+      await tester.enterText(field, 'b\n');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('file_editor_save_button')));
+      await tester.pump();
+      bridge.connection.add(BridgeConnectionState.disconnected);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('file_editor_save_error')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('file_editor_close_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('file_editor_discard_button')),
+      );
+      await tester.pumpAndSettle();
+      // The Bridge may have written it; the caller reloads to find out.
+      expect(find.text('saved=true'), findsOneWidget);
     });
 
     testWidgets('a conflict offers reload, which replaces the text', (

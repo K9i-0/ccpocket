@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   chmodSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -85,9 +86,7 @@ describe("resolveEditableFile", () => {
 
   it("refuses a project the Bridge does not know", async () => {
     expect(
-      await codeOf(
-        resolveEditableFile(outside, "secret.txt", scope()),
-      ),
+      await codeOf(resolveEditableFile(outside, "secret.txt", scope())),
     ).toBe("file_edit_not_allowed");
     // A parent of a known project is not itself a known project.
     expect(
@@ -153,9 +152,9 @@ describe("resolveEditableFile", () => {
     expect(
       await codeOf(resolveEditableFile(project, ".git/config", scope())),
     ).toBe("file_edit_not_allowed");
-    expect(
-      await codeOf(resolveEditableFile(project, ".claude", scope())),
-    ).toBe("file_edit_not_file");
+    expect(await codeOf(resolveEditableFile(project, ".claude", scope()))).toBe(
+      "file_edit_not_file",
+    );
     expect(await codeOf(resolveEditableFile(project, ".", scope()))).toBe(
       "file_edit_not_allowed",
     );
@@ -169,6 +168,15 @@ describe("resolveEditableFile", () => {
           "CLAUDE.md",
           scope({ isAllowed: () => false }),
         ),
+      ),
+    ).toBe("file_edit_not_allowed");
+  });
+
+  it("refuses a project that is a .git folder itself", async () => {
+    const gitDir = join(project, ".git");
+    expect(
+      await codeOf(
+        resolveEditableFile(gitDir, "config", scope({ knownRoots: [gitDir] })),
       ),
     ).toBe("file_edit_not_allowed");
   });
@@ -214,9 +222,18 @@ describe("readEditableFile / writeEditableFile", () => {
 
   it("refuses binary, non-UTF-8 and oversized files", async () => {
     writeFileSync(join(project, "bin"), Buffer.from([0x61, 0x00, 0x62]));
-    writeFileSync(join(project, "latin1"), Buffer.from([0x63, 0x61, 0x66, 0xe9]));
-    writeFileSync(join(project, "big"), Buffer.alloc(FILE_EDIT_MAX_BYTES + 1, 97));
-    writeFileSync(join(project, "limit"), Buffer.alloc(FILE_EDIT_MAX_BYTES, 97));
+    writeFileSync(
+      join(project, "latin1"),
+      Buffer.from([0x63, 0x61, 0x66, 0xe9]),
+    );
+    writeFileSync(
+      join(project, "big"),
+      Buffer.alloc(FILE_EDIT_MAX_BYTES + 1, 97),
+    );
+    writeFileSync(
+      join(project, "limit"),
+      Buffer.alloc(FILE_EDIT_MAX_BYTES, 97),
+    );
 
     expect(await codeOf(readEditableFile(file("bin")))).toBe(
       "file_edit_not_text",
@@ -278,14 +295,18 @@ describe("readEditableFile / writeEditableFile", () => {
     chmodSync(script, 0o750);
     const loaded = await readEditableFile(file("run.sh"));
 
-    await writeEditableFile(file("run.sh"), "#!/bin/sh\necho hi\n", loaded.sha256);
+    await writeEditableFile(
+      file("run.sh"),
+      "#!/bin/sh\necho hi\n",
+      loaded.sha256,
+    );
 
     if (process.platform !== "win32") {
       expect(statSync(script).mode & 0o777).toBe(0o750);
     }
-    expect(readdirSync(project).filter((name) => name.includes(".tmp"))).toEqual(
-      [],
-    );
+    expect(
+      readdirSync(project).filter((name) => name.includes(".tmp")),
+    ).toEqual([]);
   });
 
   it("writes through a symlink without replacing the link", async () => {
@@ -296,8 +317,12 @@ describe("readEditableFile / writeEditableFile", () => {
     await writeEditableFile(target, "# Shared\n", loaded.sha256);
 
     expect(lstatSync(join(project, "AGENTS.md")).isSymbolicLink()).toBe(true);
-    expect(readFileSync(join(project, "CLAUDE.md"), "utf-8")).toBe("# Shared\n");
-    expect(readFileSync(join(project, "AGENTS.md"), "utf-8")).toBe("# Shared\n");
+    expect(readFileSync(join(project, "CLAUDE.md"), "utf-8")).toBe(
+      "# Shared\n",
+    );
+    expect(readFileSync(join(project, "AGENTS.md"), "utf-8")).toBe(
+      "# Shared\n",
+    );
   });
 
   it("refuses content that is too large or not valid text", async () => {
@@ -322,5 +347,47 @@ describe("readEditableFile / writeEditableFile", () => {
       ),
     ).toBe("file_edit_not_text");
     expect(readFileSync(join(project, "CLAUDE.md"), "utf-8")).toBe("# Rules\n");
+  });
+  it("lets only one of two simultaneous saves through", async () => {
+    const loaded = await readEditableFile(file("CLAUDE.md"));
+    const results = await Promise.all([
+      codeOf(writeEditableFile(file("CLAUDE.md"), "# Phone\n", loaded.sha256)),
+      codeOf(writeEditableFile(file("CLAUDE.md"), "# Mac\n", loaded.sha256)),
+    ]);
+
+    expect(results).toEqual(["no error", "file_write_conflict"]);
+    expect(readFileSync(join(project, "CLAUDE.md"), "utf-8")).toBe("# Phone\n");
+  });
+
+  it("refuses read-only and hard-linked files", async () => {
+    const loaded = await readEditableFile(file("CLAUDE.md"));
+    chmodSync(join(project, "CLAUDE.md"), 0o444);
+    expect(
+      await codeOf(
+        writeEditableFile(file("CLAUDE.md"), "# New\n", loaded.sha256),
+      ),
+    ).toBe("file_edit_not_allowed");
+    chmodSync(join(project, "CLAUDE.md"), 0o644);
+
+    linkSync(join(project, "CLAUDE.md"), join(outside, "linked.md"));
+    expect(
+      await codeOf(
+        writeEditableFile(file("CLAUDE.md"), "# New\n", loaded.sha256),
+      ),
+    ).toBe("file_edit_not_allowed");
+    expect(readFileSync(join(outside, "linked.md"), "utf-8")).toBe("# Rules\n");
+  });
+
+  it("reports a file that outgrew the limit as a conflict without reading it", async () => {
+    const loaded = await readEditableFile(file("CLAUDE.md"));
+    writeFileSync(
+      join(project, "CLAUDE.md"),
+      Buffer.alloc(FILE_EDIT_MAX_BYTES + 1, "a"),
+    );
+    expect(
+      await codeOf(
+        writeEditableFile(file("CLAUDE.md"), "# New\n", loaded.sha256),
+      ),
+    ).toBe("file_write_conflict");
   });
 });

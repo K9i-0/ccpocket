@@ -67,6 +67,10 @@ abstract class FileEditorState with _$FileEditorState {
 
     /// Bumped on every successful save.
     @Default(0) int saveCount,
+
+    /// A save was sent at least once. Its answer may have been lost, so the
+    /// file may have changed even when [saveCount] is still 0.
+    @Default(false) bool saveAttempted,
     FileEditorFailure? loadFailure,
     FileEditorFailure? saveFailure,
 

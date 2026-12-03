@@ -95,12 +95,22 @@ class FileEditorCubit extends Cubit<FileEditorState> {
 
   void _save(String text, String? baseSha256) {
     if (baseSha256 == null || state.saving || state.loading) return;
-    emit(state.copyWith(saving: true, saveFailure: null, conflictSha256: null));
+    emit(
+      state.copyWith(
+        saving: true,
+        saveAttempted: true,
+        saveFailure: null,
+        conflictSha256: null,
+      ),
+    );
     _track(
       bridge.requestWriteFile(
         projectPath: projectPath,
         filePath: filePath,
-        content: state.crlf ? text.replaceAll('\n', '\r\n') : text,
+        // Pasted text may bring its own CRLF; settle on LF before restoring.
+        content: state.crlf
+            ? text.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')
+            : text,
         baseSha256: baseSha256,
       ),
       isSave: true,

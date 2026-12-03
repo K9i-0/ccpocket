@@ -287,7 +287,9 @@ mixin _$FileEditorState {
  String? get baseSha256;/// The file uses CRLF line ends; they are restored when saving.
  bool get crlf;/// Bumped on every load, so the screen replaces the typed text.
  int get loadCount;/// Bumped on every successful save.
- int get saveCount; FileEditorFailure? get loadFailure; FileEditorFailure? get saveFailure;/// Hash on disk when a save was refused because the file had changed.
+ int get saveCount;/// A save was sent at least once. Its answer may have been lost, so the
+/// file may have changed even when [saveCount] is still 0.
+ bool get saveAttempted; FileEditorFailure? get loadFailure; FileEditorFailure? get saveFailure;/// Hash on disk when a save was refused because the file had changed.
  String? get conflictSha256;
 /// Create a copy of FileEditorState
 /// with the given fields replaced by the non-null parameter values.
@@ -300,20 +302,20 @@ $FileEditorStateCopyWith<FileEditorState> get copyWith => _$FileEditorStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as FileEditorState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileEditorState&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.saving, _this.saving) || other.saving == _this.saving)&&(identical(other.baseText, _this.baseText) || other.baseText == _this.baseText)&&(identical(other.baseSha256, _this.baseSha256) || other.baseSha256 == _this.baseSha256)&&(identical(other.crlf, _this.crlf) || other.crlf == _this.crlf)&&(identical(other.loadCount, _this.loadCount) || other.loadCount == _this.loadCount)&&(identical(other.saveCount, _this.saveCount) || other.saveCount == _this.saveCount)&&(identical(other.loadFailure, _this.loadFailure) || other.loadFailure == _this.loadFailure)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.conflictSha256, _this.conflictSha256) || other.conflictSha256 == _this.conflictSha256));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileEditorState&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.saving, _this.saving) || other.saving == _this.saving)&&(identical(other.baseText, _this.baseText) || other.baseText == _this.baseText)&&(identical(other.baseSha256, _this.baseSha256) || other.baseSha256 == _this.baseSha256)&&(identical(other.crlf, _this.crlf) || other.crlf == _this.crlf)&&(identical(other.loadCount, _this.loadCount) || other.loadCount == _this.loadCount)&&(identical(other.saveCount, _this.saveCount) || other.saveCount == _this.saveCount)&&(identical(other.saveAttempted, _this.saveAttempted) || other.saveAttempted == _this.saveAttempted)&&(identical(other.loadFailure, _this.loadFailure) || other.loadFailure == _this.loadFailure)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.conflictSha256, _this.conflictSha256) || other.conflictSha256 == _this.conflictSha256));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FileEditorState;
-  return Object.hash(runtimeType,_this.loading,_this.saving,_this.baseText,_this.baseSha256,_this.crlf,_this.loadCount,_this.saveCount,_this.loadFailure,_this.saveFailure,_this.conflictSha256);
+  return Object.hash(runtimeType,_this.loading,_this.saving,_this.baseText,_this.baseSha256,_this.crlf,_this.loadCount,_this.saveCount,_this.saveAttempted,_this.loadFailure,_this.saveFailure,_this.conflictSha256);
 }
 
 @override
 String toString() {
   final _this = this as FileEditorState;
-  return 'FileEditorState(loading: ${_this.loading}, saving: ${_this.saving}, baseText: ${_this.baseText}, baseSha256: ${_this.baseSha256}, crlf: ${_this.crlf}, loadCount: ${_this.loadCount}, saveCount: ${_this.saveCount}, loadFailure: ${_this.loadFailure}, saveFailure: ${_this.saveFailure}, conflictSha256: ${_this.conflictSha256})';
+  return 'FileEditorState(loading: ${_this.loading}, saving: ${_this.saving}, baseText: ${_this.baseText}, baseSha256: ${_this.baseSha256}, crlf: ${_this.crlf}, loadCount: ${_this.loadCount}, saveCount: ${_this.saveCount}, saveAttempted: ${_this.saveAttempted}, loadFailure: ${_this.loadFailure}, saveFailure: ${_this.saveFailure}, conflictSha256: ${_this.conflictSha256})';
 }
 
 
@@ -324,7 +326,7 @@ abstract mixin class $FileEditorStateCopyWith<$Res>  {
   factory $FileEditorStateCopyWith(FileEditorState value, $Res Function(FileEditorState) _then) = _$FileEditorStateCopyWithImpl;
 @useResult
 $Res call({
- bool loading, bool saving, String? baseText, String? baseSha256, bool crlf, int loadCount, int saveCount, FileEditorFailure? loadFailure, FileEditorFailure? saveFailure, String? conflictSha256
+ bool loading, bool saving, String? baseText, String? baseSha256, bool crlf, int loadCount, int saveCount, bool saveAttempted, FileEditorFailure? loadFailure, FileEditorFailure? saveFailure, String? conflictSha256
 });
 
 
@@ -341,7 +343,7 @@ class _$FileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of FileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? loading = null,Object? saving = null,Object? baseText = freezed,Object? baseSha256 = freezed,Object? crlf = null,Object? loadCount = null,Object? saveCount = null,Object? loadFailure = freezed,Object? saveFailure = freezed,Object? conflictSha256 = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loading = null,Object? saving = null,Object? baseText = freezed,Object? baseSha256 = freezed,Object? crlf = null,Object? loadCount = null,Object? saveCount = null,Object? saveAttempted = null,Object? loadFailure = freezed,Object? saveFailure = freezed,Object? conflictSha256 = freezed,}) {
   return _then(FileEditorState(
 loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
@@ -350,7 +352,8 @@ as String?,baseSha256: freezed == baseSha256 ? _self.baseSha256 : baseSha256 // 
 as String?,crlf: null == crlf ? _self.crlf : crlf // ignore: cast_nullable_to_non_nullable
 as bool,loadCount: null == loadCount ? _self.loadCount : loadCount // ignore: cast_nullable_to_non_nullable
 as int,saveCount: null == saveCount ? _self.saveCount : saveCount // ignore: cast_nullable_to_non_nullable
-as int,loadFailure: freezed == loadFailure ? _self.loadFailure : loadFailure // ignore: cast_nullable_to_non_nullable
+as int,saveAttempted: null == saveAttempted ? _self.saveAttempted : saveAttempted // ignore: cast_nullable_to_non_nullable
+as bool,loadFailure: freezed == loadFailure ? _self.loadFailure : loadFailure // ignore: cast_nullable_to_non_nullable
 as FileEditorFailure?,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as FileEditorFailure?,conflictSha256: freezed == conflictSha256 ? _self.conflictSha256 : conflictSha256 // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -462,10 +465,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  bool saveAttempted,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FileEditorState() when $default != null:
-return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
+return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.saveAttempted,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
   return orElse();
 
 }
@@ -483,10 +486,10 @@ return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  bool saveAttempted,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)  $default,) {final _that = this;
 switch (_that) {
 case _FileEditorState():
-return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
+return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.saveAttempted,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -503,10 +506,10 @@ return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool loading,  bool saving,  String? baseText,  String? baseSha256,  bool crlf,  int loadCount,  int saveCount,  bool saveAttempted,  FileEditorFailure? loadFailure,  FileEditorFailure? saveFailure,  String? conflictSha256)?  $default,) {final _that = this;
 switch (_that) {
 case _FileEditorState() when $default != null:
-return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
+return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that.crlf,_that.loadCount,_that.saveCount,_that.saveAttempted,_that.loadFailure,_that.saveFailure,_that.conflictSha256);case _:
   return null;
 
 }
@@ -518,7 +521,7 @@ return $default(_that.loading,_that.saving,_that.baseText,_that.baseSha256,_that
 
 
 class _FileEditorState extends FileEditorState {
-  const _FileEditorState({this.loading = true, this.saving = false, this.baseText, this.baseSha256, this.crlf = false, this.loadCount = 0, this.saveCount = 0, this.loadFailure, this.saveFailure, this.conflictSha256}): super._();
+  const _FileEditorState({this.loading = true, this.saving = false, this.baseText, this.baseSha256, this.crlf = false, this.loadCount = 0, this.saveCount = 0, this.saveAttempted = false, this.loadFailure, this.saveFailure, this.conflictSha256}): super._();
   
 
 @override@JsonKey() final  bool loading;
@@ -533,6 +536,9 @@ class _FileEditorState extends FileEditorState {
 @override@JsonKey() final  int loadCount;
 /// Bumped on every successful save.
 @override@JsonKey() final  int saveCount;
+/// A save was sent at least once. Its answer may have been lost, so the
+/// file may have changed even when [saveCount] is still 0.
+@override@JsonKey() final  bool saveAttempted;
 @override final  FileEditorFailure? loadFailure;
 @override final  FileEditorFailure? saveFailure;
 /// Hash on disk when a save was refused because the file had changed.
@@ -548,18 +554,18 @@ _$FileEditorStateCopyWith<_FileEditorState> get copyWith => __$FileEditorStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileEditorState&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.baseText, baseText) || other.baseText == baseText)&&(identical(other.baseSha256, baseSha256) || other.baseSha256 == baseSha256)&&(identical(other.crlf, crlf) || other.crlf == crlf)&&(identical(other.loadCount, loadCount) || other.loadCount == loadCount)&&(identical(other.saveCount, saveCount) || other.saveCount == saveCount)&&(identical(other.loadFailure, loadFailure) || other.loadFailure == loadFailure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.conflictSha256, conflictSha256) || other.conflictSha256 == conflictSha256));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileEditorState&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.baseText, baseText) || other.baseText == baseText)&&(identical(other.baseSha256, baseSha256) || other.baseSha256 == baseSha256)&&(identical(other.crlf, crlf) || other.crlf == crlf)&&(identical(other.loadCount, loadCount) || other.loadCount == loadCount)&&(identical(other.saveCount, saveCount) || other.saveCount == saveCount)&&(identical(other.saveAttempted, saveAttempted) || other.saveAttempted == saveAttempted)&&(identical(other.loadFailure, loadFailure) || other.loadFailure == loadFailure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.conflictSha256, conflictSha256) || other.conflictSha256 == conflictSha256));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,loading,saving,baseText,baseSha256,crlf,loadCount,saveCount,loadFailure,saveFailure,conflictSha256);
+    return Object.hash(runtimeType,loading,saving,baseText,baseSha256,crlf,loadCount,saveCount,saveAttempted,loadFailure,saveFailure,conflictSha256);
 }
 
 @override
 String toString() {
-    return 'FileEditorState(loading: $loading, saving: $saving, baseText: $baseText, baseSha256: $baseSha256, crlf: $crlf, loadCount: $loadCount, saveCount: $saveCount, loadFailure: $loadFailure, saveFailure: $saveFailure, conflictSha256: $conflictSha256)';
+    return 'FileEditorState(loading: $loading, saving: $saving, baseText: $baseText, baseSha256: $baseSha256, crlf: $crlf, loadCount: $loadCount, saveCount: $saveCount, saveAttempted: $saveAttempted, loadFailure: $loadFailure, saveFailure: $saveFailure, conflictSha256: $conflictSha256)';
 }
 
 
@@ -570,7 +576,7 @@ abstract mixin class _$FileEditorStateCopyWith<$Res> implements $FileEditorState
   factory _$FileEditorStateCopyWith(_FileEditorState value, $Res Function(_FileEditorState) _then) = __$FileEditorStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool loading, bool saving, String? baseText, String? baseSha256, bool crlf, int loadCount, int saveCount, FileEditorFailure? loadFailure, FileEditorFailure? saveFailure, String? conflictSha256
+ bool loading, bool saving, String? baseText, String? baseSha256, bool crlf, int loadCount, int saveCount, bool saveAttempted, FileEditorFailure? loadFailure, FileEditorFailure? saveFailure, String? conflictSha256
 });
 
 
@@ -587,7 +593,7 @@ class __$FileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of FileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? loading = null,Object? saving = null,Object? baseText = freezed,Object? baseSha256 = freezed,Object? crlf = null,Object? loadCount = null,Object? saveCount = null,Object? loadFailure = freezed,Object? saveFailure = freezed,Object? conflictSha256 = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loading = null,Object? saving = null,Object? baseText = freezed,Object? baseSha256 = freezed,Object? crlf = null,Object? loadCount = null,Object? saveCount = null,Object? saveAttempted = null,Object? loadFailure = freezed,Object? saveFailure = freezed,Object? conflictSha256 = freezed,}) {
   return _then(_FileEditorState(
 loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
@@ -596,7 +602,8 @@ as String?,baseSha256: freezed == baseSha256 ? _self.baseSha256 : baseSha256 // 
 as String?,crlf: null == crlf ? _self.crlf : crlf // ignore: cast_nullable_to_non_nullable
 as bool,loadCount: null == loadCount ? _self.loadCount : loadCount // ignore: cast_nullable_to_non_nullable
 as int,saveCount: null == saveCount ? _self.saveCount : saveCount // ignore: cast_nullable_to_non_nullable
-as int,loadFailure: freezed == loadFailure ? _self.loadFailure : loadFailure // ignore: cast_nullable_to_non_nullable
+as int,saveAttempted: null == saveAttempted ? _self.saveAttempted : saveAttempted // ignore: cast_nullable_to_non_nullable
+as bool,loadFailure: freezed == loadFailure ? _self.loadFailure : loadFailure // ignore: cast_nullable_to_non_nullable
 as FileEditorFailure?,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as FileEditorFailure?,conflictSha256: freezed == conflictSha256 ? _self.conflictSha256 : conflictSha256 // ignore: cast_nullable_to_non_nullable
 as String?,
