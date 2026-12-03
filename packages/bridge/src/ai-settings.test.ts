@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -17,7 +18,12 @@ import {
   listAiSettings,
   resolveAiSettingsRoots,
 } from "./ai-settings.js";
-import { sha256Hex } from "./file-edit.js";
+import {
+  readEditableFile,
+  resolveEditableFile,
+  sha256Hex,
+  writeEditableFile,
+} from "./file-edit.js";
 import {
   handleListAiSettings,
   handleReadFileForEdit,
@@ -112,7 +118,7 @@ async function read(
 
 describe("listAiSettings", () => {
   it("lists hand-written settings and nothing else", async () => {
-    const roots = await listAiSettings(home, process.platform);
+    const roots = await listAiSettings(home);
 
     expect(roots).toEqual([
       {
@@ -140,7 +146,7 @@ describe("listAiSettings", () => {
       join(claude, "skills", "big", "zz-huge.md"),
       "a".repeat(1024 * 1024 + 1),
     );
-    const [root] = await listAiSettings(home, process.platform);
+    const [root] = await listAiSettings(home);
 
     expect(root.truncated).toBe(true);
     // The skill's own file is listed before its references run out the cap.
@@ -153,9 +159,33 @@ describe("listAiSettings", () => {
     expect(root.files).toContain("hooks/notify.sh");
   });
 
+  it("does not walk a link back into the tree twice", async () => {
+    symlinkSync(
+      join(claude, "skills", "review"),
+      join(claude, "skills", "review", "self"),
+    );
+    const [root] = await listAiSettings(home);
+    expect(
+      root.files.filter((file) => file.endsWith("review/SKILL.md")),
+    ).toEqual(["skills/review/SKILL.md"]);
+    expect(root.files.some((file) => file.includes("/self/"))).toBe(false);
+  });
+
+  it("leaves out files the editor would refuse", async () => {
+    put(join(claude, "skills", "review", "token.json"));
+    put(join(claude, "skills", "review", "locked.md"));
+    chmodSync(join(claude, "skills", "review", "locked.md"), 0o444);
+    put(join(claude, "skills", "huge.md"), "a".repeat(1024 * 1024 + 1));
+    const [root] = await listAiSettings(home);
+
+    expect(root.files).not.toContain("skills/review/token.json");
+    expect(root.files).not.toContain("skills/review/locked.md");
+    expect(root.files).not.toContain("skills/huge.md");
+  });
+
   it("skips tools that are not installed", async () => {
     rmSync(codex, { recursive: true });
-    const roots = await listAiSettings(home, process.platform);
+    const roots = await listAiSettings(home);
     expect(roots.map((root) => root.id)).toEqual(["claude", "agents"]);
   });
 
@@ -174,25 +204,80 @@ describe("listAiSettings", () => {
 });
 
 describe("aiSettingsRuleFor", () => {
-  it("rules on real paths", async () => {
+  it("rules on existing paths", async () => {
+    put(join(claude, "skills", "a", "b", "c.md"));
+    put(join(claude, "skills", "a", "credentials.json"));
+    put(join(claude, "skills", "a", "token.json"));
+    put(join(claude, "skills", "a", "client_secret.json"));
+    put(join(claude, "skills", "a", "key.pem"));
+    put(join(claude, "skills", "a", ".npmrc"));
+    put(join(claude, "skills", "a", "auth.md"));
+    put(join(claude, "skills", "a", "author.json"));
+    put(join(home, "notes.md"));
+    put(join(home, ".claude-other", "CLAUDE.md"));
     const roots = await resolveAiSettingsRoots(home);
-    const rule = (path: string) =>
-      aiSettingsRuleFor(path, roots, process.platform);
+    const rule = (path: string) => aiSettingsRuleFor(path, roots);
 
-    expect(rule(join(claude, "CLAUDE.md"))).toBe("allowed");
-    expect(rule(join(claude, "skills", "a", "b", "c.md"))).toBe("allowed");
-    expect(rule(claude)).toBe("denied");
-    expect(rule(join(claude, "skills"))).toBe("denied");
-    expect(rule(join(claude, ".credentials.json"))).toBe("denied");
-    expect(rule(join(claude, "projects", "p", "session.jsonl"))).toBe("denied");
-    expect(rule(join(claude, "skills", "a", "credentials.json"))).toBe(
+    expect(await rule(join(claude, "CLAUDE.md"))).toBe("allowed");
+    expect(await rule(join(claude, "skills", "a", "b", "c.md"))).toBe(
+      "allowed",
+    );
+    expect(await rule(claude)).toBe("denied");
+    expect(await rule(join(claude, "skills"))).toBe("denied");
+    expect(await rule(join(claude, ".credentials.json"))).toBe("denied");
+    expect(await rule(join(claude, "projects", "p", "session.jsonl"))).toBe(
       "denied",
     );
-    expect(rule(join(claude, "skills", "CLAUDE.md", "x"))).toBe("allowed");
-    expect(rule(join(claude, "CLAUDE.md", "x"))).toBe("denied");
-    expect(rule(join(codex, "auth.json"))).toBe("denied");
-    expect(rule(join(home, "notes.md"))).toBe("outside");
-    expect(rule(join(home, ".claude-other", "CLAUDE.md"))).toBe("outside");
+    for (const name of [
+      "credentials.json",
+      "token.json",
+      "client_secret.json",
+      "key.pem",
+      ".npmrc",
+    ]) {
+      expect(await rule(join(claude, "skills", "a", name))).toBe("denied");
+    }
+    // Prose about a topic, and a word that merely contains one.
+    expect(await rule(join(claude, "skills", "a", "auth.md"))).toBe("allowed");
+    expect(await rule(join(claude, "skills", "a", "author.json"))).toBe(
+      "allowed",
+    );
+    expect(await rule(join(codex, "auth.json"))).toBe("denied");
+    expect(await rule(join(home, "notes.md"))).toBe("outside");
+    expect(await rule(join(home, ".claude-other", "CLAUDE.md"))).toBe(
+      "outside",
+    );
+  });
+
+  it("recognizes a settings folder under another spelling of its path", async () => {
+    // Stands in for spellings `realpath` keeps, such as macOS
+    // `/System/Volumes/Data/...`: the rule must not depend on the string.
+    const roots = (await resolveAiSettingsRoots(home)).map((root) => ({
+      ...root,
+      path: "/elsewhere",
+      canonicalPath: "/elsewhere",
+    }));
+    expect(
+      await aiSettingsRuleFor(join(claude, ".credentials.json"), roots),
+    ).toBe("denied");
+    expect(await aiSettingsRuleFor(join(claude, "CLAUDE.md"), roots)).toBe(
+      "allowed",
+    );
+  });
+
+  it("follows the folder a tool was moved to", async () => {
+    const moved = join(base, "moved-codex");
+    put(join(moved, "config.toml"));
+    put(join(moved, "auth.json"));
+    const roots = await resolveAiSettingsRoots(home, { CODEX_HOME: moved });
+
+    expect(roots.find((root) => root.id === "codex")?.path).toBe(moved);
+    expect(await aiSettingsRuleFor(join(moved, "auth.json"), roots)).toBe(
+      "denied",
+    );
+    expect(await aiSettingsRuleFor(join(moved, "config.toml"), roots)).toBe(
+      "allowed",
+    );
   });
 });
 
@@ -276,6 +361,32 @@ describe("editing AI settings", () => {
     expect((await read(claude, "CLAUDE.md", "project", bridge)).content).toBe(
       "# Global\n",
     );
+  });
+
+  it("stops when a folder is swapped for a link after the check", async () => {
+    put(join(claude, "skills", "s1", "history.jsonl"), "skill\n");
+    const file = await resolveEditableFile(
+      claude,
+      "skills/s1/history.jsonl",
+      {
+        knownRoots: [],
+        homeDir: home,
+        platform: process.platform,
+        isAllowed: () => true,
+        aiSettingsRoots: await resolveAiSettingsRoots(home),
+      },
+      "ai_settings",
+    );
+    rmSync(join(claude, "skills", "s1"), { recursive: true });
+    symlinkSync(claude, join(claude, "skills", "s1"));
+
+    await expect(readEditableFile(file)).rejects.toMatchObject({
+      code: "file_edit_not_allowed",
+    });
+    await expect(
+      writeEditableFile(file, "x\n", sha256Hex(Buffer.from("{}\n"))),
+    ).rejects.toMatchObject({ code: "file_edit_not_allowed" });
+    expect(readFileSync(join(claude, "history.jsonl"), "utf-8")).toBe("{}\n");
   });
 
   it("keeps a project elsewhere from reaching settings through a link", async () => {

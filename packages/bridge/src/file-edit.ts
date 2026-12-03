@@ -11,7 +11,11 @@ import {
   unlink,
 } from "node:fs/promises";
 import { dirname, join, posix, win32 } from "node:path";
-import { aiSettingsRuleFor, type AiSettingsRoot } from "./ai-settings.js";
+import {
+  aiSettingsRuleFor,
+  isSameOrInsideByIdentity,
+  type AiSettingsRoot,
+} from "./ai-settings.js";
 import { isPathWithinAllowedDirectory } from "./path-utils.js";
 
 /**
@@ -129,8 +133,13 @@ export async function resolveEditableFile(
     }
     // A session started in the home directory (or above it) must not turn
     // the whole home directory into an editable project.
+    // Judged by folder identity as well: the home directory may be reachable
+    // under a spelling `realpath` does not undo.
     const home = (await canonical(scope.homeDir)) ?? scope.homeDir;
-    if (sameOrInside(home, root)) {
+    if (
+      sameOrInside(home, root) ||
+      (await isSameOrInsideByIdentity(home, root))
+    ) {
       throw notAllowed("The home directory cannot be edited as a project.");
     }
   }
@@ -150,7 +159,7 @@ export async function resolveEditableFile(
   // One rule per real path: under an AI settings folder the settings list
   // decides, whichever kind of request arrived here. A project that happens
   // to be `~/.claude` therefore never exposes credentials or history.
-  const rule = aiSettingsRuleFor(target, scope.aiSettingsRoots, platform);
+  const rule = await aiSettingsRuleFor(target, scope.aiSettingsRoots);
   if (rule === "denied") {
     throw notAllowed("This file is not one of the editable AI settings.");
   }
@@ -244,6 +253,17 @@ export function decodeEditableText(bytes: Uint8Array): string {
   return content;
 }
 
+/**
+ * The path was symlink-free when it was checked. If a folder on the way has
+ * since been swapped for a link, it now leads somewhere that was never
+ * checked; stop instead of reading or replacing that file.
+ */
+async function assertStillCanonical(path: string): Promise<void> {
+  if ((await canonical(path)) !== path) {
+    throw notAllowed("The file moved while it was being edited.");
+  }
+}
+
 export async function readEditableFile(
   file: EditableFile,
 ): Promise<EditableContent> {
@@ -255,6 +275,7 @@ export async function readEditableFile(
     );
   }
   const bytes = await readFile(file.canonicalPath);
+  await assertStillCanonical(file.canonicalPath);
   return {
     content: decodeEditableText(bytes),
     sha256: sha256Hex(bytes),
@@ -336,6 +357,7 @@ async function writeUnlocked(
   if (currentSha !== base) throw conflict(currentSha);
 
   await assertReplaceable(path, info);
+  await assertStillCanonical(path);
 
   // A short name: appending to the file's own name could exceed the limit.
   const temporary = join(
@@ -355,6 +377,7 @@ async function writeUnlocked(
     // Narrow the window in which another writer could slip in unnoticed.
     const latest = sha256Hex(await readFile(path));
     if (latest !== base) throw conflict(latest);
+    await assertStillCanonical(path);
     await rename(temporary, path);
   } catch (error) {
     await unlink(temporary).catch(() => {});

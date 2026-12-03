@@ -4301,9 +4301,6 @@ class BridgeService implements BridgeServiceBase {
     return requestId;
   }
 
-  /// Loads a file for editing; answered by a [FileEditContentMessage] on
-  /// [messages], or by an `unsupported_message` [ErrorMessage] from a Bridge
-  /// that predates the editor.
   /// Lists the global AI settings files; answered by an
   /// [AiSettingsListMessage] on [messages].
   String requestAiSettingsList() {
@@ -4312,6 +4309,10 @@ class BridgeService implements BridgeServiceBase {
     return requestId;
   }
 
+  /// Loads a file for editing; answered by a [FileEditContentMessage] on
+  /// [messages], or by an `unsupported_message` [ErrorMessage] from a Bridge
+  /// that predates the editor.
+  ///
   /// With [aiSettings], [projectPath] is an AI settings folder from
   /// [AiSettingsRoot.path] instead of a project.
   String requestFileForEdit({

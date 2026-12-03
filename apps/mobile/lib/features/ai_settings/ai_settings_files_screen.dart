@@ -147,37 +147,14 @@ class _AiSettingsFilesListState extends State<_AiSettingsFilesList> {
     );
     final query = _query.trim().toLowerCase();
 
-    Widget tile(AiSettingsRoot root, String file, {String? under}) {
-      final folder = file.contains('/')
-          ? file.substring(0, file.lastIndexOf('/'))
-          : '';
-      // Inside a group, only the part below the group's own folder is shown.
-      final shown = under != null && folder.startsWith(under)
-          ? folder.substring(under.length).replaceFirst(RegExp('^/'), '')
-          : folder;
-      return ListTile(
-        key: ValueKey('ai_settings_file_${root.id}_$file'),
-        dense: true,
-        leading: FileTypeIcon(path: file, size: 18),
-        title: Text(file.split('/').last),
-        subtitle: shown.isEmpty
-            ? null
-            : Text(
-                shown,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: caption?.copyWith(fontFamily: 'monospace'),
-              ),
-        onTap: () => showFileEditor(
-          context,
+    Widget tile(AiSettingsRoot root, String file, {String? under}) =>
+        _AiSettingsFileTile(
+          key: ValueKey('ai_settings_file_${root.id}_$file'),
           bridge: widget.bridge,
-          projectPath: root.path,
-          filePath: file,
-          language: _languageOf(file),
-          aiSettings: true,
-        ),
-      );
-    }
+          root: root,
+          file: file,
+          under: under,
+        );
 
     final children = <Widget>[
       Padding(
@@ -263,6 +240,61 @@ class _AiSettingsFilesListState extends State<_AiSettingsFilesList> {
       key: const ValueKey('ai_settings_files_list'),
       padding: const EdgeInsets.only(bottom: 24),
       children: children,
+    );
+  }
+}
+
+/// One settings file; opens it in the editor.
+class _AiSettingsFileTile extends StatelessWidget {
+  final BridgeService bridge;
+  final AiSettingsRoot root;
+  final String file;
+
+  /// The group the tile sits in; only the folders below it are shown.
+  final String? under;
+
+  const _AiSettingsFileTile({
+    super.key,
+    required this.bridge,
+    required this.root,
+    required this.file,
+    this.under,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final appColors = theme.extension<AppColors>()!;
+    final folder = file.contains('/')
+        ? file.substring(0, file.lastIndexOf('/'))
+        : '';
+    final group = under;
+    final shown = group != null && folder.startsWith(group)
+        ? folder.substring(group.length).replaceFirst(RegExp('^/'), '')
+        : folder;
+    return ListTile(
+      dense: true,
+      leading: FileTypeIcon(path: file, size: 18),
+      title: Text(file.split('/').last),
+      subtitle: shown.isEmpty
+          ? null
+          : Text(
+              shown,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: appColors.subtleText,
+                fontFamily: 'monospace',
+              ),
+            ),
+      onTap: () => showFileEditor(
+        context,
+        bridge: bridge,
+        projectPath: root.path,
+        filePath: file,
+        language: _languageOf(file),
+        aiSettings: true,
+      ),
     );
   }
 }

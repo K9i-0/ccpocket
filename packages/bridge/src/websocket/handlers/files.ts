@@ -412,9 +412,19 @@ export async function handleListFiles(
 
 // ---- In-app editor (docs/design/file-editor.md) ----
 
-/** The home directory the editor's rules refer to; replaceable in tests. */
-function editHomeDir(server: BridgeWebSocketServer): string {
-  return (server as { editHomeDirForTest?: string }).editHomeDirForTest ?? homedir();
+/**
+ * Where the editor looks for the AI settings folders. A test replaces the
+ * home directory and then ignores the variables that move the folders.
+ */
+function editHome(server: BridgeWebSocketServer): {
+  homeDir: string;
+  env: Record<string, string | undefined>;
+} {
+  const testHome = (server as { editHomeDirForTest?: string })
+    .editHomeDirForTest;
+  return testHome
+    ? { homeDir: testHome, env: {} }
+    : { homeDir: homedir(), env: process.env };
 }
 
 export async function handleListAiSettings(
@@ -426,7 +436,10 @@ export async function handleListAiSettings(
   try {
     server.send(ws, {
       ...base,
-      roots: await listAiSettings(editHomeDir(server), server.platform),
+      roots: await listAiSettings(
+        editHome(server).homeDir,
+        editHome(server).env,
+      ),
     });
   } catch (error) {
     server.send(ws, {
@@ -453,9 +466,12 @@ async function fileEditScope(
   }
   return {
     knownRoots: [...knownRoots],
-    homeDir: editHomeDir(server),
+    homeDir: editHome(server).homeDir,
     platform: server.platform,
-    aiSettingsRoots: await resolveAiSettingsRoots(editHomeDir(server)),
+    aiSettingsRoots: await resolveAiSettingsRoots(
+      editHome(server).homeDir,
+      editHome(server).env,
+    ),
     // BRIDGE_READONLY_DIRS grants reading only, so it is not consulted here.
     isAllowed: (canonicalPath) => isCanonicalPathAllowed(server, canonicalPath),
   };
