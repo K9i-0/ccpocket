@@ -5,10 +5,13 @@ import { describe, expect, it } from "vitest";
 import { ACP_CLIENT_INFO, AcpTransport } from "./antigravity-process.js";
 import {
   antigravityRecentSessions,
+  clearAntigravityTranscriptPreviewCache,
   fetchAntigravityCatalog,
   listAntigravitySessions,
   normalizeAntigravityCwd,
   readAntigravityTranscriptFile,
+  readAntigravityTranscriptPreview,
+  readAntigravityTranscriptPreviews,
   resolveAntigravityProfileDir,
 } from "./antigravity-sessions.js";
 import { AntigravityStore } from "./antigravity-store.js";
@@ -1411,4 +1414,233 @@ describe("readAntigravityTranscriptFile parsing", () => {
         { role: "compaction", compaction: { trigger: "auto" }, content: "" },
       ]);
     }));
+});
+
+describe("readAntigravityTranscriptPreview", () => {
+  const withProfile = async (fn: (profileDir: string) => Promise<void>) => {
+    clearAntigravityTranscriptPreviewCache();
+    const profileDir = mkdtempSync(join(tmpdir(), "ccpocket-agy-preview-"));
+    try {
+      await fn(profileDir);
+    } finally {
+      clearAntigravityTranscriptPreviewCache();
+      rmSync(profileDir, { recursive: true, force: true });
+    }
+  };
+
+  const writeLogs = (
+    profileDir: string,
+    sessionId: string,
+    filename: "transcript.jsonl" | "transcript_full.jsonl",
+    lines: Array<Json | string>,
+  ) => {
+    const dir = join(profileDir, "brain", sessionId, ".system_generated", "logs");
+    mkdirSync(dir, { recursive: true });
+    const body = lines
+      .map((line) => (typeof line === "string" ? line : JSON.stringify(line)))
+      .join("\n");
+    writeFileSync(join(dir, filename), body, "utf8");
+  };
+
+  it("extracts firstPrompt, lastPrompt, lastAssistantText, and created from compact transcripts", () =>
+    withProfile(async (profileDir) => {
+      writeLogs(profileDir, "conv-1", "transcript.jsonl", [
+        {
+          step_index: 0,
+          source: "USER_EXPLICIT",
+          type: "USER_INPUT",
+          created_at: "2026-12-01T10:00:00Z",
+          content: "<USER_REQUEST>\nFirst question\n</USER_REQUEST>\n<ADDITIONAL_METADATA>meta</ADDITIONAL_METADATA>",
+        },
+        {
+          step_index: 1,
+          type: "PLANNER_RESPONSE",
+          created_at: "2026-12-01T10:00:05Z",
+          content: "First answer",
+        },
+        {
+          step_index: 2,
+          source: "USER_EXPLICIT",
+          type: "USER_INPUT",
+          created_at: "2026-12-01T10:05:00Z",
+          content: "<USER_REQUEST>\nFollow-up question\n</USER_REQUEST>",
+        },
+        {
+          step_index: 3,
+          type: "PLANNER_RESPONSE",
+          created_at: "2026-12-01T10:05:10Z",
+          thinking: "internal only",
+        },
+        {
+          step_index: 4,
+          type: "PLANNER_RESPONSE",
+          created_at: "2026-12-01T10:05:15Z",
+          content: "Final answer text",
+        },
+      ]);
+
+      expect(await readAntigravityTranscriptPreview("conv-1", { profileDir })).toEqual({
+        firstPrompt: "First question",
+        lastPrompt: "Follow-up question",
+        lastAssistantText: "Final answer text",
+        created: "2026-12-01T10:00:00Z",
+      });
+    }));
+
+  it("falls back to transcript_full.jsonl and omits lastPrompt for single-turn sessions", () =>
+    withProfile(async (profileDir) => {
+      writeLogs(profileDir, "conv-single", "transcript_full.jsonl", [
+        {
+          type: "USER_INPUT",
+          created_at: "2026-12-02T08:00:00Z",
+          content: "<USER_REQUEST>\nOnly one prompt\n</USER_REQUEST>",
+        },
+        {
+          type: "PLANNER_RESPONSE",
+          content: "Done!",
+        },
+      ]);
+
+      expect(await readAntigravityTranscriptPreview("conv-single", { profileDir })).toEqual({
+        firstPrompt: "Only one prompt",
+        lastAssistantText: "Done!",
+        created: "2026-12-02T08:00:00Z",
+      });
+    }));
+
+  it("handles large transcripts via chunked head/tail reads with expanding tail", () =>
+    withProfile(async (profileDir) => {
+      const filler = "x".repeat(4_000);
+      const lines: Json[] = [
+        {
+          type: "USER_INPUT",
+          created_at: "2026-12-02T01:00:00Z",
+          content: "<USER_REQUEST>\nInitial prompt in large log\n</USER_REQUEST>",
+        },
+      ];
+      for (let i = 0; i < 30; i++) {
+        lines.push({ type: "TOOL_RESULT", content: filler });
+      }
+      lines.push({
+        type: "USER_INPUT",
+        created_at: "2026-12-02T02:00:00Z",
+        content: "<USER_REQUEST>\nLatest prompt far from EOF\n</USER_REQUEST>",
+      });
+      // Push > 80KB of tool results after the last USER_INPUT so tail must expand.
+      for (let i = 0; i < 25; i++) {
+        lines.push({ type: "TOOL_RESULT", content: filler });
+      }
+      lines.push({
+        type: "PLANNER_RESPONSE",
+        content: "Final large-file summary",
+      });
+      writeLogs(profileDir, "conv-large", "transcript.jsonl", lines);
+
+      expect(await readAntigravityTranscriptPreview("conv-large", { profileDir })).toEqual({
+        firstPrompt: "Initial prompt in large log",
+        lastPrompt: "Latest prompt far from EOF",
+        lastAssistantText: "Final large-file summary",
+        created: "2026-12-02T01:00:00Z",
+      });
+    }));
+
+  it("refreshes the cached preview when the transcript file changes and rejects bad IDs", () =>
+    withProfile(async (profileDir) => {
+      expect(await readAntigravityTranscriptPreview("", { profileDir })).toBeNull();
+      expect(await readAntigravityTranscriptPreview("../escape", { profileDir })).toBeNull();
+      expect(await readAntigravityTranscriptPreview("missing", { profileDir })).toBeNull();
+
+      writeLogs(profileDir, "conv-cache", "transcript.jsonl", [
+        { type: "USER_INPUT", content: "<USER_REQUEST>\nTurn 1\n</USER_REQUEST>" },
+      ]);
+      expect(await readAntigravityTranscriptPreview("conv-cache", { profileDir })).toEqual({
+        firstPrompt: "Turn 1",
+      });
+
+      writeLogs(profileDir, "conv-cache", "transcript.jsonl", [
+        { type: "USER_INPUT", content: "<USER_REQUEST>\nTurn 1\n</USER_REQUEST>" },
+        { type: "USER_INPUT", content: "<USER_REQUEST>\nTurn 2 updated\n</USER_REQUEST>" },
+      ]);
+      expect(await readAntigravityTranscriptPreview("conv-cache", { profileDir })).toEqual({
+        firstPrompt: "Turn 1",
+        lastPrompt: "Turn 2 updated",
+      });
+
+      const batch = await readAntigravityTranscriptPreviews(["conv-cache", "missing"], {
+        profileDir,
+      });
+      expect(batch.size).toBe(1);
+      expect(batch.get("conv-cache")?.lastPrompt).toBe("Turn 2 updated");
+    }));
+
+  it("populates firstPrompt, lastPrompt, summary, created, and searchMatch from previews", () => {
+    const entries = [
+      {
+        sessionId: "a",
+        projectPath: "/p",
+        title: "Agy Auto Title",
+        updatedAt: "2026-12-02T12:00:00Z",
+      },
+      {
+        sessionId: "b",
+        projectPath: "/p",
+        title: "Other Title",
+        updatedAt: "2026-12-02T11:00:00Z",
+      },
+    ];
+    const previews = new Map([
+      [
+        "a",
+        {
+          firstPrompt: "Investigate session card preview",
+          lastPrompt: "Unify across all AI tools",
+          lastAssistantText: "Completed the unified preview fix.",
+          created: "2026-12-02T10:00:00Z",
+        },
+      ],
+      [
+        "b",
+        {
+          firstPrompt: "Custom renamed prompt",
+          lastAssistantText: "Assistant reply for b",
+          created: "2026-12-02T09:00:00Z",
+        },
+      ],
+    ]);
+
+    const rows = antigravityRecentSessions(entries, {
+      names: new Map([["b", "User Custom Name"]]),
+      previews,
+    });
+    expect(rows[0]).toMatchObject({
+      sessionId: "a",
+      name: "Agy Auto Title",
+      firstPrompt: "Investigate session card preview",
+      lastPrompt: "Unify across all AI tools",
+      summary: "Completed the unified preview fix.",
+      created: "2026-12-02T10:00:00Z",
+      modified: "2026-12-02T12:00:00Z",
+    });
+    expect(rows[1]).toMatchObject({
+      sessionId: "b",
+      name: "User Custom Name",
+      firstPrompt: "Custom renamed prompt",
+      summary: "Other Title",
+      created: "2026-12-02T09:00:00Z",
+    });
+    expect(rows[1]).not.toHaveProperty("lastPrompt");
+
+    expect(
+      antigravityRecentSessions(entries, { previews, searchQuery: "session card" })[0]
+        ?.searchMatch,
+    ).toEqual({ field: "firstPrompt" });
+    expect(
+      antigravityRecentSessions(entries, { previews, searchQuery: "all AI tools" })[0]
+        ?.searchMatch,
+    ).toEqual({ field: "lastPrompt" });
+    expect(
+      antigravityRecentSessions(entries, { previews, searchQuery: "unified preview fix" })[0]
+        ?.searchMatch,
+    ).toEqual({ field: "summary" });
+  });
 });

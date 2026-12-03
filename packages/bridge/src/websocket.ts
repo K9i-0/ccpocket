@@ -34,6 +34,7 @@ import {
   antigravityRecentSessions,
   fetchAntigravityCatalog,
   listAntigravitySessions,
+  readAntigravityTranscriptPreviews,
   type AntigravityRecentSession,
   type AntigravitySessionEntry,
 } from "./antigravity-sessions.js";
@@ -2733,16 +2734,29 @@ export class BridgeWebSocketServer {
         }),
       };
     }
-    return antigravityRecentSessions(
-      await this.antigravitySessionsCache.entries,
-      {
-        searchQuery: msg.searchQuery,
-        namedOnly: msg.namedOnly,
-        archivedSessionIds: this.archiveStore.archivedIds(),
-        records: this.antigravityStore.records(),
-        worktrees: this.worktreeStore.getAll(),
-      },
-    );
+    const entries = await this.antigravitySessionsCache.entries;
+    const archivedSessionIds = this.archiveStore.archivedIds();
+    const records = this.antigravityStore.records();
+    const candidateIds = entries
+      .filter((entry) => {
+        if (archivedSessionIds.has(entry.sessionId)) return false;
+        if (msg.namedOnly && !records.get(entry.sessionId)?.name?.trim()) {
+          return false;
+        }
+        return true;
+      })
+      .map((entry) => entry.sessionId);
+    const previews = await readAntigravityTranscriptPreviews(candidateIds, {
+      config: this.antigravityConfigOverride,
+    });
+    return antigravityRecentSessions(entries, {
+      searchQuery: msg.searchQuery,
+      namedOnly: msg.namedOnly,
+      archivedSessionIds,
+      records,
+      worktrees: this.worktreeStore.getAll(),
+      previews,
+    });
   }
 
   /**

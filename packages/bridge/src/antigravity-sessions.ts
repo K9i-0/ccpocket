@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { open, readFile, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -262,6 +262,7 @@ export interface AntigravityRecentSession {
   name?: string;
   summary?: string;
   firstPrompt: string;
+  lastPrompt?: string;
   created: string;
   modified: string;
   gitBranch: string;
@@ -271,6 +272,16 @@ export interface AntigravityRecentSession {
   permissionMode?: PermissionMode;
   isSidechain: false;
   searchMatch?: RecentSessionSearchMatch;
+}
+
+/** Prompt / response preview extracted from an Antigravity transcript on disk. */
+export interface AntigravityTranscriptPreview {
+  firstPrompt?: string;
+  lastPrompt?: string;
+  /** Last non-empty assistant response text (mirrors Codex's summary). */
+  lastAssistantText?: string;
+  /** Timestamp of the earliest entry in the transcript, if recorded. */
+  created?: string;
 }
 
 export function antigravityRecentSessions(
@@ -286,6 +297,8 @@ export function antigravityRecentSessions(
     records?: ReadonlyMap<string, AntigravitySessionRecord>;
     /** Known active worktrees from WorktreeStore. */
     worktrees?: ReadonlyMap<string, { projectPath: string; worktreePath: string; worktreeBranch: string }>;
+    /** Prompt/response previews read from local Antigravity transcript logs. */
+    previews?: ReadonlyMap<string, AntigravityTranscriptPreview>;
   } = {},
 ): AntigravityRecentSession[] {
   const query = filter.searchQuery?.trim().toLowerCase();
@@ -304,11 +317,29 @@ export function antigravityRecentSessions(
     if (filter.namedOnly && !storedName) continue;
 
     const agyTitle = entry.title?.trim() || undefined;
+    const preview = filter.previews?.get(entry.sessionId);
+    const previewFirstPrompt = preview?.firstPrompt?.trim() || undefined;
+    const displayName = storedName ?? agyTitle;
+    const firstPrompt = previewFirstPrompt ?? displayName ?? "";
+    const rawLastPrompt = preview?.lastPrompt?.trim() || undefined;
+    const lastPrompt =
+      rawLastPrompt && rawLastPrompt !== firstPrompt ? rawLastPrompt : undefined;
+    const summary =
+      storedName && agyTitle && agyTitle !== storedName
+        ? agyTitle
+        : preview?.lastAssistantText?.trim() || undefined;
+
     let searchMatch: RecentSessionSearchMatch | undefined;
     if (query) {
       if (storedName && storedName.toLowerCase().includes(query)) {
         searchMatch = { field: "name" };
+      } else if (previewFirstPrompt && previewFirstPrompt.toLowerCase().includes(query)) {
+        searchMatch = { field: "firstPrompt" };
+      } else if (lastPrompt && lastPrompt.toLowerCase().includes(query)) {
+        searchMatch = { field: "lastPrompt" };
       } else if (agyTitle && agyTitle.toLowerCase().includes(query)) {
+        searchMatch = { field: "summary" };
+      } else if (summary && summary.toLowerCase().includes(query)) {
         searchMatch = { field: "summary" };
       } else if (resolvedProjectPath.toLowerCase().includes(query)) {
         searchMatch = { field: "project" };
@@ -325,17 +356,16 @@ export function antigravityRecentSessions(
       resumeCwd = entry.projectPath;
     }
 
-    const displayName = storedName ?? agyTitle;
     const modified = entry.updatedAt ?? new Date(0).toISOString();
+    const created = preview?.created?.trim() || modified;
     rows.push({
       sessionId: entry.sessionId,
       provider: "antigravity" as const,
       ...(displayName ? { name: displayName } : {}),
-      ...(storedName && agyTitle && agyTitle !== storedName
-        ? { summary: agyTitle }
-        : {}),
-      firstPrompt: displayName ?? "",
-      created: modified,
+      ...(summary ? { summary } : {}),
+      firstPrompt,
+      ...(lastPrompt ? { lastPrompt } : {}),
+      created,
       modified,
       gitBranch,
       projectPath: resolvedProjectPath,
@@ -360,6 +390,275 @@ export function resolveAntigravityProfileDir(
     ".gemini",
     config.apiKey ? ANTIGRAVITY_API_KEY_PROFILE : "antigravity-cli",
   );
+}
+
+const ANTIGRAVITY_HEAD_BYTES = 32 * 1024;
+const ANTIGRAVITY_MAX_HEAD_BYTES = 1024 * 1024;
+const ANTIGRAVITY_TAIL_BYTES = 64 * 1024;
+const ANTIGRAVITY_MAX_TAIL_BYTES = 4 * 1024 * 1024;
+const ANTIGRAVITY_PREVIEW_CACHE_LIMIT = 5_000;
+const ANTIGRAVITY_PREVIEW_CONCURRENCY = 16;
+
+const antigravityTranscriptPreviewCache = new Map<
+  string,
+  { mtimeMs: number; size: number; preview: AntigravityTranscriptPreview | null }
+>();
+
+/** Test hook to clear the cached Antigravity transcript previews. */
+export function clearAntigravityTranscriptPreviewCache(): void {
+  antigravityTranscriptPreviewCache.clear();
+}
+
+function parseAntigravityPreviewLine(line: string): {
+  type: string;
+  createdAt?: string;
+  userPrompt?: string;
+  assistantText?: string;
+} | null {
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed)) return null;
+  const type = typeof parsed.type === "string" ? parsed.type : "";
+  const createdAt =
+    typeof parsed.created_at === "string" && parsed.created_at.trim()
+      ? parsed.created_at.trim()
+      : undefined;
+  if (type === "USER_INPUT" && typeof parsed.content === "string") {
+    const text = storedUserInputText(parsed.content).trim();
+    return {
+      type,
+      createdAt,
+      ...(text ? { userPrompt: text } : {}),
+    };
+  }
+  if (type === "PLANNER_RESPONSE" && typeof parsed.content === "string") {
+    const text = parsed.content.trim();
+    return {
+      type,
+      createdAt,
+      ...(text ? { assistantText: text } : {}),
+    };
+  }
+  return { type, createdAt };
+}
+
+function extractAntigravityPreviewFromFullText(
+  raw: string,
+): AntigravityTranscriptPreview | null {
+  let created: string | undefined;
+  let firstPrompt: string | undefined;
+  let lastPrompt: string | undefined;
+  let lastAssistantText: string | undefined;
+
+  for (const line of raw.split("\n")) {
+    if (
+      created &&
+      !line.includes('"USER_INPUT"') &&
+      !line.includes('"PLANNER_RESPONSE"')
+    ) {
+      continue;
+    }
+    const parsed = parseAntigravityPreviewLine(line);
+    if (!parsed) continue;
+    if (!created && parsed.createdAt) {
+      created = parsed.createdAt;
+    }
+    if (parsed.userPrompt) {
+      if (!firstPrompt) firstPrompt = parsed.userPrompt;
+      lastPrompt = parsed.userPrompt;
+    }
+    if (parsed.assistantText) {
+      lastAssistantText = parsed.assistantText;
+    }
+  }
+
+  if (!created && !firstPrompt && !lastPrompt && !lastAssistantText) {
+    return null;
+  }
+  return {
+    ...(firstPrompt ? { firstPrompt } : {}),
+    ...(lastPrompt && lastPrompt !== firstPrompt ? { lastPrompt } : {}),
+    ...(lastAssistantText ? { lastAssistantText } : {}),
+    ...(created ? { created } : {}),
+  };
+}
+
+/**
+ * Extracts lightweight preview metadata (`firstPrompt`, `lastPrompt`,
+ * `lastAssistantText`, `created`) from an Antigravity conversation transcript
+ * on disk. Uses head/tail reads and an mtime+size cache so recent-session
+ * listings stay fast even with large transcripts.
+ */
+export async function readAntigravityTranscriptPreview(
+  sessionId: string,
+  options?: { profileDir?: string; config?: AntigravityConfig },
+): Promise<AntigravityTranscriptPreview | null> {
+  if (!sessionId || /[\\/]/.test(sessionId)) return null;
+  const profileDir =
+    options?.profileDir ?? resolveAntigravityProfileDir(options?.config);
+  const logsDir = join(profileDir, "brain", sessionId, ".system_generated", "logs");
+  const compactPath = join(logsDir, "transcript.jsonl");
+  const fullPath = join(logsDir, "transcript_full.jsonl");
+  const filePath = existsSync(compactPath)
+    ? compactPath
+    : existsSync(fullPath)
+      ? fullPath
+      : null;
+  if (!filePath) return null;
+
+  let st;
+  try {
+    st = await stat(filePath);
+  } catch {
+    return null;
+  }
+  if (!st.isFile() || st.size === 0) return null;
+
+  const cached = antigravityTranscriptPreviewCache.get(filePath);
+  if (cached && cached.mtimeMs === st.mtimeMs && cached.size === st.size) {
+    return cached.preview;
+  }
+
+  let preview: AntigravityTranscriptPreview | null = null;
+  let fh;
+  try {
+    fh = await open(filePath, "r");
+    if (st.size <= ANTIGRAVITY_HEAD_BYTES + ANTIGRAVITY_TAIL_BYTES) {
+      const buf = Buffer.alloc(st.size);
+      const { bytesRead } = await fh.read(buf, 0, st.size, 0);
+      preview = extractAntigravityPreviewFromFullText(
+        buf.subarray(0, bytesRead).toString("utf8"),
+      );
+    } else {
+      let created: string | undefined;
+      let firstPrompt: string | undefined;
+      let headSize = ANTIGRAVITY_HEAD_BYTES;
+      while (!firstPrompt) {
+        const readLen = Math.min(headSize, st.size);
+        const headBuf = Buffer.alloc(readLen);
+        const { bytesRead } = await fh.read(headBuf, 0, readLen, 0);
+        const headText = headBuf.subarray(0, bytesRead).toString("utf8");
+        const lines = headText.split("\n");
+        // Drop the trailing fragment unless we reached EOF.
+        const completeCount = readLen < st.size ? Math.max(0, lines.length - 1) : lines.length;
+        for (let i = 0; i < completeCount; i++) {
+          const line = lines[i];
+          if (created && !line.includes('"USER_INPUT"')) continue;
+          const parsed = parseAntigravityPreviewLine(line);
+          if (!parsed) continue;
+          if (!created && parsed.createdAt) created = parsed.createdAt;
+          if (parsed.userPrompt) {
+            firstPrompt = parsed.userPrompt;
+            break;
+          }
+        }
+        if (firstPrompt || readLen >= st.size || headSize >= ANTIGRAVITY_MAX_HEAD_BYTES) {
+          break;
+        }
+        headSize = Math.min(headSize * 2, ANTIGRAVITY_MAX_HEAD_BYTES, st.size);
+      }
+
+      let lastPrompt: string | undefined;
+      let lastAssistantText: string | undefined;
+      let tailSize = ANTIGRAVITY_TAIL_BYTES;
+      while (!lastPrompt || !lastAssistantText) {
+        const readLen = Math.min(tailSize, st.size);
+        const offset = st.size - readLen;
+        const tailBuf = Buffer.alloc(readLen);
+        const { bytesRead } = await fh.read(tailBuf, 0, readLen, offset);
+        const tailText = tailBuf.subarray(0, bytesRead).toString("utf8");
+        const lines = tailText.split("\n");
+        // Drop the leading fragment when starting mid-file.
+        const startIdx = offset > 0 ? 1 : 0;
+        for (let i = lines.length - 1; i >= startIdx; i--) {
+          const line = lines[i];
+          const wantUser = !lastPrompt && line.includes('"USER_INPUT"');
+          const wantAssistant =
+            !lastAssistantText && line.includes('"PLANNER_RESPONSE"');
+          if (!wantUser && !wantAssistant) continue;
+          const parsed = parseAntigravityPreviewLine(line);
+          if (!parsed) continue;
+          if (!lastPrompt && parsed.userPrompt) {
+            lastPrompt = parsed.userPrompt;
+          }
+          if (!lastAssistantText && parsed.assistantText) {
+            lastAssistantText = parsed.assistantText;
+          }
+          if (lastPrompt && lastAssistantText) break;
+        }
+        if (
+          (lastPrompt && lastAssistantText) ||
+          offset === 0 ||
+          tailSize >= ANTIGRAVITY_MAX_TAIL_BYTES
+        ) {
+          break;
+        }
+        tailSize = Math.min(tailSize * 2, ANTIGRAVITY_MAX_TAIL_BYTES, st.size);
+      }
+
+      if (created || firstPrompt || lastPrompt || lastAssistantText) {
+        preview = {
+          ...(firstPrompt ? { firstPrompt } : {}),
+          ...(lastPrompt && lastPrompt !== firstPrompt ? { lastPrompt } : {}),
+          ...(lastAssistantText ? { lastAssistantText } : {}),
+          ...(created ? { created } : {}),
+        };
+      }
+    }
+  } catch {
+    return null;
+  } finally {
+    await fh?.close();
+  }
+
+  if (antigravityTranscriptPreviewCache.size >= ANTIGRAVITY_PREVIEW_CACHE_LIMIT) {
+    const oldestKey = antigravityTranscriptPreviewCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      antigravityTranscriptPreviewCache.delete(oldestKey);
+    }
+  }
+  antigravityTranscriptPreviewCache.set(filePath, {
+    mtimeMs: st.mtimeMs,
+    size: st.size,
+    preview,
+  });
+  return preview;
+}
+
+/**
+ * Batch-reads transcript previews for a list of Antigravity session IDs with
+ * bounded concurrency.
+ */
+export async function readAntigravityTranscriptPreviews(
+  sessionIds: readonly string[],
+  options?: { profileDir?: string; config?: AntigravityConfig },
+): Promise<Map<string, AntigravityTranscriptPreview>> {
+  const uniqueIds = [...new Set(sessionIds.filter((id) => id.length > 0))];
+  const result = new Map<string, AntigravityTranscriptPreview>();
+  if (uniqueIds.length === 0) return result;
+
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < uniqueIds.length) {
+      const id = uniqueIds[nextIndex++];
+      const preview = await readAntigravityTranscriptPreview(id, options);
+      if (preview) {
+        result.set(id, preview);
+      }
+    }
+  };
+  const workers = Array.from(
+    { length: Math.min(ANTIGRAVITY_PREVIEW_CONCURRENCY, uniqueIds.length) },
+    () => worker(),
+  );
+  await Promise.all(workers);
+  return result;
 }
 
 /**
