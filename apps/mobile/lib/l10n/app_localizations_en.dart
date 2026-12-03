@@ -2534,6 +2534,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUsageNoData => 'No usage data found.';
 
   @override
+  String get settingsUsageAllHidden => 'All usage items are hidden.';
+
+  @override
+  String get usageVisibilityTitle => 'Visible usage items';
+
+  @override
+  String get usageVisibilityDescription =>
+      'Choose which tools and quota groups appear in the session list and settings.';
+
+  @override
+  String get usageVisibilityButtonTooltip => 'Configure visible usage';
+
+  @override
   String get usageDisplayModeRemaining => 'Remaining';
 
   @override

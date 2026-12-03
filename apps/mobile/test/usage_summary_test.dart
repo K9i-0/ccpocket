@@ -25,6 +25,7 @@ Widget _buildSummary(
   UsageDisplayMode mode, {
   VoidCallback? onTap,
   List<UsageInfo> providers = const [_usage],
+  Set<String> hiddenUsageKeys = const {},
   double width = 400,
   double textScale = 1,
 }) {
@@ -50,6 +51,7 @@ Widget _buildSummary(
               trailing: UsageSummary(
                 providers: providers,
                 displayMode: mode,
+                hiddenUsageKeys: hiddenUsageKeys,
                 onTap: onTap,
               ),
               shrinkTrailingToFit: true,
@@ -92,16 +94,22 @@ LinearProgressIndicator _indicator(WidgetTester tester, String key) {
 
 void main() {
   group('UsageSummary', () {
-    testWidgets('shows compact remaining quota without a Codex icon', (
+    testWidgets('shows compact remaining quota with a Codex icon', (
       tester,
     ) async {
       await tester.pumpWidget(_buildSummary(UsageDisplayMode.remaining));
 
-      expect(find.text('Codex 残量'), findsOneWidget);
+      expect(find.text('残量'), findsOneWidget);
+      expect(find.text('Codex 残量'), findsNothing);
+      expect(find.text('Codex'), findsNothing);
       expect(find.text('5h 68%'), findsOneWidget);
       // The weekly window is left to the settings card when 5h exists.
       expect(find.text('1w 42%'), findsNothing);
-      expect(find.byType(ProviderIcon), findsNothing);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsOneWidget,
+      );
+      expect(find.byType(ProviderIcon), findsOneWidget);
       expect(_indicator(tester, 'codex_usage_5h_indicator').value, 0.68);
       expect(
         find.byKey(const ValueKey('codex_usage_1w_indicator')),
@@ -110,7 +118,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(const ValueKey('usage_summary'))),
         matchesSemantics(
-          label: 'Codex 残量, 5h 68%, 1w 42%',
+          label: '残量, Codex 5h 68% 1w 42%',
           textDirection: TextDirection.ltr,
         ),
       );
@@ -119,7 +127,12 @@ void main() {
     testWidgets('follows the used quota setting', (tester) async {
       await tester.pumpWidget(_buildSummary(UsageDisplayMode.used));
 
-      expect(find.text('Codex 使用量'), findsOneWidget);
+      expect(find.text('使用量'), findsOneWidget);
+      expect(find.text('Codex 使用量'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsOneWidget,
+      );
       expect(find.text('5h 32%'), findsOneWidget);
       expect(find.text('1w 58%'), findsNothing);
       expect(_indicator(tester, 'codex_usage_5h_indicator').value, 0.32);
@@ -157,7 +170,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(const ValueKey('usage_summary'))),
         matchesSemantics(
-          label: 'Codex 残量, 5h 68%, 1w 42%',
+          label: '残量, Codex 5h 68% 1w 42%',
           hint: '利用量の詳細を開く',
           isButton: true,
           textDirection: TextDirection.ltr,
@@ -165,7 +178,9 @@ void main() {
       );
     });
 
-    testWidgets('lists Claude then Codex on one line', (tester) async {
+    testWidgets('lists Claude then Codex on one line using compact icons', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildSummary(
           UsageDisplayMode.remaining,
@@ -174,9 +189,17 @@ void main() {
       );
 
       expect(find.text('残量'), findsOneWidget);
-      expect(find.text('Claude'), findsOneWidget);
-      expect(find.text('Codex'), findsOneWidget);
+      expect(find.text('Claude'), findsNothing);
+      expect(find.text('Codex'), findsNothing);
       expect(find.text('Codex 残量'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_claude')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsOneWidget,
+      );
       final claudeLine = find.byKey(const ValueKey('usage_summary_claude'));
       final codexLine = find.byKey(const ValueKey('usage_summary_codex'));
       expect(
@@ -187,7 +210,6 @@ void main() {
         tester.getRect(claudeLine).right,
         lessThan(tester.getRect(codexLine).left),
       );
-      expect(tester.widget<Text>(find.text('Claude')).style?.fontSize, 11);
       expect(_indicator(tester, 'claude_usage_5h_indicator').value, 0.8);
       expect(_indicator(tester, 'codex_usage_5h_indicator').value, 0.68);
       expect(
@@ -286,8 +308,65 @@ void main() {
         ),
       );
 
-      expect(find.text('Claude 残量'), findsOneWidget);
+      expect(find.text('残量'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_claude')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsNothing,
+      );
+      expect(find.text('Claude 残量'), findsNothing);
       expect(find.text('Codex'), findsNothing);
+    });
+
+    testWidgets('filters out hidden tools and quota groups', (tester) async {
+      const gemini = UsageInfo(
+        provider: 'antigravity',
+        label: 'Gemini Models',
+        fiveHour: UsageWindow(utilization: 1, resetsAt: ''),
+      );
+      const others = UsageInfo(
+        provider: 'antigravity',
+        label: 'Claude and GPT models',
+        fiveHour: UsageWindow(utilization: 40, resetsAt: ''),
+      );
+
+      // Hide Codex and Antigravity's Gemini group -> shows Claude and
+      // Antigravity's remaining Claude/GPT group.
+      await tester.pumpWidget(
+        _buildSummary(
+          UsageDisplayMode.remaining,
+          providers: const [_usage, _claudeUsage, gemini, others],
+          hiddenUsageKeys: const {'codex', 'antigravity:Gemini Models'},
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_claude')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_antigravity')),
+        findsOneWidget,
+      );
+      expect(find.text('5h 60%'), findsOneWidget);
+      expect(find.text('5h 99%'), findsNothing);
+
+      // Hide all tools -> renders nothing.
+      await tester.pumpWidget(
+        _buildSummary(
+          UsageDisplayMode.remaining,
+          providers: const [_usage, _claudeUsage, gemini, others],
+          hiddenUsageKeys: const {'claude', 'codex', 'antigravity'},
+        ),
+      );
+      expect(find.byKey(const ValueKey('usage_summary')), findsNothing);
     });
 
     testWidgets('switches to an exhausted weekly window', (tester) async {
@@ -321,7 +400,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(const ValueKey('usage_summary'))),
         matchesSemantics(
-          label: 'Codex 残量, 5h 100%, 1w 0%',
+          label: '残量, Codex 5h 100% 1w 0%',
           textDirection: TextDirection.ltr,
         ),
       );

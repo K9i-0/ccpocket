@@ -5,12 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
+import '../../../models/usage_visibility.dart';
 import '../../../services/bridge_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/provider_style.dart';
 import '../models/usage_pace.dart';
 import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
+import 'usage_visibility_bottom_sheet.dart';
 
 /// Settings セクション: Claude / Codex のプラン利用量表示
 class UsageSection extends StatefulWidget {
@@ -46,20 +48,12 @@ class _UsageSectionState extends State<UsageSection> {
   /// hint shown while it has no plan usage to show.
   AntigravitySettings? _antigravity;
 
-  /// Providers to render as cards, Claude first. Providers whose plan limits
-  /// do not apply are omitted by the Bridge, so no empty card is shown.
-  List<UsageInfo> get _visibleProviders {
+  /// All providers with usage data or errors reported by the Bridge, ordered
+  /// by [Provider.values], before applying the user's visibility filter.
+  List<UsageInfo> get _allProviders {
     final providers = _providers;
     if (providers == null) return const [];
-    return [
-      // Antigravity reports one entry per quota group.
-      for (final provider in Provider.values)
-        ...providers.where(
-          (info) =>
-              info.provider == provider.value &&
-              (info.hasData || info.hasError),
-        ),
-    ];
+    return visibleUsageInfos(providers, includeErrors: true);
   }
 
   @override
@@ -126,16 +120,39 @@ class _UsageSectionState extends State<UsageSection> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
-    final visibleProviders = _visibleProviders;
     final usageDisplayMode = context.select(
       (SettingsCubit cubit) => cubit.state.usageDisplayMode,
     );
+    final hiddenUsageKeys = context.select(
+      (SettingsCubit cubit) => cubit.state.hiddenUsageKeys,
+    );
+    final allProviders = _allProviders;
+    final visibleProviders = visibleUsageInfos(
+      allProviders,
+      hiddenUsageKeys: hiddenUsageKeys,
+      includeErrors: true,
+    );
     bool isAntigravity(UsageInfo info) =>
         info.provider == Provider.antigravity.value;
-    final hasAntigravityUsage = visibleProviders.any(isAntigravity);
+    final hasAnyAntigravityUsage = allProviders.any(isAntigravity);
     final antigravity = widget.bridgeService.supportsAntigravityCatalog
         ? _antigravity
         : null;
+    final showAntigravityHint =
+        antigravity != null &&
+        !hasAnyAntigravityUsage &&
+        !hiddenUsageKeys.contains(Provider.antigravity.value);
+    final visibilityItems = buildUsageVisibilityItems(
+      providers: allProviders,
+      hiddenUsageKeys: hiddenUsageKeys,
+      hasAntigravityCatalog: antigravity != null,
+    );
+    final allFilteredOut =
+        visibleProviders.isEmpty &&
+        !showAntigravityHint &&
+        (allProviders.isNotEmpty ||
+            (antigravity != null &&
+                hiddenUsageKeys.contains(Provider.antigravity.value)));
     final hasGroupLabels = visibleProviders.any(
       (info) => info.compactGroupLabel != null,
     );
@@ -165,6 +182,18 @@ class _UsageSectionState extends State<UsageSection> {
                     : const SizedBox.shrink(),
               ),
               _UsageDisplayModeButton(mode: usageDisplayMode),
+              if (visibilityItems.isNotEmpty) ...[
+                const SizedBox(width: 4),
+                _UsageVisibilityButton(
+                  hasHidden: hiddenUsageKeys.isNotEmpty,
+                  onPressed: () => showUsageVisibilityBottomSheet(
+                    context: context,
+                    items: visibilityItems,
+                    initialHiddenKeys: hiddenUsageKeys,
+                    onSaved: context.read<SettingsCubit>().setHiddenUsageKeys,
+                  ),
+                ),
+              ],
               const SizedBox(width: 8),
               if (_loading)
                 SizedBox(
@@ -250,6 +279,18 @@ class _UsageSectionState extends State<UsageSection> {
               ),
             ),
           )
+        else if (allFilteredOut)
+          _UsageContainer(
+            key: const ValueKey('usage_card_all_hidden'),
+            embedded: widget.embedded,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l.settingsUsageAllHidden,
+                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+              ),
+            ),
+          )
         else
           _UsageContainer(
             key: const ValueKey('usage_card_placeholder'),
@@ -263,7 +304,7 @@ class _UsageSectionState extends State<UsageSection> {
             ),
           ),
         // Without plan usage, Antigravity still gets a line saying why.
-        if (antigravity != null && !hasAntigravityUsage) ...[
+        if (showAntigravityHint) ...[
           SizedBox(height: widget.embedded ? 4 : 8),
           _UsageContainer(
             key: const ValueKey('usage_antigravity_heading'),
@@ -385,6 +426,40 @@ class _UsageDisplayModeButton extends StatelessWidget {
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),
         child: Text(label),
+      ),
+    );
+  }
+}
+
+class _UsageVisibilityButton extends StatelessWidget {
+  final bool hasHidden;
+  final VoidCallback onPressed;
+
+  const _UsageVisibilityButton({
+    required this.hasHidden,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    return Tooltip(
+      message: l.usageVisibilityButtonTooltip,
+      child: IconButton(
+        key: const ValueKey('usage_visibility_button'),
+        onPressed: onPressed,
+        icon: Icon(
+          Icons.tune_rounded,
+          size: 18,
+          color: hasHidden ? cs.primary : cs.onSurfaceVariant,
+        ),
+        style: IconButton.styleFrom(
+          padding: const EdgeInsets.all(4),
+          minimumSize: const Size(28, 28),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.compact,
+        ),
       ),
     );
   }

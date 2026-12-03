@@ -1333,6 +1333,164 @@ void main() {
       });
     }
 
+    testWidgets(
+      'filters visible usage tools and quota groups from the visibility sheet',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final settingsCubit = _SeededSettingsCubit(
+          prefs,
+          activeMachineId: 'machine-1',
+        );
+        final manager = MachineManagerService(prefs, _FakeSecureStorage());
+        final machineManagerCubit = _createMachineManagerCubit(manager);
+        final resetsAt = DateTime.now()
+            .add(const Duration(hours: 3))
+            .toIso8601String();
+        final bridge = _FakeBridgeService(
+          connected: true,
+          fakeLastUrl: 'ws://127.0.0.1:8765',
+          cachedUsage: UsageResultMessage(
+            providers: [
+              UsageInfo(
+                provider: 'claude',
+                fiveHour: UsageWindow(utilization: 20, resetsAt: resetsAt),
+              ),
+              UsageInfo(
+                provider: 'codex',
+                fiveHour: UsageWindow(utilization: 30, resetsAt: resetsAt),
+              ),
+              UsageInfo(
+                provider: 'antigravity',
+                label: 'Gemini Models',
+                fiveHour: UsageWindow(utilization: 10, resetsAt: resetsAt),
+              ),
+              UsageInfo(
+                provider: 'antigravity',
+                label: 'Claude and GPT models',
+                fiveHour: UsageWindow(utilization: 40, resetsAt: resetsAt),
+              ),
+            ],
+          ),
+          fakeAntigravityCatalog: const AntigravitySettings(
+            authMode: 'login',
+            tierName: 'Google AI Ultra',
+          ),
+        );
+
+        await tester.pumpWidget(
+          await _buildScreen(
+            bridge: bridge,
+            settingsCubit: settingsCubit,
+            machineManagerCubit: machineManagerCubit,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('usage_card_claude')), findsOneWidget);
+        expect(find.byKey(const ValueKey('usage_card_codex')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('usage_card_antigravity:Gemini Models')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('usage_card_antigravity:Claude and GPT models'),
+          ),
+          findsOneWidget,
+        );
+
+        // Open the visibility sheet and hide Codex + Antigravity Claude·GPT.
+        await tester.tap(find.byKey(const ValueKey('usage_visibility_button')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_toggle_codex')),
+        );
+        await tester.tap(
+          find.byKey(
+            const ValueKey(
+              'usage_visibility_toggle_antigravity:Claude and GPT models',
+            ),
+          ),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_save_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(settingsCubit.state.hiddenUsageKeys, {
+          'codex',
+          'antigravity:Claude and GPT models',
+        });
+        expect(find.byKey(const ValueKey('usage_card_claude')), findsOneWidget);
+        expect(find.byKey(const ValueKey('usage_card_codex')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('usage_card_antigravity:Gemini Models')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('usage_card_antigravity:Claude and GPT models'),
+          ),
+          findsNothing,
+        );
+
+        // Hide the remaining items -> shows the all-hidden message without
+        // falling back to the Antigravity hint.
+        await tester.tap(find.byKey(const ValueKey('usage_visibility_button')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_toggle_claude')),
+        );
+        await tester.tap(
+          find.byKey(
+            const ValueKey('usage_visibility_toggle_antigravity:Gemini Models'),
+          ),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_save_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('usage_card_all_hidden')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('usage_antigravity_heading')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('usage_antigravity_hint')),
+          findsNothing,
+        );
+
+        // Re-enable Codex from the same button.
+        await tester.tap(find.byKey(const ValueKey('usage_visibility_button')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_toggle_codex')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('usage_visibility_save_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('usage_card_codex')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('usage_card_all_hidden')),
+          findsNothing,
+        );
+
+        await settingsCubit.close();
+        await machineManagerCubit.close();
+        bridge.dispose();
+      },
+    );
+
     testWidgets('shows weekly-only Codex usage without a five-hour row', (
       tester,
     ) async {

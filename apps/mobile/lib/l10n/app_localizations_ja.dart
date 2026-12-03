@@ -2439,6 +2439,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsUsageNoData => '利用量データが見つかりませんでした。';
 
   @override
+  String get settingsUsageAllHidden => 'すべての利用量項目が非表示になっています。';
+
+  @override
+  String get usageVisibilityTitle => '表示する利用量';
+
+  @override
+  String get usageVisibilityDescription => 'セッション一覧と設定画面に表示するツール・枠を選びます。';
+
+  @override
+  String get usageVisibilityButtonTooltip => '表示項目の設定';
+
+  @override
   String get usageDisplayModeRemaining => '残量';
 
   @override

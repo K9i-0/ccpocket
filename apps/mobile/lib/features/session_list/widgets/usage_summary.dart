@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
+import '../../../models/usage_visibility.dart';
 import '../../../services/bridge_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/provider_style.dart';
@@ -11,12 +12,14 @@ import '../../settings/state/settings_state.dart';
 class UsageStreamSummary extends StatelessWidget {
   final BridgeService bridgeService;
   final UsageDisplayMode displayMode;
+  final Set<String> hiddenUsageKeys;
   final VoidCallback? onTap;
 
   const UsageStreamSummary({
     super.key,
     required this.bridgeService,
     required this.displayMode,
+    this.hiddenUsageKeys = const {},
     this.onTap,
   });
 
@@ -28,11 +31,13 @@ class UsageStreamSummary extends StatelessWidget {
       builder: (context, snapshot) {
         final providers = usageSummaryProviders(
           snapshot.data?.providers ?? const [],
+          hiddenUsageKeys: hiddenUsageKeys,
         );
         if (providers.isEmpty) return const SizedBox.shrink();
         return UsageSummary(
           providers: providers,
           displayMode: displayMode,
+          hiddenUsageKeys: hiddenUsageKeys,
           onTap: onTap,
         );
       },
@@ -43,15 +48,25 @@ class UsageStreamSummary extends StatelessWidget {
 /// Providers the Bridge reports usage for (`get_usage`), in display order.
 const usageProviders = [Provider.claude, Provider.codex, Provider.antigravity];
 
-/// Entries with usage data, in display order (Claude, Codex, Antigravity).
-/// Antigravity has several quota groups; the summary shows the Gemini one
-/// (its own models), and the settings card shows them all.
-List<UsageInfo> usageSummaryProviders(List<UsageInfo> providers) {
+/// Entries with usage data, in display order (Claude, Codex, Antigravity),
+/// excluding entries hidden by [hiddenUsageKeys].
+/// Antigravity has several quota groups; when multiple are visible, the
+/// summary prefers the Gemini one (its own models), and the settings card
+/// shows them all.
+List<UsageInfo> usageSummaryProviders(
+  List<UsageInfo> providers, {
+  Set<String> hiddenUsageKeys = const {},
+}) {
   return [
     for (final provider in usageProviders)
       ...() {
         final entries = providers
-            .where((usage) => usage.provider == provider.value && usage.hasData)
+            .where(
+              (usage) =>
+                  usage.provider == provider.value &&
+                  usage.hasData &&
+                  !isUsageInfoHidden(usage, hiddenUsageKeys),
+            )
             .toList();
         if (provider != Provider.antigravity || entries.length <= 1) {
           return entries;
@@ -67,19 +82,21 @@ List<UsageInfo> usageSummaryProviders(List<UsageInfo> providers) {
 /// Compact usage summary on a single line. Each provider shows one window:
 /// 5h by default, or 1w once the weekly quota is exhausted (see
 /// [usageSummaryWindow]); tapping opens the settings card with
-/// every window. A single provider renders as
-/// "Codex Remaining 5h 68% ▬"; several providers share one mode label:
-/// "Remaining  Claude 5h 80% ▬  Codex 1w 42% ▬". Screen readers still hear
-/// every window.
+/// every window. Regardless of how many providers are visible, each provider
+/// uses the compact icon + percentage + short bar layout sharing one mode
+/// label ("Remaining  [Claude] 5h 80% ▬  [Codex] 1w 42% ▬"). Screen readers
+/// still hear every window.
 class UsageSummary extends StatelessWidget {
   final List<UsageInfo> providers;
   final UsageDisplayMode displayMode;
+  final Set<String> hiddenUsageKeys;
   final VoidCallback? onTap;
 
   const UsageSummary({
     super.key,
     required this.providers,
     required this.displayMode,
+    this.hiddenUsageKeys = const {},
     this.onTap,
   });
 
@@ -90,57 +107,43 @@ class UsageSummary extends StatelessWidget {
       UsageDisplayMode.remaining => l.usageDisplayModeRemaining,
       UsageDisplayMode.used => l.usageDisplayModeUsed,
     };
-    final visible = usageSummaryProviders(providers);
+    final visible = usageSummaryProviders(
+      providers,
+      hiddenUsageKeys: hiddenUsageKeys,
+    );
     if (visible.isEmpty) return const SizedBox.shrink();
-    final stacked = visible.length > 1;
     final labelStyle = TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w600,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
 
-    final semanticsLabel = stacked
-        ? [
-            modeLabel,
-            for (final usage in visible)
-              [
-                _providerLabel(usage),
-                ..._semanticMetrics(usage, displayMode),
-              ].join(' '),
-          ].join(', ')
-        : [
-            '${_providerLabel(visible.single)} $modeLabel',
-            ..._semanticMetrics(visible.single, displayMode),
-          ].join(', ');
+    final semanticsLabel = [
+      modeLabel,
+      for (final usage in visible)
+        [
+          _providerLabel(usage),
+          ..._semanticMetrics(usage, displayMode),
+        ].join(' '),
+    ].join(', ');
 
-    final Widget content = stacked
-        ? Row(
-            key: const ValueKey('usage_summary'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(modeLabel, style: labelStyle),
-              for (final usage in visible) ...[
-                SizedBox(width: visible.length > 2 ? 8 : 10),
-                _ProviderUsageLine(
-                  key: ValueKey('usage_summary_${usage.provider}'),
-                  usage: usage,
-                  displayMode: displayMode,
-                  label: _providerLabel(usage),
-                  fontSize: 11,
-                  // Three agents do not fit by name: show their icons and a
-                  // shorter bar instead.
-                  compact: visible.length > 2,
-                ),
-              ],
-            ],
-          )
-        : _ProviderUsageLine(
-            key: const ValueKey('usage_summary'),
-            usage: visible.single,
+    final Widget content = Row(
+      key: const ValueKey('usage_summary'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(modeLabel, style: labelStyle),
+        for (final usage in visible) ...[
+          const SizedBox(width: 8),
+          _ProviderUsageLine(
+            key: ValueKey('usage_summary_${usage.provider}'),
+            usage: usage,
             displayMode: displayMode,
-            label: '${_providerLabel(visible.single)} $modeLabel',
+            label: _providerLabel(usage),
             fontSize: 11,
-          );
+          ),
+        ],
+      ],
+    );
 
     return Material(
       color: Colors.transparent,
@@ -171,16 +174,12 @@ class _ProviderUsageLine extends StatelessWidget {
   final String label;
   final double fontSize;
 
-  /// Show the agent's icon instead of its name, and a shorter bar.
-  final bool compact;
-
   const _ProviderUsageLine({
     super.key,
     required this.usage,
     required this.displayMode,
     required this.label,
     required this.fontSize,
-    this.compact = false,
   });
 
   @override
@@ -190,7 +189,7 @@ class _ProviderUsageLine extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (compact && provider != null)
+        if (provider != null)
           ProviderIcon(
             provider,
             key: ValueKey('usage_summary_icon_${usage.provider}'),
@@ -206,14 +205,14 @@ class _ProviderUsageLine extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-        SizedBox(width: compact ? 3 : 6),
+        SizedBox(width: provider != null ? 3 : 6),
         _UsageMetric(
           key: ValueKey('${usage.provider}_usage_${selected.label}_indicator'),
           label: selected.label,
           window: selected.window,
           displayMode: displayMode,
           fontSize: fontSize,
-          barWidth: compact ? 14 : 24,
+          barWidth: 14,
         ),
       ],
     );

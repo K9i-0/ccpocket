@@ -69,6 +69,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyNewSessionTabs = 'settings_new_session_tabs';
   static const _keyShowHiddenDirectories = 'settings_show_hidden_directories';
   static const _keyUsageDisplayMode = 'settings_usage_display_mode';
+  static const _keyHiddenUsageKeys = 'settings_hidden_usage_keys';
   static const _keyAutoRenameCodexSessions = 'autoRenameCodexSessions';
   static const _keyShowAntigravityTab = 'settings_show_antigravity_tab';
   static const _keyShowExtendedCodexEfforts =
@@ -253,6 +254,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     final usageDisplayMode = _usageDisplayModeFromRaw(
       prefs.getString(_keyUsageDisplayMode),
     );
+    final hiddenUsageKeys = _loadStringSet(prefs, _keyHiddenUsageKeys);
     final autoRenameCodexSessions =
         prefs.getBool(_keyAutoRenameCodexSessions) ?? true;
     final showExtendedCodexEfforts =
@@ -349,6 +351,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       newSessionTabs: newSessionTabs,
       showHiddenDirectories: showHiddenDirectories,
       usageDisplayMode: usageDisplayMode,
+      hiddenUsageKeys: hiddenUsageKeys,
       autoRenameCodexSessions: autoRenameCodexSessions,
       showExtendedCodexEfforts: showExtendedCodexEfforts,
       // Antigravity used to be offered only next to both other agents. A
@@ -670,6 +673,12 @@ class SettingsCubit extends Cubit<SettingsState> {
   void setUsageDisplayMode(UsageDisplayMode mode) {
     _prefs.setString(_keyUsageDisplayMode, mode.name);
     emit(state.copyWith(usageDisplayMode: mode));
+  }
+
+  void setHiddenUsageKeys(Set<String> keys) {
+    final normalized = Set<String>.unmodifiable(keys);
+    _saveStringSet(_keyHiddenUsageKeys, normalized);
+    emit(state.copyWith(hiddenUsageKeys: normalized));
   }
 
   void setAutoRenameCodexSessions(bool enabled) {

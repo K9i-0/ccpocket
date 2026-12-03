@@ -2455,6 +2455,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsUsageNoData => '사용량 데이터를 찾을 수 없습니다.';
 
   @override
+  String get settingsUsageAllHidden => '모든 사용량 항목이 숨겨져 있습니다.';
+
+  @override
+  String get usageVisibilityTitle => '표시할 사용량';
+
+  @override
+  String get usageVisibilityDescription =>
+      '세션 목록과 설정 화면에 표시할 도구와 할당량 그룹을 선택합니다.';
+
+  @override
+  String get usageVisibilityButtonTooltip => '표시 항목 설정';
+
+  @override
   String get usageDisplayModeRemaining => '남은 양';
 
   @override

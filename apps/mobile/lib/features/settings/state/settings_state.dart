@@ -126,6 +126,10 @@ abstract class SettingsState with _$SettingsState {
     /// Whether Codex usage limits are shown as remaining quota or used quota.
     @Default(UsageDisplayMode.remaining) UsageDisplayMode usageDisplayMode,
 
+    /// Usage entry keys hidden from the session list summary and settings card
+    /// (e.g. 'codex', 'antigravity:Claude and GPT models', 'antigravity').
+    @Default({}) Set<String> hiddenUsageKeys,
+
     /// Whether new Codex sessions should be automatically named after the first turn.
     @Default(true) bool autoRenameCodexSessions,
 

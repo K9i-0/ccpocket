@@ -2412,6 +2412,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUsageNoData => '未找到用量数据。';
 
   @override
+  String get settingsUsageAllHidden => '所有用量项目均已隐藏。';
+
+  @override
+  String get usageVisibilityTitle => '显示的用量项目';
+
+  @override
+  String get usageVisibilityDescription => '选择在会话列表和设置页面中显示的工具与配额分组。';
+
+  @override
+  String get usageVisibilityButtonTooltip => '配置显示项目';
+
+  @override
   String get usageDisplayModeRemaining => '剩余';
 
   @override

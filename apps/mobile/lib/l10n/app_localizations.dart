@@ -4595,6 +4595,30 @@ abstract class AppLocalizations {
   /// **'利用量データが見つかりませんでした。'**
   String get settingsUsageNoData;
 
+  /// No description provided for @settingsUsageAllHidden.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての利用量項目が非表示になっています。'**
+  String get settingsUsageAllHidden;
+
+  /// No description provided for @usageVisibilityTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'表示する利用量'**
+  String get usageVisibilityTitle;
+
+  /// No description provided for @usageVisibilityDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'セッション一覧と設定画面に表示するツール・枠を選びます。'**
+  String get usageVisibilityDescription;
+
+  /// No description provided for @usageVisibilityButtonTooltip.
+  ///
+  /// In ja, this message translates to:
+  /// **'表示項目の設定'**
+  String get usageVisibilityButtonTooltip;
+
   /// No description provided for @usageDisplayModeRemaining.
   ///
   /// In ja, this message translates to:

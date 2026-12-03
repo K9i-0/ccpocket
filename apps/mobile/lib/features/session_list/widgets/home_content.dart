@@ -182,6 +182,7 @@ class HomeContent extends StatefulWidget {
   final BridgeService? usageBridgeService;
   final List<UsageInfo>? usageOverride;
   final UsageDisplayMode usageDisplayMode;
+  final Set<String> hiddenUsageKeys;
 
   const HomeContent({
     super.key,
@@ -253,6 +254,7 @@ class HomeContent extends StatefulWidget {
     this.usageBridgeService,
     this.usageOverride,
     this.usageDisplayMode = UsageDisplayMode.remaining,
+    this.hiddenUsageKeys = const {},
   });
 
   @override
@@ -619,15 +621,21 @@ class HomeContentState extends State<HomeContent> {
       widget.usageOverride,
       widget.usageBridgeService,
     )) {
-      (final usage?, _) when usageSummaryProviders(usage).isNotEmpty =>
+      (final usage?, _)
+          when usageSummaryProviders(
+            usage,
+            hiddenUsageKeys: widget.hiddenUsageKeys,
+          ).isNotEmpty =>
         UsageSummary(
           providers: usage,
           displayMode: widget.usageDisplayMode,
+          hiddenUsageKeys: widget.hiddenUsageKeys,
           onTap: widget.onOpenUsageSettings,
         ),
       (_, final bridge?) => UsageStreamSummary(
         bridgeService: bridge,
         displayMode: widget.usageDisplayMode,
+        hiddenUsageKeys: widget.hiddenUsageKeys,
         onTap: widget.onOpenUsageSettings,
       ),
       _ => null,

@@ -528,7 +528,11 @@ void main() {
 
       expect(find.text('Running'), findsOneWidget);
       expect(find.text('No active sessions'), findsOneWidget);
-      expect(find.text('Codex Remaining'), findsOneWidget);
+      expect(find.text('Remaining'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsOneWidget,
+      );
       expect(find.text('1w 86%'), findsOneWidget);
       expect(
         tester
@@ -575,8 +579,15 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Claude'), findsOneWidget);
-      expect(find.text('Codex'), findsOneWidget);
+      expect(find.text('Remaining'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_claude')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('usage_summary_icon_codex')),
+        findsOneWidget,
+      );
       final button = tester.getRect(
         find.byKey(const ValueKey('usage_summary_button')),
       );
