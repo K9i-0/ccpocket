@@ -479,8 +479,10 @@ void main() {
         ),
       );
 
-      // Status label in bar
-      expect(find.text('Working'), findsOneWidget);
+      // Status conveyed by dot tooltip; unnamed header shows muted placeholder
+      expect(find.byTooltip('Working'), findsOneWidget);
+      expect(find.text('Working'), findsNothing);
+      expect(find.text('No Name'), findsOneWidget);
       // Project name as badge
       expect(find.text('my-app'), findsOneWidget);
       // Stop button removed (swipe-to-stop only)
@@ -515,7 +517,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Ready'), findsOneWidget);
+      expect(find.byTooltip('Ready'), findsOneWidget);
+      expect(find.byTooltip('Working'), findsNothing);
       expect(find.text('Working'), findsNothing);
       final agents = find.byKey(const ValueKey('session_card_subagent_badge'));
       final running = Theme.of(tester.element(agents))
@@ -565,7 +568,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Working'), findsOneWidget);
+        expect(find.byTooltip('Working'), findsOneWidget);
         final agents = find.byKey(
           const ValueKey('session_card_subagent_badge'),
         );
@@ -601,7 +604,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Ready'), findsOneWidget);
+      expect(find.byTooltip('Ready'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('session_card_subagent_badge')),
@@ -677,7 +680,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Ready'), findsOneWidget);
+      expect(find.byTooltip('Ready'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('session_card_subagent_badge')),
         findsNothing,
@@ -796,7 +799,8 @@ void main() {
 
       // Plan text badge was removed; plan mode is now indicated by
       // an orbiting light on the status dot (visual only, no key).
-      expect(find.text('Working'), findsOneWidget);
+      expect(find.byTooltip('Working'), findsOneWidget);
+      expect(find.text('No Name'), findsOneWidget);
     });
 
     testWidgets('shows compact codex settings summary for codex provider', (
@@ -1120,7 +1124,7 @@ void main() {
 
       expect(find.byTooltip('Needs You: Review plan'), findsOneWidget);
       expect(find.text('Needs You'), findsNothing);
-      expect(find.text('Review plan'), findsOneWidget);
+      expect(find.text('No Name'), findsOneWidget);
       expect(find.text('Plan'), findsNothing);
       expect(
         find.byKey(const ValueKey('codex_plan_approval_area')),
@@ -2000,7 +2004,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Approve tool call'), findsOneWidget);
+      expect(find.byTooltip('Needs You: Approve tool call'), findsOneWidget);
+      expect(find.text('No Name'), findsOneWidget);
       expect(
         find.text(
           'Allow the revenuecat MCP server to run tool '
@@ -2358,5 +2363,166 @@ void main() {
 
       expect(menuPosition, isNotNull);
     });
+
+    testWidgets(
+      'unnamed recent session shows No Name and opens rename on label tap',
+      (tester) async {
+        var opened = 0;
+        var renamed = 0;
+        final session = RecentSession(
+          sessionId: 'recent-unnamed',
+          provider: 'claude',
+          firstPrompt: 'Line 1\nLine 2',
+          created: DateTime.now().toIso8601String(),
+          modified: DateTime.now().toIso8601String(),
+          gitBranch: '',
+          projectPath: '/home/user/ccpocket',
+          isSidechain: false,
+        );
+
+        await tester.pumpWidget(
+          _wrap(
+            RecentSessionCard(
+              session: session,
+              onTap: () => opened++,
+              onRename: () => renamed++,
+            ),
+          ),
+        );
+
+        expect(find.text('No Name'), findsOneWidget);
+        expect(find.text('Line 1 Line 2'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(
+            const ValueKey('recent_session_unnamed_recent-unnamed_button'),
+          ),
+        );
+        expect(renamed, 1);
+        expect(opened, 0);
+
+        await tester.tap(find.text('Line 1 Line 2'));
+        expect(opened, 1);
+        expect(renamed, 1);
+      },
+    );
+
+    testWidgets(
+      'unnamed recent session with empty prompt shows No Name without placeholder body',
+      (tester) async {
+        final session = RecentSession(
+          sessionId: 'recent-empty',
+          provider: 'claude',
+          firstPrompt: '',
+          created: DateTime.now().toIso8601String(),
+          modified: DateTime.now().toIso8601String(),
+          gitBranch: '',
+          projectPath: '/home/user/mmu',
+          isSidechain: false,
+        );
+
+        await tester.pumpWidget(
+          _wrap(RecentSessionCard(session: session, onTap: () {})),
+        );
+
+        expect(find.text('No Name'), findsOneWidget);
+        expect(find.text('(no description)'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'named Antigravity recent session shows 1-line previews across display modes',
+      (tester) async {
+        final session = RecentSession(
+          sessionId: 'recent-agy',
+          provider: 'antigravity',
+          name: 'Ccpocket Rename Ideas',
+          firstPrompt: 'First line\nSecond line',
+          lastPrompt: 'Last follow-up prompt',
+          summary: 'Assistant summary text',
+          created: DateTime.now().toIso8601String(),
+          modified: DateTime.now().toIso8601String(),
+          gitBranch: '',
+          projectPath: '/home/user/ccpocket',
+          isSidechain: false,
+        );
+
+        await tester.pumpWidget(
+          _wrap(
+            RecentSessionCard(
+              session: session,
+              displayMode: SessionDisplayMode.first,
+              onTap: () {},
+            ),
+          ),
+        );
+        expect(find.text('Ccpocket Rename Ideas'), findsOneWidget);
+        expect(find.text('First line Second line'), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrap(
+            RecentSessionCard(
+              session: session,
+              displayMode: SessionDisplayMode.last,
+              onTap: () {},
+            ),
+          ),
+        );
+        expect(find.text('Last follow-up prompt'), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrap(
+            RecentSessionCard(
+              session: session,
+              displayMode: SessionDisplayMode.summary,
+              onTap: () {},
+            ),
+          ),
+        );
+        expect(find.text('Assistant summary text'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'unnamed running session shows No Name and opens rename on label tap',
+      (tester) async {
+        var opened = 0;
+        var renamed = 0;
+        final session = SessionInfo(
+          id: 'running-unnamed',
+          provider: 'claude',
+          projectPath: '/home/user/ccpocket',
+          status: 'idle',
+          createdAt: DateTime.now().toIso8601String(),
+          lastActivityAt: DateTime.now().toIso8601String(),
+          lastMessage: 'Checking session cards',
+        );
+
+        await tester.pumpWidget(
+          _wrap(
+            RunningSessionCard(
+              session: session,
+              onTap: () => opened++,
+              onRename: () => renamed++,
+            ),
+          ),
+        );
+
+        expect(find.text('No Name'), findsOneWidget);
+        expect(find.text('Checking session cards'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(
+            const ValueKey('running_session_unnamed_running-unnamed_button'),
+          ),
+        );
+        expect(renamed, 1);
+        expect(opened, 0);
+
+        await tester.tap(find.text('Checking session cards'));
+        expect(opened, 1);
+        expect(renamed, 1);
+      },
+    );
   });
 }

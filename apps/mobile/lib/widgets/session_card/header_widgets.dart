@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/messages.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/provider_style.dart';
 
 /// Whether [preview] repeats [name] so showing both would waste a line.
@@ -283,6 +284,53 @@ class SessionAgentLabel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Muted placeholder title shown when a session has no assigned name.
+/// When [onTap] is provided, tapping the label opens the rename dialog.
+class UnnamedSessionTitle extends StatelessWidget {
+  final Key? buttonKey;
+  final VoidCallback? onTap;
+
+  const UnnamedSessionTitle({super.key, this.buttonKey, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final subtleColor =
+        theme.extension<AppColors>()?.subtleText ??
+        theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.65);
+    final label = Text(
+      l.unnamedSession,
+      style: TextStyle(
+        fontSize: 13.5,
+        fontWeight: FontWeight.w400,
+        height: 1.25,
+        color: subtleColor,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    if (onTap == null) return label;
+    return Tooltip(
+      message: l.rename,
+      child: Semantics(
+        button: true,
+        label: '${l.unnamedSession} (${l.rename})',
+        excludeSemantics: true,
+        child: InkWell(
+          key: buttonKey,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: label,
+          ),
+        ),
+      ),
     );
   }
 }

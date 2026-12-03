@@ -35,6 +35,7 @@
   },
   "rename": "이름 변경",
   "renameSession": "세션 이름 변경",
+  "unnamedSession": "이름 없음",
   "pin": "세션 고정",
   "unpin": "세션 고정 해제",
   "pinProject": "프로젝트 고정",

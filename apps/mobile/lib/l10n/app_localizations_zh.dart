@@ -93,6 +93,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get renameSession => '重命名会话';
 
   @override
+  String get unnamedSession => '未命名';
+
+  @override
   String get pin => '置顶会话';
 
   @override

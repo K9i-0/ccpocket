@@ -264,6 +264,12 @@ abstract class AppLocalizations {
   /// **'セッション名を変更'**
   String get renameSession;
 
+  /// No description provided for @unnamedSession.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前なし'**
+  String get unnamedSession;
+
   /// No description provided for @pin.
   ///
   /// In ja, this message translates to:

@@ -30,6 +30,7 @@
   "removeProjectConfirm": "「{name}」を最近のプロジェクトから削除しますか？",
   "rename": "名前を変更",
   "renameSession": "セッション名を変更",
+  "unnamedSession": "名前なし",
   "pin": "セッションをピン留め",
   "unpin": "セッションのピン留めを解除",
   "pinProject": "プロジェクトをピン留め",

@@ -140,12 +140,14 @@ class HomeContent extends StatefulWidget {
   onAnswerQuestion;
   final ValueChanged<RecentSession> onResumeSession;
   final ValueChanged<RecentSession>? onToggleRecentSessionPinned;
+  final ValueChanged<RecentSession>? onRenameRecentSession;
   final void Function(RecentSession session, Offset? position)
   onLongPressRecentSession;
   final ValueChanged<RecentSession> onArchiveSession;
   final void Function(SessionInfo session, Offset? position)
   onLongPressRunningSession;
   final ValueChanged<SessionInfo>? onToggleRunningSessionPinned;
+  final ValueChanged<SessionInfo>? onRenameRunningSession;
   final ValueChanged<String?> onSelectProject;
   final VoidCallback onLoadMore;
   final ValueChanged<String>? onLoadMoreProject;
@@ -215,10 +217,12 @@ class HomeContent extends StatefulWidget {
     this.onAnswerQuestion,
     required this.onResumeSession,
     this.onToggleRecentSessionPinned,
+    this.onRenameRecentSession,
     required this.onLongPressRecentSession,
     required this.onArchiveSession,
     required this.onLongPressRunningSession,
     this.onToggleRunningSessionPinned,
+    this.onRenameRunningSession,
     required this.onSelectProject,
     required this.onLoadMore,
     this.onLoadMoreProject,
@@ -924,6 +928,9 @@ class HomeContentState extends State<HomeContent> {
                         widget.onToggleRunningSessionPinned == null
                     ? null
                     : () => widget.onToggleRunningSessionPinned!(session),
+                onRename: widget.onRenameRunningSession == null
+                    ? null
+                    : () => widget.onRenameRunningSession!(session),
                 isUnseen: widget.unseenSessionIds.contains(session.id),
                 isSelected:
                     selectedSessionId == session.id &&
@@ -1098,6 +1105,9 @@ class HomeContentState extends State<HomeContent> {
                             !isPinnableProvider(session.provider)
                         ? null
                         : () => widget.onToggleRecentSessionPinned!(session),
+                    onRename: widget.onRenameRecentSession == null
+                        ? null
+                        : () => widget.onRenameRecentSession!(session),
                     onLongPressRecentSession: widget.onLongPressRecentSession,
                   ),
               ],
@@ -1125,6 +1135,9 @@ class HomeContentState extends State<HomeContent> {
                           !isPinnableProvider(session.provider)
                       ? null
                       : () => widget.onToggleRecentSessionPinned!(session),
+                  onRename: widget.onRenameRecentSession == null
+                      ? null
+                      : () => widget.onRenameRecentSession!(session),
                   onLongPressRecentSession: widget.onLongPressRecentSession,
                 ),
               ],
@@ -1172,6 +1185,7 @@ class HomeContentState extends State<HomeContent> {
                   onArchiveSession: widget.onArchiveSession,
                   onResumeSession: widget.onResumeSession,
                   onToggleSessionPinned: widget.onToggleRecentSessionPinned,
+                  onRenameSession: widget.onRenameRecentSession,
                   onLongPressRecentSession: widget.onLongPressRecentSession,
                 ),
             if (_groupRecentSessions && widget.hasMoreSessions) ...[
@@ -1391,6 +1405,7 @@ class _RecentSessionSlidable extends StatelessWidget {
   final ValueChanged<RecentSession> onArchiveSession;
   final ValueChanged<RecentSession> onResumeSession;
   final VoidCallback? onTogglePinned;
+  final VoidCallback? onRename;
   final void Function(RecentSession session, Offset? position)
   onLongPressRecentSession;
 
@@ -1404,6 +1419,7 @@ class _RecentSessionSlidable extends StatelessWidget {
     required this.onArchiveSession,
     required this.onResumeSession,
     required this.onTogglePinned,
+    this.onRename,
     required this.onLongPressRecentSession,
   });
 
@@ -1445,6 +1461,7 @@ class _RecentSessionSlidable extends StatelessWidget {
         draftText: context.read<DraftService>().getDraft(session.sessionId),
         isProcessing: archivingSessionIds.contains(session.sessionId),
         onTogglePinned: onTogglePinned,
+        onRename: onRename,
         onTap: () => onResumeSession(session),
         onLongPress: () => onLongPressRecentSession(session, null),
         onShowActions: (position) =>
@@ -1519,6 +1536,7 @@ class _ProjectRecentSessionGroup extends StatelessWidget {
   final ValueChanged<RecentSession> onArchiveSession;
   final ValueChanged<RecentSession> onResumeSession;
   final ValueChanged<RecentSession>? onToggleSessionPinned;
+  final ValueChanged<RecentSession>? onRenameSession;
   final void Function(RecentSession session, Offset? position)
   onLongPressRecentSession;
 
@@ -1543,6 +1561,7 @@ class _ProjectRecentSessionGroup extends StatelessWidget {
     required this.onArchiveSession,
     required this.onResumeSession,
     required this.onToggleSessionPinned,
+    this.onRenameSession,
     required this.onLongPressRecentSession,
   });
 
@@ -1590,6 +1609,9 @@ class _ProjectRecentSessionGroup extends StatelessWidget {
                         !isPinnableProvider(session.provider)
                     ? null
                     : () => onToggleSessionPinned!(session),
+                onRename: onRenameSession == null
+                    ? null
+                    : () => onRenameSession!(session),
                 onLongPressRecentSession: onLongPressRecentSession,
               ),
             if (isLoadingMore)

@@ -33,6 +33,7 @@ class RunningSessionCard extends StatefulWidget {
   final bool isSelected;
   final bool isPinned;
   final VoidCallback? onTogglePinned;
+  final VoidCallback? onRename;
 
   const RunningSessionCard({
     super.key,
@@ -50,6 +51,7 @@ class RunningSessionCard extends StatefulWidget {
     this.isSelected = false,
     this.isPinned = false,
     this.onTogglePinned,
+    this.onRename,
   });
 
   @override
@@ -152,9 +154,8 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
     );
     final isDuplicateMessage =
         hasName && isDuplicateSessionPreview(sessionName, displayMessage);
-    final showInlineMessageInHeader = !hasName && displayMessage.isNotEmpty;
     final showSecondaryMessage =
-        hasName && displayMessage.isNotEmpty && !isDuplicateMessage;
+        displayMessage.isNotEmpty && !isDuplicateMessage;
     final colorScheme = Theme.of(context).colorScheme;
     final isWorktree = session.worktreePath != null;
     final isCompacting = session.status == 'compacting';
@@ -181,13 +182,13 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
             _RunningSessionCardHeader(
               sessionId: session.id,
               sessionName: hasName ? sessionName : null,
-              inlineMessage: showInlineMessageInHeader ? displayMessage : null,
               visualStatus: visualStatus,
               statusDetail: statusDetail,
               statusColor: statusColor,
               isReadyUnseen: isReadyUnseen,
               isPinned: widget.isPinned,
               onTogglePinned: widget.onTogglePinned,
+              onRename: widget.onRename,
               onStop: widget.onStop,
               hasBottomSection: hasPermission,
             ),
@@ -343,26 +344,26 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
 class _RunningSessionCardHeader extends StatelessWidget {
   final String sessionId;
   final String? sessionName;
-  final String? inlineMessage;
   final SessionVisualStatus visualStatus;
   final String? statusDetail;
   final Color statusColor;
   final bool isReadyUnseen;
   final bool isPinned;
   final VoidCallback? onTogglePinned;
+  final VoidCallback? onRename;
   final VoidCallback? onStop;
   final bool hasBottomSection;
 
   const _RunningSessionCardHeader({
     required this.sessionId,
     required this.sessionName,
-    required this.inlineMessage,
     required this.visualStatus,
     required this.statusDetail,
     required this.statusColor,
     required this.isReadyUnseen,
     required this.isPinned,
     required this.onTogglePinned,
+    required this.onRename,
     required this.onStop,
     required this.hasBottomSection,
   });
@@ -371,8 +372,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
-    final isNeedsYou = visualStatus.primary == SessionPrimaryStatus.needsYou;
-    final hasPrimaryText = sessionName != null || inlineMessage != null;
     final bottomPad = hasBottomSection ? 7.0 : 4.0;
     final statusTooltip = statusDetail != null
         ? '${visualStatus.label}: $statusDetail'
@@ -417,33 +416,13 @@ class _RunningSessionCardHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     )
-                  else if (inlineMessage != null)
+                  else
                     Flexible(
-                      child: Text(
-                        inlineMessage!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          height: 1.28,
-                          color: colorScheme.onSurface,
+                      child: UnnamedSessionTitle(
+                        buttonKey: ValueKey(
+                          'running_session_unnamed_${sessionId}_button',
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    )
-                  else if (!hasPrimaryText)
-                    Flexible(
-                      child: Text(
-                        statusDetail ?? visualStatus.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isReadyUnseen || isNeedsYou
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          color: statusColor,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        onTap: onRename,
                       ),
                     ),
                 ],

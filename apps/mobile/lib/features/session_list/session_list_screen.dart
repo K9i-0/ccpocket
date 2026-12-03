@@ -1695,22 +1695,49 @@ class _SessionListScreenState extends State<SessionListScreen>
     if (action == null || !mounted) return;
 
     if (action == 'rename') {
-      final newName = await showRenameSessionDialog(
-        context,
-        currentName: session.name,
-      );
-      if (newName == null || !mounted) return;
-      context.read<BridgeService>().renameSession(
-        sessionId: session.id,
-        name: newName.isEmpty ? null : newName,
-      );
-      // Running session list will auto-update via broadcastSessionList
+      await _renameRunningSession(session);
       return;
     }
 
     if (action == 'stop') {
       _stopSessionImmediately(session.id);
     }
+  }
+
+  Future<void> _renameRunningSession(SessionInfo session) async {
+    final newName = await showRenameSessionDialog(
+      context,
+      currentName: session.name,
+    );
+    if (newName == null || !mounted) return;
+    context.read<BridgeService>().renameSession(
+      sessionId: session.id,
+      name: newName.isEmpty ? null : newName,
+    );
+    // Running session list will auto-update via broadcastSessionList
+  }
+
+  Future<void> _renameRecentSession(RecentSession session) async {
+    final newName = await showRenameSessionDialog(
+      context,
+      currentName: session.name,
+    );
+    if (newName == null || !mounted) return;
+    final effectiveName = newName.isEmpty ? null : newName;
+    // Optimistically update the local state for instant UI feedback
+    context.read<SessionListCubit>().updateSessionName(
+      session.sessionId,
+      effectiveName,
+    );
+    context.read<BridgeService>().renameSession(
+      sessionId: session.sessionId,
+      name: effectiveName,
+      provider: session.provider,
+      providerSessionId: session.sessionId,
+      projectPath: session.projectPath,
+    );
+    // Also refresh from server to confirm persistence
+    context.read<BridgeService>().requestRecentSessions();
   }
 
   void _showRecentSessionActions(
@@ -1760,26 +1787,7 @@ class _SessionListScreenState extends State<SessionListScreen>
     if (action == null || !mounted) return;
 
     if (action == 'rename') {
-      final newName = await showRenameSessionDialog(
-        context,
-        currentName: session.name,
-      );
-      if (newName == null || !mounted) return;
-      final effectiveName = newName.isEmpty ? null : newName;
-      // Optimistically update the local state for instant UI feedback
-      context.read<SessionListCubit>().updateSessionName(
-        session.sessionId,
-        effectiveName,
-      );
-      context.read<BridgeService>().renameSession(
-        sessionId: session.sessionId,
-        name: effectiveName,
-        provider: session.provider,
-        providerSessionId: session.sessionId,
-        projectPath: session.projectPath,
-      );
-      // Also refresh from server to confirm persistence
-      context.read<BridgeService>().requestRecentSessions();
+      await _renameRecentSession(session);
       return;
     }
 
@@ -2686,12 +2694,16 @@ class _SessionListScreenState extends State<SessionListScreen>
               onToggleRecentSessionPinned: (session) => context
                   .read<SessionListCubit>()
                   .toggleRecentSessionPinned(session),
+              onRenameRecentSession: (session) =>
+                  unawaited(_renameRecentSession(session)),
               onLongPressRecentSession: _showRecentSessionActions,
               onArchiveSession: _archiveSession,
               onLongPressRunningSession: _showRunningSessionActions,
               onToggleRunningSessionPinned: (session) => context
                   .read<SessionListCubit>()
                   .toggleRunningSessionPinned(session),
+              onRenameRunningSession: (session) =>
+                  unawaited(_renameRunningSession(session)),
               onSelectProject: (path) =>
                   context.read<SessionListCubit>().selectProject(path),
               onLoadMore: () => context.read<SessionListCubit>().loadMore(),

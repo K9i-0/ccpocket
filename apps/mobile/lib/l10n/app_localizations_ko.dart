@@ -93,6 +93,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get renameSession => '세션 이름 변경';
 
   @override
+  String get unnamedSession => '이름 없음';
+
+  @override
   String get pin => '세션 고정';
 
   @override

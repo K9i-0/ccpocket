@@ -37,6 +37,7 @@
   },
   "rename": "Rename",
   "renameSession": "Rename Session",
+  "unnamedSession": "No Name",
   "pin": "Pin session",
   "unpin": "Unpin session",
   "pinProject": "Pin project",

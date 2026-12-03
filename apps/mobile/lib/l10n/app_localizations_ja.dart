@@ -93,6 +93,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get renameSession => 'セッション名を変更';
 
   @override
+  String get unnamedSession => '名前なし';
+
+  @override
   String get pin => 'セッションをピン留め';
 
   @override

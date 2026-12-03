@@ -23,6 +23,7 @@ class RecentSessionCard extends StatelessWidget {
   final bool isSelected;
   final bool isPinned;
   final VoidCallback? onTogglePinned;
+  final VoidCallback? onRename;
 
   /// Search text to highlight; also enables the "matched in" row for
   /// [RecentSession.searchMatch] fields the card does not otherwise show.
@@ -42,6 +43,7 @@ class RecentSessionCard extends StatelessWidget {
     this.isSelected = false,
     this.isPinned = false,
     this.onTogglePinned,
+    this.onRename,
     this.highlightQuery,
   });
 
@@ -71,13 +73,17 @@ class RecentSessionCard extends StatelessWidget {
     final sessionName = session.name?.trim();
     final hasName = sessionName != null && sessionName.isNotEmpty;
     final hasDraft = draftText != null && draftText!.isNotEmpty;
-    final displayBody = _displayTextForMode(session, displayMode);
+    final displayBody = _displayTextForMode(
+      session,
+      displayMode,
+      sessionName: hasName ? sessionName : null,
+    );
     final isDuplicateBody =
         hasName &&
         !hasDraft &&
         isDuplicateSessionPreview(sessionName, displayBody);
     final showSecondaryBody =
-        hasName && (hasDraft || (!isDuplicateBody && displayBody.isNotEmpty));
+        hasDraft || (!isDuplicateBody && displayBody.isNotEmpty);
     final hasCodexSummary =
         isCodex &&
         CodexEnvironmentSummary.hasCompactContent(
@@ -113,7 +119,7 @@ class RecentSessionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title Row (or primary body when unnamed)
+                  // Title Row (session name or muted tappable "No Name" placeholder)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -136,26 +142,14 @@ class RecentSessionCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               )
-                            : hasDraft
-                            ? _RecentDraftRow(
-                                draftText: draftText!,
-                                maxLines: 1,
-                              )
-                            : Text.rich(
-                                TextSpan(
-                                  children: highlightSearchSpans(
-                                    displayBody,
-                                    query,
-                                    highlightStyle,
+                            : Align(
+                                alignment: Alignment.centerLeft,
+                                child: UnnamedSessionTitle(
+                                  buttonKey: ValueKey(
+                                    'recent_session_unnamed_${session.sessionId}_button',
                                   ),
+                                  onTap: isProcessing ? null : onRename,
                                 ),
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  height: 1.28,
-                                  color: colorScheme.onSurface,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                       ),
                       // Sessions that cannot be pinned (Antigravity) show no
@@ -364,22 +358,34 @@ class RecentSessionCard extends StatelessWidget {
 
   static String _displayTextForMode(
     RecentSession session,
-    SessionDisplayMode mode,
-  ) {
-    final String raw;
+    SessionDisplayMode mode, {
+    String? sessionName,
+  }) {
+    String normalize(String? text) {
+      if (text == null || text.isEmpty) return '';
+      return formatCommandText(text).replaceAll(RegExp(r'\s+'), ' ').trim();
+    }
+
+    final first = normalize(session.firstPrompt);
+    final last = normalize(session.lastPrompt);
+    final summary = normalize(session.summary);
+
     switch (mode) {
       case SessionDisplayMode.first:
-        raw = session.firstPrompt.isNotEmpty
-            ? session.firstPrompt
-            : session.displayText;
+        if (first.isNotEmpty) return first;
+        return summary;
       case SessionDisplayMode.last:
-        final text = session.lastPrompt ?? session.firstPrompt;
-        raw = text.isNotEmpty ? text : '(no description)';
+        if (last.isNotEmpty) return last;
+        if (first.isNotEmpty) return first;
+        return summary;
       case SessionDisplayMode.summary:
-        final text = session.summary ?? session.firstPrompt;
-        raw = text.isNotEmpty ? text : '(no description)';
+        if (summary.isNotEmpty &&
+            (sessionName == null ||
+                !isDuplicateSessionPreview(sessionName, summary))) {
+          return summary;
+        }
+        return first;
     }
-    return formatCommandText(raw);
   }
 
   String _formatCompactDate(String isoDate) {

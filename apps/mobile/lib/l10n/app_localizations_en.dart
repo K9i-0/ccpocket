@@ -93,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renameSession => 'Rename Session';
 
   @override
+  String get unnamedSession => 'No Name';
+
+  @override
   String get pin => 'Pin session';
 
   @override
