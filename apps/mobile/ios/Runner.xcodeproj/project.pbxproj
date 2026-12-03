@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		CB840AAF3130000100000003 /* ImagePasteMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB840AAF3130000100000004 /* ImagePasteMenu.swift */; };
-		CB840AAF3130000100000001 /* ImagePasteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB840AAF3130000100000002 /* ImagePasteView.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1E4DC1B65103A8268FED0DF9 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8713AD49D75AFA6B6C79723 /* Pods_RunnerTests.framework */; };
 		2B888AB8E38C73701977B579 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 15370BEFB4E960E19CC0C5DD /* GoogleService-Info.plist */; };
@@ -22,6 +20,8 @@
 		A1B2C3D4E5F6A7B900112233 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B800112233 /* PrivacyInfo.xcprivacy */; };
 		A916BF8B464D631AB12F9B79 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7FAE1F0167C0972ECC1D4E42 /* Pods_Runner.framework */; };
 		B1C2D3E4F5A6B7C800AABB01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A6B7C800AABB00 /* InfoPlist.strings */; };
+		CB840AAF3130000100000001 /* ImagePasteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB840AAF3130000100000002 /* ImagePasteView.swift */; };
+		CB840AAF3130000100000003 /* ImagePasteMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB840AAF3130000100000004 /* ImagePasteMenu.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,8 +48,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		CB840AAF3130000100000004 /* ImagePasteMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePasteMenu.swift; sourceTree = "<group>"; };
-		CB840AAF3130000100000002 /* ImagePasteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePasteView.swift; sourceTree = "<group>"; };
 		02E92EEBB248911A4F2A34FC /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -80,6 +78,8 @@
 		B1C2D3E4F5A6B7C800AABB03 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B1C2D3E4F5A6B7C800AABB04 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		B1C2D3E4F5A6B7C800AABB05 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		CB840AAF3130000100000002 /* ImagePasteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePasteView.swift; sourceTree = "<group>"; };
+		CB840AAF3130000100000004 /* ImagePasteMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePasteMenu.swift; sourceTree = "<group>"; };
 		E593F670128D7F6A12CF47AC /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		E8713AD49D75AFA6B6C79723 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -224,8 +224,6 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				8D6D884CE1094B26E111C063 /* [CP] Embed Pods Frameworks */,
-				8758EF82E06DFC42AAB24715 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -346,40 +344,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
-		};
-		8758EF82E06DFC42AAB24715 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8D6D884CE1094B26E111C063 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;

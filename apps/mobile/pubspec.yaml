@@ -120,16 +120,57 @@ dev_dependencies:
   # Parses the Dart sources for tool/protocol_surface.dart.
   analyzer: ^13.3.0
 
+# media_kit has supported Swift Package Manager on main since May 2026
+# (media-kit/media-kit#1412) but has not published it to pub.dev
+# (media-kit/media-kit#1473). Pin every media_kit package to one commit until a
+# release ships, then drop these overrides.
+dependency_overrides:
+  media_kit:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: media_kit
+  media_kit_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: media_kit_video
+  media_kit_libs_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/universal/media_kit_libs_video
+  media_kit_libs_android_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/android/media_kit_libs_android_video
+  media_kit_libs_ios_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/ios/media_kit_libs_ios_video
+  media_kit_libs_macos_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/macos/media_kit_libs_macos_video
+  media_kit_libs_linux:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/linux/media_kit_libs_linux
+  media_kit_libs_windows_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/windows/media_kit_libs_windows_video
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
-  config:
-    # speech_to_text's SwiftPM manifest still targets macOS 10.14, while the
-    # plugin uses APIs that require 10.15+. CocoaPods respects the app's 12.0
-    # deployment target, so keep SPM off for this project for now.
-    enable-swift-package-manager: false
   generate: true
 
   # The following line ensures that the Material Icons font is
