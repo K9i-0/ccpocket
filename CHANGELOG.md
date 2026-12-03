@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.198.0] - 2026-12-03
+
+### Added
+
+- Session cards: unnamed running and recent sessions now display a muted "No Name" label on the title row that opens the rename dialog when tapped.
+
+### Changed
+
+- Session cards: unified 1-line message previews across Claude, Codex, and Antigravity (including Antigravity recent sessions with Bridge v1.127.0+), flattened multiline prompts onto a single line, and removed duplicate-preview suppression for a consistent three-row layout.
+
 ## [1.197.0] - 2026-12-03
 
 ### Added
