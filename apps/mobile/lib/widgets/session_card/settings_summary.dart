@@ -164,16 +164,13 @@ String _capitalizeWord(String word) => word.isEmpty
 
 /// Compact single-line footer summary for Claude / Antigravity session cards.
 ///
-/// Renders non-default modes as compact icons (with tooltips/semantics) and
-/// omits the default permission mode so the footer stays scannable on one line.
+/// Shows the shortened model name (plus abbreviated effort) and speed/quality
+/// modifiers; permission/execution modes are omitted.
 class SessionSettingsCompactSummary extends StatelessWidget {
   final String? model;
   final String? effort;
   final bool fastMode;
   final bool ultracode;
-  final String? permissionMode;
-  final String? executionMode;
-  final bool planMode;
 
   const SessionSettingsCompactSummary({
     super.key,
@@ -181,9 +178,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     this.effort,
     this.fastMode = false,
     this.ultracode = false,
-    this.permissionMode,
-    this.executionMode,
-    this.planMode = false,
   });
 
   static bool hasVisibleContent({
@@ -191,19 +185,10 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     String? effort,
     bool fastMode = false,
     bool ultracode = false,
-    String? permissionMode,
-    String? executionMode,
-    bool planMode = false,
   }) {
     if (model != null && model.isNotEmpty) return true;
     if (claudeEffortByValue(effort) != null) return true;
-    if (fastMode || ultracode) {
-      return true;
-    }
-    return permissionMode == PermissionMode.auto.value ||
-        executionMode == 'fullAccess' ||
-        permissionMode == PermissionMode.bypassPermissions.value ||
-        executionMode == 'acceptEdits';
+    return fastMode || ultracode;
   }
 
   @override
@@ -223,14 +208,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
       ?effortLabel,
     ];
     final modelLabel = modelParts.join(' · ');
-
-    final isAuto = permissionMode == PermissionMode.auto.value;
-    final isFullAccess =
-        !isAuto &&
-        (executionMode == 'fullAccess' ||
-            permissionMode == PermissionMode.bypassPermissions.value);
-    final isAcceptEdits =
-        !isAuto && !isFullAccess && executionMode == 'acceptEdits';
 
     final items = <Widget>[
       if (modelLabel.isNotEmpty)
@@ -258,27 +235,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
           icon: Icons.auto_awesome,
           label: 'Ultracode',
           color: colorScheme.primary,
-        ),
-      if (isAuto)
-        _CompactMetaIcon(
-          key: const ValueKey('session_card_mode_auto_icon'),
-          icon: Icons.auto_mode,
-          label: 'Auto',
-          color: appColors.subtleText,
-        ),
-      if (isFullAccess)
-        _CompactMetaIcon(
-          key: const ValueKey('session_card_mode_full_access_icon'),
-          icon: Icons.lock_open_outlined,
-          label: 'Full access',
-          color: appColors.statusApproval,
-        ),
-      if (isAcceptEdits)
-        _CompactMetaIcon(
-          key: const ValueKey('session_card_mode_accept_edits_icon'),
-          icon: Icons.edit_outlined,
-          label: 'Accept edits',
-          color: appColors.subtleText,
         ),
     ];
 

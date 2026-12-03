@@ -2,15 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/messages.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/provider_style.dart';
-
-/// Whether [branch] is a standard default branch name that can be omitted from
-/// compact session card footers when not running inside a worktree.
-bool isDefaultGitBranch(String branch) {
-  final normalized = branch.trim();
-  return normalized.isEmpty || normalized == 'main' || normalized == 'master';
-}
 
 /// Whether [preview] repeats [name] so showing both would waste a line.
 bool isDuplicateSessionPreview(String? name, String preview) {
@@ -77,69 +69,6 @@ class SessionProjectBadge extends StatelessWidget {
     return Hero(
       tag: heroTag!,
       child: Material(color: Colors.transparent, child: badge),
-    );
-  }
-}
-
-/// Compact branch / worktree indicator.
-///
-/// Omits default branches (`main` / `master`) unless [isWorktree] is true, and
-/// conveys worktree state via icon rather than a separate "worktree" label.
-class SessionBranchChip extends StatelessWidget {
-  final String branch;
-  final bool isWorktree;
-  final double maxWidth;
-
-  const SessionBranchChip({
-    super.key,
-    required this.branch,
-    this.isWorktree = false,
-    this.maxWidth = 128,
-  });
-
-  static bool shouldShow(String branch, {bool isWorktree = false}) =>
-      isWorktree || !isDefaultGitBranch(branch);
-
-  @override
-  Widget build(BuildContext context) {
-    if (!shouldShow(branch, isWorktree: isWorktree)) {
-      return const SizedBox.shrink();
-    }
-    final appColors = Theme.of(context).extension<AppColors>()!;
-    final label = branch.trim();
-    final tooltip = isWorktree
-        ? (label.isEmpty ? 'Worktree' : 'Worktree: $label')
-        : label;
-
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        label: tooltip,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isWorktree ? Icons.account_tree_outlined : Icons.fork_right,
-                size: 12,
-                color: appColors.subtleText,
-              ),
-              if (label.isNotEmpty) ...[
-                const SizedBox(width: 2),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 11, color: appColors.subtleText),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -157,10 +157,6 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
         hasName && displayMessage.isNotEmpty && !isDuplicateMessage;
     final colorScheme = Theme.of(context).colorScheme;
     final isWorktree = session.worktreePath != null;
-    final showBranch = SessionBranchChip.shouldShow(
-      session.gitBranch,
-      isWorktree: isWorktree,
-    );
     final isCompacting = session.status == 'compacting';
     final card = Card(
       margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 0),
@@ -328,17 +324,8 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                     backgroundBadgeCount: backgroundBadgeCount,
                     backgroundWorkColor: backgroundWorkColor,
                     isCompacting: isCompacting,
+                    isWorktree: isWorktree,
                   ),
-                  if (showBranch) ...[
-                    const SizedBox(height: 4),
-                    LayoutBuilder(
-                      builder: (context, constraints) => SessionBranchChip(
-                        branch: session.gitBranch,
-                        isWorktree: isWorktree,
-                        maxWidth: constraints.maxWidth,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -386,7 +373,6 @@ class _RunningSessionCardHeader extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final isNeedsYou = visualStatus.primary == SessionPrimaryStatus.needsYou;
     final hasPrimaryText = sessionName != null || inlineMessage != null;
-    final alignTop = inlineMessage != null;
     final bottomPad = hasBottomSection ? 7.0 : 4.0;
     final statusTooltip = statusDetail != null
         ? '${visualStatus.label}: $statusDetail'
@@ -400,25 +386,19 @@ class _RunningSessionCardHeader extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.fromLTRB(12, 8, 4, bottomPad),
               child: Row(
-                crossAxisAlignment: alignTop
-                    ? CrossAxisAlignment.start
-                    : CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(top: alignTop ? 3 : 0),
-                    child: Tooltip(
-                      message: statusTooltip,
-                      child: Semantics(
-                        label: statusTooltip,
-                        child: SessionStatusDot(
-                          key: ValueKey('session_card_status_dot_$sessionId'),
-                          color: statusColor,
-                          animate: visualStatus.animate,
-                          glow: isReadyUnseen,
-                          inPlanMode:
-                              visualStatus.showPlanBadge &&
-                              visualStatus.animate,
-                        ),
+                  Tooltip(
+                    message: statusTooltip,
+                    child: Semantics(
+                      label: statusTooltip,
+                      child: SessionStatusDot(
+                        key: ValueKey('session_card_status_dot_$sessionId'),
+                        color: statusColor,
+                        animate: visualStatus.animate,
+                        glow: isReadyUnseen,
+                        inPlanMode:
+                            visualStatus.showPlanBadge && visualStatus.animate,
                       ),
                     ),
                   ),
@@ -444,10 +424,10 @@ class _RunningSessionCardHeader extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          height: 1.32,
+                          height: 1.28,
                           color: colorScheme.onSurface,
                         ),
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     )
@@ -512,6 +492,7 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
   final int backgroundBadgeCount;
   final Color backgroundWorkColor;
   final bool isCompacting;
+  final bool isWorktree;
 
   const _RunningSessionCardMetaRow({
     required this.session,
@@ -525,10 +506,12 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
     required this.backgroundBadgeCount,
     required this.backgroundWorkColor,
     required this.isCompacting,
+    required this.isWorktree,
   });
 
   @override
   Widget build(BuildContext context) {
+    final appColors = Theme.of(context).extension<AppColors>()!;
     final l = AppLocalizations.of(context);
     final codexLeadingLabel =
         (session.status == 'running' || session.status == 'starting') &&
@@ -545,15 +528,13 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
             approvalPolicy: session.codexApprovalPolicy,
             approvalsReviewer: session.codexApprovalsReviewer,
             sandboxMode: session.codexSandboxMode,
+            showApprovalMode: false,
           )
         : SessionSettingsCompactSummary.hasVisibleContent(
             model: claudeOrAgModel,
             effort: session.claudeEffort,
             fastMode: session.claudeFastMode,
             ultracode: session.claudeUltracode,
-            permissionMode: session.effectivePermissionMode,
-            executionMode: session.resolvedExecutionMode.value,
-            planMode: session.resolvedPlanMode,
           );
 
     return Row(
@@ -585,6 +566,7 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
                           approvalsReviewer: session.codexApprovalsReviewer,
                           sandboxMode: session.codexSandboxMode,
                           showDefaultReasoning: false,
+                          showApprovalMode: false,
                           compact: true,
                           iconOnlyMeta: true,
                           singleLine: true,
@@ -594,15 +576,29 @@ class _RunningSessionCardMetaRow extends StatelessWidget {
                           effort: session.claudeEffort,
                           fastMode: session.claudeFastMode,
                           ultracode: session.claudeUltracode,
-                          permissionMode: session.effectivePermissionMode,
-                          executionMode: session.resolvedExecutionMode.value,
-                          planMode: session.resolvedPlanMode,
                         ),
                 ),
               ],
             ],
           ),
         ),
+        if (isWorktree) ...[
+          const SizedBox(width: 6),
+          Tooltip(
+            message: session.gitBranch.isNotEmpty
+                ? 'Worktree: ${session.gitBranch}'
+                : 'Worktree',
+            child: Semantics(
+              label: 'Worktree',
+              child: Icon(
+                Icons.account_tree_outlined,
+                key: const ValueKey('session_card_worktree_icon'),
+                size: 13,
+                color: appColors.subtleText,
+              ),
+            ),
+          ),
+        ],
         if (inboxCount != null) ...[
           const SizedBox(width: 6),
           SessionInboxBadge(count: inboxCount!),

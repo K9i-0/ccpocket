@@ -403,34 +403,39 @@ void main() {
       expect(visual.showPlanBadge, isTrue);
     });
 
-    testWidgets('displays gitBranch and lastMessage', (tester) async {
-      final session = SessionInfo(
-        id: 'test-id',
-        projectPath: '/home/user/my-app',
-        status: 'running',
-        createdAt: DateTime.now().toIso8601String(),
-        lastActivityAt: DateTime.now().toIso8601String(),
-        gitBranch: 'feat/auth',
-        lastMessage: 'Implemented login flow',
-      );
+    testWidgets(
+      'omits gitBranch text and renders unnamed lastMessage on 1 line',
+      (tester) async {
+        final session = SessionInfo(
+          id: 'test-id',
+          projectPath: '/home/user/my-app',
+          status: 'running',
+          createdAt: DateTime.now().toIso8601String(),
+          lastActivityAt: DateTime.now().toIso8601String(),
+          gitBranch: 'feat/auth',
+          lastMessage: 'Implemented login flow',
+        );
 
-      await tester.pumpWidget(
-        _wrap(
-          RunningSessionCard(
-            session: session,
-            onTap: () {},
-            onApproveAlways: (_) {},
+        await tester.pumpWidget(
+          _wrap(
+            RunningSessionCard(
+              session: session,
+              onTap: () {},
+              onApproveAlways: (_) {},
+            ),
           ),
-        ),
-      );
+        );
 
-      // Git branch text
-      expect(find.text('feat/auth'), findsOneWidget);
-      // Last message text
-      expect(find.text('Implemented login flow'), findsOneWidget);
-      // Fork icon
-      expect(find.byIcon(Icons.fork_right), findsOneWidget);
-    });
+        // Branch names are omitted from session cards.
+        expect(find.text('feat/auth'), findsNothing);
+        expect(find.byIcon(Icons.fork_right), findsNothing);
+        // Last message is shown on a single header line when unnamed.
+        final messageText = tester.widget<Text>(
+          find.text('Implemented login flow'),
+        );
+        expect(messageText.maxLines, 1);
+      },
+    );
 
     testWidgets('hides info row when gitBranch empty', (tester) async {
       final session = SessionInfo(
@@ -825,7 +830,7 @@ void main() {
     });
 
     testWidgets(
-      'shows warning icons for non-default codex approval and sandbox-off',
+      'shows sandbox-off warning and hides approval mode on compact codex card',
       (tester) async {
         final session = SessionInfo(
           id: 'codex-danger',
@@ -845,8 +850,7 @@ void main() {
         );
 
         expect(find.text('GPT-5.3 H'), findsOneWidget);
-        expect(find.byIcon(Icons.flash_on), findsOneWidget);
-        expect(find.byTooltip('Never Ask'), findsOneWidget);
+        expect(find.byIcon(Icons.flash_on), findsNothing);
         expect(find.byIcon(Icons.warning_amber), findsOneWidget);
         expect(find.byTooltip('Sandbox Off'), findsOneWidget);
         expect(find.text('Never Ask'), findsNothing);
@@ -990,7 +994,7 @@ void main() {
       expect(find.byTooltip('Fast'), findsOneWidget);
     });
 
-    testWidgets('shows full-access icon for claude bypassPermissions mode', (
+    testWidgets('omits permission mode icons on compact session card', (
       tester,
     ) async {
       final session = SessionInfo(
@@ -1007,11 +1011,9 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(
-        find.byKey(const ValueKey('session_card_mode_full_access_icon')),
-        findsOneWidget,
-      );
-      expect(find.byTooltip('Full access'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_open_outlined), findsNothing);
+      expect(find.byIcon(Icons.auto_mode), findsNothing);
+      expect(find.text('full-access'), findsNothing);
     });
 
     test('formatCompactModelName compresses provider prefixes and dates', () {
@@ -1071,7 +1073,7 @@ void main() {
       expect(find.byIcon(Icons.fork_right), findsNothing);
     });
 
-    testWidgets('shows worktree icon without label when running in worktree', (
+    testWidgets('shows worktree icon without branch text when in worktree', (
       tester,
     ) async {
       final session = SessionInfo(
@@ -1081,7 +1083,7 @@ void main() {
         status: 'running',
         createdAt: DateTime.now().toIso8601String(),
         lastActivityAt: DateTime.now().toIso8601String(),
-        gitBranch: 'main',
+        gitBranch: 'feat/wt-branch',
         worktreePath: '/home/user/my-app/.worktrees/wt1',
       );
 
@@ -1090,7 +1092,8 @@ void main() {
       );
 
       expect(find.byIcon(Icons.account_tree_outlined), findsOneWidget);
-      expect(find.text('main'), findsOneWidget);
+      expect(find.byTooltip('Worktree: feat/wt-branch'), findsOneWidget);
+      expect(find.text('feat/wt-branch'), findsNothing);
       expect(find.text('worktree'), findsNothing);
     });
 

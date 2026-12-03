@@ -78,7 +78,6 @@ class RecentSessionCard extends StatelessWidget {
         isDuplicateSessionPreview(sessionName, displayBody);
     final showSecondaryBody =
         hasName && (hasDraft || (!isDuplicateBody && displayBody.isNotEmpty));
-    final showBranch = SessionBranchChip.shouldShow(session.gitBranch);
     final hasCodexSummary =
         isCodex &&
         CodexEnvironmentSummary.hasCompactContent(
@@ -116,9 +115,7 @@ class RecentSessionCard extends StatelessWidget {
                 children: [
                   // Title Row (or primary body when unnamed)
                   Row(
-                    crossAxisAlignment: hasName
-                        ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: hasName
@@ -142,7 +139,7 @@ class RecentSessionCard extends StatelessWidget {
                             : hasDraft
                             ? _RecentDraftRow(
                                 draftText: draftText!,
-                                maxLines: 2,
+                                maxLines: 1,
                               )
                             : Text.rich(
                                 TextSpan(
@@ -154,10 +151,10 @@ class RecentSessionCard extends StatelessWidget {
                                 ),
                                 style: TextStyle(
                                   fontSize: 13.5,
-                                  height: 1.32,
+                                  height: 1.28,
                                   color: colorScheme.onSurface,
                                 ),
-                                maxLines: 2,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                       ),
@@ -208,85 +205,69 @@ class RecentSessionCard extends StatelessWidget {
                     matchRow,
                   ],
                   const SizedBox(height: 5),
-                  // Compact Footer: project badge + codex meta + branch + date
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final branchMaxWidth = (constraints.maxWidth * 0.38)
-                          .clamp(48.0, 144.0);
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                if (!hideProjectBadge) ...[
-                                  Flexible(
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 148,
-                                      ),
-                                      child: SessionProjectBadge(
-                                        projectName:
-                                            projectNameOverride ??
-                                            session.projectName,
-                                        provider: provider,
-                                        providerStyle: providerStyle,
-                                      ),
-                                    ),
+                  // Compact Footer: project badge + codex meta + date
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (!hideProjectBadge) ...[
+                              Flexible(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 148,
                                   ),
-                                  if (hasCodexSummary) const SizedBox(width: 6),
-                                ] else ...[
-                                  ProviderIcon(
-                                    provider,
-                                    size: 12,
-                                    color: providerStyle.foreground,
+                                  child: SessionProjectBadge(
+                                    projectName:
+                                        projectNameOverride ??
+                                        session.projectName,
+                                    provider: provider,
+                                    providerStyle: providerStyle,
                                   ),
-                                  if (hasCodexSummary) const SizedBox(width: 5),
-                                ],
-                                if (hasCodexSummary)
-                                  Flexible(
-                                    child: CodexEnvironmentSummary(
-                                      model: session.codexModel,
-                                      reasoningEffort:
-                                          session.codexModelReasoningEffort,
-                                      serviceTier: session.codexServiceTier,
-                                      approvalPolicy:
-                                          session.codexApprovalPolicy,
-                                      approvalsReviewer:
-                                          session.codexApprovalsReviewer,
-                                      sandboxMode: session.codexSandboxMode,
-                                      showDefaultReasoning: false,
-                                      showApprovalMode: false,
-                                      compact: true,
-                                      iconOnlyMeta: true,
-                                      singleLine: true,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (showBranch) ...[
-                            const SizedBox(width: 6),
-                            SessionBranchChip(
-                              branch: session.gitBranch,
-                              maxWidth: branchMaxWidth,
-                            ),
-                          ],
-                          if (dateStr.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              dateStr,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: appColors.subtleText,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                                ),
                               ),
-                            ),
+                              if (hasCodexSummary) const SizedBox(width: 6),
+                            ] else ...[
+                              ProviderIcon(
+                                provider,
+                                size: 12,
+                                color: providerStyle.foreground,
+                              ),
+                              if (hasCodexSummary) const SizedBox(width: 5),
+                            ],
+                            if (hasCodexSummary)
+                              Flexible(
+                                child: CodexEnvironmentSummary(
+                                  model: session.codexModel,
+                                  reasoningEffort:
+                                      session.codexModelReasoningEffort,
+                                  serviceTier: session.codexServiceTier,
+                                  approvalPolicy: session.codexApprovalPolicy,
+                                  approvalsReviewer:
+                                      session.codexApprovalsReviewer,
+                                  sandboxMode: session.codexSandboxMode,
+                                  showDefaultReasoning: false,
+                                  showApprovalMode: false,
+                                  compact: true,
+                                  iconOnlyMeta: true,
+                                  singleLine: true,
+                                ),
+                              ),
                           ],
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                      if (dateStr.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          dateStr,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: appColors.subtleText,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),
