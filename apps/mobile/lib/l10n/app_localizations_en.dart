@@ -3739,6 +3739,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gitNoCommits => 'No commits yet';
 
   @override
+  String get gitHistoryTitle => 'History';
+
+  @override
+  String get gitHistoryTooltip => 'Commit history';
+
+  @override
+  String get gitHistoryErrorTitle => 'Couldn\'t load history';
+
+  @override
+  String get gitHistoryErrorUnsupportedBody =>
+      'This Bridge does not support commit history yet. Update Bridge to the latest version, then try again.';
+
+  @override
+  String get gitHistoryErrorTooLargeBody =>
+      'This commit is too large to display.';
+
+  @override
+  String get gitHistoryCopyHash => 'Copy hash';
+
+  @override
   String get sessionProject => 'Project';
 
   @override

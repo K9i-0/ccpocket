@@ -120,6 +120,8 @@ Cloud Functions (relay) がFCMトークンの管理とプッシュ送信を担�
 - `get_history` - セッション履歴取得 (sessionId)
 - `get_diff` - プロジェクトのgit diff取得 (projectPath)
 - `list_directory` - 許可ルート配下のディレクトリ一覧取得 (path, requestId?)
+- `git_log` - コミット履歴の取得 (projectPath, limit?, skip?, requestId)。設計は [design/git-history.md](design/git-history.md)
+- `git_commit_diff` - 1コミットの diff 取得 (projectPath, commit, requestId)
 - `github_list` - オープンなPR / Issue一覧取得 (projectPath, kind: "pr" | "issue", requestId)
 - `github_item` - PR / Issueの本文と最新コメント取得 (projectPath, kind, number, requestId)
 
@@ -136,6 +138,8 @@ Cloud Functions (relay) がFCMトークンの管理とプッシュ送信を担�
 - `session_list` - セッション一覧（Claude モデル一覧のフィールドは [claude-model-list.md](claude-model-list.md)）
 - `diff_result` - git diff結果 (diff, error?)
 - `directory_listing` - ディレクトリ一覧結果 (path, directories, requestId?)
+- `git_log_result` - コミット履歴 (requestId, projectPath, skip, commits, hasMore, error?, errorCode?)
+- `git_commit_diff_result` - 1コミットの diff (requestId, projectPath, commit, diff, error?, errorCode?)
 - `github_list_result` - PR / Issue一覧結果 (requestId, projectPath, kind, repository?, items?, error?)
 - `github_item_result` - PR / Issue詳細結果 (requestId, projectPath, kind, number, item?, error?)
 

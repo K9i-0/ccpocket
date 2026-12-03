@@ -3162,6 +3162,46 @@ describe("parseClientMessage field contracts", () => {
     },
   );
 
+  it("git_log and git_commit_diff", () => {
+    expectContract(
+      { type: "git_log", projectPath: "/p", requestId: "r1" },
+      {
+        accept: [{ limit: 1 }, { limit: 200, skip: 0 }, { skip: 400 }],
+        reject: [
+          { requestId: undefined },
+          { requestId: " " },
+          { projectPath: "" },
+          { limit: 0 },
+          { limit: 201 },
+          { limit: 1.5 },
+          { limit: "50" },
+          { skip: -1 },
+          { skip: 0.5 },
+        ],
+      },
+    );
+    expectContract(
+      {
+        type: "git_commit_diff",
+        projectPath: "/p",
+        requestId: "r1",
+        commit: "93b25142",
+      },
+      {
+        accept: [{ commit: "a".repeat(40) }, { commit: "A1B2C3D" }],
+        reject: [
+          { requestId: undefined },
+          { projectPath: 5 },
+          { commit: undefined },
+          { commit: "abc123" },
+          { commit: "HEAD" },
+          { commit: "--output=/tmp/x" },
+          { commit: "93b25142^" },
+        ],
+      },
+    );
+  });
+
   it("git_commit, git_create_branch and git_status options", () => {
     expectContract(
       { type: "git_commit", projectPath: "/p" },

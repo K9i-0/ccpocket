@@ -3599,6 +3599,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gitNoCommits => 'まだコミットがありません';
 
   @override
+  String get gitHistoryTitle => '履歴';
+
+  @override
+  String get gitHistoryTooltip => 'コミット履歴';
+
+  @override
+  String get gitHistoryErrorTitle => '履歴を読み込めませんでした';
+
+  @override
+  String get gitHistoryErrorUnsupportedBody =>
+      'このBridgeはコミット履歴の表示に対応していません。Bridgeを最新版に更新してから、再度お試しください。';
+
+  @override
+  String get gitHistoryErrorTooLargeBody => 'このコミットは差分が大きすぎて表示できません。';
+
+  @override
+  String get gitHistoryCopyHash => 'ハッシュをコピー';
+
+  @override
   String get sessionProject => 'プロジェクト';
 
   @override

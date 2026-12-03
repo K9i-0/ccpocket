@@ -22,6 +22,7 @@ import '../media_feedback/state/media_feedback_cubit.dart';
 import '../media_feedback/state/media_feedback_state.dart';
 import '../session_list/workspace_shell_screen.dart';
 import '../settings/state/settings_cubit.dart';
+import 'git_history_screen.dart';
 import 'state/commit_cubit.dart';
 import 'state/git_view_cubit.dart';
 import 'state/git_view_cache_service.dart';
@@ -64,6 +65,9 @@ class GitScreen extends StatefulWidget {
   final ValueChanged<DiffSelection>? onRequestChange;
   final ValueChanged<String>? onFilePeekOpened;
 
+  /// Shown above the diff (e.g. the message of the commit being viewed).
+  final Widget? header;
+
   const GitScreen({
     super.key,
     this.initialDiff,
@@ -75,6 +79,7 @@ class GitScreen extends StatefulWidget {
     this.onClose,
     this.onRequestChange,
     this.onFilePeekOpened,
+    this.header,
   });
 
   @override
@@ -167,6 +172,7 @@ class _GitScreenState extends State<GitScreen> {
         onClose: widget.onClose,
         onRequestChange: widget.onRequestChange,
         onFilePeekOpened: widget.onFilePeekOpened,
+        header: widget.header,
       ),
     );
   }
@@ -211,6 +217,7 @@ class _GitScreenBody extends StatefulWidget {
   final VoidCallback? onClose;
   final ValueChanged<DiffSelection>? onRequestChange;
   final ValueChanged<String>? onFilePeekOpened;
+  final Widget? header;
 
   const _GitScreenBody({
     this.title,
@@ -223,6 +230,7 @@ class _GitScreenBody extends StatefulWidget {
     this.onClose,
     this.onRequestChange,
     this.onFilePeekOpened,
+    this.header,
   });
 
   final String? projectPath;
@@ -469,7 +477,14 @@ class _GitScreenBodyState extends State<_GitScreenBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.isProjectMode)
-                  GitProjectHeader(state: state, cubit: cubit),
+                  GitProjectHeader(
+                    state: state,
+                    cubit: cubit,
+                    onShowHistory: widget.projectPath == null
+                        ? null
+                        : () => showGitHistory(context, widget.projectPath!),
+                  ),
+                ?widget.header,
                 Expanded(child: _content(state, cubit, interactionMode)),
               ],
             ),

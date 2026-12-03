@@ -24,6 +24,8 @@ import {
   gitPull,
   gitRemoteStatus,
   gitStatus,
+  gitLog,
+  gitCommitDiff,
 } from "../../git-operations.js";
 import { generateCommitMessage } from "../../git-assist.js";
 import {
@@ -829,4 +831,94 @@ export async function handleGithubList(
       server.send(ws, { ...correlation, error: toGitHubError(err) });
     }
   })();
+}
+
+function gitHistoryError(err: unknown): { error: string; errorCode?: string } {
+  const text = err instanceof Error ? err.message : String(err);
+  if (/not a git repository/i.test(text)) {
+    return {
+      error: "This project is not a git repository",
+      errorCode: "git_not_available",
+    };
+  }
+  if (/maxBuffer/i.test(text)) {
+    return {
+      error: "This commit is too large to display",
+      errorCode: "diff_too_large",
+    };
+  }
+  if (/unknown revision|bad revision|bad object|Invalid commit/i.test(text)) {
+    return { error: "Commit not found", errorCode: "commit_not_found" };
+  }
+  return { error: text };
+}
+
+export async function handleGitLog(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "git_log" }>,
+  ws: WebSocket,
+): Promise<void> {
+  const base = {
+    type: "git_log_result" as const,
+    projectPath: msg.projectPath,
+    requestId: msg.requestId,
+    skip: msg.skip ?? 0,
+  };
+  if (!isPathAllowed(server, msg.projectPath)) {
+    server.send(ws, {
+      ...base,
+      commits: [],
+      hasMore: false,
+      error: buildPathNotAllowedError(msg.projectPath, msg.requestId).message,
+      errorCode: "path_not_allowed",
+    });
+    return;
+  }
+  try {
+    const result = gitLog(msg.projectPath, {
+      limit: msg.limit,
+      skip: msg.skip,
+    });
+    server.send(ws, { ...base, ...result });
+  } catch (err) {
+    server.send(ws, {
+      ...base,
+      commits: [],
+      hasMore: false,
+      ...gitHistoryError(err),
+    });
+  }
+}
+
+export async function handleGitCommitDiff(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "git_commit_diff" }>,
+  ws: WebSocket,
+): Promise<void> {
+  const base = {
+    type: "git_commit_diff_result" as const,
+    projectPath: msg.projectPath,
+    requestId: msg.requestId,
+  };
+  if (!isPathAllowed(server, msg.projectPath)) {
+    server.send(ws, {
+      ...base,
+      commit: msg.commit,
+      diff: "",
+      error: buildPathNotAllowedError(msg.projectPath, msg.requestId).message,
+      errorCode: "path_not_allowed",
+    });
+    return;
+  }
+  try {
+    const result = await gitCommitDiff(msg.projectPath, msg.commit);
+    server.send(ws, { ...base, ...result });
+  } catch (err) {
+    server.send(ws, {
+      ...base,
+      commit: msg.commit,
+      diff: "",
+      ...gitHistoryError(err),
+    });
+  }
 }

@@ -3557,6 +3557,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gitNoCommits => '尚无提交';
 
   @override
+  String get gitHistoryTitle => '历史';
+
+  @override
+  String get gitHistoryTooltip => '提交历史';
+
+  @override
+  String get gitHistoryErrorTitle => '无法加载历史';
+
+  @override
+  String get gitHistoryErrorUnsupportedBody =>
+      '此 Bridge 尚不支持提交历史。请将 Bridge 更新到最新版本后重试。';
+
+  @override
+  String get gitHistoryErrorTooLargeBody => '此提交的差异过大，无法显示。';
+
+  @override
+  String get gitHistoryCopyHash => '复制哈希';
+
+  @override
   String get sessionProject => '项目';
 
   @override

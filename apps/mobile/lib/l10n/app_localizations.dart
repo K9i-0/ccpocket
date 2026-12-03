@@ -6719,6 +6719,42 @@ abstract class AppLocalizations {
   /// **'まだコミットがありません'**
   String get gitNoCommits;
 
+  /// No description provided for @gitHistoryTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'履歴'**
+  String get gitHistoryTitle;
+
+  /// No description provided for @gitHistoryTooltip.
+  ///
+  /// In ja, this message translates to:
+  /// **'コミット履歴'**
+  String get gitHistoryTooltip;
+
+  /// No description provided for @gitHistoryErrorTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'履歴を読み込めませんでした'**
+  String get gitHistoryErrorTitle;
+
+  /// No description provided for @gitHistoryErrorUnsupportedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このBridgeはコミット履歴の表示に対応していません。Bridgeを最新版に更新してから、再度お試しください。'**
+  String get gitHistoryErrorUnsupportedBody;
+
+  /// No description provided for @gitHistoryErrorTooLargeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このコミットは差分が大きすぎて表示できません。'**
+  String get gitHistoryErrorTooLargeBody;
+
+  /// No description provided for @gitHistoryCopyHash.
+  ///
+  /// In ja, this message translates to:
+  /// **'ハッシュをコピー'**
+  String get gitHistoryCopyHash;
+
   /// No description provided for @sessionProject.
   ///
   /// In ja, this message translates to:

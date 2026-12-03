@@ -30,6 +30,8 @@ import {
   revertFiles,
   revertHunks,
   gitStatus,
+  gitLog,
+  gitCommitDiff,
 } from "./git-operations.js";
 
 // ---- Test Helpers ----
@@ -1273,5 +1275,145 @@ describe("checkoutBranch", () => {
 
   it("throws for non-existent branch", () => {
     expect(() => checkoutBranch(repo, "nonexistent")).toThrow();
+  });
+});
+
+// ---- Commit history ----
+
+describe("gitLog", () => {
+  let repo: string;
+
+  beforeEach(() => {
+    repo = createTempRepo();
+  });
+
+  afterEach(() => {
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  function commitFile(name: string, message: string[]): string {
+    writeFileSync(join(repo, name), `${name}\n`);
+    gitCmd(["add", "."], repo);
+    gitCmd(["commit", ...message.flatMap((m) => ["-m", m])], repo);
+    return gitCmd(["rev-parse", "HEAD"], repo);
+  }
+
+  it("lists commits newest first with message, author, parents and refs", () => {
+    const first = gitCmd(["rev-parse", "HEAD"], repo);
+    const second = commitFile("a.txt", ["feat: 追加", "body line 1\n\nbody line 2"]);
+    gitCmd(["tag", "v1"], repo);
+
+    const result = gitLog(repo);
+
+    expect(result.hasMore).toBe(false);
+    expect(result.commits.map((c) => c.hash)).toEqual([second, first]);
+    const [head, root] = result.commits;
+    expect(head.subject).toBe("feat: 追加");
+    expect(head.body).toBe("body line 1\n\nbody line 2");
+    expect(head.authorName).toBe("Test");
+    expect(Number.isNaN(Date.parse(head.authoredAt))).toBe(false);
+    expect(head.parents).toEqual([first]);
+    expect(second.startsWith(head.shortHash)).toBe(true);
+    expect(head.refs).toContain("tag: v1");
+    expect(head.refs.some((ref) => ref.startsWith("HEAD -> "))).toBe(true);
+    expect(root.subject).toBe("initial");
+    expect(root.body).toBe("");
+    expect(root.parents).toEqual([]);
+    expect(root.refs).toEqual([]);
+  });
+
+  it("pages with limit and skip", () => {
+    commitFile("a.txt", ["second"]);
+    commitFile("b.txt", ["third"]);
+
+    const page1 = gitLog(repo, { limit: 2 });
+    expect(page1.commits.map((c) => c.subject)).toEqual(["third", "second"]);
+    expect(page1.hasMore).toBe(true);
+
+    const page2 = gitLog(repo, { limit: 2, skip: 2 });
+    expect(page2.commits.map((c) => c.subject)).toEqual(["initial"]);
+    expect(page2.hasMore).toBe(false);
+  });
+
+  it("returns no commits for a repository without commits", () => {
+    const empty = createTempProject();
+    try {
+      execFileSync("git", ["init"], { cwd: empty });
+      expect(gitLog(empty)).toEqual({ commits: [], hasMore: false });
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
+  });
+
+  it("throws outside a git repository", () => {
+    const plain = createTempProject();
+    try {
+      expect(() => gitLog(plain)).toThrow(/not a git repository/i);
+    } finally {
+      rmSync(plain, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("gitCommitDiff", () => {
+  let repo: string;
+
+  beforeEach(() => {
+    repo = createTempRepo();
+  });
+
+  afterEach(() => {
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("returns the diff of a commit against its parent", async () => {
+    writeFileSync(join(repo, "initial.txt"), "changed\n");
+    writeFileSync(join(repo, "日本語.txt"), "new\n");
+    gitCmd(["add", "."], repo);
+    gitCmd(["commit", "-m", "second"], repo);
+    const head = gitCmd(["rev-parse", "HEAD"], repo);
+    // Later working-tree changes must not leak into a commit's diff.
+    writeFileSync(join(repo, "initial.txt"), "dirty\n");
+
+    const result = await gitCommitDiff(repo, head.slice(0, 8));
+
+    expect(result.commit).toBe(head);
+    expect(result.diff).toContain("-initial");
+    expect(result.diff).toContain("+changed");
+    expect(result.diff).toContain("b/日本語.txt");
+    expect(result.diff).not.toContain("dirty");
+  });
+
+  it("compares a root commit with the empty tree", async () => {
+    const root = gitCmd(["rev-parse", "HEAD"], repo);
+    const result = await gitCommitDiff(repo, root);
+    expect(result.diff).toContain("new file mode");
+    expect(result.diff).toContain("+initial");
+  });
+
+  it("shows a merge commit against its first parent", async () => {
+    const main = gitCmd(["branch", "--show-current"], repo);
+    gitCmd(["checkout", "-b", "feature"], repo);
+    writeFileSync(join(repo, "feature.txt"), "feature\n");
+    gitCmd(["add", "."], repo);
+    gitCmd(["commit", "-m", "feature"], repo);
+    gitCmd(["checkout", main], repo);
+    writeFileSync(join(repo, "main.txt"), "main\n");
+    gitCmd(["add", "."], repo);
+    gitCmd(["commit", "-m", "main"], repo);
+    gitCmd(["merge", "--no-ff", "-m", "merge", "feature"], repo);
+
+    const result = await gitCommitDiff(repo, gitCmd(["rev-parse", "HEAD"], repo));
+
+    expect(result.diff).toContain("b/feature.txt");
+    expect(result.diff).not.toContain("main.txt");
+  });
+
+  it("rejects anything that is not a commit hash", async () => {
+    await expect(gitCommitDiff(repo, "--output=/tmp/x")).rejects.toThrow(
+      /Invalid commit/,
+    );
+    await expect(gitCommitDiff(repo, "HEAD")).rejects.toThrow(/Invalid commit/);
+    await expect(gitCommitDiff(repo, "deadbeef")).rejects.toThrow();
   });
 });

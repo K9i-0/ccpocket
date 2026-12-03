@@ -1,5 +1,5 @@
 import { currentGitBranch, hasGitHead } from "./git-project-state.js";
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { realpathSync, type Dir, type Dirent } from "node:fs";
 import { opendir, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
@@ -95,10 +95,11 @@ function withGitPathConfig(args: string[]): string[] {
   return ["-c", "core.quotePath=false", ...args];
 }
 
-function git(args: string[], cwd: string): string {
+function git(args: string[], cwd: string, input?: string): string {
   return execFileSync("git", withGitPathConfig(args), {
     cwd,
     encoding: "utf-8",
+    ...(input === undefined ? {} : { input }),
   }).trim();
 }
 
@@ -1099,4 +1100,129 @@ export function gitPull(projectPath: string): {
   } catch (err) {
     return { success: false, message: String(err) };
   }
+}
+
+// ---- Commit history ----
+
+export interface GitLogCommit {
+  hash: string;
+  shortHash: string;
+  parents: string[];
+  authorName: string;
+  /** Author date, strict ISO 8601 with the author's UTC offset. */
+  authoredAt: string;
+  /** Decorations as git prints them: `HEAD -> main`, `origin/main`, `tag: v1`. */
+  refs: string[];
+  subject: string;
+  body: string;
+}
+
+export interface GitLogResult {
+  commits: GitLogCommit[];
+  /** Whether older commits exist beyond this page. */
+  hasMore: boolean;
+}
+
+export const GIT_LOG_DEFAULT_LIMIT = 50;
+export const GIT_LOG_MAX_LIMIT = 200;
+/** Abbreviated or full object name, SHA-1 or SHA-256. */
+export const GIT_COMMIT_HASH_PATTERN = /^[0-9a-f]{7,64}$/i;
+
+const GIT_LOG_FIELD_SEPARATOR = "\x1f";
+const GIT_LOG_FORMAT = ["%H", "%h", "%P", "%an", "%aI", "%D", "%s", "%b"].join(
+  "%x1f",
+);
+
+/** Lists commits reachable from HEAD, newest first. */
+export function gitLog(
+  projectPath: string,
+  options: { limit?: number; skip?: number } = {},
+): GitLogResult {
+  const cwd = resolveProject(projectPath);
+  // Fails with "not a git repository" outside a repository.
+  git(["rev-parse", "--git-dir"], cwd);
+  if (!hasGitHead(cwd)) return { commits: [], hasMore: false };
+  const limit = Math.min(
+    Math.max(1, Math.trunc(options.limit ?? GIT_LOG_DEFAULT_LIMIT)),
+    GIT_LOG_MAX_LIMIT,
+  );
+  const skip = Math.max(0, Math.trunc(options.skip ?? 0));
+  const output = execFileSync(
+    "git",
+    withGitPathConfig([
+      "log",
+      "-z",
+      `--max-count=${limit + 1}`,
+      `--skip=${skip}`,
+      `--format=${GIT_LOG_FORMAT}`,
+    ]),
+    { cwd, encoding: "utf-8", maxBuffer: 32 * 1024 * 1024 },
+  );
+  const commits: GitLogCommit[] = [];
+  for (const record of output.split("\0")) {
+    const fields = record.split(GIT_LOG_FIELD_SEPARATOR);
+    if (fields.length < 8) continue;
+    const [hash, shortHash, parents, authorName, authoredAt, refs, subject] =
+      fields;
+    commits.push({
+      hash,
+      shortHash,
+      parents: parents.split(" ").filter(Boolean),
+      authorName,
+      authoredAt,
+      refs: refs
+        .split(", ")
+        .map((ref) => ref.trim())
+        .filter(Boolean),
+      subject,
+      // The body is last, so a separator inside it is part of the body.
+      body: fields.slice(7).join(GIT_LOG_FIELD_SEPARATOR).trim(),
+    });
+  }
+  return {
+    commits: commits.slice(0, limit),
+    hasMore: commits.length > limit,
+  };
+}
+
+function gitAsync(
+  args: string[],
+  cwd: string,
+  maxBuffer: number,
+): Promise<string> {
+  return new Promise((resolvePromise, reject) => {
+    execFile(
+      "git",
+      withGitPathConfig(args),
+      { cwd, encoding: "utf-8", maxBuffer },
+      (err, stdout) => (err ? reject(err) : resolvePromise(stdout)),
+    );
+  });
+}
+
+/**
+ * Unified diff of one commit against its first parent, so a merge commit
+ * shows what the merge brought in. A root commit is compared with the empty
+ * tree.
+ */
+export async function gitCommitDiff(
+  projectPath: string,
+  commit: string,
+): Promise<{ commit: string; diff: string }> {
+  if (!GIT_COMMIT_HASH_PATTERN.test(commit)) {
+    throw new Error(`Invalid commit: ${commit}`);
+  }
+  const cwd = resolveProject(projectPath);
+  const [hash, ...parents] = git(
+    ["rev-list", "--parents", "-n", "1", `${commit}^{commit}`, "--"],
+    cwd,
+  ).split(" ");
+  const base =
+    parents[0] ?? git(["hash-object", "-t", "tree", "--stdin"], cwd, "");
+  const diff = await gitAsync(
+    ["diff", "--no-color", base, hash, "--"],
+    cwd,
+    10 * 1024 * 1024,
+  );
+  return { commit: hash, diff };
 }

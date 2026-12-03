@@ -1486,6 +1486,9 @@ class BridgeService implements BridgeServiceBase {
                 _messageController.add(msg);
               case FileRevealResultMessage():
                 _messageController.add(msg);
+              case GitLogResultMessage() || GitCommitDiffResultMessage():
+                // The history screens correlate these by requestId.
+                _messageController.add(msg);
               case GitHubListResultMessage() || GitHubItemResultMessage():
                 // The GitHub screen correlates these by requestId. They are
                 // project-scoped and never belong to a chat transcript.
@@ -2312,6 +2315,10 @@ class BridgeService implements BridgeServiceBase {
     // The GitHub screen fails its pending request on disconnect and requests
     // again itself, so a replayed read would only answer a forgotten id.
     if (message.type == 'github_list' || message.type == 'github_item') {
+      return;
+    }
+    // The history screens do the same for their reads.
+    if (message.type == 'git_log' || message.type == 'git_commit_diff') {
       return;
     }
     // SharedStateSync keeps its own pending writes and sends them again
@@ -4239,6 +4246,40 @@ class BridgeService implements BridgeServiceBase {
       ClientMessage.githubList(
         projectPath: projectPath,
         kind: kind,
+        requestId: requestId,
+      ),
+    );
+    return requestId;
+  }
+
+  /// Requests one page of the project's commit history.
+  ///
+  /// The answer arrives on [messages] as a [GitLogResultMessage], or as an
+  /// `unsupported_message` [ErrorMessage] from a Bridge that predates it.
+  String requestGitLog({required String projectPath, int? limit, int? skip}) {
+    final requestId = createProjectRequestId('git-log');
+    send(
+      ClientMessage.gitLog(
+        projectPath: projectPath,
+        limit: limit,
+        skip: skip,
+        requestId: requestId,
+      ),
+    );
+    return requestId;
+  }
+
+  /// Requests the diff of one commit; answered by a
+  /// [GitCommitDiffResultMessage] on [messages].
+  String requestGitCommitDiff({
+    required String projectPath,
+    required String commit,
+  }) {
+    final requestId = createProjectRequestId('git-commit-diff');
+    send(
+      ClientMessage.gitCommitDiff(
+        projectPath: projectPath,
+        commit: commit,
         requestId: requestId,
       ),
     );

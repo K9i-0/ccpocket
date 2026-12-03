@@ -3630,6 +3630,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gitNoCommits => '아직 커밋이 없습니다';
 
   @override
+  String get gitHistoryTitle => '기록';
+
+  @override
+  String get gitHistoryTooltip => '커밋 기록';
+
+  @override
+  String get gitHistoryErrorTitle => '기록을 불러오지 못했습니다';
+
+  @override
+  String get gitHistoryErrorUnsupportedBody =>
+      '이 Bridge는 아직 커밋 기록 보기를 지원하지 않습니다. Bridge를 최신 버전으로 업데이트한 뒤 다시 시도하세요.';
+
+  @override
+  String get gitHistoryErrorTooLargeBody => '이 커밋은 변경 내용이 너무 커서 표시할 수 없습니다.';
+
+  @override
+  String get gitHistoryCopyHash => '해시 복사';
+
+  @override
   String get sessionProject => '프로젝트';
 
   @override

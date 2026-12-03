@@ -209,6 +209,12 @@ export type AppSent =
       sometimes: "autoGenerate" | "message" | "requestId" | "sessionId";
     }
   | {
+      type: "git_commit_diff";
+      from: "ClientMessage.gitCommitDiff";
+      always: "commit" | "projectPath" | "requestId" | "type";
+      sometimes: never;
+    }
+  | {
       type: "git_create_branch";
       from: "ClientMessage.gitCreateBranch";
       always: "name" | "projectPath" | "type";
@@ -219,6 +225,12 @@ export type AppSent =
       from: "ClientMessage.gitFetch";
       always: "projectPath" | "type";
       sometimes: "requestId";
+    }
+  | {
+      type: "git_log";
+      from: "ClientMessage.gitLog";
+      always: "projectPath" | "requestId" | "type";
+      sometimes: "limit" | "skip";
     }
   | {
       type: "git_pull";
@@ -765,6 +777,11 @@ export type AppRead =
       optional: "error" | "projectPath" | "requestId" | "success";
     }
   | {
+      type: "git_commit_diff_result";
+      required: never;
+      optional: "commit" | "diff" | "error" | "errorCode" | "projectPath" | "requestId";
+    }
+  | {
       type: "git_commit_result";
       required: never;
       optional: "commitHash" | "error" | "message" | "projectPath" | "requestId" | "success";
@@ -778,6 +795,11 @@ export type AppRead =
       type: "git_fetch_result";
       required: never;
       optional: "error" | "projectPath" | "requestId" | "success";
+    }
+  | {
+      type: "git_log_result";
+      required: never;
+      optional: "commits" | "error" | "errorCode" | "hasMore" | "projectPath" | "requestId" | "skip";
     }
   | {
       type: "git_pull_result";

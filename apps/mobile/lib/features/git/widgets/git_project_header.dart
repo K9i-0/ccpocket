@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../state/git_view_cubit.dart';
 import '../state/git_view_state.dart';
 import 'branch_selector_sheet.dart';
@@ -9,7 +10,15 @@ class GitProjectHeader extends StatelessWidget {
   final GitViewState state;
   final GitViewCubit cubit;
 
-  const GitProjectHeader({super.key, required this.state, required this.cubit});
+  /// Opens the commit history; the button is hidden when null.
+  final VoidCallback? onShowHistory;
+
+  const GitProjectHeader({
+    super.key,
+    required this.state,
+    required this.cubit,
+    this.onShowHistory,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +39,11 @@ class GitProjectHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _GitHeaderControls(state: state, cubit: cubit),
+            _GitHeaderControls(
+              state: state,
+              cubit: cubit,
+              onShowHistory: onShowHistory,
+            ),
             const SizedBox(height: 8),
             GitViewModeSegment(
               viewMode: state.viewMode,
@@ -46,8 +59,13 @@ class GitProjectHeader extends StatelessWidget {
 class _GitHeaderControls extends StatelessWidget {
   final GitViewState state;
   final GitViewCubit cubit;
+  final VoidCallback? onShowHistory;
 
-  const _GitHeaderControls({required this.state, required this.cubit});
+  const _GitHeaderControls({
+    required this.state,
+    required this.cubit,
+    this.onShowHistory,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +75,14 @@ class _GitHeaderControls extends StatelessWidget {
           state: state,
           projectPath: cubit.projectPath,
         );
-        final sync = _SyncActionRow(state: state, cubit: cubit);
-        if (constraints.maxWidth < 280) {
+        final sync = _SyncActionRow(
+          state: state,
+          cubit: cubit,
+          onShowHistory: onShowHistory,
+        );
+        // The history button takes 48px from the branch name, so the
+        // controls move to their own row earlier when it is shown.
+        if (constraints.maxWidth < (onShowHistory == null ? 280 : 330)) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -167,8 +191,13 @@ class _BranchSelectorButton extends StatelessWidget {
 class _SyncActionRow extends StatelessWidget {
   final GitViewState state;
   final GitViewCubit cubit;
+  final VoidCallback? onShowHistory;
 
-  const _SyncActionRow({required this.state, required this.cubit});
+  const _SyncActionRow({
+    required this.state,
+    required this.cubit,
+    this.onShowHistory,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +206,26 @@ class _SyncActionRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onShowHistory != null) ...[
+          IconButton.outlined(
+            key: const ValueKey('git_history_button'),
+            onPressed: onShowHistory,
+            tooltip: AppLocalizations.of(context).gitHistoryTooltip,
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(40, 40),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant
+                    .withValues(alpha: 0.6),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            icon: const Icon(Icons.history, size: 18),
+          ),
+          const SizedBox(width: 8),
+        ],
         _CompactCountActionButton(
           key: const ValueKey('pull_button'),
           icon: Icons.download,

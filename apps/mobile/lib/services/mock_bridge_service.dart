@@ -3,6 +3,7 @@ import '../features/explore/state/explore_cubit.dart' show buildExploreEntries;
 import 'dart:async';
 import 'dart:convert';
 
+import '../mock/mock_git_history.dart';
 import '../mock/mock_github.dart';
 import '../mock/mock_scenarios.dart';
 import '../models/messages.dart';
@@ -153,6 +154,26 @@ class MockBridgeService extends BridgeService {
     final type = json['type'] as String;
 
     switch (type) {
+      case 'git_log':
+        _scheduleMessage(
+          const Duration(milliseconds: 250),
+          mockGitLogResult(
+            requestId: json['requestId'] as String?,
+            projectPath: json['projectPath'] as String? ?? '',
+            skip: (json['skip'] as num?)?.toInt() ?? 0,
+            limit: (json['limit'] as num?)?.toInt() ?? 50,
+          ),
+        );
+      case 'git_commit_diff':
+        _scheduleMessage(
+          const Duration(milliseconds: 250),
+          GitCommitDiffResultMessage(
+            requestId: json['requestId'] as String?,
+            projectPath: json['projectPath'] as String?,
+            commit: json['commit'] as String? ?? '',
+            diff: mockGitCommitDiff,
+          ),
+        );
       case 'github_list':
         _scheduleMessage(
           const Duration(milliseconds: 250),

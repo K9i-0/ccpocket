@@ -409,6 +409,8 @@ class ServerMessageWidget extends StatelessWidget {
       DiffImageResultMessage() => const SizedBox.shrink(),
       WorktreeListMessage() => const SizedBox.shrink(),
       GitHubListResultMessage() => const SizedBox.shrink(),
+      GitLogResultMessage() => const SizedBox.shrink(),
+      GitCommitDiffResultMessage() => const SizedBox.shrink(),
       GitHubItemResultMessage() => const SizedBox.shrink(),
       WorktreeRemovedMessage() => const SizedBox.shrink(),
       WindowListMessage() => const SizedBox.shrink(),

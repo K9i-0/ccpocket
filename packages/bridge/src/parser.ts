@@ -811,6 +811,22 @@ export type ClientMessage =
     }
   | { type: "git_remote_status"; projectPath: string; requestId?: string }
   | {
+      type: "git_log";
+      projectPath: string;
+      /** Page size, 1-200. Defaults to 50. */
+      limit?: number;
+      /** Commits to skip from HEAD, for paging. */
+      skip?: number;
+      requestId: string;
+    }
+  | {
+      type: "git_commit_diff";
+      projectPath: string;
+      /** Abbreviated or full commit hash. */
+      commit: string;
+      requestId: string;
+    }
+  | {
       type: "github_list";
       projectPath: string;
       kind: GitHubItemKind;
@@ -1621,6 +1637,36 @@ export type ServerMessage =
       branch: string;
       hasUpstream: boolean;
       error?: string;
+    }
+  | {
+      type: "git_log_result";
+      projectPath: string;
+      requestId: string;
+      /** Echo of the requested offset. */
+      skip: number;
+      commits: {
+        hash: string;
+        shortHash: string;
+        parents: string[];
+        authorName: string;
+        authoredAt: string;
+        refs: string[];
+        subject: string;
+        body: string;
+      }[];
+      hasMore: boolean;
+      error?: string;
+      errorCode?: string;
+    }
+  | {
+      type: "git_commit_diff_result";
+      projectPath: string;
+      requestId: string;
+      /** Full hash when resolved, otherwise the requested value. */
+      commit: string;
+      diff: string;
+      error?: string;
+      errorCode?: string;
     }
   | {
       type: "github_list_result";
@@ -2939,6 +2985,34 @@ export function parseClientMessage(data: string): ClientMessage | null {
         break;
       case "git_remote_status":
         if (typeof msg.projectPath !== "string") return null;
+        break;
+      case "git_log":
+        if (!isNonEmptyString(msg.requestId)) return null;
+        if (!isNonEmptyString(msg.projectPath)) return null;
+        if (
+          msg.limit !== undefined &&
+          (typeof msg.limit !== "number" ||
+            !Number.isSafeInteger(msg.limit) ||
+            msg.limit < 1 ||
+            msg.limit > 200)
+        )
+          return null;
+        if (
+          msg.skip !== undefined &&
+          (typeof msg.skip !== "number" ||
+            !Number.isSafeInteger(msg.skip) ||
+            msg.skip < 0)
+        )
+          return null;
+        break;
+      case "git_commit_diff":
+        if (!isNonEmptyString(msg.requestId)) return null;
+        if (!isNonEmptyString(msg.projectPath)) return null;
+        if (
+          typeof msg.commit !== "string" ||
+          !/^[0-9a-f]{7,64}$/i.test(msg.commit)
+        )
+          return null;
         break;
       case "github_list":
       case "github_item":

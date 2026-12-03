@@ -173,6 +173,8 @@ import {
   handleGitPull,
   handleGitStatus,
   handleGitRemoteStatus,
+  handleGitLog,
+  handleGitCommitDiff,
   handleGithubList,
 } from "./websocket/handlers/git.js";
 import {
@@ -1725,6 +1727,14 @@ export class BridgeWebSocketServer {
 
       case "git_remote_status":
         await handleGitRemoteStatus(this, msg, ws);
+        break;
+
+      case "git_log":
+        await handleGitLog(this, msg, ws);
+        break;
+
+      case "git_commit_diff":
+        await handleGitCommitDiff(this, msg, ws);
         break;
 
       case "github_list":

@@ -363,6 +363,7 @@ class GitRoute extends PageRouteInfo<GitRouteArgs> {
     VoidCallback? onClose,
     ValueChanged<DiffSelection>? onRequestChange,
     ValueChanged<String>? onFilePeekOpened,
+    Widget? header,
     List<PageRouteInfo>? children,
   }) : super(
          GitRoute.name,
@@ -377,6 +378,7 @@ class GitRoute extends PageRouteInfo<GitRouteArgs> {
            onClose: onClose,
            onRequestChange: onRequestChange,
            onFilePeekOpened: onFilePeekOpened,
+           header: header,
          ),
          initialChildren: children,
        );
@@ -400,6 +402,7 @@ class GitRoute extends PageRouteInfo<GitRouteArgs> {
         onClose: args.onClose,
         onRequestChange: args.onRequestChange,
         onFilePeekOpened: args.onFilePeekOpened,
+        header: args.header,
       );
     },
   );
@@ -417,6 +420,7 @@ class GitRouteArgs {
     this.onClose,
     this.onRequestChange,
     this.onFilePeekOpened,
+    this.header,
   });
 
   final Key? key;
@@ -439,9 +443,11 @@ class GitRouteArgs {
 
   final ValueChanged<String>? onFilePeekOpened;
 
+  final Widget? header;
+
   @override
   String toString() {
-    return 'GitRouteArgs{key: $key, initialDiff: $initialDiff, projectPath: $projectPath, title: $title, worktreePath: $worktreePath, sessionId: $sessionId, embedded: $embedded, onClose: $onClose, onRequestChange: $onRequestChange, onFilePeekOpened: $onFilePeekOpened}';
+    return 'GitRouteArgs{key: $key, initialDiff: $initialDiff, projectPath: $projectPath, title: $title, worktreePath: $worktreePath, sessionId: $sessionId, embedded: $embedded, onClose: $onClose, onRequestChange: $onRequestChange, onFilePeekOpened: $onFilePeekOpened, header: $header}';
   }
 
   @override
@@ -457,7 +463,8 @@ class GitRouteArgs {
         embedded == other.embedded &&
         onClose == other.onClose &&
         onRequestChange == other.onRequestChange &&
-        onFilePeekOpened == other.onFilePeekOpened;
+        onFilePeekOpened == other.onFilePeekOpened &&
+        header == other.header;
   }
 
   @override
@@ -471,7 +478,8 @@ class GitRouteArgs {
       embedded.hashCode ^
       onClose.hashCode ^
       onRequestChange.hashCode ^
-      onFilePeekOpened.hashCode;
+      onFilePeekOpened.hashCode ^
+      header.hashCode;
 }
 
 /// generated route for

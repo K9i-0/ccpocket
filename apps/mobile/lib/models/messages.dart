@@ -1750,6 +1750,27 @@ sealed class ServerMessage {
         mainBranch: json['mainBranch'] as String?,
         error: json['error'] as String?,
       ),
+      'git_log_result' => GitLogResultMessage(
+        requestId: json['requestId'] as String?,
+        projectPath: json['projectPath'] as String?,
+        skip: (json['skip'] as num?)?.toInt() ?? 0,
+        commits: [
+          for (final commit in json['commits'] as List? ?? const [])
+            if (commit is Map)
+              GitLogCommit.fromJson(Map<String, dynamic>.from(commit)),
+        ],
+        hasMore: json['hasMore'] as bool? ?? false,
+        error: json['error'] as String?,
+        errorCode: json['errorCode'] as String?,
+      ),
+      'git_commit_diff_result' => GitCommitDiffResultMessage(
+        requestId: json['requestId'] as String?,
+        projectPath: json['projectPath'] as String?,
+        commit: json['commit'] as String? ?? '',
+        diff: json['diff'] as String? ?? '',
+        error: json['error'] as String?,
+        errorCode: json['errorCode'] as String?,
+      ),
       'github_list_result' => GitHubListResultMessage(
         requestId: json['requestId'] as String?,
         projectPath: json['projectPath'] as String?,
@@ -4177,6 +4198,106 @@ class DiffImageResultMessage
     this.error,
     this.oldBase64,
     this.newBase64,
+  });
+}
+
+/// One commit of the project's history (`git_log_result`).
+class GitLogCommit {
+  final String hash;
+  final String shortHash;
+  final List<String> parents;
+  final String authorName;
+
+  /// Author date in the device's time zone, or null when unparseable.
+  final DateTime? authoredAt;
+
+  /// Decorations as git prints them: `HEAD -> main`, `origin/main`, `tag: v1`.
+  final List<String> refs;
+  final String subject;
+  final String body;
+
+  const GitLogCommit({
+    required this.hash,
+    required this.shortHash,
+    this.parents = const [],
+    this.authorName = '',
+    this.authoredAt,
+    this.refs = const [],
+    this.subject = '',
+    this.body = '',
+  });
+
+  bool get isMerge => parents.length > 1;
+
+  factory GitLogCommit.fromJson(Map<String, dynamic> json) {
+    final hash = json['hash'] as String? ?? '';
+    final shortHash = json['shortHash'] as String?;
+    return GitLogCommit(
+      hash: hash,
+      shortHash: shortHash == null || shortHash.isEmpty
+          ? (hash.length > 7 ? hash.substring(0, 7) : hash)
+          : shortHash,
+      parents: [
+        for (final parent in json['parents'] as List? ?? const [])
+          if (parent is String) parent,
+      ],
+      authorName: json['authorName'] as String? ?? '',
+      authoredAt: DateTime.tryParse(json['authoredAt'] as String? ?? '')
+          ?.toLocal(),
+      refs: [
+        for (final ref in json['refs'] as List? ?? const [])
+          if (ref is String) ref,
+      ],
+      subject: json['subject'] as String? ?? '',
+      body: json['body'] as String? ?? '',
+    );
+  }
+}
+
+/// One page of the project's commit history, newest first.
+class GitLogResultMessage implements ServerMessage, ProjectCorrelatedMessage {
+  @override
+  final String? requestId;
+  @override
+  final String? projectPath;
+
+  /// Offset from HEAD this page starts at.
+  final int skip;
+  final List<GitLogCommit> commits;
+  final bool hasMore;
+  final String? error;
+  final String? errorCode;
+
+  const GitLogResultMessage({
+    this.requestId,
+    this.projectPath,
+    this.skip = 0,
+    this.commits = const [],
+    this.hasMore = false,
+    this.error,
+    this.errorCode,
+  });
+}
+
+/// Unified diff of one commit against its first parent.
+class GitCommitDiffResultMessage
+    implements ServerMessage, ProjectCorrelatedMessage {
+  @override
+  final String? requestId;
+  @override
+  final String? projectPath;
+  final String commit;
+  final String diff;
+  final String? error;
+  final String? errorCode;
+
+  const GitCommitDiffResultMessage({
+    this.requestId,
+    this.projectPath,
+    required this.commit,
+    this.diff = '',
+    this.error,
+    this.errorCode,
   });
 }
 
@@ -6812,6 +6933,31 @@ class ClientMessage {
     'type': 'remove_project',
     'projectId': projectId,
     'requestId': ?requestId,
+  });
+
+  /// `requestId` is required: every Bridge that knows this message echoes it.
+  factory ClientMessage.gitLog({
+    required String projectPath,
+    required String requestId,
+    int? limit,
+    int? skip,
+  }) => ClientMessage._(<String, dynamic>{
+    'type': 'git_log',
+    'projectPath': projectPath,
+    'limit': ?limit,
+    'skip': ?skip,
+    'requestId': requestId,
+  });
+
+  factory ClientMessage.gitCommitDiff({
+    required String projectPath,
+    required String commit,
+    required String requestId,
+  }) => ClientMessage._(<String, dynamic>{
+    'type': 'git_commit_diff',
+    'projectPath': projectPath,
+    'commit': commit,
+    'requestId': requestId,
   });
 
   /// `requestId` is required: every Bridge that knows this message echoes it.
