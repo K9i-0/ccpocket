@@ -175,6 +175,19 @@ jobs:
               "$SPARKLE_FRAMEWORK_PATH"
           fi
 
+          # Swift Package Manager embeds prebuilt frameworks (libmpv, PDFium)
+          # with the signature Xcode gives them at build time, which has no
+          # secure timestamp, so notarization rejects them. Re-sign every
+          # embedded framework except Sparkle, which is handled above.
+          for EMBEDDED_FRAMEWORK in "$APP_PATH"/Contents/Frameworks/*.framework; do
+            if [ "$EMBEDDED_FRAMEWORK" = "$SPARKLE_FRAMEWORK_PATH" ]; then
+              continue
+            fi
+            codesign --force --timestamp --options runtime \
+              --sign "$IDENTITY" \
+              "$EMBEDDED_FRAMEWORK"
+          done
+
           # The Bridge helper app and its LaunchAgent launcher are built by
           # the "Build Bridge Helper" phase. Sign them with Developer ID and
           # without entitlements: they must stay outside the app sandbox
