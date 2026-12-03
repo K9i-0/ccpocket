@@ -2486,6 +2486,7 @@ void main() {
         'new_session_tabs',
         'enabled_models',
         'model_picker_style',
+        'ai_settings_files',
         'auto_rename_codex',
         'extended_codex_efforts',
         'auto_rename_claude',

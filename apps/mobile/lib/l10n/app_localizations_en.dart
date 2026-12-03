@@ -5539,7 +5539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileEditorErrorNotAllowedBody =>
-      'Only files inside a project known to this Bridge can be edited.';
+      'This Bridge does not allow editing this file.';
 
   @override
   String get fileEditorErrorTooLargeBody =>
@@ -5548,4 +5548,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fileEditorErrorNotTextBody =>
       'Only UTF-8 text files can be edited.';
+
+  @override
+  String get fileEditorErrorReadOnlyBody =>
+      'This file is read-only on the Bridge\'s machine.';
+
+  @override
+  String get aiSettingsFilesTitle => 'AI settings files';
+
+  @override
+  String get aiSettingsFilesSubtitle =>
+      'Edit the global settings and skills of Claude Code and Codex';
+
+  @override
+  String get aiSettingsFilesHostNote =>
+      'These files are on the machine running the Bridge.';
+
+  @override
+  String get aiSettingsFilesEmpty => 'No settings files found.';
+
+  @override
+  String get aiSettingsFilesTruncated => 'Some files are not listed.';
+
+  @override
+  String get aiSettingsFilesErrorTitle => 'Couldn\'t load settings files';
+
+  @override
+  String get aiSettingsFilesUnsupportedBody =>
+      'This Bridge does not support editing AI settings yet. Update Bridge to the latest version, then try again.';
+
+  @override
+  String get aiSettingsFilesDisconnectedBody =>
+      'Connect to a Bridge to edit its AI settings.';
 }

@@ -20,12 +20,14 @@ Future<bool> showFileEditor(
   required String projectPath,
   required String filePath,
   String? language,
+  bool aiSettings = false,
 }) async {
   Widget editor(BuildContext _) => BlocProvider(
     create: (_) => FileEditorCubit(
       bridge: bridge,
       projectPath: projectPath,
       filePath: filePath,
+      aiSettings: aiSettings,
     ),
     child: FileEditorScreen(filePath: filePath, language: language),
   );
@@ -326,6 +328,7 @@ String _failureBody(AppLocalizations l, FileEditorFailure failure) =>
     switch (failure.kind) {
       FileEditorFailureKind.unsupported => l.fileEditorErrorUnsupportedBody,
       FileEditorFailureKind.notAllowed => l.fileEditorErrorNotAllowedBody,
+      FileEditorFailureKind.readOnly => l.fileEditorErrorReadOnlyBody,
       FileEditorFailureKind.tooLarge => l.fileEditorErrorTooLargeBody,
       FileEditorFailureKind.notText => l.fileEditorErrorNotTextBody,
       FileEditorFailureKind.timeout ||

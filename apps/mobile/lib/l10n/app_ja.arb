@@ -2239,7 +2239,16 @@
   "fileEditorSaveFailed": "ファイルを保存できませんでした",
   "fileEditorErrorTitle": "このファイルは編集できません",
   "fileEditorErrorUnsupportedBody": "この Bridge はまだファイルの編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。",
-  "fileEditorErrorNotAllowedBody": "編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。",
+  "fileEditorErrorNotAllowedBody": "この Bridge では、このファイルの編集は許可されていません。",
   "fileEditorErrorTooLargeBody": "1 MB を超えるファイルはここでは編集できません。",
-  "fileEditorErrorNotTextBody": "編集できるのは UTF-8 のテキストファイルだけです。"
+  "fileEditorErrorNotTextBody": "編集できるのは UTF-8 のテキストファイルだけです。",
+  "fileEditorErrorReadOnlyBody": "このファイルは Bridge のマシン上で読み取り専用です。",
+  "aiSettingsFilesTitle": "AI 設定ファイル",
+  "aiSettingsFilesSubtitle": "Claude Code・Codex のグローバル設定とスキルを編集",
+  "aiSettingsFilesHostNote": "Bridge が動いているマシン上のファイルです。",
+  "aiSettingsFilesEmpty": "設定ファイルが見つかりません。",
+  "aiSettingsFilesTruncated": "一部のファイルは表示されていません。",
+  "aiSettingsFilesErrorTitle": "設定ファイルを読み込めませんでした",
+  "aiSettingsFilesUnsupportedBody": "この Bridge はまだ AI 設定の編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。",
+  "aiSettingsFilesDisconnectedBody": "AI 設定を編集するには Bridge に接続してください。"
 }

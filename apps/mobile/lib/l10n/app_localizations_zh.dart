@@ -5266,11 +5266,39 @@ class AppLocalizationsZh extends AppLocalizations {
       '此 Bridge 尚不支持编辑文件。请将 Bridge 更新到最新版本后重试。';
 
   @override
-  String get fileEditorErrorNotAllowedBody => '只能编辑此 Bridge 已知项目内的文件。';
+  String get fileEditorErrorNotAllowedBody => '此 Bridge 不允许编辑此文件。';
 
   @override
   String get fileEditorErrorTooLargeBody => '超过 1 MB 的文件无法在此编辑。';
 
   @override
   String get fileEditorErrorNotTextBody => '只能编辑 UTF-8 文本文件。';
+
+  @override
+  String get fileEditorErrorReadOnlyBody => '此文件在 Bridge 所在的机器上是只读的。';
+
+  @override
+  String get aiSettingsFilesTitle => 'AI 设置文件';
+
+  @override
+  String get aiSettingsFilesSubtitle => '编辑 Claude Code 和 Codex 的全局设置与技能';
+
+  @override
+  String get aiSettingsFilesHostNote => '这些文件位于运行 Bridge 的机器上。';
+
+  @override
+  String get aiSettingsFilesEmpty => '未找到设置文件。';
+
+  @override
+  String get aiSettingsFilesTruncated => '部分文件未列出。';
+
+  @override
+  String get aiSettingsFilesErrorTitle => '无法加载设置文件';
+
+  @override
+  String get aiSettingsFilesUnsupportedBody =>
+      '此 Bridge 尚不支持编辑 AI 设置。请将 Bridge 更新到最新版本后重试。';
+
+  @override
+  String get aiSettingsFilesDisconnectedBody => '请连接 Bridge 以编辑其 AI 设置。';
 }

@@ -2019,7 +2019,16 @@
   "fileEditorSaveFailed": "Couldn't save the file",
   "fileEditorErrorTitle": "Can't edit this file",
   "fileEditorErrorUnsupportedBody": "This Bridge does not support editing files yet. Update Bridge to the latest version, then try again.",
-  "fileEditorErrorNotAllowedBody": "Only files inside a project known to this Bridge can be edited.",
+  "fileEditorErrorNotAllowedBody": "This Bridge does not allow editing this file.",
   "fileEditorErrorTooLargeBody": "Files over 1 MB can't be edited here.",
-  "fileEditorErrorNotTextBody": "Only UTF-8 text files can be edited."
+  "fileEditorErrorNotTextBody": "Only UTF-8 text files can be edited.",
+  "fileEditorErrorReadOnlyBody": "This file is read-only on the Bridge's machine.",
+  "aiSettingsFilesTitle": "AI settings files",
+  "aiSettingsFilesSubtitle": "Edit the global settings and skills of Claude Code and Codex",
+  "aiSettingsFilesHostNote": "These files are on the machine running the Bridge.",
+  "aiSettingsFilesEmpty": "No settings files found.",
+  "aiSettingsFilesTruncated": "Some files are not listed.",
+  "aiSettingsFilesErrorTitle": "Couldn't load settings files",
+  "aiSettingsFilesUnsupportedBody": "This Bridge does not support editing AI settings yet. Update Bridge to the latest version, then try again.",
+  "aiSettingsFilesDisconnectedBody": "Connect to a Bridge to edit its AI settings."
 }

@@ -1489,7 +1489,9 @@ class BridgeService implements BridgeServiceBase {
               case GitLogResultMessage() || GitCommitDiffResultMessage():
                 // The history screens correlate these by requestId.
                 _messageController.add(msg);
-              case FileEditContentMessage() || WriteFileResultMessage():
+              case FileEditContentMessage() ||
+                  WriteFileResultMessage() ||
+                  AiSettingsListMessage():
                 // The editor correlates these by requestId.
                 _messageController.add(msg);
               case GitHubListResultMessage() || GitHubItemResultMessage():
@@ -2327,7 +2329,9 @@ class BridgeService implements BridgeServiceBase {
     // The editor fails its pending request on disconnect. A save must never
     // replay later: the file may have changed, and the text would otherwise
     // sit in the persisted queue.
-    if (message.type == 'read_file_for_edit' || message.type == 'write_file') {
+    if (message.type == 'read_file_for_edit' ||
+        message.type == 'write_file' ||
+        message.type == 'list_ai_settings') {
       return;
     }
     // SharedStateSync keeps its own pending writes and sends them again
@@ -4300,9 +4304,20 @@ class BridgeService implements BridgeServiceBase {
   /// Loads a file for editing; answered by a [FileEditContentMessage] on
   /// [messages], or by an `unsupported_message` [ErrorMessage] from a Bridge
   /// that predates the editor.
+  /// Lists the global AI settings files; answered by an
+  /// [AiSettingsListMessage] on [messages].
+  String requestAiSettingsList() {
+    final requestId = createProjectRequestId('ai-settings');
+    send(ClientMessage.listAiSettings(requestId: requestId));
+    return requestId;
+  }
+
+  /// With [aiSettings], [projectPath] is an AI settings folder from
+  /// [AiSettingsRoot.path] instead of a project.
   String requestFileForEdit({
     required String projectPath,
     required String filePath,
+    bool aiSettings = false,
   }) {
     final requestId = createProjectRequestId('edit-read');
     send(
@@ -4310,6 +4325,7 @@ class BridgeService implements BridgeServiceBase {
         projectPath: projectPath,
         filePath: filePath,
         requestId: requestId,
+        aiSettings: aiSettings,
       ),
     );
     return requestId;
@@ -4321,6 +4337,7 @@ class BridgeService implements BridgeServiceBase {
     required String filePath,
     required String content,
     required String baseSha256,
+    bool aiSettings = false,
   }) {
     final requestId = createProjectRequestId('edit-write');
     send(
@@ -4330,6 +4347,7 @@ class BridgeService implements BridgeServiceBase {
         content: content,
         baseSha256: baseSha256,
         requestId: requestId,
+        aiSettings: aiSettings,
       ),
     );
     return requestId;

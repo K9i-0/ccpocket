@@ -11,6 +11,7 @@ import {
   unlink,
 } from "node:fs/promises";
 import { dirname, join, posix, win32 } from "node:path";
+import { aiSettingsRuleFor, type AiSettingsRoot } from "./ai-settings.js";
 import { isPathWithinAllowedDirectory } from "./path-utils.js";
 
 /**
@@ -26,6 +27,7 @@ export const FILE_EDIT_MAX_BYTES = 1024 * 1024;
 
 export type FileEditErrorCode =
   | "file_edit_not_allowed"
+  | "file_edit_read_only"
   | "file_edit_not_found"
   | "file_edit_not_file"
   | "file_edit_not_text"
@@ -52,7 +54,18 @@ export interface FileEditScope {
   platform: NodeJS.Platform;
   /** Whether a canonical path is inside the Bridge's allowed directories. */
   isAllowed: (canonicalPath: string) => boolean | Promise<boolean>;
+  /**
+   * The global AI settings folders on this machine. Whatever is under them is
+   * editable only when the settings list allows it, through either kind.
+   */
+  aiSettingsRoots: readonly AiSettingsRoot[];
 }
+
+/**
+ * What a request addresses: a file of a project, or one of the global AI
+ * settings. Sent by the client; never inferred from the path.
+ */
+export type FileEditKind = "project" | "ai_settings";
 
 export interface EditableFile {
   /** Symlink-free path that is read and written. */
@@ -82,46 +95,49 @@ export async function resolveEditableFile(
   projectPath: string,
   filePath: string,
   scope: FileEditScope,
+  kind: FileEditKind = "project",
 ): Promise<EditableFile> {
   const { platform } = scope;
   const pathApi = platform === "win32" ? win32 : posix;
   const sameOrInside = (target: string, dir: string) =>
     isPathWithinAllowedDirectory(target, dir, platform);
+  const same = (a: string, b: string) =>
+    sameOrInside(a, b) && sameOrInside(b, a);
 
   const root = await canonical(pathApi.resolve(projectPath));
-  if (!root) throw notAllowed("The project folder was not found.");
+  if (!root) throw notAllowed("The folder was not found.");
 
-  let known = false;
-  for (const candidate of scope.knownRoots) {
-    const canonicalCandidate = await canonical(pathApi.resolve(candidate));
+  if (kind === "ai_settings") {
     if (
-      canonicalCandidate &&
-      sameOrInside(canonicalCandidate, root) &&
-      sameOrInside(root, canonicalCandidate)
+      !scope.aiSettingsRoots.some((known) => same(known.canonicalPath, root))
     ) {
-      known = true;
-      break;
+      throw notAllowed("This folder is not an AI settings folder.");
     }
-  }
-  if (!known) {
-    throw notAllowed(
-      "Files can be edited only inside a project of this Bridge.",
-    );
-  }
-
-  // A session started in the home directory (or above it) must not turn the
-  // whole home directory into an editable project.
-  const home = (await canonical(scope.homeDir)) ?? scope.homeDir;
-  if (sameOrInside(home, root)) {
-    throw notAllowed("The home directory cannot be edited as a project.");
+  } else {
+    let known = false;
+    for (const candidate of scope.knownRoots) {
+      const canonicalCandidate = await canonical(pathApi.resolve(candidate));
+      if (canonicalCandidate && same(canonicalCandidate, root)) {
+        known = true;
+        break;
+      }
+    }
+    if (!known) {
+      throw notAllowed(
+        "Files can be edited only inside a project of this Bridge.",
+      );
+    }
+    // A session started in the home directory (or above it) must not turn
+    // the whole home directory into an editable project.
+    const home = (await canonical(scope.homeDir)) ?? scope.homeDir;
+    if (sameOrInside(home, root)) {
+      throw notAllowed("The home directory cannot be edited as a project.");
+    }
   }
 
   const target = await canonical(pathApi.resolve(root, filePath));
   if (!target) {
     throw new FileEditError("file_edit_not_found", "File not found.");
-  }
-  if (!sameOrInside(target, root) || target === root) {
-    throw notAllowed("The file is outside the current project.");
   }
   // The whole path is checked, so a project that is itself a `.git` folder
   // (or sits inside one) exposes nothing either.
@@ -130,14 +146,59 @@ export async function resolveEditableFile(
   ) {
     throw notAllowed("Files inside .git cannot be edited.");
   }
-  if (!(await scope.isAllowed(target))) {
-    throw notAllowed("The file is outside the allowed directories.");
+
+  // One rule per real path: under an AI settings folder the settings list
+  // decides, whichever kind of request arrived here. A project that happens
+  // to be `~/.claude` therefore never exposes credentials or history.
+  const rule = aiSettingsRuleFor(target, scope.aiSettingsRoots, platform);
+  if (rule === "denied") {
+    throw notAllowed("This file is not one of the editable AI settings.");
   }
+  if (kind === "ai_settings") {
+    // The list is the authorization here; it does not depend on the
+    // directories projects are allowed in.
+    if (rule !== "allowed") {
+      throw notAllowed("This file is not one of the editable AI settings.");
+    }
+  } else {
+    if (!sameOrInside(target, root) || target === root) {
+      throw notAllowed("The file is outside the current project.");
+    }
+    if (!(await scope.isAllowed(target))) {
+      throw notAllowed("The file is outside the allowed directories.");
+    }
+  }
+
   const info = await stat(target);
   if (!info.isFile()) {
     throw new FileEditError("file_edit_not_file", "This path is not a file.");
   }
+  await assertReplaceable(target, info);
   return { canonicalPath: target };
+}
+
+/**
+ * Saving replaces the file by rename, which would get around a read-only file
+ * and detach the other names of a hard-linked one. Both are refused, already
+ * when the file is opened.
+ */
+async function assertReplaceable(
+  path: string,
+  info: { nlink: number },
+): Promise<void> {
+  const writable = await access(path, constants.W_OK).then(
+    () => true,
+    () => false,
+  );
+  if (!writable) {
+    throw new FileEditError("file_edit_read_only", "This file is read-only.");
+  }
+  if (info.nlink > 1) {
+    throw new FileEditError(
+      "file_edit_read_only",
+      "This file has hard links and cannot be edited here.",
+    );
+  }
 }
 
 export function sha256Hex(bytes: Uint8Array): string {
@@ -274,21 +335,7 @@ async function writeUnlocked(
   const base = baseSha256.toLowerCase();
   if (currentSha !== base) throw conflict(currentSha);
 
-  // Replacing the file by rename would otherwise get around a read-only
-  // file, and would detach the other names of a hard-linked one.
-  const writable = await access(path, constants.W_OK).then(
-    () => true,
-    () => false,
-  );
-  if (!writable) {
-    throw new FileEditError("file_edit_not_allowed", "This file is read-only.");
-  }
-  if (info.nlink > 1) {
-    throw new FileEditError(
-      "file_edit_not_allowed",
-      "This file has hard links and cannot be edited here.",
-    );
-  }
+  await assertReplaceable(path, info);
 
   // A short name: appending to the file's own name could exceed the limit.
   const temporary = join(

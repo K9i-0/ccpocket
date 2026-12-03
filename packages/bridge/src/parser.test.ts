@@ -3162,6 +3162,35 @@ describe("parseClientMessage field contracts", () => {
     },
   );
 
+  it("list_ai_settings and the edit kind", () => {
+    expectContract(
+      { type: "list_ai_settings", requestId: "l1" },
+      { reject: [{ requestId: undefined }, { requestId: "" }, { path: "/" }] },
+    );
+    expectContract(
+      {
+        type: "read_file_for_edit",
+        projectPath: "/home/.claude",
+        filePath: "CLAUDE.md",
+        kind: "ai_settings",
+        requestId: "r1",
+      },
+      { reject: [{ kind: "home" }, { kind: "" }, { kind: 1 }] },
+    );
+    expectContract(
+      {
+        type: "write_file",
+        projectPath: "/home/.claude",
+        filePath: "CLAUDE.md",
+        kind: "project",
+        content: "",
+        baseSha256: "a".repeat(64),
+        requestId: "w1",
+      },
+      { reject: [{ kind: "anything" }] },
+    );
+  });
+
   it("read_file_for_edit and write_file", () => {
     expectContract(
       {

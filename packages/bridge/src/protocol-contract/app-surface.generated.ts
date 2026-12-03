@@ -329,6 +329,12 @@ export type AppSent =
       sometimes: "retract" | "sessionId";
     }
   | {
+      type: "list_ai_settings";
+      from: "ClientMessage.listAiSettings";
+      always: "requestId" | "type";
+      sometimes: never;
+    }
+  | {
       type: "list_directory";
       from: "ClientMessage.listDirectory";
       always: "path" | "type";
@@ -428,7 +434,7 @@ export type AppSent =
       type: "read_file_for_edit";
       from: "ClientMessage.readFileForEdit";
       always: "filePath" | "projectPath" | "requestId" | "type";
-      sometimes: never;
+      sometimes: "kind";
     }
   | {
       type: "read_media_file";
@@ -662,7 +668,7 @@ export type AppSent =
       type: "write_file";
       from: "ClientMessage.writeFile";
       always: "baseSha256" | "content" | "filePath" | "projectPath" | "requestId" | "type";
-      sometimes: never;
+      sometimes: "kind";
     }
 ;
 
@@ -672,6 +678,11 @@ export type AppRead =
       type: "agent_activity";
       required: never;
       optional: "activity" | "sessionId";
+    }
+  | {
+      type: "ai_settings_list";
+      required: never;
+      optional: "error" | "requestId" | "roots";
     }
   | {
       type: "antigravity_catalog";

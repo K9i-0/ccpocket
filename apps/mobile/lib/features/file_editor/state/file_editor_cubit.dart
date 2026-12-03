@@ -45,6 +45,9 @@ class FileEditorCubit extends Cubit<FileEditorState> {
   final BridgeService bridge;
   final String projectPath;
   final String filePath;
+
+  /// [projectPath] is a global AI settings folder, not a project.
+  final bool aiSettings;
   final Duration _timeout;
   _Pending? _pending;
   late final StreamSubscription<ServerMessage> _sub;
@@ -54,6 +57,7 @@ class FileEditorCubit extends Cubit<FileEditorState> {
     required this.bridge,
     required this.projectPath,
     required this.filePath,
+    this.aiSettings = false,
     Duration timeout = requestTimeout,
   }) : _timeout = timeout,
        super(const FileEditorState()) {
@@ -80,7 +84,11 @@ class FileEditorCubit extends Cubit<FileEditorState> {
       ),
     );
     _track(
-      bridge.requestFileForEdit(projectPath: projectPath, filePath: filePath),
+      bridge.requestFileForEdit(
+        projectPath: projectPath,
+        filePath: filePath,
+        aiSettings: aiSettings,
+      ),
       isSave: false,
     );
   }
@@ -112,6 +120,7 @@ class FileEditorCubit extends Cubit<FileEditorState> {
             ? text.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')
             : text,
         baseSha256: baseSha256,
+        aiSettings: aiSettings,
       ),
       isSave: true,
       text: text,

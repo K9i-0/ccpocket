@@ -38,6 +38,7 @@ import {
   writeEditableFile,
   type FileEditScope,
 } from "../../file-edit.js";
+import { listAiSettings, resolveAiSettingsRoots } from "../../ai-settings.js";
 
 export async function handlePrepareFileDownload(
   server: BridgeWebSocketServer,
@@ -411,7 +412,34 @@ export async function handleListFiles(
 
 // ---- In-app editor (docs/design/file-editor.md) ----
 
-function fileEditScope(server: BridgeWebSocketServer): FileEditScope {
+/** The home directory the editor's rules refer to; replaceable in tests. */
+function editHomeDir(server: BridgeWebSocketServer): string {
+  return (server as { editHomeDirForTest?: string }).editHomeDirForTest ?? homedir();
+}
+
+export async function handleListAiSettings(
+  server: BridgeWebSocketServer,
+  msg: Extract<ClientMessage, { type: "list_ai_settings" }>,
+  ws: WebSocket,
+): Promise<void> {
+  const base = { type: "ai_settings_list" as const, requestId: msg.requestId };
+  try {
+    server.send(ws, {
+      ...base,
+      roots: await listAiSettings(editHomeDir(server), server.platform),
+    });
+  } catch (error) {
+    server.send(ws, {
+      ...base,
+      roots: [],
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+async function fileEditScope(
+  server: BridgeWebSocketServer,
+): Promise<FileEditScope> {
   const knownRoots = new Set<string>();
   for (const project of server.workspaceStore?.listProjects() ?? []) {
     for (const root of project.rootPaths) knownRoots.add(root);
@@ -425,8 +453,9 @@ function fileEditScope(server: BridgeWebSocketServer): FileEditScope {
   }
   return {
     knownRoots: [...knownRoots],
-    homeDir: homedir(),
+    homeDir: editHomeDir(server),
     platform: server.platform,
+    aiSettingsRoots: await resolveAiSettingsRoots(editHomeDir(server)),
     // BRIDGE_READONLY_DIRS grants reading only, so it is not consulted here.
     isAllowed: (canonicalPath) => isCanonicalPathAllowed(server, canonicalPath),
   };
@@ -465,7 +494,8 @@ export async function handleReadFileForEdit(
     const file = await resolveEditableFile(
       msg.projectPath,
       msg.filePath,
-      fileEditScope(server),
+      await fileEditScope(server),
+      msg.kind ?? "project",
     );
     server.send(ws, { ...base, ...(await readEditableFile(file)) });
   } catch (error) {
@@ -498,7 +528,8 @@ export async function handleWriteFile(
     const file = await resolveEditableFile(
       msg.projectPath,
       msg.filePath,
-      fileEditScope(server),
+      await fileEditScope(server),
+      msg.kind ?? "project",
     );
     const saved = await writeEditableFile(file, msg.content, msg.baseSha256);
     server.send(ws, { ...base, ...saved });

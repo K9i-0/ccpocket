@@ -138,6 +138,7 @@ abstract final class SettingsEntryIds {
   static const newSessionTabs = 'new_session_tabs';
   static const enabledModels = 'enabled_models';
   static const modelPickerStyle = 'model_picker_style';
+  static const aiSettingsFiles = 'ai_settings_files';
   static const autoRenameCodex = 'auto_rename_codex';
   static const extendedCodexEfforts = 'extended_codex_efforts';
   static const autoRenameClaude = 'auto_rename_claude';
@@ -397,6 +398,12 @@ final List<SettingsEntry> settingsEntries = [
     category: SettingsCategory.agents,
     title: (l) => l.settingsModelPickerStyle,
     keywords: 'model picker menu sheet popup モデル メニュー シート ポップアップ',
+  ),
+  SettingsEntry(
+    id: SettingsEntryIds.aiSettingsFiles,
+    category: SettingsCategory.agents,
+    title: (l) => l.aiSettingsFilesTitle,
+    keywords: 'claude codex CLAUDE.md AGENTS.md settings.json config.toml skills hooks edit editor global 設定ファイル グローバル スキル 編集 エディタ',
   ),
   SettingsEntry(
     id: SettingsEntryIds.autoRenameCodex,

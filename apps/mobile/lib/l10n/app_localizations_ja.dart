@@ -5328,11 +5328,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileEditorErrorNotAllowedBody =>
-      '編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。';
+      'この Bridge では、このファイルの編集は許可されていません。';
 
   @override
   String get fileEditorErrorTooLargeBody => '1 MB を超えるファイルはここでは編集できません。';
 
   @override
   String get fileEditorErrorNotTextBody => '編集できるのは UTF-8 のテキストファイルだけです。';
+
+  @override
+  String get fileEditorErrorReadOnlyBody => 'このファイルは Bridge のマシン上で読み取り専用です。';
+
+  @override
+  String get aiSettingsFilesTitle => 'AI 設定ファイル';
+
+  @override
+  String get aiSettingsFilesSubtitle => 'Claude Code・Codex のグローバル設定とスキルを編集';
+
+  @override
+  String get aiSettingsFilesHostNote => 'Bridge が動いているマシン上のファイルです。';
+
+  @override
+  String get aiSettingsFilesEmpty => '設定ファイルが見つかりません。';
+
+  @override
+  String get aiSettingsFilesTruncated => '一部のファイルは表示されていません。';
+
+  @override
+  String get aiSettingsFilesErrorTitle => '設定ファイルを読み込めませんでした';
+
+  @override
+  String get aiSettingsFilesUnsupportedBody =>
+      'この Bridge はまだ AI 設定の編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。';
+
+  @override
+  String get aiSettingsFilesDisconnectedBody =>
+      'AI 設定を編集するには Bridge に接続してください。';
 }

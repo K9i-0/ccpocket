@@ -9887,7 +9887,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileEditorErrorNotAllowedBody.
   ///
   /// In ja, this message translates to:
-  /// **'編集できるのは、この Bridge が知っているプロジェクト内のファイルだけです。'**
+  /// **'この Bridge では、このファイルの編集は許可されていません。'**
   String get fileEditorErrorNotAllowedBody;
 
   /// No description provided for @fileEditorErrorTooLargeBody.
@@ -9901,6 +9901,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'編集できるのは UTF-8 のテキストファイルだけです。'**
   String get fileEditorErrorNotTextBody;
+
+  /// No description provided for @fileEditorErrorReadOnlyBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルは Bridge のマシン上で読み取り専用です。'**
+  String get fileEditorErrorReadOnlyBody;
+
+  /// No description provided for @aiSettingsFilesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI 設定ファイル'**
+  String get aiSettingsFilesTitle;
+
+  /// No description provided for @aiSettingsFilesSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude Code・Codex のグローバル設定とスキルを編集'**
+  String get aiSettingsFilesSubtitle;
+
+  /// No description provided for @aiSettingsFilesHostNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'Bridge が動いているマシン上のファイルです。'**
+  String get aiSettingsFilesHostNote;
+
+  /// No description provided for @aiSettingsFilesEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定ファイルが見つかりません。'**
+  String get aiSettingsFilesEmpty;
+
+  /// No description provided for @aiSettingsFilesTruncated.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部のファイルは表示されていません。'**
+  String get aiSettingsFilesTruncated;
+
+  /// No description provided for @aiSettingsFilesErrorTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定ファイルを読み込めませんでした'**
+  String get aiSettingsFilesErrorTitle;
+
+  /// No description provided for @aiSettingsFilesUnsupportedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'この Bridge はまだ AI 設定の編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。'**
+  String get aiSettingsFilesUnsupportedBody;
+
+  /// No description provided for @aiSettingsFilesDisconnectedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI 設定を編集するには Bridge に接続してください。'**
+  String get aiSettingsFilesDisconnectedBody;
 }
 
 class _AppLocalizationsDelegate

@@ -514,8 +514,16 @@ export type ClientMessage =
   | {
       /** Full text of one file for the in-app editor. */
       type: "read_file_for_edit";
+      /** A project root, or an AI settings folder when `kind` says so. */
       projectPath: string;
       filePath: string;
+      /** Defaults to `project`. */
+      kind?: "project" | "ai_settings";
+      requestId: string;
+    }
+  | {
+      /** The global AI settings files the editor may open. */
+      type: "list_ai_settings";
       requestId: string;
     }
   | {
@@ -523,6 +531,7 @@ export type ClientMessage =
       type: "write_file";
       projectPath: string;
       filePath: string;
+      kind?: "project" | "ai_settings";
       content: string;
       /** `sha256` of the file as the editor loaded it. */
       baseSha256: string;
@@ -1261,6 +1270,19 @@ export type ServerMessage =
       errorCode?: string;
     }
   | {
+      type: "ai_settings_list";
+      requestId: string;
+      roots: {
+        id: "claude" | "codex" | "agents";
+        /** Absolute path on the Bridge's machine; `projectPath` for edits. */
+        path: string;
+        /** Paths relative to `path`, `/`-separated. */
+        files: string[];
+        truncated?: true;
+      }[];
+      error?: string;
+    }
+  | {
       type: "write_file_result";
       projectPath: string;
       requestId: string;
@@ -1795,6 +1817,12 @@ const CODEX_PERMISSION_MODES = [
   "custom",
 ] as const;
 const WEB_SEARCH_MODES = ["disabled", "cached", "live"] as const;
+
+function isFileEditKind(
+  value: unknown,
+): value is "project" | "ai_settings" | undefined {
+  return value === undefined || value === "project" || value === "ai_settings";
+}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -2557,11 +2585,18 @@ export function parseClientMessage(data: string): ClientMessage | null {
         if (typeof msg.filePath !== "string") return null;
         break;
       case "read_file_for_edit":
-        if (!hasOnlyKeys(["type", "projectPath", "filePath", "requestId"]))
+        if (
+          !hasOnlyKeys(["type", "projectPath", "filePath", "kind", "requestId"])
+        )
           return null;
         if (!isNonEmptyString(msg.requestId)) return null;
         if (!isNonEmptyString(msg.projectPath)) return null;
         if (!isNonEmptyString(msg.filePath)) return null;
+        if (!isFileEditKind(msg.kind)) return null;
+        break;
+      case "list_ai_settings":
+        if (!hasOnlyKeys(["type", "requestId"])) return null;
+        if (!isNonEmptyString(msg.requestId)) return null;
         break;
       case "write_file":
         if (
@@ -2569,6 +2604,7 @@ export function parseClientMessage(data: string): ClientMessage | null {
             "type",
             "projectPath",
             "filePath",
+            "kind",
             "content",
             "baseSha256",
             "requestId",
@@ -2578,6 +2614,7 @@ export function parseClientMessage(data: string): ClientMessage | null {
         if (!isNonEmptyString(msg.requestId)) return null;
         if (!isNonEmptyString(msg.projectPath)) return null;
         if (!isNonEmptyString(msg.filePath)) return null;
+        if (!isFileEditKind(msg.kind)) return null;
         if (typeof msg.content !== "string") return null;
         if (
           typeof msg.baseSha256 !== "string" ||

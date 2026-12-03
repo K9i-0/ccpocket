@@ -186,6 +186,7 @@ import {
   handleReadFile,
   handleReadFileForEdit,
   handleWriteFile,
+  handleListAiSettings,
   handleListFiles,
 } from "./websocket/handlers/files.js";
 import {
@@ -1651,6 +1652,10 @@ export class BridgeWebSocketServer {
 
       case "write_file":
         await handleWriteFile(this, msg, ws);
+        break;
+
+      case "list_ai_settings":
+        await handleListAiSettings(this, msg, ws);
         break;
 
       case "list_files":

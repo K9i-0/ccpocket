@@ -10,6 +10,9 @@ enum FileEditorFailureKind {
   /// The file is outside what this Bridge lets the app write.
   notAllowed,
 
+  /// The file is read-only (or hard-linked) on the Bridge's machine.
+  readOnly,
+
   /// The file is larger than the Bridge edits.
   tooLarge,
 
@@ -27,6 +30,7 @@ enum FileEditorFailureKind {
 
   static FileEditorFailureKind fromCode(String? code) => switch (code) {
     'file_edit_not_allowed' => FileEditorFailureKind.notAllowed,
+    'file_edit_read_only' => FileEditorFailureKind.readOnly,
     'file_edit_too_large' => FileEditorFailureKind.tooLarge,
     'file_edit_not_text' => FileEditorFailureKind.notText,
     _ => FileEditorFailureKind.failed,

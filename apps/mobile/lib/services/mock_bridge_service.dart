@@ -371,6 +371,30 @@ class MockBridgeService extends BridgeService {
             ),
           );
         }
+      case 'list_ai_settings':
+        _scheduleMessage(
+          const Duration(milliseconds: 250),
+          AiSettingsListMessage(
+            requestId: json['requestId'] as String?,
+            roots: const [
+              AiSettingsRoot(
+                id: 'claude',
+                path: '/Users/demo/.claude',
+                files: [
+                  'CLAUDE.md',
+                  'settings.json',
+                  'skills/review/SKILL.md',
+                  'hooks/notify.sh',
+                ],
+              ),
+              AiSettingsRoot(
+                id: 'codex',
+                path: '/Users/demo/.codex',
+                files: ['config.toml', 'AGENTS.md'],
+              ),
+            ],
+          ),
+        );
       case 'read_file_for_edit':
         final filePath = json['filePath'] as String? ?? '';
         final content =

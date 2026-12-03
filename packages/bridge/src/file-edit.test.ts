@@ -36,6 +36,7 @@ function scope(overrides: Partial<FileEditScope> = {}): FileEditScope {
     homeDir: home,
     platform: process.platform,
     isAllowed: () => true,
+    aiSettingsRoots: [],
     ...overrides,
   };
 }
@@ -366,7 +367,10 @@ describe("readEditableFile / writeEditableFile", () => {
       await codeOf(
         writeEditableFile(file("CLAUDE.md"), "# New\n", loaded.sha256),
       ),
-    ).toBe("file_edit_not_allowed");
+    ).toBe("file_edit_read_only");
+    expect(
+      await codeOf(resolveEditableFile(project, "CLAUDE.md", scope())),
+    ).toBe("file_edit_read_only");
     chmodSync(join(project, "CLAUDE.md"), 0o644);
 
     linkSync(join(project, "CLAUDE.md"), join(outside, "linked.md"));
@@ -374,7 +378,7 @@ describe("readEditableFile / writeEditableFile", () => {
       await codeOf(
         writeEditableFile(file("CLAUDE.md"), "# New\n", loaded.sha256),
       ),
-    ).toBe("file_edit_not_allowed");
+    ).toBe("file_edit_read_only");
     expect(readFileSync(join(outside, "linked.md"), "utf-8")).toBe("# Rules\n");
   });
 

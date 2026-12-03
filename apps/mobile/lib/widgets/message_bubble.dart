@@ -413,6 +413,7 @@ class ServerMessageWidget extends StatelessWidget {
       GitCommitDiffResultMessage() => const SizedBox.shrink(),
       FileEditContentMessage() => const SizedBox.shrink(),
       WriteFileResultMessage() => const SizedBox.shrink(),
+      AiSettingsListMessage() => const SizedBox.shrink(),
       GitHubItemResultMessage() => const SizedBox.shrink(),
       WorktreeRemovedMessage() => const SizedBox.shrink(),
       WindowListMessage() => const SizedBox.shrink(),

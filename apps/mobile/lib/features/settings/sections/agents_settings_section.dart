@@ -8,6 +8,7 @@ import '../../../models/messages.dart';
 import '../../../models/model_picker_style.dart';
 import '../../../models/new_session_tab.dart';
 import '../../../services/bridge_service.dart';
+import '../../ai_settings/ai_settings_files_screen.dart';
 import '../models/settings_catalog.dart';
 import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
@@ -144,6 +145,20 @@ class AgentsSettingsSection extends StatelessWidget {
                   onSelectionChanged: (selection) =>
                       cubit.setModelPickerStyle(selection.first),
                 ),
+              ),
+            ),
+            SettingsItem(
+              id: SettingsEntryIds.aiSettingsFiles,
+              child: SettingsNavTile(
+                key: const ValueKey('ai_settings_files_tile'),
+                icon: Icons.edit_note_rounded,
+                title: Text(l.aiSettingsFilesTitle),
+                subtitle: l.aiSettingsFilesSubtitle,
+                onTap: () {
+                  final bridge = _maybeBridge(context);
+                  if (bridge == null) return;
+                  showAiSettingsFiles(context, bridge: bridge);
+                },
               ),
             ),
           ],

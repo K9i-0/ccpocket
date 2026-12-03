@@ -1781,6 +1781,23 @@ sealed class ServerMessage {
         error: json['error'] as String?,
         errorCode: json['errorCode'] as String?,
       ),
+      'ai_settings_list' => AiSettingsListMessage(
+        requestId: json['requestId'] as String?,
+        roots: [
+          for (final root in json['roots'] as List? ?? const [])
+            if (root is Map && root['path'] is String)
+              AiSettingsRoot(
+                id: root['id'] as String? ?? '',
+                path: root['path'] as String,
+                files: [
+                  for (final file in root['files'] as List? ?? const [])
+                    if (file is String) file,
+                ],
+                truncated: root['truncated'] == true,
+              ),
+        ],
+        error: json['error'] as String?,
+      ),
       'write_file_result' => WriteFileResultMessage(
         requestId: json['requestId'] as String?,
         projectPath: json['projectPath'] as String?,
@@ -4346,6 +4363,39 @@ class FileEditContentMessage
     this.sizeBytes,
     this.error,
     this.errorCode,
+  });
+}
+
+/// One global AI settings folder on the Bridge's machine.
+class AiSettingsRoot {
+  /// `claude`, `codex` or `agents`.
+  final String id;
+
+  /// Absolute path; the `projectPath` of edit requests for its files.
+  final String path;
+
+  /// Editable files, relative to [path].
+  final List<String> files;
+  final bool truncated;
+
+  const AiSettingsRoot({
+    required this.id,
+    required this.path,
+    this.files = const [],
+    this.truncated = false,
+  });
+}
+
+/// The global AI settings files the editor may open.
+class AiSettingsListMessage implements ServerMessage {
+  final String? requestId;
+  final List<AiSettingsRoot> roots;
+  final String? error;
+
+  const AiSettingsListMessage({
+    this.requestId,
+    this.roots = const [],
+    this.error,
   });
 }
 
@@ -7038,14 +7088,22 @@ class ClientMessage {
     'requestId': requestId,
   });
 
+  factory ClientMessage.listAiSettings({required String requestId}) =>
+      ClientMessage._(<String, dynamic>{
+        'type': 'list_ai_settings',
+        'requestId': requestId,
+      });
+
   factory ClientMessage.readFileForEdit({
     required String projectPath,
     required String filePath,
     required String requestId,
+    bool aiSettings = false,
   }) => ClientMessage._(<String, dynamic>{
     'type': 'read_file_for_edit',
     'projectPath': projectPath,
     'filePath': filePath,
+    if (aiSettings) 'kind': 'ai_settings',
     'requestId': requestId,
   });
 
@@ -7057,10 +7115,12 @@ class ClientMessage {
     required String content,
     required String baseSha256,
     required String requestId,
+    bool aiSettings = false,
   }) => ClientMessage._(<String, dynamic>{
     'type': 'write_file',
     'projectPath': projectPath,
     'filePath': filePath,
+    if (aiSettings) 'kind': 'ai_settings',
     'content': content,
     'baseSha256': baseSha256,
     'requestId': requestId,

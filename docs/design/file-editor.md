@@ -4,7 +4,8 @@ Sozoro の中でテキストファイルを直して保存する。`.claude` の
 少し書き換えるために別のエディタを開かなくて済むようにするのが目的で、
 IDE の代わりにはしない。
 
-状態: 第1段（プロジェクト内の既存ファイルの編集）を実装済み。第2段（グローバルの AI 設定）は未実装。
+状態: 第1段（プロジェクト内の既存ファイル）と第2段（グローバルの AI 設定）を実装済み。
+どちらも既存ファイルの編集だけで、新規作成・改名・削除はない。
 
 ## 決定済み（2026-12-04、所有者）
 
@@ -22,8 +23,8 @@ IDE の代わりにはしない。
 
 - **第1段（実装済み）: プロジェクト内の既存ファイル。** ファイルプレビューに「編集」を足す。
   新規作成・改名・削除はない。
-- **第2段: グローバルの AI 設定。** ファイルブラウザに「AI 設定」の入口を足し、
-  既知の場所を一覧する。ホームを自由に辿る画面は作らない。
+- **第2段（実装済み）: グローバルの AI 設定。** 設定 › エージェント › 「AI 設定ファイル」から、
+  Bridge が返す一覧を開く。ホームを自由に辿る画面は作らない。
 
 ## 書き込める場所
 
@@ -44,8 +45,9 @@ IDE の代わりにはしない。
   動かした履歴があっても、ホーム全体が書き込み対象になることはない。
 - 実パスのどこにも `.git` を含まない（プロジェクト自体が `.git` の中にある場合も書けない）。
 - 既にある通常ファイルである。
-- 保存時: 書き込み権限がある（読み取り専用のファイルは rename で置き換えられてしまうので
-  明示的に断る）。ハードリンクが複数あるファイルは、他の名前と内容が分かれるので断る。
+- 書き込み権限がある（読み取り専用のファイルは rename で置き換えられてしまうので明示的に
+  断る）。ハードリンクが複数あるファイルは、他の名前と内容が分かれるので断る。どちらも
+  `file_edit_read_only` で、開く時点と保存時の両方で確かめる。
 
 読み取りと違い、`projectPath` をホームなどに差し替えて範囲を広げることはできない。
 
@@ -54,28 +56,50 @@ IDE の代わりにはしない。
 認証（Bridge の APIキー）より強い保証にはならない。過去にセッションを動かしたフォルダは
 履歴に残るので、広いフォルダ（例: `~/Workspace`）で動かしたことがあれば、その配下は書ける。
 
-### AI 設定（第2段・未実装）
+### AI 設定（第2段）
 
-Bridge が持つ固定の一覧に一致する場所だけ。候補:
+Bridge が持つ固定の一覧（[ai-settings.ts](../../packages/bridge/src/ai-settings.ts) の
+`AI_SETTINGS_ROOTS`）に一致する場所だけ。
 
-- `~/.claude/`: `CLAUDE.md`, `settings.json`, `settings.local.json`, `keybindings.json`,
-  `skills/`, `agents/`, `commands/`, `hooks/`, `rules/`, `output-styles/`
-- `~/.codex/`: `config.toml`, `AGENTS.md`, `skills/`, `agents/`, `rules/`, `hooks/`, `prompts/`
-- `~/.agents/skills/`
+| フォルダ | 直下のファイル | 中身を編集できるフォルダ |
+| --- | --- | --- |
+| `~/.claude` | `CLAUDE.md`, `settings.json`, `settings.local.json`, `keybindings.json` | `skills`, `agents`, `commands`, `hooks`, `rules`, `output-styles` |
+| `~/.codex` | `config.toml`, `AGENTS.md` | `skills`, `agents`, `rules`, `hooks`, `prompts` |
+| `~/.agents` | （なし） | `skills` |
 
-認証情報（`.credentials.json`、`auth.json` など）、履歴、セッション記録、キャッシュは
-一覧に入れない。新規作成は一覧にあるファイル名とフォルダの中に限る。
+- 一覧にないもの（`.credentials.json`、`auth.json`、`history.jsonl`、`projects/`、
+  `.codex-global-state.json` などの認証情報・履歴・セッション記録・内部状態）は編集できない。
+- 一覧にあるフォルダの中でも、名前が `auth` / `credentials` / `secret(s)` で始まるもの、
+  `.env*`、`.git` の中は編集できない。
+- **実パス1つにつき規則は1つ。** これら3フォルダの配下は、要求の種別が何であってもこの一覧が
+  決める。`~/.claude` がプロジェクト履歴に入っていても、プロジェクト内の symlink が
+  `~/.codex/auth.json` を指していても、一覧にないものは編集できない。
+- symlink は実体で判定する。`~/.claude/skills/x` が `~/.agents/skills/x` を指す場合は編集でき、
+  3フォルダの外（別のリポジトリなど）を指す場合は AI 設定としては編集できない
+  （そのリポジトリのプロジェクトから編集する）。
+- **`BRIDGE_ALLOWED_DIRS` には左右されない。** この一覧そのものが許可になる。プロジェクトを
+  `~/Workspace` だけに絞った Bridge でも、上の表のファイルは一覧・編集できる。エージェントは
+  もともとこれらを読んで動いており、対象が固定の一覧に限られるため。絞りたい場合に備えた
+  無効化の設定は今のところない。
+- 一覧は1つのスキル（または `skills` 以外の1フォルダ）につき 200 件、1フォルダ全体で 3000 件、
+  深さ 6 までで打ち切り、`truncated` を返す。一覧に出ないファイルも、一覧の規則に合えば
+  編集自体はできる（今のところアプリから開く入口はない）。
 
 ## プロトコル
 
 | メッセージ | 内容 |
 | --- | --- |
-| `read_file_for_edit` | `projectPath`, `filePath`, `requestId` |
+| `read_file_for_edit` | `projectPath`, `filePath`, `kind?`, `requestId` |
 | `file_edit_content` | `requestId`, `projectPath`, `filePath`, `content`, `sha256?`, `sizeBytes?`, `error?`, `errorCode?` |
-| `write_file` | `projectPath`, `filePath`, `content`, `baseSha256`, `requestId` |
+| `write_file` | `projectPath`, `filePath`, `kind?`, `content`, `baseSha256`, `requestId` |
+| `list_ai_settings` | `requestId` |
+| `ai_settings_list` | `requestId`, `roots[]`（`id`, `path`, `files[]`, `truncated?`）, `error?` |
 | `write_file_result` | `requestId`, `projectPath`, `filePath`, `sha256?`, `sizeBytes?`, `currentSha256?`, `error?`, `errorCode?` |
 
-`errorCode`: `file_edit_not_allowed` / `file_edit_not_found` / `file_edit_not_file` /
+`kind` は `project`（既定）か `ai_settings`。`ai_settings` のとき `projectPath` には
+`ai_settings_list` の `roots[].path` を入れる。種別はクライアントが明示し、パスから推測しない。
+
+`errorCode`: `file_edit_not_allowed` / `file_edit_read_only` / `file_edit_not_found` / `file_edit_not_file` /
 `file_edit_not_text` / `file_edit_too_large` / `file_write_conflict` / `file_write_failed`。
 
 - 編集用の読み取りは全文を返す。`read_file` の 5000 行切り詰めは使わない
@@ -114,10 +138,12 @@ Bridge が持つ固定の一覧に一致する場所だけ。候補:
   変換せずそのまま扱う。
 - どちらの要求もオフライン時のキューと端末への保存の対象外。接続が切れたら待機中の要求は
   失敗にし、後から自動で再送しない（古い内容で上書きしないため）。
-- requestId の系統は `edit-read` / `edit-write`。`file-list` や `git-commit` など既存の系統と
+- AI 設定の一覧は、ルート直下のファイル、スキルごと・フォルダごとの折りたたみ、絞り込み欄で
+  表示する。タップするとプレビューを挟まずエディタを開く。
+- requestId の系統は `edit-read` / `edit-write` / `ai-settings`。`file-list` や `git-commit` など既存の系統と
   前方一致させない（[request-correlation.md](../request-correlation.md)）。
 
 ## 互換性
 
-古い Bridge は `unsupported_message` を返す。編集画面の中で「Bridge の更新が必要」を示し、
-閲覧はこれまでどおり使える。
+古い Bridge は `unsupported_message` を返す。編集画面・AI 設定の一覧それぞれの中で
+「Bridge の更新が必要」を示し、閲覧はこれまでどおり使える。

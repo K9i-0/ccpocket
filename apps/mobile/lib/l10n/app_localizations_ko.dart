@@ -5366,12 +5366,40 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 Bridge는 아직 파일 편집을 지원하지 않습니다. Bridge를 최신 버전으로 업데이트한 뒤 다시 시도하세요.';
 
   @override
-  String get fileEditorErrorNotAllowedBody =>
-      '이 Bridge가 알고 있는 프로젝트 안의 파일만 편집할 수 있습니다.';
+  String get fileEditorErrorNotAllowedBody => '이 Bridge에서는 이 파일을 편집할 수 없습니다.';
 
   @override
   String get fileEditorErrorTooLargeBody => '1 MB를 넘는 파일은 여기서 편집할 수 없습니다.';
 
   @override
   String get fileEditorErrorNotTextBody => 'UTF-8 텍스트 파일만 편집할 수 있습니다.';
+
+  @override
+  String get fileEditorErrorReadOnlyBody =>
+      '이 파일은 Bridge가 실행 중인 기기에서 읽기 전용입니다.';
+
+  @override
+  String get aiSettingsFilesTitle => 'AI 설정 파일';
+
+  @override
+  String get aiSettingsFilesSubtitle => 'Claude Code와 Codex의 전역 설정과 스킬 편집';
+
+  @override
+  String get aiSettingsFilesHostNote => 'Bridge가 실행 중인 기기의 파일입니다.';
+
+  @override
+  String get aiSettingsFilesEmpty => '설정 파일을 찾을 수 없습니다.';
+
+  @override
+  String get aiSettingsFilesTruncated => '일부 파일은 표시되지 않습니다.';
+
+  @override
+  String get aiSettingsFilesErrorTitle => '설정 파일을 불러오지 못했습니다';
+
+  @override
+  String get aiSettingsFilesUnsupportedBody =>
+      '이 Bridge는 아직 AI 설정 편집을 지원하지 않습니다. Bridge를 최신 버전으로 업데이트한 뒤 다시 시도하세요.';
+
+  @override
+  String get aiSettingsFilesDisconnectedBody => 'AI 설정을 편집하려면 Bridge에 연결하세요.';
 }
