@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.199.2] - 2026-12-03
+
+### Changed
+
+- iOS / macOS: plugins are now integrated through Swift Package Manager instead of CocoaPods. The media player (media_kit) is pinned to an unreleased upstream commit that adds Swift Package Manager support, which also updates the bundled libmpv on Android.
+- Local Bridge: the pairing QR code is now drawn by the app itself instead of the unmaintained qr_flutter package.
+
 ## [1.199.1] - 2026-12-03
 
 ### Fixed
