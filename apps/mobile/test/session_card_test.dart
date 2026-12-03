@@ -1023,6 +1023,14 @@ void main() {
     test('formatCompactModelName compresses provider prefixes and dates', () {
       expect(formatCompactModelName('claude-opus-5-5'), 'Opus 5.5');
       expect(formatCompactModelName('claude-opus-4-6'), 'Opus 4.6');
+      expect(formatCompactModelName('claude-fable-5-2'), 'Fable 5.2');
+      expect(formatCompactModelName('claude-fable-5-2[1m]'), 'Fable 5.2 1M');
+      // Families this code has never heard of still compress.
+      expect(formatCompactModelName('claude-newfamily-6'), 'Newfamily 6');
+      expect(
+        formatCompactModelName('claude-newfamily-6-1-20270101'),
+        'Newfamily 6.1',
+      );
       expect(formatCompactModelName('claude-opus-4-6[1m]'), 'Opus 4.6 1M');
       expect(formatCompactModelName('claude-sonnet-4-20250514'), 'Sonnet 4');
       expect(

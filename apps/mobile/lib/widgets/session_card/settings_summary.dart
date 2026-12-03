@@ -67,7 +67,7 @@ String? formatCompactEffortLabel(String? raw) {
 ///
 /// Examples:
 /// - `claude-opus-5-5` -> `Opus 5.5`
-/// - `claude-opus-4-6` -> `Opus 4.6`
+/// - `claude-fable-5-2` -> `Fable 5.2`
 /// - `claude-sonnet-4-20250514` -> `Sonnet 4`
 /// - `claude-3-5-sonnet-20241022` -> `Sonnet 3.5`
 /// - `Gemini 4 Neon · High` -> `4 Neon · H`
@@ -97,8 +97,9 @@ String formatCompactModelName(String raw) {
   // Claude API ids:
   //   claude-opus-4-6 / claude-opus-5-5 / claude-sonnet-4-20250514 /
   //   claude-opus-4-6[1m]
+  // The family is any word, so a new model family needs no change here.
   final claudeModern = RegExp(
-    r'^claude-(opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:\[(\w+)\])?$',
+    r'^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:\[(\w+)\])?$',
     caseSensitive: false,
   ).firstMatch(trimmed);
   if (claudeModern != null) {
@@ -112,7 +113,7 @@ String formatCompactModelName(String raw) {
 
   // Legacy Claude 3.x ids: claude-3-5-sonnet-20241022
   final claudeLegacy = RegExp(
-    r'^claude-(\d+)(?:-(\d{1,2}))?-(opus|sonnet|haiku)(?:-\d{8})?$',
+    r'^claude-(\d+)(?:-(\d{1,2}))?-([a-z]+)(?:-\d{8})?$',
     caseSensitive: false,
   ).firstMatch(trimmed);
   if (claudeLegacy != null) {
