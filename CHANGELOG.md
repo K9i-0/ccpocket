@@ -4,7 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [1.196.2] - 2026-12-03
+## [1.197.0] - 2026-12-03
+
+### Added
+
+- Composer: highlight `@session` mentions in the message input alongside file mentions and commands.
+
+### Changed
+
+- Session cards: compact card layout for higher list density, with provider icons, shortened model and effort labels, unified headers, footer count badges, left-aligned status icons, and branch/mode labels removed.
 
 ### Fixed
 
