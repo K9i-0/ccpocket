@@ -63,6 +63,8 @@ export const AI_SETTINGS_MAX_FILES = 3000;
  */
 export const AI_SETTINGS_MAX_FILES_PER_GROUP = 200;
 const MAX_DEPTH = 6;
+/** Same limit as the editor (`FILE_EDIT_MAX_BYTES`); kept here to avoid an import cycle. */
+const FILE_EDIT_MAX_BYTES = 1024 * 1024;
 const SKIPPED_NAMES = new Set([".git", "node_modules", ".DS_Store"]);
 
 /** Names that hold secrets wherever they sit. */
@@ -176,6 +178,9 @@ export async function listAiSettings(
       } catch {
         return;
       }
+      // A folder's own files come before its subfolders, so a skill's
+      // SKILL.md is listed even when its references use up the budget.
+      const folders: string[] = [];
       for (const name of names.sort((a, b) => a.localeCompare(b))) {
         if (SKIPPED_NAMES.has(name) || isSensitiveSettingsName(name)) continue;
         const child = `${relative}/${name}`;
@@ -187,12 +192,13 @@ export async function listAiSettings(
           continue; // A dangling link.
         }
         if (info.isDirectory()) {
-          const link = (await lstat(absolute)).isSymbolicLink();
-          // Follow a linked folder only when it stays on the list, which
-          // also keeps a link cycle from leaving the depth limit to stop it.
-          if (link && !(await editable(absolute))) continue;
-          await walk(child, depth + 1);
-        } else if (info.isFile() && (await editable(absolute))) {
+          folders.push(child);
+        } else if (
+          info.isFile() &&
+          // Larger files cannot be opened in the editor anyway.
+          info.size <= FILE_EDIT_MAX_BYTES &&
+          (await editable(absolute))
+        ) {
           if (budget <= 0 || files.length >= AI_SETTINGS_MAX_FILES) {
             truncated = true;
             return;
@@ -200,7 +206,14 @@ export async function listAiSettings(
           budget -= 1;
           files.push(child);
         }
-        if (budget <= 0 && truncated) return;
+      }
+      for (const child of folders) {
+        const absolute = join(root.path, child);
+        const link = (await lstat(absolute)).isSymbolicLink();
+        // Follow a linked folder only when it stays on the list, which
+        // also keeps a link cycle from leaving the depth limit to stop it.
+        if (link && !(await editable(absolute))) continue;
+        await walk(child, depth + 1);
       }
     };
 

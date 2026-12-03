@@ -135,9 +135,17 @@ describe("listAiSettings", () => {
     for (let i = 0; i < AI_SETTINGS_MAX_FILES_PER_GROUP + 5; i += 1) {
       put(join(claude, "skills", "big", "references", `r${i}.md`));
     }
+    put(join(claude, "skills", "big", "SKILL.md"), "# Big\n");
+    put(
+      join(claude, "skills", "big", "zz-huge.md"),
+      "a".repeat(1024 * 1024 + 1),
+    );
     const [root] = await listAiSettings(home, process.platform);
 
     expect(root.truncated).toBe(true);
+    // The skill's own file is listed before its references run out the cap.
+    expect(root.files).toContain("skills/big/SKILL.md");
+    expect(root.files).not.toContain("skills/big/zz-huge.md");
     expect(
       root.files.filter((file) => file.startsWith("skills/big/")).length,
     ).toBe(AI_SETTINGS_MAX_FILES_PER_GROUP);
