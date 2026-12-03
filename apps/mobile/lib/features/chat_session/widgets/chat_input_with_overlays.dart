@@ -295,6 +295,7 @@ class ChatInputWithOverlays extends HookWidget {
       appTokens: appTokens,
       pluginTokens: pluginTokens,
       fileMentions: projectFiles.toSet(),
+      sessionMentions: sessionMentions.map((c) => c.command).toSet(),
     );
     final composerTokenPalette = ComposerTokenPalette.fromTheme(
       Theme.of(context),

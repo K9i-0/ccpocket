@@ -5,7 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/messages.dart';
 
-enum ComposerTokenCategory { slashCommand, fileMention, skill, app, plugin }
+enum ComposerTokenCategory {
+  slashCommand,
+  fileMention,
+  sessionMention,
+  skill,
+  app,
+  plugin,
+}
 
 @immutable
 class ComposerToken {
@@ -32,6 +39,7 @@ class ComposerTokenConfig {
   final Set<String> appTokens;
   final Set<String> pluginTokens;
   final Set<String> fileMentions;
+  final Set<String> sessionMentions;
 
   /// Whether `$` tokens are recognized. Defaults to Codex only; Claude enables
   /// it when the user lets skills be typed as `$name`.
@@ -45,6 +53,7 @@ class ComposerTokenConfig {
     this.appTokens = const {},
     this.pluginTokens = const {},
     this.fileMentions = const {},
+    this.sessionMentions = const {},
   });
 
   bool get allowsDollarTrigger => dollarTrigger ?? provider == Provider.codex;
@@ -68,7 +77,8 @@ class ComposerTokenConfig {
             equality.equals(other.skillTokens, skillTokens) &&
             equality.equals(other.appTokens, appTokens) &&
             equality.equals(other.pluginTokens, pluginTokens) &&
-            equality.equals(other.fileMentions, fileMentions);
+            equality.equals(other.fileMentions, fileMentions) &&
+            equality.equals(other.sessionMentions, sessionMentions);
   }
 
   @override
@@ -82,6 +92,7 @@ class ComposerTokenConfig {
       equality.hash(appTokens),
       equality.hash(pluginTokens),
       equality.hash(fileMentions),
+      equality.hash(sessionMentions),
     );
   }
 }
@@ -92,6 +103,8 @@ class ComposerTokenPalette {
   final Color slashBackground;
   final Color fileForeground;
   final Color fileBackground;
+  final Color sessionForeground;
+  final Color sessionBackground;
   final Color skillForeground;
   final Color skillBackground;
   final Color appForeground;
@@ -102,6 +115,8 @@ class ComposerTokenPalette {
     required this.slashBackground,
     required this.fileForeground,
     required this.fileBackground,
+    required this.sessionForeground,
+    required this.sessionBackground,
     required this.skillForeground,
     required this.skillBackground,
     required this.appForeground,
@@ -111,6 +126,7 @@ class ComposerTokenPalette {
   factory ComposerTokenPalette.fromTheme(ThemeData theme) {
     final cs = theme.colorScheme;
     const fileTint = Color(0xFF4C9BFF);
+    const sessionTint = Color(0xFF2DD4BF);
     const purpleTint = Color(0xFFA06BFF);
     return ComposerTokenPalette(
       slashForeground: Color.alphaBlend(
@@ -123,6 +139,11 @@ class ComposerTokenPalette {
         cs.onSurfaceVariant,
       ),
       fileBackground: fileTint.withValues(alpha: 0.14),
+      sessionForeground: Color.alphaBlend(
+        sessionTint.withValues(alpha: 0.42),
+        cs.onSurfaceVariant,
+      ),
+      sessionBackground: sessionTint.withValues(alpha: 0.14),
       skillForeground: Color.alphaBlend(
         purpleTint.withValues(alpha: 0.42),
         cs.onSurfaceVariant,
@@ -144,6 +165,10 @@ class ComposerTokenPalette {
     final (foreground, background) = switch (category) {
       ComposerTokenCategory.slashCommand => (slashForeground, slashBackground),
       ComposerTokenCategory.fileMention => (fileForeground, fileBackground),
+      ComposerTokenCategory.sessionMention => (
+        sessionForeground,
+        sessionBackground,
+      ),
       ComposerTokenCategory.skill => (skillForeground, skillBackground),
       ComposerTokenCategory.app => (appForeground, appBackground),
       ComposerTokenCategory.plugin => (appForeground, appBackground),
@@ -163,6 +188,8 @@ class ComposerTokenPalette {
             other.slashBackground == slashBackground &&
             other.fileForeground == fileForeground &&
             other.fileBackground == fileBackground &&
+            other.sessionForeground == sessionForeground &&
+            other.sessionBackground == sessionBackground &&
             other.skillForeground == skillForeground &&
             other.skillBackground == skillBackground &&
             other.appForeground == appForeground &&
@@ -175,6 +202,8 @@ class ComposerTokenPalette {
     slashBackground,
     fileForeground,
     fileBackground,
+    sessionForeground,
+    sessionBackground,
     skillForeground,
     skillBackground,
     appForeground,
@@ -188,6 +217,7 @@ List<ComposerToken> parseComposerTokens(
 ) {
   if (text.isEmpty) return const [];
 
+  final sortedSessionMentions = _sortedSessionMentions(config.sessionMentions);
   final tokens = <ComposerToken>[];
   var index = 0;
   while (index < text.length) {
@@ -195,6 +225,33 @@ List<ComposerToken> parseComposerTokens(
     if (!config.allowsTrigger(char) || !_isTokenBoundary(text, index)) {
       index++;
       continue;
+    }
+
+    if (char == '@' && sortedSessionMentions.isNotEmpty) {
+      final sessionEnd = _matchSessionMentionEnd(
+        text,
+        index,
+        sortedSessionMentions,
+      );
+      if (sessionEnd != null) {
+        final wordEnd = _findTokenEnd(text, index);
+        final preferWordToken =
+            wordEnd > sessionEnd &&
+            _isValidWordAtToken(text.substring(index, wordEnd), config);
+        if (!preferWordToken) {
+          tokens.add(
+            ComposerToken(
+              start: index,
+              end: sessionEnd,
+              rawText: text.substring(index, sessionEnd),
+              category: ComposerTokenCategory.sessionMention,
+              isValid: true,
+            ),
+          );
+          index = sessionEnd;
+          continue;
+        }
+      }
     }
 
     final end = _findTokenEnd(text, index);
@@ -265,6 +322,7 @@ class ComposerTextEditingController extends TextEditingController {
       appTokens: config.appTokens,
       pluginTokens: config.pluginTokens,
       fileMentions: {...config.fileMentions, ..._browserReferences},
+      sessionMentions: config.sessionMentions,
     );
     _palette = palette;
   }
@@ -453,10 +511,54 @@ bool _isTokenValid(
     ComposerTokenCategory.fileMention => config.fileMentions.contains(
       rawText.substring(1),
     ),
+    ComposerTokenCategory.sessionMention => config.sessionMentions.any(
+      (mention) => mention.toLowerCase() == rawText.toLowerCase(),
+    ),
     ComposerTokenCategory.skill => config.skillTokens.contains(rawText),
     ComposerTokenCategory.app => config.appTokens.contains(rawText),
     ComposerTokenCategory.plugin => config.pluginTokens.contains(rawText),
   };
+}
+
+List<String> _sortedSessionMentions(Set<String> mentions) {
+  if (mentions.isEmpty) return const [];
+  return [
+    for (final mention in mentions)
+      if (mention.startsWith('@') && mention.length > 1) mention,
+  ]..sort((a, b) => b.length.compareTo(a.length));
+}
+
+int? _matchSessionMentionEnd(
+  String text,
+  int start,
+  List<String> sortedCandidates,
+) {
+  final remaining = text.length - start;
+  for (final candidate in sortedCandidates) {
+    if (candidate.length > remaining) continue;
+    final end = start + candidate.length;
+    if (text.substring(start, end).toLowerCase() != candidate.toLowerCase()) {
+      continue;
+    }
+    if (!_isSessionTokenEndBoundary(text, end)) continue;
+    return end;
+  }
+  return null;
+}
+
+bool _isSessionTokenEndBoundary(String text, int end) {
+  if (end >= text.length) return true;
+  final next = text[end];
+  if (_isWhitespace(next)) return true;
+  if (next == '.') {
+    return end + 1 >= text.length || _isWhitespace(text[end + 1]);
+  }
+  return RegExp(r'[\)\]\}:;,!?、。」』）】]').hasMatch(next);
+}
+
+bool _isValidWordAtToken(String rawText, ComposerTokenConfig config) {
+  final category = _resolveCategory(rawText, config);
+  return category != null && _isTokenValid(rawText, category, config);
 }
 
 int _findTokenEnd(String text, int start) {
@@ -482,7 +584,8 @@ int _findTokenEnd(String text, int start) {
 bool _isTokenBoundary(String text, int index) {
   if (index == 0) return true;
   final previous = text[index - 1];
-  return _isWhitespace(previous) || RegExp(r'[\(\[\{:,;]').hasMatch(previous);
+  return _isWhitespace(previous) ||
+      RegExp(r'[\(\[\{:,;、。（「『【：]').hasMatch(previous);
 }
 
 bool _isWhitespace(String value) => RegExp(r'\s').hasMatch(value);

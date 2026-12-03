@@ -10,6 +10,7 @@ import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/services/database_service.dart';
 import 'package:ccpocket/services/draft_service.dart';
 import 'package:ccpocket/services/prompt_history_service.dart';
+import 'package:ccpocket/utils/composer_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,9 +45,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const nativePasteChannel = MethodChannel('ccpocket/native_paste_bridge');
 
-  Future<TextEditingController> pumpComposer(
+  Future<ComposerTextEditingController> pumpComposer(
     WidgetTester tester, {
     required bool messaging,
+    List<SessionInfo>? sessions,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -59,7 +61,7 @@ void main() {
       bridge: bridge,
       streamingCubit: streaming,
     );
-    final input = TextEditingController();
+    final input = ComposerTextEditingController();
     addTearDown(() async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(nativePasteChannel, null);
@@ -88,10 +90,14 @@ void main() {
                 create: (_) => FileListCubit(const [], bridge.fileList),
               ),
               BlocProvider<ActiveSessionsCubit>(
-                create: (_) => ActiveSessionsCubit([
-                  _session('me'),
-                  _session('aa11', name: 'Render', provider: 'codex'),
-                ], const Stream.empty()),
+                create: (_) => ActiveSessionsCubit(
+                  sessions ??
+                      [
+                        _session('me'),
+                        _session('aa11', name: 'Render', provider: 'codex'),
+                      ],
+                  const Stream.empty(),
+                ),
               ),
               BlocProvider<ChatSessionCubit>.value(value: chat),
             ],
@@ -128,6 +134,50 @@ void main() {
     await tester.pump();
     expect(input.text, '@Render ');
   });
+
+  testWidgets(
+    'highlights multi-word session mention after selection in composer',
+    (tester) async {
+      final input = await pumpComposer(
+        tester,
+        messaging: true,
+        sessions: [
+          _session('me'),
+          _session('aa11', name: 'App Release Process', provider: 'codex'),
+        ],
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('message_input')),
+        '@App',
+      );
+      await tester.pump();
+
+      expect(find.text('@App Release Process'), findsOneWidget);
+      await tester.tap(find.text('@App Release Process'));
+      await tester.pump();
+      expect(input.text, '@App Release Process ');
+
+      final context = tester.element(
+        find.byKey(const ValueKey('message_input')),
+      );
+      final palette = ComposerTokenPalette.fromTheme(Theme.of(context));
+      final span = input.buildTextSpan(
+        context: context,
+        style: const TextStyle(fontSize: 14),
+        withComposing: false,
+      );
+      final children = span.children!.whereType<TextSpan>().toList();
+      expect(
+        children.any(
+          (child) =>
+              child.text == '@App Release Process' &&
+              child.style?.backgroundColor == palette.sessionBackground &&
+              child.style?.color == palette.sessionForeground,
+        ),
+        isTrue,
+      );
+    },
+  );
 
   testWidgets('offers no sessions when the Bridge has no session messaging', (
     tester,
