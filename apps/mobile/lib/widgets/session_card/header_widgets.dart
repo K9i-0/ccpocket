@@ -31,12 +31,14 @@ bool isDuplicateSessionPreview(String? name, String preview) {
 /// Compact provider-colored project badge shared by running and recent cards.
 class SessionProjectBadge extends StatelessWidget {
   final String projectName;
+  final Provider provider;
   final ProviderStyle providerStyle;
   final String? heroTag;
 
   const SessionProjectBadge({
     super.key,
     required this.projectName,
+    required this.provider,
     required this.providerStyle,
     this.heroTag,
   });
@@ -50,16 +52,25 @@ class SessionProjectBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         border: Border.all(color: providerStyle.border, width: 0.5),
       ),
-      child: Text(
-        projectName,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 11,
-          height: 1.25,
-          color: providerStyle.foreground,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ProviderIcon(provider, size: 11, color: providerStyle.foreground),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(
+              projectName,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 11,
+                height: 1.25,
+                color: providerStyle.foreground,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
     if (heroTag == null) return badge;

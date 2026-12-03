@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/messages.dart';
 import '../theme/app_theme.dart';
+import 'session_card/settings_summary.dart';
 
 class CodexEnvironmentSummary extends StatelessWidget {
   final String? model;
@@ -80,7 +81,7 @@ class CodexEnvironmentSummary extends StatelessWidget {
     final isSandboxOff =
         sandboxMode == 'off' || sandboxMode == 'danger-full-access';
     final modelText = _displayModelSummary(
-      model,
+      iconOnlyMeta && model != null ? formatCompactModelName(model!) : model,
       reasoningEffort,
       showDefaultWhenUnset: showDefaultReasoning,
     );

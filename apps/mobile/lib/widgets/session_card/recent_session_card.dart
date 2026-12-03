@@ -220,24 +220,30 @@ class RecentSessionCard extends StatelessWidget {
                               children: [
                                 if (!hideProjectBadge) ...[
                                   Flexible(
-                                    flex: hasCodexSummary ? 2 : 1,
                                     child: ConstrainedBox(
                                       constraints: const BoxConstraints(
-                                        maxWidth: 136,
+                                        maxWidth: 148,
                                       ),
                                       child: SessionProjectBadge(
                                         projectName:
                                             projectNameOverride ??
                                             session.projectName,
+                                        provider: provider,
                                         providerStyle: providerStyle,
                                       ),
                                     ),
                                   ),
                                   if (hasCodexSummary) const SizedBox(width: 6),
+                                ] else ...[
+                                  ProviderIcon(
+                                    provider,
+                                    size: 12,
+                                    color: providerStyle.foreground,
+                                  ),
+                                  if (hasCodexSummary) const SizedBox(width: 5),
                                 ],
                                 if (hasCodexSummary)
                                   Flexible(
-                                    flex: 3,
                                     child: CodexEnvironmentSummary(
                                       model: session.codexModel,
                                       reasoningEffort:

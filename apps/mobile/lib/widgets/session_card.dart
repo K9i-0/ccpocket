@@ -318,6 +318,7 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                   _RunningSessionCardFooter(
                     session: session,
                     projectName: projectName,
+                    provider: provider,
                     providerStyle: providerStyle,
                     isCodexSession: isCodexSession,
                     elapsed: elapsed,
@@ -519,6 +520,7 @@ class _RunningSessionCardHeader extends StatelessWidget {
 class _RunningSessionCardFooter extends StatelessWidget {
   final SessionInfo session;
   final String projectName;
+  final Provider provider;
   final ProviderStyle providerStyle;
   final bool isCodexSession;
   final String elapsed;
@@ -530,6 +532,7 @@ class _RunningSessionCardFooter extends StatelessWidget {
   const _RunningSessionCardFooter({
     required this.session,
     required this.projectName,
+    required this.provider,
     required this.providerStyle,
     required this.isCodexSession,
     required this.elapsed,
@@ -590,11 +593,11 @@ class _RunningSessionCardFooter extends StatelessWidget {
               child: Row(
                 children: [
                   Flexible(
-                    flex: hasSettings ? 2 : 1,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 136),
+                      constraints: const BoxConstraints(maxWidth: 148),
                       child: SessionProjectBadge(
                         projectName: projectName,
+                        provider: provider,
                         providerStyle: providerStyle,
                         heroTag: 'project_name_${session.id}',
                       ),
@@ -603,7 +606,6 @@ class _RunningSessionCardFooter extends StatelessWidget {
                   if (hasSettings) ...[
                     const SizedBox(width: 6),
                     Flexible(
-                      flex: 3,
                       child: isCodexSession
                           ? CodexEnvironmentSummary(
                               leadingLabel: codexLeadingLabel,

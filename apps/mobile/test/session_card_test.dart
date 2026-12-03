@@ -8,7 +8,9 @@ import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/theme/app_theme.dart';
+import 'package:ccpocket/theme/provider_style.dart';
 import 'package:ccpocket/widgets/session_card.dart';
+import 'package:ccpocket/widgets/session_card/settings_summary.dart';
 import 'package:ccpocket/widgets/session_visual_status.dart';
 
 Widget _wrap(Widget child) {
@@ -805,7 +807,7 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('gpt-5.3-codex'), findsOneWidget);
+      expect(find.text('GPT-5.3'), findsOneWidget);
       // Default reasoning, standard approval policy, and sandbox-on are omitted
       // in the compact card footer to save horizontal and vertical space.
       expect(find.text('gpt-5.3-codex Default'), findsNothing);
@@ -813,6 +815,7 @@ void main() {
       expect(find.text('Sandbox'), findsNothing);
       expect(find.byIcon(Icons.tune), findsNothing);
       expect(find.byIcon(Icons.shield_outlined), findsNothing);
+      expect(find.byType(ProviderIcon), findsOneWidget);
     });
 
     testWidgets(
@@ -835,7 +838,7 @@ void main() {
           _wrap(RunningSessionCard(session: session, onTap: () {})),
         );
 
-        expect(find.text('gpt-5.3-codex High'), findsOneWidget);
+        expect(find.text('GPT-5.3 High'), findsOneWidget);
         expect(find.byIcon(Icons.flash_on), findsOneWidget);
         expect(find.byTooltip('Never Ask'), findsOneWidget);
         expect(find.byIcon(Icons.warning_amber), findsOneWidget);
@@ -900,7 +903,7 @@ void main() {
       );
 
       expect(find.text('Planning'), findsOneWidget);
-      expect(find.text('gpt-5.4'), findsOneWidget);
+      expect(find.text('GPT-5.4'), findsOneWidget);
     });
 
     testWidgets('shows agent metadata for codex sub-agent sessions', (
@@ -926,7 +929,7 @@ void main() {
     });
 
     testWidgets(
-      'shows compact settings summary for claude provider with model',
+      'shows shortened model name without redundant footer plan icon',
       (tester) async {
         final session = SessionInfo(
           id: 'claude-running',
@@ -943,12 +946,9 @@ void main() {
           _wrap(RunningSessionCard(session: session, onTap: () {})),
         );
 
-        expect(find.text('claude-sonnet-4-20250514'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('session_card_mode_plan_icon')),
-          findsOneWidget,
-        );
-        expect(find.byTooltip('Plan mode'), findsOneWidget);
+        expect(find.text('Sonnet 4'), findsOneWidget);
+        expect(find.byTooltip('claude-sonnet-4-20250514'), findsOneWidget);
+        expect(find.byIcon(Icons.map_outlined), findsNothing);
         expect(find.textContaining('default'), findsNothing);
       },
     );
@@ -976,7 +976,7 @@ void main() {
         _wrap(RunningSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('claude-opus-5-5 · X High'), findsOneWidget);
+      expect(find.text('Opus 5.5 · X High'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('session_card_fast_mode_icon')),
         findsOneWidget,
@@ -1008,27 +1008,21 @@ void main() {
       expect(find.byTooltip('Full access'), findsOneWidget);
     });
 
-    testWidgets('shows plan mode icon when claude model is null', (
-      tester,
-    ) async {
-      final session = SessionInfo(
-        id: 'claude-no-model',
-        provider: 'claude',
-        projectPath: '/home/user/my-app',
-        status: 'running',
-        createdAt: DateTime.now().toIso8601String(),
-        lastActivityAt: DateTime.now().toIso8601String(),
-        permissionMode: 'plan',
-      );
-
-      await tester.pumpWidget(
-        _wrap(RunningSessionCard(session: session, onTap: () {})),
-      );
-
+    test('formatCompactModelName compresses provider prefixes and dates', () {
+      expect(formatCompactModelName('claude-opus-5-5'), 'Opus 5.5');
+      expect(formatCompactModelName('claude-opus-4-6'), 'Opus 4.6');
+      expect(formatCompactModelName('claude-opus-4-6[1m]'), 'Opus 4.6 1M');
+      expect(formatCompactModelName('claude-sonnet-4-20250514'), 'Sonnet 4');
       expect(
-        find.byKey(const ValueKey('session_card_mode_plan_icon')),
-        findsOneWidget,
+        formatCompactModelName('claude-3-5-sonnet-20241022'),
+        'Sonnet 3.5',
       );
+      expect(formatCompactModelName('Gemini 4 Neon · High'), '4 Neon · High');
+      expect(formatCompactModelName('Gemini 3.8 Flash'), '3.8 Flash');
+      expect(formatCompactModelName('gpt-5.4'), 'GPT-5.4');
+      expect(formatCompactModelName('gpt-5.3-codex'), 'GPT-5.3');
+      expect(formatCompactModelName('gpt-5.3-codex-spark'), '5.3 Spark');
+      expect(formatCompactModelName('gpt-5.4-mini'), '5.4 Mini');
     });
 
     testWidgets('omits default main branch and hides status label when named', (
@@ -2245,7 +2239,8 @@ void main() {
         _wrap(RecentSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('gpt-5-codex'), findsOneWidget);
+      expect(find.text('GPT-5'), findsOneWidget);
+      expect(find.byType(ProviderIcon), findsOneWidget);
       expect(find.byIcon(Icons.auto_mode_outlined), findsNothing);
       expect(find.text('Auto Review'), findsNothing);
       expect(find.text('On Request'), findsNothing);

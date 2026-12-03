@@ -44,6 +44,94 @@ String buildSessionSettingsSummary({
   return parts.join('  ');
 }
 
+/// Shorten a raw model id or display name for compact session card footers.
+///
+/// Examples:
+/// - `claude-opus-5-5` -> `Opus 5.5`
+/// - `claude-opus-4-6` -> `Opus 4.6`
+/// - `claude-sonnet-4-20250514` -> `Sonnet 4`
+/// - `claude-3-5-sonnet-20241022` -> `Sonnet 3.5`
+/// - `Gemini 4 Neon · High` -> `4 Neon · High`
+/// - `gpt-5.3-codex` -> `GPT-5.3`
+/// - `gpt-5.4` -> `GPT-5.4`
+String formatCompactModelName(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+
+  // Antigravity display names: drop the leading "Gemini " prefix.
+  final geminiDisplay = RegExp(r'^gemini\s+', caseSensitive: false);
+  if (geminiDisplay.hasMatch(trimmed)) {
+    return trimmed.replaceFirst(geminiDisplay, '');
+  }
+
+  // Claude API ids:
+  //   claude-opus-4-6 / claude-opus-5-5 / claude-sonnet-4-20250514 /
+  //   claude-opus-4-6[1m]
+  final claudeModern = RegExp(
+    r'^claude-(opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:\[(\w+)\])?$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (claudeModern != null) {
+    final family = _capitalizeWord(claudeModern.group(1)!);
+    final major = claudeModern.group(2)!;
+    final minor = claudeModern.group(3);
+    final ctxTag = claudeModern.group(4)?.toUpperCase();
+    final version = minor != null ? '$major.$minor' : major;
+    return ctxTag != null ? '$family $version $ctxTag' : '$family $version';
+  }
+
+  // Legacy Claude 3.x ids: claude-3-5-sonnet-20241022
+  final claudeLegacy = RegExp(
+    r'^claude-(\d+)(?:-(\d{1,2}))?-(opus|sonnet|haiku)(?:-\d{8})?$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (claudeLegacy != null) {
+    final major = claudeLegacy.group(1)!;
+    final minor = claudeLegacy.group(2);
+    final family = _capitalizeWord(claudeLegacy.group(3)!);
+    final version = minor != null ? '$major.$minor' : major;
+    return '$family $version';
+  }
+
+  // Short Claude aliases: opus / sonnet / haiku
+  final claudeAlias = RegExp(
+    r'^(opus|sonnet|haiku)$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (claudeAlias != null) {
+    return _capitalizeWord(claudeAlias.group(1)!);
+  }
+
+  // Codex / OpenAI GPT ids:
+  //   gpt-5.4 -> GPT-5.4
+  //   gpt-5.3-codex -> GPT-5.3
+  //   gpt-5.3-codex-spark -> 5.3 Spark
+  //   gpt-5.4-mini -> 5.4 Mini
+  final gptCodex = RegExp(
+    r'^gpt-(\d+(?:\.\d+)?)(?:-codex)?(?:-(.+))?$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (gptCodex != null) {
+    final version = gptCodex.group(1)!;
+    final suffix = gptCodex.group(2);
+    if (suffix == null || suffix.isEmpty) {
+      return 'GPT-$version';
+    }
+    final formattedSuffix = suffix
+        .split('-')
+        .where((part) => part.isNotEmpty)
+        .map(_capitalizeWord)
+        .join(' ');
+    return '$version $formattedSuffix';
+  }
+
+  return trimmed;
+}
+
+String _capitalizeWord(String word) => word.isEmpty
+    ? word
+    : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}';
+
 /// Compact single-line footer summary for Claude / Antigravity session cards.
 ///
 /// Renders non-default modes as compact icons (with tooltips/semantics) and
@@ -82,7 +170,7 @@ class SessionSettingsCompactSummary extends StatelessWidget {
   }) {
     if (model != null && model.isNotEmpty) return true;
     if (claudeEffortByValue(effort) != null) return true;
-    if (fastMode || ultracode || planMode || contextPercent != null) {
+    if (fastMode || ultracode || contextPercent != null) {
       return true;
     }
     return permissionMode == PermissionMode.auto.value ||
@@ -97,9 +185,12 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final appColors = theme.extension<AppColors>()!;
 
+    final compactModel = model != null && model!.isNotEmpty
+        ? formatCompactModelName(model!)
+        : null;
     final effortLabel = claudeEffortByValue(effort)?.label;
     final modelParts = <String>[
-      if (model != null && model!.isNotEmpty) model!,
+      if (compactModel != null && compactModel.isNotEmpty) compactModel,
       ?effortLabel,
     ];
     final modelLabel = modelParts.join(' · ');
@@ -115,11 +206,14 @@ class SessionSettingsCompactSummary extends StatelessWidget {
     final items = <Widget>[
       if (modelLabel.isNotEmpty)
         Flexible(
-          child: Text(
-            modelLabel,
-            style: TextStyle(fontSize: 11, color: appColors.subtleText),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Tooltip(
+            message: model ?? modelLabel,
+            child: Text(
+              modelLabel,
+              style: TextStyle(fontSize: 11, color: appColors.subtleText),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       if (fastMode)
@@ -156,13 +250,6 @@ class SessionSettingsCompactSummary extends StatelessWidget {
           icon: Icons.edit_outlined,
           label: 'Accept edits',
           color: appColors.subtleText,
-        ),
-      if (planMode)
-        _CompactMetaIcon(
-          key: const ValueKey('session_card_mode_plan_icon'),
-          icon: Icons.map_outlined,
-          label: 'Plan mode',
-          color: appColors.statusPlan,
         ),
       if (contextPercent != null)
         Tooltip(
