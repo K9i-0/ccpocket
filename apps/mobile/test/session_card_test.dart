@@ -2275,11 +2275,11 @@ void main() {
       expect(find.byTooltip('Sandbox Off'), findsOneWidget);
     });
 
-    testWidgets('omits duplicate body when session name matches prompt', (
+    testWidgets('shows body preview even when session name matches prompt', (
       tester,
     ) async {
       final session = RecentSession(
-        sessionId: 'recent-duplicate-name',
+        sessionId: 'recent-matching-name',
         name: 'Ccpocket Rename Ideas',
         firstPrompt: 'Ccpocket Rename Ideas',
         created: DateTime.now().toIso8601String(),
@@ -2293,7 +2293,7 @@ void main() {
         _wrap(RecentSessionCard(session: session, onTap: () {})),
       );
 
-      expect(find.text('Ccpocket Rename Ideas'), findsOneWidget);
+      expect(find.text('Ccpocket Rename Ideas'), findsNWidgets(2));
       expect(find.text('main'), findsNothing);
     });
 

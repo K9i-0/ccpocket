@@ -73,17 +73,8 @@ class RecentSessionCard extends StatelessWidget {
     final sessionName = session.name?.trim();
     final hasName = sessionName != null && sessionName.isNotEmpty;
     final hasDraft = draftText != null && draftText!.isNotEmpty;
-    final displayBody = _displayTextForMode(
-      session,
-      displayMode,
-      sessionName: hasName ? sessionName : null,
-    );
-    final isDuplicateBody =
-        hasName &&
-        !hasDraft &&
-        isDuplicateSessionPreview(sessionName, displayBody);
-    final showSecondaryBody =
-        hasDraft || (!isDuplicateBody && displayBody.isNotEmpty);
+    final displayBody = _displayTextForMode(session, displayMode);
+    final showSecondaryBody = hasDraft || displayBody.isNotEmpty;
     final hasCodexSummary =
         isCodex &&
         CodexEnvironmentSummary.hasCompactContent(
@@ -358,9 +349,8 @@ class RecentSessionCard extends StatelessWidget {
 
   static String _displayTextForMode(
     RecentSession session,
-    SessionDisplayMode mode, {
-    String? sessionName,
-  }) {
+    SessionDisplayMode mode,
+  ) {
     String normalize(String? text) {
       if (text == null || text.isEmpty) return '';
       return formatCommandText(text).replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -379,12 +369,7 @@ class RecentSessionCard extends StatelessWidget {
         if (first.isNotEmpty) return first;
         return summary;
       case SessionDisplayMode.summary:
-        if (summary.isNotEmpty &&
-            (sessionName == null ||
-                !isDuplicateSessionPreview(sessionName, summary))) {
-          return summary;
-        }
-        return first;
+        return summary.isNotEmpty ? summary : first;
     }
   }
 

@@ -152,10 +152,7 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
     final displayMessage = formatCommandText(
       session.lastMessage.replaceAll(RegExp(r'\s+'), ' ').trim(),
     );
-    final isDuplicateMessage =
-        hasName && isDuplicateSessionPreview(sessionName, displayMessage);
-    final showSecondaryMessage =
-        displayMessage.isNotEmpty && !isDuplicateMessage;
+    final showSecondaryMessage = displayMessage.isNotEmpty;
     final colorScheme = Theme.of(context).colorScheme;
     final isWorktree = session.worktreePath != null;
     final isCompacting = session.status == 'compacting';

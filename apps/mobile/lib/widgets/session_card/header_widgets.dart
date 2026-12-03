@@ -5,22 +5,6 @@ import '../../models/messages.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/provider_style.dart';
 
-/// Whether [preview] repeats [name] so showing both would waste a line.
-bool isDuplicateSessionPreview(String? name, String preview) {
-  if (name == null) return false;
-  final normalizedName = name
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim()
-      .toLowerCase();
-  if (normalizedName.isEmpty) return false;
-  final normalizedPreview = preview
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim()
-      .toLowerCase();
-  if (normalizedPreview.isEmpty) return false;
-  return normalizedName == normalizedPreview;
-}
-
 /// Compact provider-colored project badge shared by running and recent cards.
 class SessionProjectBadge extends StatelessWidget {
   final String projectName;
