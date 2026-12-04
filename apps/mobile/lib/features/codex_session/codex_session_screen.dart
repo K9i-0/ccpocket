@@ -1546,7 +1546,10 @@ class _CodexChatBody extends HookWidget {
                             },
                             scrollToUserEntry: scrollToUserEntry,
                             collapseToolResults: collapseToolResults,
-                            bottomPadding: 8,
+                            bottomPadding: chatListBottomPaddingFor(
+                              sessionState,
+                              projectPath: effectiveProjectPath,
+                            ),
                             isCodex: true,
                             isReadingHistory: scroll.isReadingHistory,
                             onScrollMetricsChanged:

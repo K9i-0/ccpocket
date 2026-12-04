@@ -656,7 +656,7 @@ void main() {
   });
 
   group('History handling — pending state restoration', () {
-    test('hides Claude init but keeps Codex init visible in history', () {
+    test('keeps init out of the chat for every provider in history', () {
       final update = handler.handle(
         const HistoryMessage(
           messages: [
@@ -672,9 +672,7 @@ void main() {
       );
 
       expect(update.claudeSessionId, 'claude-session');
-      expect(update.entriesToAdd, hasLength(1));
-      final entry = update.entriesToAdd.single as ServerChatEntry;
-      expect((entry.message as SystemMessage).provider, 'codex');
+      expect(update.entriesToAdd, isEmpty);
     });
 
     test('restores project path from session metadata in history', () {
@@ -736,9 +734,7 @@ void main() {
       expect(update.codexModel, 'gpt-5.6-terra');
       expect(update.codexModelReasoningEffort, ReasoningEffort.xhigh);
       expect(update.codexSpeed, CodexSpeed.standard);
-      expect(update.entriesToAdd, hasLength(1));
-      final entry = update.entriesToAdd.single as ServerChatEntry;
-      expect((entry.message as SystemMessage).subtype, 'init');
+      expect(update.entriesToAdd, isEmpty);
     });
 
     test('repeated Codex effort changes stay hidden live and in history', () {
@@ -1233,7 +1229,8 @@ void main() {
   });
 
   group('SystemMessage slash command handling', () {
-    test('Codex init with slashCommands populates commands and adds entry', () {
+    test('Codex init with slashCommands populates commands and adds no '
+        'entry', () {
       final update = handler.handle(
         const SystemMessage(
           subtype: 'init',
@@ -1245,7 +1242,7 @@ void main() {
       );
       expect(update.slashCommands, isNotNull);
       expect(update.slashCommands!.length, 3);
-      expect(update.entriesToAdd, hasLength(1));
+      expect(update.entriesToAdd, isEmpty);
     });
 
     test('session_created with cached slashCommands populates commands', () {

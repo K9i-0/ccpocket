@@ -752,6 +752,41 @@ void main() {
       );
     });
 
+    test('hidden where the Bridge found no git, but not by another tip', () {
+      ServerChatEntry tip(String code) =>
+          ServerChatEntry(SystemMessage(subtype: 'tip', tipCode: code));
+      expect(
+        showsEmptyChatGitHubEntry(
+          idle.copyWith(entries: [tip('git_not_available')]),
+        ),
+        isFalse,
+      );
+      expect(
+        showsEmptyChatGitHubEntry(
+          idle.copyWith(entries: [tip('auto_mode_fallback_default')]),
+        ),
+        isTrue,
+      );
+    });
+
+    test('the message list ends above the entry while it is offered', () {
+      final offered = idle.copyWith(entries: [system, assistant]);
+      expect(
+        chatListBottomPaddingFor(offered, projectPath: '/repo'),
+        8 + emptyChatGitHubEntryHeight,
+      );
+      // Not offered: no project, or the chat is no longer new.
+      expect(chatListBottomPaddingFor(offered, projectPath: null), 8);
+      expect(chatListBottomPaddingFor(offered, projectPath: ''), 8);
+      expect(
+        chatListBottomPaddingFor(
+          idle.copyWith(status: ProcessStatus.running),
+          projectPath: '/repo',
+        ),
+        8,
+      );
+    });
+
     test('hidden once any user message exists', () {
       for (final status in MessageStatus.values) {
         expect(
@@ -1303,6 +1338,11 @@ void main() {
         expect(
           tester.getBottomLeft(button).dy,
           closeTo(scaffold.bottom - 24, 1),
+        );
+        // It fits in the space the message list leaves free for it.
+        expect(
+          tester.getTopLeft(button).dy,
+          greaterThanOrEqualTo(scaffold.bottom - emptyChatGitHubEntryHeight),
         );
         expect(find.byType(GitHubScreen), findsNothing);
 

@@ -24,14 +24,46 @@ import 'github_mark_icon.dart';
 /// and history, so the entry waits for an idle session whose context has
 /// arrived. Earlier turns that were trimmed from the live window
 /// ([ChatSessionState.olderHistoryAvailable]) also mean the chat is not new.
+///
+/// A project the Bridge reported as having no git cannot have Issues or PRs,
+/// so the entry is not offered there.
 bool showsEmptyChatGitHubEntry(ChatSessionState state) {
   if (state.status != ProcessStatus.idle || !state.sessionContextLoaded) {
     return false;
   }
   if (state.olderHistoryAvailable || state.queuedInput != null) return false;
   return !state.entries.any(
-    (entry) => entry is UserChatEntry || entry is QuestionAnswerChatEntry,
+    (entry) =>
+        entry is UserChatEntry ||
+        entry is QuestionAnswerChatEntry ||
+        (entry is ServerChatEntry &&
+            switch (entry.message) {
+              SystemMessage(:final tipCode) => tipCode == 'git_not_available',
+              _ => false,
+            }),
   );
+}
+
+/// Space the entry takes above the composer: its bottom gap plus its own
+/// height (a compact text button is at least 40 high).
+const double _entryBottomGap = 24;
+const double emptyChatGitHubEntryHeight = _entryBottomGap + 40;
+
+/// Bottom padding for the chat's message list.
+///
+/// The entry floats over the end of the list, where the newest message sits.
+/// While it is offered, the list ends above it so a tip, an error or a
+/// greeting is never drawn under it.
+double chatListBottomPaddingFor(
+  ChatSessionState state, {
+  required String? projectPath,
+  double base = 8,
+}) {
+  final offered =
+      projectPath != null &&
+      projectPath.isNotEmpty &&
+      showsEmptyChatGitHubEntry(state);
+  return offered ? base + emptyChatGitHubEntryHeight : base;
 }
 
 /// Opens the Issues / PRs screen for the chat of [sessionId]. What is picked
@@ -137,7 +169,7 @@ class _EmptyChatGitHubButtonState extends State<EmptyChatGitHubButton> {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 24),
+          padding: const EdgeInsets.only(bottom: _entryBottomGap),
           // An optional way to start, so it stays quiet: no fill, muted
           // text, a small mark.
           child: TextButton.icon(

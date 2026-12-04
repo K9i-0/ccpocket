@@ -1466,7 +1466,10 @@ class _ChatScreenBody extends HookWidget {
                                 : null,
                             collapseToolResults: collapseToolResults,
                             scrollToUserEntry: scrollToUserEntry,
-                            bottomPadding: 8,
+                            bottomPadding: chatListBottomPaddingFor(
+                              sessionState,
+                              projectPath: effectiveProjectPath,
+                            ),
                             isCodex: false,
                             isReadingHistory: scroll.isReadingHistory,
                             onScrollMetricsChanged:

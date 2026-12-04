@@ -325,6 +325,30 @@ void main() {
     );
 
     patrolWidgetTest(
+      'skill button lists every command until skills are reported',
+      ($) async {
+        await $.pumpWidget(await buildTestChatScreen(bridge: bridge));
+        await pumpN($.tester);
+        await emitAndPump($.tester, bridge, [
+          const StatusMessage(status: ProcessStatus.idle),
+        ]);
+        await pumpN($.tester);
+
+        await $.tester.tap(find.byKey(const ValueKey('skill_button')));
+        await pumpN($.tester);
+
+        expect(inputController($.tester).text, '/');
+        expect(
+          find.descendant(
+            of: find.byType(SlashCommandOverlay),
+            matching: find.text('/compact'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    patrolWidgetTest(
       'moving cursor inside existing /skill does not open overlay and range selection hides it',
       ($) async {
         await $.pumpWidget(await buildTestChatScreen(bridge: bridge));

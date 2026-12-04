@@ -405,6 +405,9 @@ class ChatInputWithOverlays extends HookWidget {
           if (empty != isInputEmpty.value) {
             isInputEmpty.value = empty;
           }
+          // Sending clears the text without a selection, which returns early
+          // below; drop the skill button's filter here so it cannot linger.
+          if (empty) skillOnlySlashRef.value = false;
 
           // Never keep or open completions while the user has a range
           // selection (e.g. partial copy/paste across `/skill` or `@file`).
@@ -1656,9 +1659,11 @@ void _insertTrigger(TextEditingController controller, String trigger) {
   final after = text.substring(pos);
   final needSpace = before.isNotEmpty && !RegExp(r'\s$').hasMatch(before);
   final insertion = needSpace ? ' $trigger' : trigger;
-  controller.text = '$before$insertion$after';
-  controller.selection = TextSelection.collapsed(
-    offset: pos + insertion.length,
+  // One update, so listeners see the new text with its cursor and can open
+  // completion even when the field had no selection yet.
+  controller.value = TextEditingValue(
+    text: '$before$insertion$after',
+    selection: TextSelection.collapsed(offset: pos + insertion.length),
   );
 }
 

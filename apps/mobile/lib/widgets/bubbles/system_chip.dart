@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/messages.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
-import '../codex_environment_summary.dart';
 
 class SystemChip extends StatelessWidget {
   final SystemMessage message;
@@ -14,11 +13,6 @@ class SystemChip extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final appColors = theme.extension<AppColors>()!;
-    final isCodexStarted =
-        message.provider == 'codex' &&
-        (message.subtype == 'init' || message.subtype == 'session_created');
-    final label = isCodexStarted ? null : 'System: ${message.subtype}';
-
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.bubbleMarginH,
@@ -33,24 +27,10 @@ class SystemChip extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: isCodexStarted
-                ? CodexEnvironmentSummary(
-                    leadingLabel: 'Session started',
-                    model: message.model,
-                    reasoningEffort: message.modelReasoningEffort,
-                    approvalPolicy: message.approvalPolicy,
-                    approvalsReviewer: message.approvalsReviewer,
-                    sandboxMode: message.sandboxMode,
-                    showDefaultReasoning: true,
-                    compact: true,
-                  )
-                : Text(
-                    label!,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: appColors.subtleText,
-                    ),
-                  ),
+            child: Text(
+              'System: ${message.subtype}',
+              style: TextStyle(fontSize: 11.5, color: appColors.subtleText),
+            ),
           ),
         ),
       ),
