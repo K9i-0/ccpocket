@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
+import '../../../models/usage_summary_items.dart';
 import '../../../models/usage_visibility.dart';
 import '../../../services/bridge_service.dart';
 import '../../../theme/app_theme.dart';
@@ -12,6 +13,7 @@ import '../../../theme/provider_style.dart';
 import '../models/usage_pace.dart';
 import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
+import 'usage_summary_items_bottom_sheet.dart';
 import 'usage_visibility_bottom_sheet.dart';
 
 /// Settings セクション: Claude / Codex のプラン利用量表示
@@ -48,12 +50,16 @@ class _UsageSectionState extends State<UsageSection> {
   /// hint shown while it has no plan usage to show.
   AntigravitySettings? _antigravity;
 
-  /// All providers with usage data or errors reported by the Bridge, ordered
-  /// by [Provider.values], before applying the user's visibility filter.
-  List<UsageInfo> get _allProviders {
+  /// All providers with usage data or errors reported by the Bridge, in
+  /// [providerOrder], before applying the user's visibility filter.
+  List<UsageInfo> _allProvidersIn(List<Provider> providerOrder) {
     final providers = _providers;
     if (providers == null) return const [];
-    return visibleUsageInfos(providers, includeErrors: true);
+    return visibleUsageInfos(
+      providers,
+      includeErrors: true,
+      providerOrder: providerOrder,
+    );
   }
 
   @override
@@ -126,11 +132,27 @@ class _UsageSectionState extends State<UsageSection> {
     final hiddenUsageKeys = context.select(
       (SettingsCubit cubit) => cubit.state.hiddenUsageKeys,
     );
-    final allProviders = _allProviders;
+    // Tools follow the order of the new session sheet.
+    final providerOrder = context
+        .select(
+          (SettingsCubit cubit) => usageProviderOrder(
+            cubit.state.newSessionTabs,
+            antigravity: cubit.state.showAntigravityTab,
+          ).map((provider) => provider.value).join(','),
+        )
+        .split(',')
+        .map(Provider.fromValue)
+        .nonNulls
+        .toList();
+    final allProviders = _allProvidersIn(providerOrder);
     final visibleProviders = visibleUsageInfos(
       allProviders,
       hiddenUsageKeys: hiddenUsageKeys,
       includeErrors: true,
+      providerOrder: providerOrder,
+    );
+    final hasSummaryChoices = allProviders.any(
+      (info) => info.hasData && !isUsageInfoHidden(info, hiddenUsageKeys),
     );
     bool isAntigravity(UsageInfo info) =>
         info.provider == Provider.antigravity.value;
@@ -192,6 +214,26 @@ class _UsageSectionState extends State<UsageSection> {
                     initialHiddenKeys: hiddenUsageKeys,
                     onSaved: context.read<SettingsCubit>().setHiddenUsageKeys,
                   ),
+                ),
+              ],
+              if (hasSummaryChoices) ...[
+                _UsageSummaryItemsButton(
+                  onPressed: () {
+                    final cubit = context.read<SettingsCubit>();
+                    showUsageSummaryItemsBottomSheet(
+                      context: context,
+                      providers: allProviders,
+                      hiddenUsageKeys: hiddenUsageKeys,
+                      providerOrder: providerOrder,
+                      displayMode: usageDisplayMode,
+                      initialItems: cubit.state.usageSummaryItems,
+                      initialSmart: cubit.state.usageSummarySmart,
+                      onSaved: (items, smart) {
+                        cubit.setUsageSummaryItems(items);
+                        cubit.setUsageSummarySmart(smart);
+                      },
+                    );
+                  },
                 ),
               ],
               const SizedBox(width: 8),
@@ -420,7 +462,7 @@ class _UsageDisplayModeButton extends StatelessWidget {
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 28),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           foregroundColor: cs.onSurfaceVariant,
           visualDensity: VisualDensity.compact,
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
@@ -453,6 +495,36 @@ class _UsageVisibilityButton extends StatelessWidget {
           Icons.tune_rounded,
           size: 18,
           color: hasHidden ? cs.primary : cs.onSurfaceVariant,
+        ),
+        style: IconButton.styleFrom(
+          padding: const EdgeInsets.all(4),
+          minimumSize: const Size(28, 28),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.compact,
+        ),
+      ),
+    );
+  }
+}
+
+class _UsageSummaryItemsButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _UsageSummaryItemsButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    return Tooltip(
+      message: l.usageSummaryItemsTitle,
+      child: IconButton(
+        key: const ValueKey('usage_summary_items_button'),
+        onPressed: onPressed,
+        icon: Icon(
+          Icons.view_week_outlined,
+          size: 18,
+          color: cs.onSurfaceVariant,
         ),
         style: IconButton.styleFrom(
           padding: const EdgeInsets.all(4),

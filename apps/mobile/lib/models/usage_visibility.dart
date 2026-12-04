@@ -34,15 +34,16 @@ bool isUsageKeyHidden(
   return false;
 }
 
-/// Returns [providers] ordered by [Provider.values], excluding entries hidden
+/// Returns [providers] ordered by [providerOrder], excluding entries hidden
 /// by [hiddenUsageKeys].
 List<UsageInfo> visibleUsageInfos(
   List<UsageInfo> providers, {
   Set<String> hiddenUsageKeys = const {},
   bool includeErrors = false,
+  List<Provider> providerOrder = Provider.values,
 }) {
   return [
-    for (final provider in Provider.values)
+    for (final provider in providerOrder)
       ...providers.where(
         (info) =>
             info.provider == provider.value &&

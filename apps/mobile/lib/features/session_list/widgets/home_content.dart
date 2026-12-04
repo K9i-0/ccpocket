@@ -9,6 +9,7 @@ import '../../../constants/app_constants.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
 import '../../../models/offline_pending_action.dart';
+import '../../../models/usage_summary_items.dart';
 import '../../../services/app_update_service.dart';
 import '../../../services/bridge_service.dart';
 import '../../../services/draft_service.dart';
@@ -31,6 +32,7 @@ import '../state/session_list_cubit.dart';
 import '../state/session_list_state.dart';
 import '../workspace_shell_screen.dart';
 import '../../settings/state/settings_state.dart';
+import 'running_sessions_header.dart';
 import 'usage_summary.dart';
 import 'section_header.dart';
 import 'recent_session_filter_sheets.dart';
@@ -187,6 +189,9 @@ class HomeContent extends StatefulWidget {
   final List<UsageInfo>? usageOverride;
   final UsageDisplayMode usageDisplayMode;
   final Set<String> hiddenUsageKeys;
+  final List<UsageSummaryItem>? usageSummaryItems;
+  final bool usageSummarySmart;
+  final List<Provider> usageProviderOrder;
 
   const HomeContent({
     super.key,
@@ -260,6 +265,9 @@ class HomeContent extends StatefulWidget {
     this.usageOverride,
     this.usageDisplayMode = UsageDisplayMode.remaining,
     this.hiddenUsageKeys = const {},
+    this.usageSummaryItems,
+    this.usageSummarySmart = true,
+    this.usageProviderOrder = Provider.values,
   });
 
   @override
@@ -627,30 +635,39 @@ class HomeContentState extends State<HomeContent> {
       widget.usageBridgeService,
     )) {
       (final usage?, _)
-          when usageSummaryProviders(
+          when resolveUsageSummary(
             usage,
+            items: widget.usageSummaryItems,
+            smart: widget.usageSummarySmart,
             hiddenUsageKeys: widget.hiddenUsageKeys,
           ).isNotEmpty =>
         UsageSummary(
           providers: usage,
           displayMode: widget.usageDisplayMode,
           hiddenUsageKeys: widget.hiddenUsageKeys,
+          items: widget.usageSummaryItems,
+          smart: widget.usageSummarySmart,
+          providerOrder: widget.usageProviderOrder,
           onTap: widget.onOpenUsageSettings,
         ),
       (_, final bridge?) => UsageStreamSummary(
         bridgeService: bridge,
         displayMode: widget.usageDisplayMode,
         hiddenUsageKeys: widget.hiddenUsageKeys,
+        items: widget.usageSummaryItems,
+        smart: widget.usageSummarySmart,
+        providerOrder: widget.usageProviderOrder,
         onTap: widget.onOpenUsageSettings,
       ),
       _ => null,
     };
-    final runningSessionsHeader = _RunningSessionsHeader(
+    final runningSessionsHeader = RunningSessionsHeader(
       label: l.running,
       emptyLabel: l.noActiveSessions,
       color: appColors.statusOnline,
       usageSummary: usageSummary,
       showEmptyMessage: !hasRunningSessions,
+      recordWidth: true,
     );
 
     // Compute derived state
@@ -1214,167 +1231,6 @@ class HomeContentState extends State<HomeContent> {
           ],
         ],
       ],
-    );
-  }
-}
-
-class _RunningSessionsHeader extends StatelessWidget {
-  final String label;
-  final String emptyLabel;
-  final Color color;
-  final Widget? usageSummary;
-  final bool showEmptyMessage;
-
-  const _RunningSessionsHeader({
-    required this.label,
-    required this.emptyLabel,
-    required this.color,
-    required this.usageSummary,
-    required this.showEmptyMessage,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final appColors = Theme.of(context).extension<AppColors>()!;
-    final hasUsage = usageSummary != null;
-    final headerRow = Padding(
-      padding: EdgeInsets.only(
-        left: 2,
-        top: hasUsage ? 0 : 10,
-        bottom: hasUsage ? 0 : 6,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: hasUsage ? 44 : 24),
-        child: Row(
-          key: const ValueKey('running_sessions_header'),
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _RunningHeaderIcon(color: color, animate: !showEmptyMessage),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              key: const ValueKey('running_sessions_header_label'),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-                color: color,
-              ),
-            ),
-            if (hasUsage) ...[
-              const SizedBox(width: 10),
-              Expanded(child: SizedBox(height: 44, child: usageSummary!)),
-            ],
-          ],
-        ),
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        headerRow,
-        if (showEmptyMessage)
-          Padding(
-            padding: EdgeInsets.only(left: 4, top: hasUsage ? 0 : 4),
-            child: Text(
-              emptyLabel,
-              key: const ValueKey('running_sessions_empty_message'),
-              style: TextStyle(fontSize: 12, color: appColors.subtleText),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Glowing play icon for the Running section header, echoing the glow and
-/// breathing cadence of `SessionStatusDot` on running cards.
-class _RunningHeaderIcon extends StatefulWidget {
-  final Color color;
-  final bool animate;
-
-  const _RunningHeaderIcon({required this.color, required this.animate});
-
-  @override
-  State<_RunningHeaderIcon> createState() => _RunningHeaderIconState();
-}
-
-class _RunningHeaderIconState extends State<_RunningHeaderIcon>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulseAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-    _pulseAnimation = Tween(begin: 0.55, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-  }
-
-  void _syncAnimation() {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (widget.animate && !disableAnimations) {
-      if (!_pulseController.isAnimating) {
-        _pulseController.repeat(reverse: true);
-      }
-    } else {
-      if (_pulseController.isAnimating) {
-        _pulseController.stop();
-      }
-      _pulseController.value = 1.0;
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncAnimation();
-  }
-
-  @override
-  void didUpdateWidget(_RunningHeaderIcon oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.animate != widget.animate) {
-      _syncAnimation();
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _pulseAnimation,
-      builder: (context, _) {
-        final pulse = widget.animate ? _pulseAnimation.value : 0.88;
-        final glowAlpha = widget.animate ? pulse * 0.65 : 0.4;
-        return Icon(
-          Icons.play_arrow_rounded,
-          key: const ValueKey('running_sessions_header_icon'),
-          size: 17,
-          color: widget.color.withValues(alpha: pulse),
-          shadows: [
-            Shadow(
-              color: widget.color.withValues(alpha: glowAlpha),
-              blurRadius: 8,
-            ),
-            Shadow(
-              color: widget.color.withValues(alpha: glowAlpha * 0.55),
-              blurRadius: 3,
-            ),
-          ],
-        );
-      },
     );
   }
 }

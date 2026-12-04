@@ -4619,6 +4619,42 @@ abstract class AppLocalizations {
   /// **'表示項目の設定'**
   String get usageVisibilityButtonTooltip;
 
+  /// No description provided for @usageSummaryItemsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'セッション一覧の表示項目'**
+  String get usageSummaryItemsTitle;
+
+  /// No description provided for @usageSummaryItemsDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'セッション一覧のヘッダーに表示する枠を選びます。ツールの並び順は新規セッションシートに合わせます。'**
+  String get usageSummaryItemsDescription;
+
+  /// No description provided for @usageSummaryPreviewLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレビュー'**
+  String get usageSummaryPreviewLabel;
+
+  /// No description provided for @usageSummaryItemsReset.
+  ///
+  /// In ja, this message translates to:
+  /// **'既定に戻す'**
+  String get usageSummaryItemsReset;
+
+  /// No description provided for @usageSummarySmartTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'スマート表示'**
+  String get usageSummarySmartTitle;
+
+  /// No description provided for @usageSummarySmartDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'週の枠を使い切ったツールは 1w だけを表示します。'**
+  String get usageSummarySmartDescription;
+
   /// No description provided for @usageDisplayModeRemaining.
   ///
   /// In ja, this message translates to:

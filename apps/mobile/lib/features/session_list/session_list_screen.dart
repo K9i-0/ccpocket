@@ -17,6 +17,7 @@ import '../../models/machine.dart';
 import '../../models/new_session_tab.dart';
 import '../../models/offline_pending_action.dart';
 import '../../models/protocol_version.dart';
+import '../../models/usage_summary_items.dart';
 import '../../providers/bridge_cubits.dart';
 import '../../providers/machine_manager_cubit.dart';
 import '../../providers/unseen_sessions_cubit.dart';
@@ -2742,6 +2743,12 @@ class _SessionListScreenState extends State<SessionListScreen>
               usageBridgeService: bridge,
               usageDisplayMode: settingsState.usageDisplayMode,
               hiddenUsageKeys: settingsState.hiddenUsageKeys,
+              usageSummaryItems: settingsState.usageSummaryItems,
+              usageSummarySmart: settingsState.usageSummarySmart,
+              usageProviderOrder: usageProviderOrder(
+                settingsState.newSessionTabs,
+                antigravity: settingsState.showAntigravityTab,
+              ),
             ),
           );
         },

@@ -2547,6 +2547,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageVisibilityButtonTooltip => 'Configure visible usage';
 
   @override
+  String get usageSummaryItemsTitle => 'Session list usage items';
+
+  @override
+  String get usageSummaryItemsDescription =>
+      'Choose which limits appear in the session list header. Tools follow the order of the new session sheet.';
+
+  @override
+  String get usageSummaryPreviewLabel => 'Preview';
+
+  @override
+  String get usageSummaryItemsReset => 'Reset';
+
+  @override
+  String get usageSummarySmartTitle => 'Smart display';
+
+  @override
+  String get usageSummarySmartDescription =>
+      'Shows only 1w for a tool whose weekly limit is used up.';
+
+  @override
   String get usageDisplayModeRemaining => 'Remaining';
 
   @override

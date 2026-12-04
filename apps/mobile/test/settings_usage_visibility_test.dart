@@ -1615,10 +1615,11 @@ void main() {
       final codexCard = find.byKey(const ValueKey('usage_card_codex'));
       expect(claudeCard, findsOneWidget);
       expect(codexCard, findsOneWidget);
-      // Claude is listed before Codex regardless of the Bridge order.
+      // Tools follow the new session sheet (Codex first by default),
+      // regardless of the Bridge order.
       expect(
-        tester.getTopLeft(claudeCard).dy,
-        lessThan(tester.getTopLeft(codexCard).dy),
+        tester.getTopLeft(codexCard).dy,
+        lessThan(tester.getTopLeft(claudeCard).dy),
       );
       expect(
         find.descendant(of: claudeCard, matching: find.text('Claude')),

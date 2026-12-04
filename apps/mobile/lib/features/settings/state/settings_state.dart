@@ -12,6 +12,7 @@ import '../../../models/model_picker_style.dart';
 import '../../../models/new_session_tab.dart';
 import '../../../models/skill_trigger_style.dart';
 import '../../../models/terminal_app.dart';
+import '../../../models/usage_summary_items.dart';
 import '../../workspace/workspace_layout_metrics.dart';
 
 part 'settings_state.freezed.dart';
@@ -134,6 +135,14 @@ abstract class SettingsState with _$SettingsState {
     /// Usage entry keys hidden from the session list summary and settings card
     /// (e.g. 'codex', 'antigravity:Claude and GPT models', 'antigravity').
     @Default({}) Set<String> hiddenUsageKeys,
+
+    /// Quota windows shown in the session list summary. Null until the user
+    /// customizes them, which shows the 5h window of each tool.
+    List<UsageSummaryItem>? usageSummaryItems,
+
+    /// Whether the session list summary shows only 1w for a tool whose weekly
+    /// quota is exhausted.
+    @Default(true) bool usageSummarySmart,
 
     /// Whether new Codex sessions should be automatically named after the first turn.
     @Default(true) bool autoRenameCodexSessions,

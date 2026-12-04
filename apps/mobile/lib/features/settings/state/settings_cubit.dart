@@ -17,6 +17,7 @@ import '../../../models/model_picker_style.dart';
 import '../../../models/new_session_tab.dart';
 import '../../../models/skill_trigger_style.dart';
 import '../../../models/terminal_app.dart';
+import '../../../models/usage_summary_items.dart';
 import '../../../services/app_icon_service.dart';
 import '../../../services/bridge_service.dart';
 import '../../../services/fcm_service.dart';
@@ -72,6 +73,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyShowHiddenDirectories = 'settings_show_hidden_directories';
   static const _keyUsageDisplayMode = 'settings_usage_display_mode';
   static const _keyHiddenUsageKeys = 'settings_hidden_usage_keys';
+  static const _keyUsageSummaryItems = 'settings_usage_summary_items';
+  static const _keyUsageSummarySmart = 'settings_usage_summary_smart';
   static const _keyAutoRenameCodexSessions = 'autoRenameCodexSessions';
   static const _keyShowAntigravityTab = 'settings_show_antigravity_tab';
   static const _keyShowExtendedCodexEfforts =
@@ -259,6 +262,10 @@ class SettingsCubit extends Cubit<SettingsState> {
       prefs.getString(_keyUsageDisplayMode),
     );
     final hiddenUsageKeys = _loadStringSet(prefs, _keyHiddenUsageKeys);
+    final usageSummaryItems = usageSummaryItemsFromJson(
+      prefs.getString(_keyUsageSummaryItems),
+    );
+    final usageSummarySmart = prefs.getBool(_keyUsageSummarySmart) ?? true;
     final autoRenameCodexSessions =
         prefs.getBool(_keyAutoRenameCodexSessions) ?? true;
     final showExtendedCodexEfforts =
@@ -357,6 +364,8 @@ class SettingsCubit extends Cubit<SettingsState> {
       showHiddenDirectories: showHiddenDirectories,
       usageDisplayMode: usageDisplayMode,
       hiddenUsageKeys: hiddenUsageKeys,
+      usageSummaryItems: usageSummaryItems,
+      usageSummarySmart: usageSummarySmart,
       autoRenameCodexSessions: autoRenameCodexSessions,
       showExtendedCodexEfforts: showExtendedCodexEfforts,
       // Antigravity used to be offered only next to both other agents. A
@@ -689,6 +698,28 @@ class SettingsCubit extends Cubit<SettingsState> {
     final normalized = Set<String>.unmodifiable(keys);
     _saveStringSet(_keyHiddenUsageKeys, normalized);
     emit(state.copyWith(hiddenUsageKeys: normalized));
+  }
+
+  /// Saves the windows shown in the session list summary. Null restores the
+  /// default selection.
+  void setUsageSummaryItems(List<UsageSummaryItem>? items) {
+    final normalized = items == null
+        ? null
+        : List<UsageSummaryItem>.unmodifiable(items);
+    if (normalized == null) {
+      _prefs.remove(_keyUsageSummaryItems);
+    } else {
+      _prefs.setString(
+        _keyUsageSummaryItems,
+        usageSummaryItemsToJson(normalized),
+      );
+    }
+    emit(state.copyWith(usageSummaryItems: normalized));
+  }
+
+  void setUsageSummarySmart(bool enabled) {
+    _prefs.setBool(_keyUsageSummarySmart, enabled);
+    emit(state.copyWith(usageSummarySmart: enabled));
   }
 
   void setAutoRenameCodexSessions(bool enabled) {

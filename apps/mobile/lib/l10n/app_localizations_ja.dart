@@ -2451,6 +2451,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get usageVisibilityButtonTooltip => '表示項目の設定';
 
   @override
+  String get usageSummaryItemsTitle => 'セッション一覧の表示項目';
+
+  @override
+  String get usageSummaryItemsDescription =>
+      'セッション一覧のヘッダーに表示する枠を選びます。ツールの並び順は新規セッションシートに合わせます。';
+
+  @override
+  String get usageSummaryPreviewLabel => 'プレビュー';
+
+  @override
+  String get usageSummaryItemsReset => '既定に戻す';
+
+  @override
+  String get usageSummarySmartTitle => 'スマート表示';
+
+  @override
+  String get usageSummarySmartDescription => '週の枠を使い切ったツールは 1w だけを表示します。';
+
+  @override
   String get usageDisplayModeRemaining => '残量';
 
   @override

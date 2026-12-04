@@ -2424,6 +2424,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageVisibilityButtonTooltip => '配置显示项目';
 
   @override
+  String get usageSummaryItemsTitle => '会话列表的用量项目';
+
+  @override
+  String get usageSummaryItemsDescription => '选择在会话列表标题中显示的额度。工具顺序与新建会话面板一致。';
+
+  @override
+  String get usageSummaryPreviewLabel => '预览';
+
+  @override
+  String get usageSummaryItemsReset => '恢复默认';
+
+  @override
+  String get usageSummarySmartTitle => '智能显示';
+
+  @override
+  String get usageSummarySmartDescription => '每周额度用完的工具只显示 1w。';
+
+  @override
   String get usageDisplayModeRemaining => '剩余';
 
   @override

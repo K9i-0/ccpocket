@@ -2468,6 +2468,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usageVisibilityButtonTooltip => '표시 항목 설정';
 
   @override
+  String get usageSummaryItemsTitle => '세션 목록 표시 항목';
+
+  @override
+  String get usageSummaryItemsDescription =>
+      '세션 목록 헤더에 표시할 한도를 선택합니다. 도구 순서는 새 세션 시트를 따릅니다.';
+
+  @override
+  String get usageSummaryPreviewLabel => '미리보기';
+
+  @override
+  String get usageSummaryItemsReset => '기본값으로';
+
+  @override
+  String get usageSummarySmartTitle => '스마트 표시';
+
+  @override
+  String get usageSummarySmartDescription => '주간 한도를 모두 쓴 도구는 1w만 표시합니다.';
+
+  @override
   String get usageDisplayModeRemaining => '남은 양';
 
   @override

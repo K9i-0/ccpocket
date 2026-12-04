@@ -4,6 +4,8 @@ import 'package:ccpocket/features/settings/state/settings_state.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/models/messages.dart';
+import 'package:ccpocket/models/new_session_tab.dart';
+import 'package:ccpocket/models/usage_summary_items.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/theme/provider_style.dart';
 import 'package:material_ui/material_ui.dart';
@@ -240,8 +242,8 @@ void main() {
         fiveHour: UsageWindow(utilization: 40, resetsAt: ''),
       );
       expect(
-        usageSummaryProviders(const [others, gemini, _usage])
-            .map((usage) => usage.usageKey),
+        resolveUsageSummary(const [others, gemini, _usage])
+            .map((entry) => entry.info.usageKey),
         ['codex', 'antigravity:Gemini Models'],
       );
 
@@ -254,9 +256,9 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Three agents: names give way to icons so the line still fits.
-      for (final provider in ['claude', 'codex', 'antigravity']) {
+      for (final usageKey in ['claude', 'codex', 'antigravity:Gemini Models']) {
         expect(
-          find.byKey(ValueKey('usage_summary_icon_$provider')),
+          find.byKey(ValueKey('usage_summary_icon_$usageKey')),
           findsOneWidget,
         );
       }
@@ -352,7 +354,11 @@ void main() {
         findsNothing,
       );
       expect(
-        find.byKey(const ValueKey('usage_summary_icon_antigravity')),
+        find.byKey(
+          const ValueKey(
+            'usage_summary_icon_antigravity:Claude and GPT models',
+          ),
+        ),
         findsOneWidget,
       );
       expect(find.text('5h 60%'), findsOneWidget);
@@ -431,42 +437,209 @@ void main() {
     }
   });
 
-  group('usageSummaryWindow', () {
-    String pick(double fiveHourUsed, double weeklyUsed) => usageSummaryWindow(
-      UsageInfo(
-        provider: 'claude',
-        fiveHour: UsageWindow(utilization: fiveHourUsed, resetsAt: ''),
-        sevenDay: UsageWindow(utilization: weeklyUsed, resetsAt: ''),
-      ),
-    ).label;
+  group('resolveUsageSummary', () {
+    UsageInfo claude(double fiveHourUsed, double weeklyUsed) => UsageInfo(
+      provider: 'claude',
+      fiveHour: UsageWindow(utilization: fiveHourUsed, resetsAt: ''),
+      sevenDay: UsageWindow(utilization: weeklyUsed, resetsAt: ''),
+      modelWindows: const [
+        UsageModelWindow(label: 'Fable', utilization: 28, resetsAt: ''),
+      ],
+    );
+    const item5h = UsageSummaryItem(usageKey: 'claude', window: '5h');
+    const item1w = UsageSummaryItem(usageKey: 'claude', window: '1w');
+    const itemFable = UsageSummaryItem(
+      usageKey: 'claude',
+      window: 'model:Fable',
+    );
 
-    test('keeps 5h while the weekly quota is healthy', () {
+    List<String> labels(
+      UsageInfo info, {
+      List<UsageSummaryItem>? items,
+      bool smart = true,
+    }) => [
+      for (final entry in resolveUsageSummary(
+        [info],
+        items: items,
+        smart: smart,
+      ))
+        for (final metric in entry.metrics) metric.label,
+    ];
+
+    test('shows 5h by default while the weekly quota has any remaining', () {
       // Weekly usage is cumulative and usually ahead of 5h.
-      expect(pick(10, 12), '5h');
-      expect(pick(20, 69), '5h');
+      expect(labels(claude(10, 12)), ['5h']);
+      expect(labels(claude(0, 99.5)), ['5h']);
+      expect(labels(claude(90, 80)), ['5h']);
     });
 
-    test('keeps 5h while the weekly quota has any remaining', () {
-      expect(pick(20, 70), '5h');
-      expect(pick(0, 99.5), '5h');
-      expect(pick(90, 80), '5h');
-    });
-
-    test('switches to 1w once the weekly quota is exhausted', () {
-      expect(pick(0, 100), '1w');
-      expect(pick(100, 100), '1w');
-    });
-
-    test('uses 1w when 5h is unavailable', () {
+    test('smart display shows only 1w once the weekly quota is exhausted', () {
+      expect(labels(claude(0, 100)), ['1w']);
+      expect(labels(claude(100, 100)), ['1w']);
       expect(
-        usageSummaryWindow(
-          const UsageInfo(
-            provider: 'codex',
-            sevenDay: UsageWindow(utilization: 5, resetsAt: ''),
-          ),
-        ).label,
-        '1w',
+        labels(claude(20, 100), items: const [item5h, item1w, itemFable]),
+        ['1w'],
       );
+      expect(labels(claude(20, 100), items: const [itemFable]), ['1w']);
+    });
+
+    test('without smart display the selection stays as picked', () {
+      expect(labels(claude(20, 100), smart: false), ['5h']);
+      expect(
+        labels(claude(20, 100), items: const [itemFable, item5h], smart: false),
+        ['5h', 'Fable'],
+      );
+    });
+
+    test('shows the picked windows in 5h, 1w, model order', () {
+      expect(labels(claude(20, 47), items: const [itemFable, item1w, item5h]), [
+        '5h',
+        '1w',
+        'Fable',
+      ]);
+      expect(labels(claude(20, 47), items: const [item1w]), ['1w']);
+    });
+
+    test('an entry without picked windows is left out', () {
+      expect(
+        resolveUsageSummary(
+          [claude(20, 47), _usage],
+          items: const [item1w],
+        ).map((entry) => entry.info.usageKey),
+        ['claude'],
+      );
+      expect(resolveUsageSummary([claude(20, 47)], items: const []), isEmpty);
+    });
+
+    test('uses 1w when the picked 5h is unavailable', () {
+      const weeklyOnly = UsageInfo(
+        provider: 'codex',
+        sevenDay: UsageWindow(utilization: 5, resetsAt: ''),
+      );
+      expect(labels(weeklyOnly), ['1w']);
+      expect(labels(weeklyOnly, smart: false), ['1w']);
+    });
+
+    test('follows the provider order and skips hidden entries', () {
+      List<String> keys({
+        List<Provider> order = Provider.values,
+        Set<String> hidden = const {},
+      }) => [
+        for (final entry in resolveUsageSummary(
+          const [_usage, _claudeUsage],
+          providerOrder: order,
+          hiddenUsageKeys: hidden,
+        ))
+          entry.info.usageKey,
+      ];
+      expect(keys(), ['claude', 'codex']);
+      expect(keys(order: const [Provider.codex, Provider.claude]), [
+        'codex',
+        'claude',
+      ]);
+      expect(keys(hidden: const {'claude'}), ['codex']);
+    });
+
+    test('names the groups when several of one provider are shown', () {
+      const gemini = UsageInfo(
+        provider: 'antigravity',
+        label: 'Gemini Models',
+        fiveHour: UsageWindow(utilization: 1, resetsAt: ''),
+      );
+      const others = UsageInfo(
+        provider: 'antigravity',
+        label: 'Claude and GPT models',
+        fiveHour: UsageWindow(utilization: 40, resetsAt: ''),
+      );
+      final one = resolveUsageSummary(const [gemini, others]);
+      expect(one.single.showGroupLabel, isFalse);
+      final both = resolveUsageSummary(
+        const [gemini, others],
+        items: const [
+          UsageSummaryItem(usageKey: 'antigravity:Gemini Models', window: '5h'),
+          UsageSummaryItem(
+            usageKey: 'antigravity:Claude and GPT models',
+            window: '5h',
+          ),
+        ],
+      );
+      expect(both.map((entry) => entry.showGroupLabel), [true, true]);
+    });
+  });
+
+  group('usage summary settings', () {
+    test('saved items survive a round trip, colons included', () {
+      const items = [
+        UsageSummaryItem(usageKey: 'claude', window: 'model:Fable'),
+        UsageSummaryItem(
+          usageKey: 'antigravity:Claude and GPT models',
+          window: '1w',
+        ),
+      ];
+      expect(usageSummaryItemsFromJson(usageSummaryItemsToJson(items)), items);
+      expect(
+        usageSummaryItemsFromJson(usageSummaryItemsToJson(const [])),
+        isEmpty,
+      );
+    });
+
+    test('a missing or broken value means not customized', () {
+      expect(usageSummaryItemsFromJson(null), isNull);
+      expect(usageSummaryItemsFromJson('{'), isNull);
+      expect(usageSummaryItemsFromJson('"x"'), isNull);
+    });
+
+    test('tools follow the new session sheet, then the rest', () {
+      expect(
+        usageProviderOrder(const [
+          NewSessionTab.codex,
+          NewSessionTab.claude,
+        ], antigravity: true),
+        [Provider.codex, Provider.claude, Provider.antigravity],
+      );
+      expect(
+        usageProviderOrder(const [
+          NewSessionTab.antigravity,
+          NewSessionTab.claude,
+        ], antigravity: true),
+        [Provider.antigravity, Provider.claude, Provider.codex],
+      );
+      // Disabled tools still report usage; they come last.
+      expect(
+        usageProviderOrder(const [NewSessionTab.codex], antigravity: false),
+        [Provider.codex, Provider.claude, Provider.antigravity],
+      );
+    });
+
+    test('offers every reported window and keeps saved ones that are gone', () {
+      final groups = buildUsageSummaryOptionGroups(
+        providers: const [
+          _usage,
+          UsageInfo(
+            provider: 'claude',
+            fiveHour: UsageWindow(utilization: 20, resetsAt: ''),
+            sevenDay: UsageWindow(utilization: 47, resetsAt: ''),
+          ),
+        ],
+        selection: const [
+          UsageSummaryItem(usageKey: 'claude', window: 'model:Fable'),
+          UsageSummaryItem(usageKey: 'antigravity:Gemini Models', window: '5h'),
+        ],
+        providerOrder: const [
+          Provider.codex,
+          Provider.claude,
+          Provider.antigravity,
+        ],
+      );
+      expect(
+        {for (final group in groups) group.usageKey: group.windows},
+        {
+          'codex': ['5h', '1w'],
+          'claude': ['5h', '1w', 'model:Fable'],
+          'antigravity:Gemini Models': ['5h'],
+        },
+      );
+      expect(groups.map((group) => group.usageKey).first, 'codex');
     });
   });
 }

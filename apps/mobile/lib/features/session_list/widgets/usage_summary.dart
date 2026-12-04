@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
-import '../../../models/usage_visibility.dart';
+import '../../../models/usage_summary_items.dart';
 import '../../../services/bridge_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/provider_style.dart';
@@ -13,6 +13,9 @@ class UsageStreamSummary extends StatelessWidget {
   final BridgeService bridgeService;
   final UsageDisplayMode displayMode;
   final Set<String> hiddenUsageKeys;
+  final List<UsageSummaryItem>? items;
+  final bool smart;
+  final List<Provider> providerOrder;
   final VoidCallback? onTap;
 
   const UsageStreamSummary({
@@ -20,6 +23,9 @@ class UsageStreamSummary extends StatelessWidget {
     required this.bridgeService,
     required this.displayMode,
     this.hiddenUsageKeys = const {},
+    this.items,
+    this.smart = true,
+    this.providerOrder = Provider.values,
     this.onTap,
   });
 
@@ -28,68 +34,33 @@ class UsageStreamSummary extends StatelessWidget {
     return StreamBuilder<UsageResultMessage>(
       stream: bridgeService.usageResults,
       initialData: bridgeService.lastUsageResult,
-      builder: (context, snapshot) {
-        final providers = usageSummaryProviders(
-          snapshot.data?.providers ?? const [],
-          hiddenUsageKeys: hiddenUsageKeys,
-        );
-        if (providers.isEmpty) return const SizedBox.shrink();
-        return UsageSummary(
-          providers: providers,
-          displayMode: displayMode,
-          hiddenUsageKeys: hiddenUsageKeys,
-          onTap: onTap,
-        );
-      },
+      builder: (context, snapshot) => UsageSummary(
+        providers: snapshot.data?.providers ?? const [],
+        displayMode: displayMode,
+        hiddenUsageKeys: hiddenUsageKeys,
+        items: items,
+        smart: smart,
+        providerOrder: providerOrder,
+        onTap: onTap,
+      ),
     );
   }
 }
 
-/// Providers the Bridge reports usage for (`get_usage`), in display order.
-const usageProviders = [Provider.claude, Provider.codex, Provider.antigravity];
-
-/// Entries with usage data, in display order (Claude, Codex, Antigravity),
-/// excluding entries hidden by [hiddenUsageKeys].
-/// Antigravity has several quota groups; when multiple are visible, the
-/// summary prefers the Gemini one (its own models), and the settings card
-/// shows them all.
-List<UsageInfo> usageSummaryProviders(
-  List<UsageInfo> providers, {
-  Set<String> hiddenUsageKeys = const {},
-}) {
-  return [
-    for (final provider in usageProviders)
-      ...() {
-        final entries = providers
-            .where(
-              (usage) =>
-                  usage.provider == provider.value &&
-                  usage.hasData &&
-                  !isUsageInfoHidden(usage, hiddenUsageKeys),
-            )
-            .toList();
-        if (provider != Provider.antigravity || entries.length <= 1) {
-          return entries;
-        }
-        final gemini = entries.where(
-          (usage) => usage.label?.toLowerCase().contains('gemini') ?? false,
-        );
-        return [gemini.isEmpty ? entries.first : gemini.first];
-      }(),
-  ];
-}
-
-/// Compact usage summary on a single line. Each provider shows one window:
-/// 5h by default, or 1w once the weekly quota is exhausted (see
-/// [usageSummaryWindow]); tapping opens the settings card with
-/// every window. Regardless of how many providers are visible, each provider
-/// uses the compact icon + percentage + short bar layout sharing one mode
-/// label ("Remaining  [Claude] 5h 80% ▬  [Codex] 1w 42% ▬"). Screen readers
-/// still hear every window.
+/// Compact usage summary on a single line, sharing one mode label
+/// ("Remaining  [Claude] 5h 80% ▬ Fable 72% ▬  [Codex] 1w 42% ▬"). Which
+/// windows appear is resolved by [resolveUsageSummary] from the saved [items];
+/// tapping opens the settings card with every window. The line scales down
+/// when it does not fit. Renders nothing when no window is shown.
 class UsageSummary extends StatelessWidget {
   final List<UsageInfo> providers;
   final UsageDisplayMode displayMode;
   final Set<String> hiddenUsageKeys;
+
+  /// Saved selection, or null for the default (see [resolveUsageSummary]).
+  final List<UsageSummaryItem>? items;
+  final bool smart;
+  final List<Provider> providerOrder;
   final VoidCallback? onTap;
 
   const UsageSummary({
@@ -97,6 +68,9 @@ class UsageSummary extends StatelessWidget {
     required this.providers,
     required this.displayMode,
     this.hiddenUsageKeys = const {},
+    this.items,
+    this.smart = true,
+    this.providerOrder = Provider.values,
     this.onTap,
   });
 
@@ -107,11 +81,14 @@ class UsageSummary extends StatelessWidget {
       UsageDisplayMode.remaining => l.usageDisplayModeRemaining,
       UsageDisplayMode.used => l.usageDisplayModeUsed,
     };
-    final visible = usageSummaryProviders(
+    final entries = resolveUsageSummary(
       providers,
+      items: items,
+      smart: smart,
       hiddenUsageKeys: hiddenUsageKeys,
+      providerOrder: providerOrder,
     );
-    if (visible.isEmpty) return const SizedBox.shrink();
+    if (entries.isEmpty) return const SizedBox.shrink();
     final labelStyle = TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w600,
@@ -120,11 +97,8 @@ class UsageSummary extends StatelessWidget {
 
     final semanticsLabel = [
       modeLabel,
-      for (final usage in visible)
-        [
-          _providerLabel(usage),
-          ..._semanticMetrics(usage, displayMode),
-        ].join(' '),
+      for (final entry in entries)
+        [_entryLabel(entry), ..._semanticMetrics(entry, displayMode)].join(' '),
     ].join(', ');
 
     final Widget content = Row(
@@ -132,13 +106,12 @@ class UsageSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(modeLabel, style: labelStyle),
-        for (final usage in visible) ...[
+        for (final entry in entries) ...[
           const SizedBox(width: 8),
           _ProviderUsageLine(
-            key: ValueKey('usage_summary_${usage.provider}'),
-            usage: usage,
+            key: ValueKey('usage_summary_${entry.info.usageKey}'),
+            entry: entry,
             displayMode: displayMode,
-            label: _providerLabel(usage),
             fontSize: 11,
           ),
         ],
@@ -169,51 +142,60 @@ class UsageSummary extends StatelessWidget {
 }
 
 class _ProviderUsageLine extends StatelessWidget {
-  final UsageInfo usage;
+  final UsageSummaryEntry entry;
   final UsageDisplayMode displayMode;
-  final String label;
   final double fontSize;
 
   const _ProviderUsageLine({
     super.key,
-    required this.usage,
+    required this.entry,
     required this.displayMode,
-    required this.label,
     required this.fontSize,
   });
 
   @override
   Widget build(BuildContext context) {
-    final selected = usageSummaryWindow(usage);
+    final usage = entry.info;
     final provider = Provider.fromValue(usage.provider);
+    final textStyle = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w600,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    final groupLabel = entry.showGroupLabel ? usage.compactGroupLabel : null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (provider != null)
           ProviderIcon(
             provider,
-            key: ValueKey('usage_summary_icon_${usage.provider}'),
+            key: ValueKey('usage_summary_icon_${usage.usageKey}'),
             size: fontSize + 2,
             color: providerStyleFor(context, provider).foreground,
           )
         else
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          Text(_providerLabel(usage), style: textStyle),
+        if (groupLabel != null) ...[
+          const SizedBox(width: 3),
+          Text(groupLabel, style: textStyle),
+        ],
+        for (final (index, metric) in entry.metrics.indexed) ...[
+          SizedBox(
+            width: index > 0
+                ? 6
+                : provider != null && groupLabel == null
+                ? 3
+                : 6,
           ),
-        SizedBox(width: provider != null ? 3 : 6),
-        _UsageMetric(
-          key: ValueKey('${usage.provider}_usage_${selected.label}_indicator'),
-          label: selected.label,
-          window: selected.window,
-          displayMode: displayMode,
-          fontSize: fontSize,
-          barWidth: 14,
-        ),
+          _UsageMetric(
+            key: ValueKey('${usage.usageKey}_usage_${metric.label}_indicator'),
+            label: metric.label,
+            window: metric.window,
+            displayMode: displayMode,
+            fontSize: fontSize,
+            barWidth: 14,
+          ),
+        ],
       ],
     );
   }
@@ -222,19 +204,6 @@ class _ProviderUsageLine extends StatelessWidget {
 /// Remaining percentage at or below which a window is shown as a warning.
 const double _warningRemainingPercent = 30;
 const double _criticalRemainingPercent = 10;
-
-/// Window shown in the compact summary. 5h is the default because it moves
-/// fastest. Switch to 1w only once it is exhausted: sessions then stop even
-/// with 5h left, and showing that 5h would make the stop look unexplained.
-({String label, UsageWindow window}) usageSummaryWindow(UsageInfo usage) {
-  final fiveHour = usage.fiveHour;
-  final sevenDay = usage.sevenDay;
-  if (fiveHour == null) return (label: '1w', window: sevenDay!);
-  if (sevenDay != null && _remainingPercent(sevenDay) <= 0) {
-    return (label: '1w', window: sevenDay);
-  }
-  return (label: '5h', window: fiveHour);
-}
 
 double _remainingPercent(UsageWindow window) =>
     100 - window.utilization.clamp(0, 100).toDouble();
@@ -295,15 +264,29 @@ String _providerLabel(UsageInfo usage) {
   return Provider.fromValue(usage.provider)?.label ?? usage.provider;
 }
 
+String _entryLabel(UsageSummaryEntry entry) {
+  final group = entry.showGroupLabel ? entry.info.groupLabel : null;
+  final provider = _providerLabel(entry.info);
+  return group == null ? provider : '$provider $group';
+}
+
+/// Screen readers hear the 5h and 1w windows whichever are shown, then the
+/// model windows that are shown.
 List<String> _semanticMetrics(
-  UsageInfo usage,
+  UsageSummaryEntry entry,
   UsageDisplayMode displayMode,
-) => [
-  if (usage.fiveHour != null)
-    '5h ${_displayPercentage(usage.fiveHour!, displayMode).toStringAsFixed(0)}%',
-  if (usage.sevenDay != null)
-    '1w ${_displayPercentage(usage.sevenDay!, displayMode).toStringAsFixed(0)}%',
-];
+) {
+  String describe(String label, UsageWindow window) =>
+      '$label ${_displayPercentage(window, displayMode).toStringAsFixed(0)}%';
+  final usage = entry.info;
+  return [
+    if (usage.fiveHour != null) describe('5h', usage.fiveHour!),
+    if (usage.sevenDay != null) describe('1w', usage.sevenDay!),
+    for (final metric in entry.metrics)
+      if (metric.id != usageWindowFiveHour && metric.id != usageWindowSevenDay)
+        describe(metric.label, metric.window),
+  ];
+}
 
 double _displayPercentage(UsageWindow window, UsageDisplayMode displayMode) {
   final remaining = _remainingPercent(window);
