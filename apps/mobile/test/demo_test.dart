@@ -5,6 +5,7 @@ import 'package:ccpocket/features/session_list/widgets/connect_form.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/theme/app_theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,13 +33,21 @@ void main() {
     },
   );
 
-  Widget app({String language = 'en'}) => MaterialApp(
-    theme: AppTheme.darkTheme,
-    locale: Locale(language),
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: ConnectForm(onScanQrCode: () {})),
-  );
+  // The demo entry is offered on iOS only, so the app runs as iOS by default.
+  Widget app({
+    String language = 'en',
+    TargetPlatform platform = TargetPlatform.iOS,
+  }) {
+    debugDefaultTargetPlatformOverride = platform;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    return MaterialApp(
+      theme: AppTheme.darkTheme,
+      locale: Locale(language),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: ConnectForm(onScanQrCode: () {})),
+    );
+  }
 
   Future<void> tap(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
@@ -46,6 +55,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
+  }
+
+  for (final platform in TargetPlatform.values) {
+    if (platform == TargetPlatform.iOS) continue;
+    testWidgets('connection screen hides the demo entry on ${platform.name}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(platform: platform));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('demo_try_button')), findsNothing);
+    });
   }
 
   testWidgets(

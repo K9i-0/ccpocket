@@ -1,21 +1,19 @@
 # Offline demo
 
 Sozoro's connection screen includes **Try without connecting** (Japanese:
-**接続せずに試す**). It is available in release builds to all users, without a
-Bridge server, AI account, or purchase.
+**接続せずに試す**) on iOS (iPhone and iPad). It is available in release builds
+to all iOS users, without a Bridge server, AI account, or purchase.
 
 The walkthrough shows a sample request, an edit approval or rejection, and a
 code diff. A custom message starts the same scripted example; it is not sent to
 an AI. A persistent banner identifies the sample behavior. Starting again or
 leaving the screen discards the demo input and state.
 
-The entry exists so store reviewers can see the interaction model without a
-Bridge. It shows little of the real app, so it is not promoted. On the macOS
-first-run screen it is the last, muted link, below manual machine setup and the
-setup guide. macOS builds ship as a notarized DMG outside the Mac App Store, so
-store reviewers do not see that screen. The mobile screens, which reviewers do
-see, keep the outlined button. The label and the `demo_try_button` key are the
-same everywhere.
+The entry exists so App Store reviewers can see the interaction model without
+a Bridge. It shows little of the real app, and starting a Bridge is not hard,
+so Android, macOS, Linux, Windows, and web do not show it
+(`_showDemoEntry` in `connect_form.dart`). The demo screen itself is not
+platform-specific.
 
 ## Implementation boundary
 

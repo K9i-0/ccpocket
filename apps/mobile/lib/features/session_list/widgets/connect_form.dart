@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -319,8 +320,10 @@ class _MobileFirstRunConnectView extends StatelessWidget {
                 const SizedBox(height: 10),
                 _ClipboardConnectButton(onPressed: onConnectFromClipboard!),
               ],
-              const SizedBox(height: 10),
-              const _DemoTryButton(fullWidth: true),
+              if (_showDemoEntry) ...[
+                const SizedBox(height: 10),
+                const _DemoTryButton(fullWidth: true),
+              ],
               if (onAddMachine != null) ...[
                 const SizedBox(height: 12),
                 _ManualAddMachineButton(onPressed: onAddMachine!),
@@ -464,8 +467,7 @@ class _MacFirstRunConnectView extends StatelessWidget {
               const SizedBox(height: 16),
               statusCards,
               // Connecting to another machine is a normal path on the Mac, so
-              // it sits right under the hero. The offline demo exists for
-              // store review and shows little of the app, so it goes last.
+              // it sits right under the hero.
               if (onAddMachine != null) ...[
                 _ManualAddMachineButton(
                   onPressed: onAddMachine!,
@@ -473,11 +475,8 @@ class _MacFirstRunConnectView extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
-              if (onViewSetupGuide != null) ...[
+              if (onViewSetupGuide != null)
                 _SetupGuideTextButton(onPressed: onViewSetupGuide!),
-                const SizedBox(height: 4),
-              ],
-              const _DemoTryButton(fullWidth: true, subtle: true),
             ],
           ),
         ),
@@ -631,8 +630,10 @@ class _ReturningConnectView extends StatelessWidget {
               label: Text(l.localBridgeTitle),
             ),
           ],
-          const SizedBox(height: 16),
-          const _DemoTryButton(fullWidth: false),
+          if (_showDemoEntry) ...[
+            const SizedBox(height: 16),
+            const _DemoTryButton(fullWidth: false),
+          ],
           const SizedBox(height: 24),
           statusCards,
           // Machines section (favorites + recent)
@@ -747,42 +748,19 @@ class _ClipboardConnectButton extends StatelessWidget {
   }
 }
 
+/// The offline demo exists for App Store review and shows little of the real
+/// app, so only iOS (iPhone and iPad) offers it.
+bool get _showDemoEntry =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
 class _DemoTryButton extends StatelessWidget {
-  const _DemoTryButton({required this.fullWidth, this.subtle = false});
+  const _DemoTryButton({required this.fullWidth});
 
   final bool fullWidth;
-
-  /// Renders a small muted text link instead of an outlined button.
-  final bool subtle;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    void openDemo() =>
-        Navigator.of(context)
-            .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen()));
-
-    if (subtle) {
-      final cs = Theme.of(context).colorScheme;
-      return TextButton.icon(
-        key: const ValueKey('demo_try_button'),
-        style: TextButton.styleFrom(
-          foregroundColor: cs.onSurfaceVariant,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: openDemo,
-        icon: const Icon(Icons.play_circle_outline, size: 17),
-        label: Text(
-          l.demoTry,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13),
-        ),
-      );
-    }
-
     final button = OutlinedButton.icon(
       key: const ValueKey('demo_try_button'),
       style: fullWidth
@@ -794,7 +772,8 @@ class _DemoTryButton extends StatelessWidget {
               ),
             )
           : null,
-      onPressed: openDemo,
+      onPressed: () => Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen())),
       icon: const Icon(Icons.play_circle_outline),
       label: Text(l.demoTry),
     );

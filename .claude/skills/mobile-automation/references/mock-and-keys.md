@@ -17,7 +17,7 @@
 - `machine_connect_button` — 保存済みマシンの接続ボタン
 - `machine_menu_<id>` — 保存済みマシンのメニュー（編集・削除）
 - `scan_qr_button` — QRスキャンボタン
-- `demo_try_button` — 接続せずに試す
+- `demo_try_button` — 接続せずに試す（iOS のみ表示）
 
 マシン追加シートの入力欄（ホスト・ポート・APIキー）にはキーがない。E2E の接続は `bash scripts/e2e-env.sh connect`（ディープリンク）を使う（[e2e.md](e2e.md)）。
 
