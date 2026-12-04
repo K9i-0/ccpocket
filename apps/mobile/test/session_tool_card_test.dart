@@ -146,6 +146,27 @@ void main() {
     );
   });
 
+  testWidgets('shows a postponed reply as one line', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ToolUseTile(name: sessionReplyLaterToolName, input: {})),
+    );
+    expect(find.text('Postponed the reply'), findsOneWidget);
+    expect(
+      isRoutineSessionToolResult(
+        sessionReplyLaterToolName,
+        'Your reply to "Planner" is postponed: nothing goes back …',
+      ),
+      isTrue,
+    );
+    expect(
+      isRoutineSessionToolResult(
+        sessionReplyLaterToolName,
+        'No message from another session is waiting for your reply …',
+      ),
+      isFalse,
+    );
+  });
+
   test('hides only the results that repeat the card', () {
     expect(
       isRoutineSessionToolResult(

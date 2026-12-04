@@ -4159,6 +4159,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionListChecked => '다른 세션 확인';
 
   @override
+  String get sessionReplyPostponed => '답장 보류';
+
+  @override
   String sessionReadChecked(String name) {
     return '$name의 최근 메시지 확인';
   }

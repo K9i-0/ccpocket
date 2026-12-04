@@ -12,8 +12,8 @@ import '../../utils/session_mentions.dart';
 import '../../utils/session_tools.dart';
 
 /// A call of a session messaging tool: the message this agent sent to
-/// another session, or a note that it looked at the other sessions or read
-/// one of them.
+/// another session, or a note that it looked at the other sessions, read
+/// one of them, or postponed a reply.
 class SessionToolCard extends StatefulWidget {
   final String name;
   final Map<String, dynamic> input;
@@ -102,6 +102,14 @@ class _SessionToolCardState extends State<SessionToolCard> {
         key: const ValueKey('session_list_tool'),
         icon: Icons.groups_outlined,
         text: l.sessionListChecked,
+      );
+    }
+    if (widget.name == sessionReplyLaterToolName) {
+      return _line(
+        context,
+        key: const ValueKey('session_reply_later_tool'),
+        icon: Icons.schedule_send_outlined,
+        text: l.sessionReplyPostponed,
       );
     }
     if (widget.name == sessionReadToolName) {

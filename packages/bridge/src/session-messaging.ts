@@ -86,6 +86,12 @@ export const SESSION_TOOL_DEFINITIONS: readonly SessionToolDefinition[] = [
     },
     readOnly: true,
   },
+  {
+    name: "reply_later",
+    description:
+      "Postpone your reply to the message from another session that started this turn, when the answer has to wait for work that takes more turns. Nothing goes back to that session when this turn ends; your next send_message to it is delivered as the reply.",
+    params: {},
+  },
 ];
 
 /**
@@ -147,7 +153,7 @@ export const SESSION_MESSAGE_HEADER =
 
 const FOOTERS: Record<SessionMessageKind, string> = {
   message:
-    "[ccpocket: sent by another agent session, not by the user. Your final message of this turn goes back to it as the reply, so answer there instead of calling send_message.]",
+    "[ccpocket: sent by another agent session, not by the user. Your final message of this turn goes back to it as the reply, so answer there instead of calling send_message. If the answer has to wait for work that takes more turns and you have the reply_later tool, call it and send the answer when you have it.]",
   notice:
     "[ccpocket: sent by another agent session, not by the user. No reply is expected.]",
   reply:
@@ -240,6 +246,11 @@ interface Mailbox {
   inbox: Envelope[];
   /** The message whose reply the running turn owes. */
   active?: { envelope: Envelope; deliveredSeq: number; interrupted?: boolean };
+  /**
+   * Messages whose reply this session postponed with `reply_later`. Its next
+   * message to the sender is the reply.
+   */
+  owed: Envelope[];
   /** Turns started by other sessions since the user last wrote here. */
   agentTurns: number;
 }
@@ -314,6 +325,7 @@ export class SessionMessenger {
         args.expect_reply !== false,
       );
     }
+    if (name === "reply_later") return this.replyLater(sessionId);
     if (name === "read_session") {
       return this.readSession(
         sessionId,
@@ -321,6 +333,33 @@ export class SessionMessenger {
       );
     }
     return { text: `Unknown tool: ${name}`, isError: true };
+  }
+
+  /**
+   * The running turn no longer owes its final text to the sender: the
+   * session answers with a later `send_message` instead.
+   */
+  replyLater(sessionId: string): SessionToolResult {
+    if (!this.host.get(sessionId)) return notRunning();
+    const box = this.mailboxes.get(sessionId);
+    const active = box?.active;
+    if (!box || !active) {
+      const waiting = box?.owed[0];
+      return waiting
+        ? {
+            text: `Your reply to "${sessionMessageName(waiting.from.name)}" is already postponed. Send it with send_message, with "${waiting.from.sessionId}" as "to".`,
+          }
+        : {
+            text: "No message from another session is waiting for your reply in this turn.",
+            isError: true,
+          };
+    }
+    box.active = undefined;
+    box.owed.push(active.envelope);
+    const sender = active.envelope.from;
+    return {
+      text: `Your reply to "${sessionMessageName(sender.name)}" is postponed: nothing goes back to it when this turn ends. When you have the answer, call send_message with "${sender.sessionId}" as "to"; that message is delivered as your reply. It is told if this session stops first.`,
+    };
   }
 
   /** The latest messages of a peer. Starts no turn there. */
@@ -371,6 +410,12 @@ export class SessionMessenger {
         ...(peer.model ? [peer.model] : []),
         peerStatus(peer.status),
         ...(waiting > 0 ? [`${waiting} message(s) waiting`] : []),
+        ...(this.owes(peer.sessionId, sessionId)
+          ? ["postponed its reply to you"]
+          : []),
+        ...(this.owes(sessionId, peer.sessionId)
+          ? ["waits for the reply you postponed"]
+          : []),
       ].join(", ");
       const last = peer.lastMessage?.trim();
       return `- "${sessionMessageName(peer.name)}" (id ${peer.sessionId}; ${details})${last ? `\n  last: ${last}` : ""}`;
@@ -394,12 +439,19 @@ export class SessionMessenger {
     const resolved = this.resolveTargets(fromId, to);
     if ("error" in resolved) return { text: resolved.error, isError: true };
 
-    const kind: SessionMessageKind = expectReply ? "message" : "notice";
     const lines: string[] = [];
     let accepted = 0;
+    let awaited = 0;
     for (const target of resolved.targets) {
       const box = this.mailbox(target.sessionId);
       const label = `"${sessionMessageName(target.name)}"`;
+      // A postponed reply is what the sender's next message to it is.
+      const postponed = this.owes(fromId, target.sessionId);
+      const kind: SessionMessageKind = postponed
+        ? "reply"
+        : expectReply
+          ? "message"
+          : "notice";
       // One open question per pair: a second one before the answer would
       // let a runaway sender start turn after turn over there.
       if (
@@ -414,32 +466,41 @@ export class SessionMessenger {
         );
         continue;
       }
-      if (box.inbox.length >= this.maxInbox) {
+      // The reply was owed, so it has its place like any other reply.
+      if (!postponed && box.inbox.length >= this.maxInbox) {
         lines.push(
           `Not sent to ${label}: it already has ${box.inbox.length} messages waiting.`,
         );
         continue;
       }
       accepted += 1;
+      if (kind === "message") awaited += 1;
+      if (postponed) {
+        const own = this.mailbox(fromId);
+        own.owed = own.owed.filter(
+          (item) => item.from.sessionId !== target.sessionId,
+        );
+      }
+      const as = postponed ? " as the reply you postponed" : "";
       const envelope = this.envelope(kind, peerOf(from), body);
       box.inbox.push(envelope);
       this.onInboxChanged?.(target.sessionId);
       this.tryDeliver(target.sessionId);
       if (!box.inbox.includes(envelope)) {
-        lines.push(`Delivered to ${label}; it is reading it now.`);
+        lines.push(`Delivered to ${label}${as}; it is reading it now.`);
       } else if (box.agentTurns >= this.maxAgentTurns) {
         lines.push(
-          `Held for ${label}: other sessions have started ${box.agentTurns} turns there, which is the limit. It is delivered after its user writes in that session.`,
+          `Held for ${label}${as}: other sessions have started ${box.agentTurns} turns there, which is the limit. It is delivered after its user writes in that session.`,
         );
       } else {
         const state = this.host.get(target.sessionId);
         lines.push(
-          `Queued for ${label} (${state ? peerStatus(state.status) : "busy"}); it is delivered when that session is free.`,
+          `Queued for ${label}${as} (${state ? peerStatus(state.status) : "busy"}); it is delivered when that session is free.`,
         );
       }
     }
     if (accepted === 0) return { text: lines.join("\n"), isError: true };
-    if (expectReply) {
+    if (awaited > 0) {
       lines.push(
         "Each reply arrives here as a new message when that session has finished. Do not wait or poll for it: carry on with other work or end your turn.",
       );
@@ -487,10 +548,17 @@ export class SessionMessenger {
 
   /** The session stopped: tell the sessions that still wait for it. */
   onSessionGone(peer: SessionPeer): void {
+    // Nobody is left to read the replies that were postponed for it.
+    for (const other of this.mailboxes.values()) {
+      other.owed = other.owed.filter(
+        (item) => item.from.sessionId !== peer.sessionId,
+      );
+    }
     const box = this.mailboxes.get(peer.sessionId);
     if (!box) return;
     this.mailboxes.delete(peer.sessionId);
     const owed = [
+      ...box.owed,
       ...(box.active ? [box.active.envelope] : []),
       ...box.inbox.filter((item) => item.kind === "message"),
     ];
@@ -545,6 +613,15 @@ export class SessionMessenger {
       }
     }
     return dropped.length;
+  }
+
+  /** Whether `debtorId` postponed its reply to a message from `senderId`. */
+  private owes(debtorId: string, senderId: string): boolean {
+    return (
+      this.mailboxes
+        .get(debtorId)
+        ?.owed.some((item) => item.from.sessionId === senderId) ?? false
+    );
   }
 
   private returnOutcome(
@@ -657,7 +734,7 @@ export class SessionMessenger {
   private mailbox(sessionId: string): Mailbox {
     let box = this.mailboxes.get(sessionId);
     if (!box) {
-      box = { inbox: [], agentTurns: 0 };
+      box = { inbox: [], owed: [], agentTurns: 0 };
       this.mailboxes.set(sessionId, box);
     }
     return box;

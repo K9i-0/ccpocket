@@ -8,7 +8,9 @@ const _request =
     'Which scenes are ready?\n'
     '[ccpocket: sent by another agent session, not by the user. Your final '
     'message of this turn goes back to it as the reply, so answer there '
-    'instead of calling send_message.]';
+    'instead of calling send_message. If the answer has to wait for work '
+    'that takes more turns and you have the reply_later tool, call it and '
+    'send the answer when you have it.]';
 const _reply =
     '[ccpocket reply from "claude-82cef9c8" (claude, session 82cef9c8)]\n'
     'Scene 1 and 3.\n\nScene 2 needs a new prompt.\n'

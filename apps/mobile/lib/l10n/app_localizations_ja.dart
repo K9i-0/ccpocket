@@ -4126,6 +4126,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionListChecked => '他のセッションを確認';
 
   @override
+  String get sessionReplyPostponed => '返信を保留';
+
+  @override
   String sessionReadChecked(String name) {
     return '$nameの発言を確認';
   }

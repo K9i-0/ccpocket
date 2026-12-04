@@ -4080,6 +4080,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionListChecked => '已查看其他会话';
 
   @override
+  String get sessionReplyPostponed => '已推迟回复';
+
+  @override
   String sessionReadChecked(String name) {
     return '已查看 $name 的最新消息';
   }

@@ -1696,6 +1696,7 @@
   "sessionSendTo": "已发送给 {name}",
   "sessionSendNoReply": "无需回复",
   "sessionListChecked": "已查看其他会话",
+  "sessionReplyPostponed": "已推迟回复",
   "sessionReadChecked": "已查看 {name} 的最新消息",
   "sessionInboxWaiting": "来自其他会话的消息正在等待（{count} 条）",
   "sessionInboxHeldByLimit": "已达到其他会话可自动开始回合的上限。在此会话中输入后即可送达",

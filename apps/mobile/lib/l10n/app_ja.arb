@@ -1821,6 +1821,7 @@
   },
   "sessionSendNoReply": "返信不要",
   "sessionListChecked": "他のセッションを確認",
+  "sessionReplyPostponed": "返信を保留",
   "sessionReadChecked": "{name}の発言を確認",
   "@sessionReadChecked": {
     "placeholders": {

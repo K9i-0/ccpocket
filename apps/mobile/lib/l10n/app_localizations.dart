@@ -7679,6 +7679,12 @@ abstract class AppLocalizations {
   /// **'他のセッションを確認'**
   String get sessionListChecked;
 
+  /// No description provided for @sessionReplyPostponed.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信を保留'**
+  String get sessionReplyPostponed;
+
   /// No description provided for @sessionReadChecked.
   ///
   /// In ja, this message translates to:

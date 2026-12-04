@@ -69,6 +69,7 @@ describe("SessionToolRelay", () => {
       "list_sessions",
       "send_message",
       "read_session",
+      "reply_later",
     ]);
     const request = startRelayScript(registered.server);
 
@@ -83,6 +84,7 @@ describe("SessionToolRelay", () => {
       "list_sessions",
       "send_message",
       "read_session",
+      "reply_later",
     ]);
     expect(listed.result.tools[1].inputSchema.required).toEqual([
       "to",

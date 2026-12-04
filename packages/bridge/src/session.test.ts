@@ -1248,8 +1248,8 @@ describe("SessionManager codex path", () => {
       expect(sdkInstances[0].start).toHaveBeenCalledWith("/tmp/off", undefined);
 
       const { claude, codex } = setup();
-      expect(claude.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(3);
-      expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(3);
+      expect(claude.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(4);
+      expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(4);
     });
 
     it("starts a turn in the other session and returns its reply", async () => {

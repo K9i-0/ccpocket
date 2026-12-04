@@ -114,7 +114,9 @@ describe("message text", () => {
         "Which scenes are ready?\n" +
         "[ccpocket: sent by another agent session, not by the user. Your final " +
         "message of this turn goes back to it as the reply, so answer there " +
-        "instead of calling send_message.]",
+        "instead of calling send_message. If the answer has to wait for work " +
+        "that takes more turns and you have the reply_later tool, call it and " +
+        "send the answer when you have it.]",
     );
     expect(
       formatSessionMessage(
@@ -203,6 +205,7 @@ describe("tool definitions", () => {
       ["list_sessions", []],
       ["send_message", ["to", "message", "expect_reply"]],
       ["read_session", ["session"]],
+      ["reply_later", []],
     ]);
     expect(sessionToolInputSchema(SESSION_TOOL_DEFINITIONS[1])).toMatchObject({
       type: "object",
@@ -547,6 +550,104 @@ describe("SessionMessenger", () => {
     expect(messenger.readSession("a", "").text).toContain('as "session"');
     expect(messenger.readSession("a", "b").text).toContain("has no messages yet");
     expect(messenger.readSession("gone", "b").isError).toBe(true);
+  });
+
+  it("postpones a reply until the session sends it", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a", { name: "Planner" });
+    const b = add("b", { name: "Render" });
+    messenger.send("a", "b", "Tell me when the render is done", true);
+    expect(b.delivered).toHaveLength(1);
+
+    const later = messenger.callTool("b", "reply_later", {});
+    expect(later.isError).toBeUndefined();
+    expect(later.text).toContain('Your reply to "Planner" is postponed');
+    expect(later.text).toContain('"a" as "to"');
+    // Asked again, it is told where it stands instead of an error.
+    expect(messenger.replyLater("b").text).toContain("already postponed");
+
+    // The turn's final text is not sent back, and no turn starts for it.
+    finishTurn("b");
+    expect(a.delivered).toHaveLength(0);
+    expect(messenger.inbox("a")).toHaveLength(0);
+    expect(messenger.listSessions("a").text).toContain(
+      "postponed its reply to you",
+    );
+    expect(messenger.listSessions("b").text).toContain(
+      "waits for the reply you postponed",
+    );
+
+    // Its next message to the sender is the reply, whatever it asks for.
+    const sent = messenger.send("b", "a", "Rendered to out/scene.mp4", true);
+    expect(sent.text).toBe(
+      'Delivered to "Planner" as the reply you postponed; it is reading it now.',
+    );
+    expect(a.delivered[0]).toMatch(/^\[ccpocket reply from "Render" /);
+    expect(a.delivered[0]).toContain("Rendered to out/scene.mp4");
+    expect(messenger.listSessions("a").text).not.toContain("postponed");
+
+    // The debt is paid: the next one is an ordinary message again.
+    finishTurn("a");
+    finishTurn("b");
+    messenger.send("b", "a", "And a question", true);
+    expect(a.delivered[1]).toMatch(/^\[ccpocket message from /);
+  });
+
+  it("lets the sender write again while a reply is postponed", () => {
+    const { messenger, add, finishTurn } = setup();
+    const a = add("a");
+    const b = add("b");
+    messenger.send("a", "b", "first", true);
+    messenger.replyLater("b");
+    finishTurn("b");
+    expect(messenger.send("a", "b", "second", true).isError).toBeUndefined();
+    expect(b.delivered).toHaveLength(2);
+    messenger.replyLater("b");
+    finishTurn("b");
+    // One reply answers both.
+    messenger.send("b", "a", "both done", false);
+    expect(a.delivered).toHaveLength(1);
+    expect(a.delivered[0]).toMatch(/^\[ccpocket reply from /);
+    expect(messenger.listSessions("a").text).not.toContain("postponed");
+  });
+
+  it("refuses to postpone when the turn owes no reply", () => {
+    const { messenger, add } = setup();
+    add("a");
+    const b = add("b");
+    expect(messenger.replyLater("b").isError).toBe(true);
+    messenger.send("a", "b", "fyi", false);
+    expect(b.delivered).toHaveLength(1);
+    expect(messenger.replyLater("b").isError).toBe(true);
+    expect(messenger.replyLater("gone").isError).toBe(true);
+  });
+
+  it("tells the sender when a session stops with a postponed reply", () => {
+    const { messenger, sessions, add, finishTurn } = setup();
+    const a = add("a");
+    const b = add("b");
+    messenger.send("a", "b", "please", true);
+    messenger.replyLater("b");
+    finishTurn("b");
+    sessions.delete("b");
+    messenger.onSessionGone({ sessionId: "b", name: "b", provider: b.provider });
+    expect(a.delivered).toHaveLength(1);
+    expect(a.delivered[0]).toMatch(/^\[ccpocket failure from /);
+    expect(a.delivered[0]).toContain("stopped before it answered");
+  });
+
+  it("drops a postponed reply when its sender stops", () => {
+    const { messenger, sessions, add, finishTurn } = setup();
+    const a = add("a");
+    add("b");
+    add("c");
+    messenger.send("a", "b", "please", true);
+    messenger.replyLater("b");
+    finishTurn("b");
+    sessions.delete("a");
+    messenger.onSessionGone({ sessionId: "a", name: "a", provider: a.provider });
+    expect(messenger.listSessions("b").text).not.toContain("postponed");
+    expect(messenger.replyLater("b").isError).toBe(true);
   });
 
   it("answers tool calls by name", () => {
