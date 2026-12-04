@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -36,6 +38,8 @@ import '../../../services/clipboard_image_service.dart';
 import '../../../services/desktop_image_drop_service.dart';
 import '../../../services/draft_service.dart';
 import '../../../services/ios_clipboard_image_availability.dart';
+import '../../prompt_history/prompt_history_recall.dart';
+import '../../../utils/keyboard_shortcut_matchers.dart';
 import '../../prompt_history/widgets/prompt_history_sheet.dart';
 import '../../sketch/sketch_screen.dart';
 import 'image_attachment_sheet.dart';
@@ -196,6 +200,40 @@ class ChatInputWithOverlays extends HookWidget {
       });
       return sub.cancel;
     }, [retractCubit]);
+
+    // Prompt history: the sheet (button or shortcut) and ↑ / ↓ recall.
+    final historySheetOpen = useRef(false);
+    final showPromptHistoryRef = useRef<VoidCallback?>(null);
+    useEffect(() {
+      final sub = retractCubit.promptHistoryRequests.listen((_) {
+        if (context.mounted) showPromptHistoryRef.value?.call();
+      });
+      return sub.cancel;
+    }, [retractCubit]);
+    final historyProjectPath = context.select<ChatSessionCubit, String?>(
+      (cubit) => cubit.state.projectPath,
+    );
+    final historyProjectId = workspace?.projectId;
+    final historyRecall = useMemoized(
+      () => PromptHistoryRecall(
+        loadEntries: () async {
+          final hasProject =
+              historyProjectPath?.trim().isNotEmpty == true ||
+              historyProjectId?.trim().isNotEmpty == true;
+          if (!context.mounted) return const <String>[];
+          // Read on use: the service is only needed once a key asks for it.
+          final entries = await context.read<PromptHistoryService>().getPrompts(
+            sort: PromptSortOrder.recency,
+            filters: PromptHistoryFilters(currentProjectOnly: hasProject),
+            currentProjectPath: historyProjectPath,
+            currentProjectId: historyProjectId,
+            limit: 200,
+          );
+          return [for (final entry in entries) entry.text];
+        },
+      ),
+      [sessionId, historyProjectPath, historyProjectId],
+    );
 
     // Consume initialDiffSelection from parent
     useEffect(() {
@@ -1189,10 +1227,16 @@ class ChatInputWithOverlays extends HookWidget {
     }
 
     void showPromptHistory() {
+      // The shortcut toggles: a second press closes the open sheet.
+      if (historySheetOpen.value) {
+        Navigator.of(context).maybePop();
+        return;
+      }
       final service = context.read<PromptHistoryService>();
       final bridge = context.read<BridgeService>();
       final projectPath = context.read<ChatSessionCubit>().state.projectPath;
-      showModalBottomSheet(
+      historySheetOpen.value = true;
+      showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         constraints:
@@ -1213,7 +1257,31 @@ class ChatInputWithOverlays extends HookWidget {
             );
           },
         ),
-      );
+      ).whenComplete(() => historySheetOpen.value = false);
+    }
+
+    showPromptHistoryRef.value = showPromptHistory;
+
+    // ↑ / Ctrl+P in an empty composer steps back through this project's
+    // prompts; ↓ / Ctrl+N steps forward again.
+    KeyEventResult handleHistoryRecallKeyEvent(KeyEvent event) {
+      final older = isPreviousItemKey(event);
+      if (!older && !isNextItemKey(event)) return KeyEventResult.ignored;
+      final text = inputController.text;
+      if (!historyRecall.canStep(text, older: older) ||
+          !inputController.selection.isCollapsed) {
+        return KeyEventResult.ignored;
+      }
+      unawaited(() async {
+        final next = await historyRecall.step(text, older: older);
+        if (next == null || !context.mounted) return;
+        if (inputController.text != text) return;
+        inputController.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        );
+      }());
+      return KeyEventResult.handled;
     }
 
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -1394,7 +1462,11 @@ class ChatInputWithOverlays extends HookWidget {
                         onNativePasteImage: addNativePastedImage,
                         hasImageInClipboard: hasContextMenuClipboardImage,
                         imagePasteShortcut: settings.imagePasteShortcut,
-                        onCompletionKeyEvent: handleCompletionKeyEvent,
+                        onCompletionKeyEvent: (event) {
+                          final result = handleCompletionKeyEvent(event);
+                          if (result != KeyEventResult.ignored) return result;
+                          return handleHistoryRecallKeyEvent(event);
+                        },
                         onFocusChanged: (hasFocus) {
                           if (!hasFocus) hideAllCompletions();
                         },

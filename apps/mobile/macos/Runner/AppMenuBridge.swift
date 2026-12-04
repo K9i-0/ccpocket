@@ -31,6 +31,7 @@ final class AppMenuBridge: NSObject, NSMenuItemValidation {
     static let zoomOut = "zoomOut"
     static let stopGeneration = "stopGeneration"
     static let permissionMode = "permissionMode"
+    static let promptHistory = "promptHistory"
     static let showShortcuts = "showShortcuts"
     static let openSetupGuide = "openSetupGuide"
     static let openChangelog = "openChangelog"
@@ -61,6 +62,7 @@ final class AppMenuBridge: NSObject, NSMenuItemValidation {
     ActionId.zoomOut: true,
     ActionId.stopGeneration: false,
     ActionId.permissionMode: false,
+    ActionId.promptHistory: false,
     ActionId.showShortcuts: true,
     ActionId.openSetupGuide: true,
     ActionId.openChangelog: true,
@@ -290,6 +292,11 @@ final class AppMenuBridge: NSObject, NSMenuItemValidation {
       actionId: ActionId.permissionMode,
       title: "Permission Mode",
       keyEquivalent: "p",
+      modifiers: [.command, .shift]))
+    sessionMenu.addItem(makeItem(
+      actionId: ActionId.promptHistory,
+      title: "Prompt History",
+      keyEquivalent: "h",
       modifiers: [.command, .shift]))
 
     let sessionTopItem = NSMenuItem(title: "Session", action: nil, keyEquivalent: "")

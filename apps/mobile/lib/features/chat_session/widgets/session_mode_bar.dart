@@ -1,3 +1,5 @@
+import '../../../widgets/shortcut_tooltip.dart';
+
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -147,17 +149,23 @@ class SessionModeBar extends StatelessWidget {
                       color: cs.outlineVariant.withValues(alpha: 0.4),
                     ),
                   ),
-                  ExecutionModeChip(
-                    currentMode: executionMode,
-                    codexApprovalPolicy: chatCubit.state.codexApprovalPolicy,
-                    codexApprovalsReviewer:
-                        chatCubit.state.codexApprovalsReviewer,
-                    codexPermissionsMode: chatCubit.state.codexPermissionsMode,
-                    provider: chatCubit.provider,
-                    onTap: () => showCodexPermissionsMenu(
-                      context,
-                      chatCubit,
-                      onBeforeRestart: onBeforeRestart,
+                  ShortcutTooltip(
+                    message: AppLocalizations.of(context)
+                        .shortcutPermissionMode,
+                    shortcutId: 'permission_mode',
+                    child: ExecutionModeChip(
+                      currentMode: executionMode,
+                      codexApprovalPolicy: chatCubit.state.codexApprovalPolicy,
+                      codexApprovalsReviewer:
+                          chatCubit.state.codexApprovalsReviewer,
+                      codexPermissionsMode:
+                          chatCubit.state.codexPermissionsMode,
+                      provider: chatCubit.provider,
+                      onTap: () => showCodexPermissionsMenu(
+                        context,
+                        chatCubit,
+                        onBeforeRestart: onBeforeRestart,
+                      ),
                     ),
                   ),
                 ] else ...[
@@ -210,13 +218,18 @@ class SessionModeBar extends StatelessWidget {
                       ),
                     ),
                   ],
-                  PermissionModeChip(
-                    key: const ValueKey('permission_mode_chip'),
-                    currentMode: permissionMode,
-                    onTap: () => showPermissionModeMenu(
-                      context,
-                      chatCubit,
-                      onBeforeRestart: onBeforeRestart,
+                  ShortcutTooltip(
+                    message: AppLocalizations.of(context)
+                        .shortcutPermissionMode,
+                    shortcutId: 'permission_mode',
+                    child: PermissionModeChip(
+                      key: const ValueKey('permission_mode_chip'),
+                      currentMode: permissionMode,
+                      onTap: () => showPermissionModeMenu(
+                        context,
+                        chatCubit,
+                        onBeforeRestart: onBeforeRestart,
+                      ),
                     ),
                   ),
                 ],

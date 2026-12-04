@@ -179,6 +179,20 @@ abstract final class DesktopShortcutCatalog {
 
     // Composer & Editing
     DesktopShortcutItem(
+      id: 'prompt_history',
+      group: DesktopShortcutGroup.composer,
+      label: (l) => l.tooltipPromptHistory,
+      macKeys: const ['⇧', '⌘', 'H'],
+      otherKeys: const ['Ctrl', 'Shift', 'H'],
+    ),
+    DesktopShortcutItem(
+      id: 'recall_prompt',
+      group: DesktopShortcutGroup.composer,
+      label: (l) => l.shortcutRecallPrompt,
+      macKeys: const ['↑', '↓'],
+      otherKeys: const ['↑', '↓'],
+    ),
+    DesktopShortcutItem(
       id: 'send_message',
       group: DesktopShortcutGroup.composer,
       label: (l) => l.shortcutSendMessage,
@@ -207,6 +221,19 @@ abstract final class DesktopShortcutCatalog {
       otherKeys: const ['Esc'],
     ),
   ];
+
+  /// The keys of shortcut [id] as one line for a tooltip (`⇧⌘H`,
+  /// `Ctrl+Shift+H`), or null where desktop shortcuts do not apply.
+  static String? keysLabel(String id, {bool? isMacOS, bool? isDesktop}) {
+    if (!(isDesktop ?? isDesktopPlatform)) return null;
+    final useMacOS = isMacOS ?? isMacOSPlatform;
+    for (final item in items) {
+      if (item.id != id) continue;
+      if (item.macOnly && !useMacOS) return null;
+      return useMacOS ? item.macKeys.join() : item.otherKeys.join('+');
+    }
+    return null;
+  }
 
   static List<DesktopShortcutItem> itemsForGroup(
     DesktopShortcutGroup group, {

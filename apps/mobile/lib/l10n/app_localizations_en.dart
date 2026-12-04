@@ -2854,6 +2854,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipAttachImage => 'Attach image';
 
   @override
+  String get promptHistorySearchHint => 'Search history';
+
+  @override
+  String get promptHistoryNoSearchResults => 'No matching prompts';
+
+  @override
+  String get promptHistoryKeyboardHint =>
+      '↑↓ to select · Enter to insert · Esc to close';
+
+  @override
+  String get shortcutRecallPrompt => 'Recall earlier prompts (empty input)';
+
+  @override
   String get tooltipPromptHistory => 'Open prompt history';
 
   @override

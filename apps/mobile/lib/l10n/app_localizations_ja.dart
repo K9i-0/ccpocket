@@ -2755,6 +2755,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tooltipAttachImage => '画像を添付';
 
   @override
+  String get promptHistorySearchHint => '履歴を検索';
+
+  @override
+  String get promptHistoryNoSearchResults => '一致するプロンプトがありません';
+
+  @override
+  String get promptHistoryKeyboardHint => '↑↓ で選択 · Enter で挿入 · Esc で閉じる';
+
+  @override
+  String get shortcutRecallPrompt => '以前のプロンプトを呼び出す（入力欄が空のとき）';
+
+  @override
   String get tooltipPromptHistory => 'プロンプト履歴を開く';
 
   @override

@@ -1786,6 +1786,19 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
   /// composer for editing.
   Stream<String> get retractedInputs => _retractedInputsController.stream;
 
+  final _promptHistoryRequestsController = StreamController<void>.broadcast();
+
+  /// Requests from a keyboard shortcut to open (or close) the composer's
+  /// prompt history.
+  Stream<void> get promptHistoryRequests =>
+      _promptHistoryRequestsController.stream;
+
+  void requestPromptHistory() {
+    if (!_promptHistoryRequestsController.isClosed) {
+      _promptHistoryRequestsController.add(null);
+    }
+  }
+
   void setExplorerCurrentPath(String path) {
     final normalized = path.trim();
     if (normalized == state.explorerCurrentPath) return;
@@ -3101,6 +3114,7 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
     _sessionContextSubscription?.cancel();
     _sideEffectsController.close();
     _retractedInputsController.close();
+    _promptHistoryRequestsController.close();
     return super.close();
   }
 }

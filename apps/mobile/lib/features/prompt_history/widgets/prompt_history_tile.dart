@@ -18,12 +18,16 @@ class PromptHistoryTile extends StatelessWidget {
   final VoidCallback onToggleFavorite;
   final VoidCallback onDelete;
 
+  /// Highlights the row as the keyboard selection.
+  final bool selected;
+
   const PromptHistoryTile({
     super.key,
     required this.entry,
     required this.onTap,
     required this.onToggleFavorite,
     required this.onDelete,
+    this.selected = false,
   });
 
   @override
@@ -60,6 +64,7 @@ class PromptHistoryTile extends StatelessWidget {
             ),
       child: ListTile(
         key: ValueKey('prompt_history_item_${entry.id}'),
+        tileColor: selected ? cs.surfaceContainerHighest : null,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();

@@ -2723,6 +2723,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipAttachImage => '附加图片';
 
   @override
+  String get promptHistorySearchHint => '搜索历史';
+
+  @override
+  String get promptHistoryNoSearchResults => '没有匹配的提示词';
+
+  @override
+  String get promptHistoryKeyboardHint => '↑↓ 选择 · Enter 插入 · Esc 关闭';
+
+  @override
+  String get shortcutRecallPrompt => '调出之前的提示词（输入框为空时）';
+
+  @override
   String get tooltipPromptHistory => '打开提示词历史';
 
   @override

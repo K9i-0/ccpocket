@@ -1,10 +1,11 @@
+import '../../../widgets/shortcut_tooltip.dart';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
 import '../../../services/app_update_service.dart';
-import '../../../utils/platform_helper.dart';
 import '../../../widgets/workspace_pane_chrome.dart';
 
 /// Floating SliverAppBar for the session list screen.
@@ -75,22 +76,25 @@ class SessionListSliverAppBar extends StatelessWidget {
             ),
       actions: [
         if (showActions) ...[
-          IconButton(
-            key: const ValueKey('settings_button'),
-            icon: Badge(
-              isLabelVisible: AppUpdateService.instance.cachedUpdate != null,
-              smallSize: 8,
-              child: const Icon(Icons.settings),
-            ),
-            onPressed:
-                onOpenSettings ??
-                () => context.router.navigate(
-                  SettingsRoute(
-                    focusAppUpdate:
-                        AppUpdateService.instance.cachedUpdate != null,
+          ShortcutTooltip(
+            message: l.settings,
+            shortcutId: 'open_settings',
+            child: IconButton(
+              key: const ValueKey('settings_button'),
+              icon: Badge(
+                isLabelVisible: AppUpdateService.instance.cachedUpdate != null,
+                smallSize: 8,
+                child: const Icon(Icons.settings),
+              ),
+              onPressed:
+                  onOpenSettings ??
+                  () => context.router.navigate(
+                    SettingsRoute(
+                      focusAppUpdate:
+                          AppUpdateService.instance.cachedUpdate != null,
+                    ),
                   ),
-                ),
-            tooltip: l.settings,
+            ),
           ),
           IconButton(
             key: const ValueKey('disconnect_button'),
@@ -123,12 +127,6 @@ class SessionListPaneHeader extends StatelessWidget {
     this.bridgeLabel,
     this.showActions = true,
   });
-
-  String _sidebarToggleTooltip(AppLocalizations l) {
-    if (!isDesktopPlatform) return l.menuToggleSidebar;
-    final shortcut = isMacOSPlatform ? r'⌘\' : r'Ctrl+\';
-    return '${l.menuToggleSidebar} ($shortcut)';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +166,8 @@ class SessionListPaneHeader extends StatelessWidget {
                 if (toggleSidebar != null && chrome.useMacOSAdaptiveChrome)
                   _PaneHeaderActionButton(
                     key: const ValueKey('sidebar_toggle_button'),
-                    tooltip: _sidebarToggleTooltip(l),
+                    tooltip: l.menuToggleSidebar,
+                    shortcutId: 'toggle_sidebar',
                     onPressed: toggleSidebar,
                     icon: const Icon(Icons.view_sidebar_outlined),
                     compact: true,
@@ -211,7 +210,8 @@ class SessionListPaneHeader extends StatelessWidget {
                   if (toggleSidebar != null && !chrome.useMacOSAdaptiveChrome)
                     _PaneHeaderActionButton(
                       key: const ValueKey('sidebar_toggle_button'),
-                      tooltip: _sidebarToggleTooltip(l),
+                      tooltip: l.menuToggleSidebar,
+                      shortcutId: 'toggle_sidebar',
                       onPressed: toggleSidebar,
                       icon: const Icon(Icons.view_sidebar_outlined),
                       compact: false,
@@ -219,6 +219,7 @@ class SessionListPaneHeader extends StatelessWidget {
                   _PaneHeaderActionButton(
                     key: const ValueKey('settings_button'),
                     tooltip: l.settings,
+                    shortcutId: 'open_settings',
                     onPressed: onOpenSettings,
                     icon: Badge(
                       isLabelVisible:
@@ -302,6 +303,9 @@ class _SessionListTitle extends StatelessWidget {
 
 class _PaneHeaderActionButton extends StatelessWidget {
   final String tooltip;
+
+  /// Entry of the shortcut catalog whose keys follow the tooltip.
+  final String? shortcutId;
   final VoidCallback onPressed;
   final Widget icon;
   final bool compact;
@@ -310,6 +314,7 @@ class _PaneHeaderActionButton extends StatelessWidget {
   const _PaneHeaderActionButton({
     super.key,
     required this.tooltip,
+    this.shortcutId,
     required this.onPressed,
     required this.icon,
     this.compact = false,
@@ -319,30 +324,33 @@ class _PaneHeaderActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final extent = tight ? 28.0 : 32.0;
-    return IconButton(
-      // Match the chat AppBar actions in the adjacent pane.
-      iconSize: compact ? 18 : null,
-      color: compact ? Theme.of(context).colorScheme.onSurfaceVariant : null,
-      style: compact
-          ? IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              minimumSize: Size.square(extent),
-              maximumSize: Size.square(extent),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            )
-          : null,
-      padding: compact ? EdgeInsets.zero : null,
-      constraints: compact
-          ? BoxConstraints.tightFor(width: extent, height: extent)
-          : null,
-      visualDensity: compact ? null : VisualDensity.compact,
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: icon,
+    return ShortcutTooltip(
+      message: tooltip,
+      shortcutId: shortcutId,
+      child: IconButton(
+        // Match the chat AppBar actions in the adjacent pane.
+        iconSize: compact ? 18 : null,
+        color: compact ? Theme.of(context).colorScheme.onSurfaceVariant : null,
+        style: compact
+            ? IconButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                minimumSize: Size.square(extent),
+                maximumSize: Size.square(extent),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              )
+            : null,
+        padding: compact ? EdgeInsets.zero : null,
+        constraints: compact
+            ? BoxConstraints.tightFor(width: extent, height: extent)
+            : null,
+        visualDensity: compact ? null : VisualDensity.compact,
+        onPressed: onPressed,
+        icon: icon,
+      ),
     );
   }
 }

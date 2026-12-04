@@ -1,3 +1,5 @@
+import '../shortcut_tooltip.dart';
+
 import 'dart:math' as math;
 
 import 'package:duo_kit/duo_kit.dart';
@@ -584,6 +586,7 @@ class DuoStripPrimaryButton extends StatelessWidget {
     super.key,
     required this.icon,
     required this.tooltip,
+    this.shortcutId,
     required this.onPressed,
     this.onLongPress,
     this.backgroundColor,
@@ -594,6 +597,9 @@ class DuoStripPrimaryButton extends StatelessWidget {
 
   final Widget icon;
   final String tooltip;
+
+  /// Entry of the shortcut catalog whose keys follow the tooltip.
+  final String? shortcutId;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
   final Color? backgroundColor;
@@ -603,8 +609,9 @@ class DuoStripPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final enabled = onPressed != null;
-    return Tooltip(
+    return ShortcutTooltip(
       message: tooltip,
+      shortcutId: shortcutId,
       child: Opacity(
         opacity: enabled ? 1 : 0.4,
         child: Material(

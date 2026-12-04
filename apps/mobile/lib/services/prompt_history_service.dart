@@ -600,6 +600,7 @@ class PromptHistoryService {
     String? currentProjectPath,
     String? currentProjectId,
     String? currentBridgeId,
+    String query = '',
     int limit = 30,
     int offset = 0,
   }) async {
@@ -611,6 +612,7 @@ class PromptHistoryService {
       return _getLegacyPrompts(
         sort: sort,
         projectPath: projectPath,
+        query: query,
         limit: limit,
         offset: offset,
       );
@@ -632,6 +634,7 @@ class PromptHistoryService {
       )) {
         continue;
       }
+      if (!matchesQuery(entry.text, query)) continue;
       filtered.add(entry);
     }
 
@@ -656,6 +659,14 @@ class PromptHistoryService {
           : entry.merge(current);
     }
     return merged.values.toList()..sort(_sorter(sort));
+  }
+
+  /// Whether [text] contains every whitespace-separated word of [query],
+  /// ignoring case. An empty query matches everything.
+  static bool matchesQuery(String text, String query) {
+    final terms = query.toLowerCase().split(RegExp(r'\s+'));
+    final haystack = text.toLowerCase();
+    return terms.every((term) => term.isEmpty || haystack.contains(term));
   }
 
   static bool matchesFilters(
@@ -838,6 +849,7 @@ class PromptHistoryService {
   Future<List<PromptHistoryEntry>> _getLegacyPrompts({
     required PromptSortOrder sort,
     String? projectPath,
+    String query = '',
     required int limit,
     required int offset,
   }) async {
@@ -848,6 +860,11 @@ class PromptHistoryService {
     if (projectPath != null) {
       where.add('project_path = ?');
       args.add(projectPath);
+    }
+    for (final term in query.toLowerCase().split(RegExp(r'\s+'))) {
+      if (term.isEmpty) continue;
+      where.add('instr(lower(text), ?) > 0');
+      args.add(term);
     }
     final whereClause = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';
     final orderBy = switch (sort) {

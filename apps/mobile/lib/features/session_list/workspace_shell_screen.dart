@@ -1,3 +1,5 @@
+import '../../widgets/shortcut_tooltip.dart';
+
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -1035,6 +1037,16 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
     }
   }
 
+  void _handlePromptHistory() {
+    if (_selectedSession == null ||
+        _centerOverlay != WorkspaceCenterOverlay.none) {
+      return;
+    }
+    final chatContext = _findActiveChatSessionContext();
+    if (chatContext == null || !chatContext.mounted) return;
+    chatContext.read<ChatSessionCubit>().requestPromptHistory();
+  }
+
   Future<void> _handleShowShortcuts() async {
     if (_shortcutsDialogOpen) {
       final rootNav = Navigator.maybeOf(context, rootNavigator: true);
@@ -1146,6 +1158,10 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
       case DesktopMenuAction.permissionMode:
         if (showConnectedUI) {
           _handlePermissionMode();
+        }
+      case DesktopMenuAction.promptHistory:
+        if (showConnectedUI) {
+          _handlePromptHistory();
         }
       case DesktopMenuAction.showShortcuts:
         unawaited(_handleShowShortcuts());
@@ -1284,6 +1300,13 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
         ): () =>
             handleDesktopMenuAction(DesktopMenuAction.permissionMode),
         const SingleActivator(
+          LogicalKeyboardKey.keyH,
+          control: true,
+          shift: true,
+          includeRepeats: false,
+        ): () =>
+            handleDesktopMenuAction(DesktopMenuAction.promptHistory),
+        const SingleActivator(
           LogicalKeyboardKey.slash,
           control: true,
           includeRepeats: false,
@@ -1313,6 +1336,13 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
           includeRepeats: false,
         ): () =>
             handleDesktopMenuAction(DesktopMenuAction.openSearch),
+        const SingleActivator(
+          LogicalKeyboardKey.keyH,
+          meta: true,
+          shift: true,
+          includeRepeats: false,
+        ): () =>
+            handleDesktopMenuAction(DesktopMenuAction.promptHistory),
       };
     }
     return const <ShortcutActivator, VoidCallback>{};
@@ -1606,6 +1636,13 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
                     hasActiveSession &&
                     _centerOverlay == WorkspaceCenterOverlay.none,
               ),
+              DesktopMenuAction.promptHistory: DesktopMenuItemState(
+                title: l.promptHistory,
+                enabled:
+                    showConnectedUI &&
+                    hasActiveSession &&
+                    _centerOverlay == WorkspaceCenterOverlay.none,
+              ),
               DesktopMenuAction.showShortcuts: DesktopMenuItemState(
                 title: l.menuKeyboardShortcuts,
                 enabled: true,
@@ -1823,9 +1860,7 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
           final centerRight = !compact && showRightPane
               ? rightWidth + _twoPaneDividerWidth
               : 0.0;
-          final sidebarToggleTooltip = isDesktopPlatform
-              ? '${l.menuToggleSidebar} (${isMacOSPlatform ? r'⌘\' : r'Ctrl+\'})'
-              : l.menuToggleSidebar;
+          final sidebarToggleTooltip = l.menuToggleSidebar;
           final center = Positioned(
             key: const ValueKey('workspace_center_slot'),
             top: 0,
@@ -2624,18 +2659,21 @@ class _CollapsedSidebarLandingBar extends StatelessWidget {
         if (showExpandSidebar && onExpandSidebar != null)
           Padding(
             padding: EdgeInsets.only(left: leadingPadding),
-            child: IconButton(
-              key: const ValueKey('center_sidebar_toggle_button'),
-              iconSize: chrome.useMacOSAdaptiveChrome ? 18 : 20,
-              color: chrome.useMacOSAdaptiveChrome
-                  ? Theme.of(context).colorScheme.onSurfaceVariant
-                  : null,
-              style: chrome.useMacOSAdaptiveChrome
-                  ? chrome.compactButtonStyle()
-                  : null,
-              onPressed: onExpandSidebar,
-              tooltip: tooltip,
-              icon: const Icon(Icons.view_sidebar_outlined),
+            child: ShortcutTooltip(
+              message: tooltip ?? '',
+              shortcutId: 'toggle_sidebar',
+              child: IconButton(
+                key: const ValueKey('center_sidebar_toggle_button'),
+                iconSize: chrome.useMacOSAdaptiveChrome ? 18 : 20,
+                color: chrome.useMacOSAdaptiveChrome
+                    ? Theme.of(context).colorScheme.onSurfaceVariant
+                    : null,
+                style: chrome.useMacOSAdaptiveChrome
+                    ? chrome.compactButtonStyle()
+                    : null,
+                onPressed: onExpandSidebar,
+                icon: const Icon(Icons.view_sidebar_outlined),
+              ),
             ),
           ),
         const Expanded(child: MacOSWindowDragHandle(child: SizedBox.expand())),

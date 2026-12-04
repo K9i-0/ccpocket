@@ -1,3 +1,5 @@
+import 'shortcut_tooltip.dart';
+
 import 'dart:convert';
 import 'dart:async';
 
@@ -283,6 +285,7 @@ class _ComposerToolbarButton extends StatelessWidget {
   const _ComposerToolbarButton({
     required this.tooltip,
     required this.child,
+    this.shortcutId,
     this.inkWellKey,
     this.onTap,
     this.onLongPress,
@@ -291,6 +294,7 @@ class _ComposerToolbarButton extends StatelessWidget {
   });
 
   final String tooltip;
+  final String? shortcutId;
   final Widget child;
   final Key? inkWellKey;
   final VoidCallback? onTap;
@@ -301,8 +305,9 @@ class _ComposerToolbarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final button = Tooltip(
+    final button = ShortcutTooltip(
       message: tooltip,
+      shortcutId: shortcutId,
       child: Material(
         color: backgroundColor ?? Colors.transparent,
         borderRadius: BorderRadius.circular(18),
@@ -508,6 +513,7 @@ class _HistoryButton extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return _ComposerToolbarButton(
       tooltip: l.tooltipPromptHistory,
+      shortcutId: 'prompt_history',
       inkWellKey: const ValueKey('prompt_history_button'),
       onTap: onTap,
       child: Icon(Icons.history, size: 18, color: cs.onSurfaceVariant),
@@ -1400,8 +1406,9 @@ class _StopButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
-    return Tooltip(
+    return ShortcutTooltip(
       message: l.tapInterruptHoldStop,
+      shortcutId: 'stop_generation',
       child: Material(
         color: cs.error,
         borderRadius: BorderRadius.circular(20),
@@ -1464,26 +1471,29 @@ class _SendButton extends StatelessWidget {
       opacity: enabled ? 1.0 : 0.36,
       child: DecoratedBox(
         decoration: BoxDecoration(color: cs.primary, shape: BoxShape.circle),
-        child: IconButton(
-          key: const ValueKey('send_button'),
-          tooltip: switch (delivery) {
+        child: ShortcutTooltip(
+          message: switch (delivery) {
             InputDelivery.steer => l.sendAsSteer,
             InputDelivery.queue => l.sendAsQueue,
             null => l.tooltipSendMessage,
           },
-          onPressed: enabled ? onSend : null,
-          onLongPress: enabled ? onLongPress : null,
-          icon: Icon(
-            switch (delivery) {
-              InputDelivery.steer => Icons.subdirectory_arrow_left,
-              InputDelivery.queue => Icons.schedule_send_outlined,
-              null => Icons.arrow_upward,
-            },
-            color: cs.onPrimary,
-            size: 20,
+          shortcutId: delivery == null ? 'send_message' : null,
+          child: IconButton(
+            key: const ValueKey('send_button'),
+            onPressed: enabled ? onSend : null,
+            onLongPress: enabled ? onLongPress : null,
+            icon: Icon(
+              switch (delivery) {
+                InputDelivery.steer => Icons.subdirectory_arrow_left,
+                InputDelivery.queue => Icons.schedule_send_outlined,
+                null => Icons.arrow_upward,
+              },
+              color: cs.onPrimary,
+              size: 20,
+            ),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            padding: EdgeInsets.zero,
           ),
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          padding: EdgeInsets.zero,
         ),
       ),
     );
@@ -1531,6 +1541,7 @@ class _StripPrimaryAction extends StatelessWidget {
       primary = DuoStripPrimaryButton(
         key: const ValueKey('stop_button'),
         tooltip: l.tapInterruptHoldStop,
+        shortcutId: 'stop_generation',
         onPressed: onInterrupt,
         onLongPress: onStop,
         backgroundColor: cs.error,
@@ -1547,6 +1558,7 @@ class _StripPrimaryAction extends StatelessWidget {
           InputDelivery.queue => l.sendAsQueue,
           null => l.tooltipSendMessage,
         },
+        shortcutId: delivery == null ? 'send_message' : null,
         onPressed: enabled ? onSend : null,
         onLongPress: busy && enabled ? onSendLongPress : null,
         icon: Icon(switch (delivery) {

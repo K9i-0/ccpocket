@@ -5159,6 +5159,30 @@ abstract class AppLocalizations {
   /// **'画像を添付'**
   String get tooltipAttachImage;
 
+  /// No description provided for @promptHistorySearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'履歴を検索'**
+  String get promptHistorySearchHint;
+
+  /// No description provided for @promptHistoryNoSearchResults.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致するプロンプトがありません'**
+  String get promptHistoryNoSearchResults;
+
+  /// No description provided for @promptHistoryKeyboardHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'↑↓ で選択 · Enter で挿入 · Esc で閉じる'**
+  String get promptHistoryKeyboardHint;
+
+  /// No description provided for @shortcutRecallPrompt.
+  ///
+  /// In ja, this message translates to:
+  /// **'以前のプロンプトを呼び出す（入力欄が空のとき）'**
+  String get shortcutRecallPrompt;
+
   /// No description provided for @tooltipPromptHistory.
   ///
   /// In ja, this message translates to:

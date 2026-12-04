@@ -2772,6 +2772,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tooltipAttachImage => '이미지 첨부';
 
   @override
+  String get promptHistorySearchHint => '기록 검색';
+
+  @override
+  String get promptHistoryNoSearchResults => '일치하는 프롬프트가 없습니다';
+
+  @override
+  String get promptHistoryKeyboardHint => '↑↓ 선택 · Enter 삽입 · Esc 닫기';
+
+  @override
+  String get shortcutRecallPrompt => '이전 프롬프트 불러오기(입력란이 비어 있을 때)';
+
+  @override
   String get tooltipPromptHistory => '프롬프트 기록 열기';
 
   @override

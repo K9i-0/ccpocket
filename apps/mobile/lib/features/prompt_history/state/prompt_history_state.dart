@@ -8,6 +8,9 @@ class PromptHistoryState {
   final PromptHistoryFilters filters;
   final bool filtersExpanded;
 
+  /// Text typed into the search field; narrows [prompts].
+  final String query;
+
   const PromptHistoryState({
     this.prompts = const [],
     this.sortOrder = PromptSortOrder.frequency,
@@ -15,6 +18,7 @@ class PromptHistoryState {
     this.hasMore = true,
     this.filters = const PromptHistoryFilters(),
     this.filtersExpanded = false,
+    this.query = '',
   });
 
   PromptHistoryState copyWith({
@@ -24,6 +28,7 @@ class PromptHistoryState {
     bool? hasMore,
     PromptHistoryFilters? filters,
     bool? filtersExpanded,
+    String? query,
   }) {
     return PromptHistoryState(
       prompts: prompts ?? this.prompts,
@@ -32,6 +37,7 @@ class PromptHistoryState {
       hasMore: hasMore ?? this.hasMore,
       filters: filters ?? this.filters,
       filtersExpanded: filtersExpanded ?? this.filtersExpanded,
+      query: query ?? this.query,
     );
   }
 }

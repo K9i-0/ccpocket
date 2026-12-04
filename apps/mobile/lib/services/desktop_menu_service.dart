@@ -36,6 +36,7 @@ enum DesktopMenuAction {
   zoomOut('zoomOut'),
   stopGeneration('stopGeneration'),
   permissionMode('permissionMode'),
+  promptHistory('promptHistory'),
   showShortcuts('showShortcuts'),
   openSetupGuide('openSetupGuide'),
   openChangelog('openChangelog'),

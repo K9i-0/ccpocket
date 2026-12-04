@@ -5,6 +5,7 @@ import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/services/database_service.dart';
 import 'package:ccpocket/services/prompt_history_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -256,6 +257,118 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('keyboard', () {
+    Future<List<String>> pumpSheet(
+      WidgetTester tester,
+      _FakePromptHistoryService service,
+    ) async {
+      final selected = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  builder: (_) => PromptHistorySheet(
+                    service: service,
+                    currentProjectPath: '/repo/a',
+                    onSelect: selected.add,
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return selected;
+    }
+
+    _FakePromptHistoryService threePrompts() => _FakePromptHistoryService(
+      defaultFilters: const PromptHistoryFilters(),
+      entries: [
+        _entry(id: 'a', text: 'fix the login bug', projectPath: '/repo/a'),
+        _entry(id: 'b', text: 'write release notes', projectPath: '/repo/a'),
+        _entry(id: 'c', text: 'fix flaky test', projectPath: '/repo/a'),
+      ],
+    );
+
+    testWidgets('Enter inserts the first prompt without moving', (
+      tester,
+    ) async {
+      final selected = await pumpSheet(tester, threePrompts());
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(selected, ['fix the login bug']);
+      expect(find.byType(PromptHistorySheet), findsNothing);
+    });
+
+    testWidgets('arrows and Ctrl+N / Ctrl+P move the selection', (
+      tester,
+    ) async {
+      final selected = await pumpSheet(tester, threePrompts());
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN); // stays on the last
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(selected, ['write release notes']);
+    });
+
+    testWidgets('typing narrows the list and restarts the selection', (
+      tester,
+    ) async {
+      final selected = await pumpSheet(tester, threePrompts());
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.enterText(
+        find.byKey(const ValueKey('prompt_history_search_field')),
+        'FIX test',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('fix flaky test'), findsOneWidget);
+      expect(find.text('fix the login bug'), findsNothing);
+      expect(find.text('write release notes'), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(selected, ['fix flaky test']);
+    });
+
+    testWidgets('a search without matches says so and Enter does nothing', (
+      tester,
+    ) async {
+      final selected = await pumpSheet(tester, threePrompts());
+
+      await tester.enterText(
+        find.byKey(const ValueKey('prompt_history_search_field')),
+        'nothing like this',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No matching prompts'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(selected, isEmpty);
+      expect(find.byType(PromptHistorySheet), findsOneWidget);
+    });
+  });
 }
 
 class _FakePromptHistoryService extends PromptHistoryService {
@@ -328,6 +441,7 @@ class _FakePromptHistoryService extends PromptHistoryService {
     String? currentProjectPath,
     String? currentProjectId,
     String? currentBridgeId,
+    String query = '',
     int limit = 30,
     int offset = 0,
   }) async {
@@ -345,6 +459,7 @@ class _FakePromptHistoryService extends PromptHistoryService {
             currentBridgeId: currentBridgeId,
           ),
         )
+        .where((entry) => PromptHistoryService.matchesQuery(entry.text, query))
         .skip(offset)
         .take(limit)
         .toList();

@@ -29,7 +29,11 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
        _currentBridgeId = currentBridgeId,
        super(PromptHistoryState(filters: initialFilters));
 
+  /// Bumped by every [load] so a slower, older result is dropped.
+  int _loadGeneration = 0;
+
   Future<void> load({bool syncFirst = false}) async {
+    final generation = ++_loadGeneration;
     emit(state.copyWith(isLoading: true));
 
     try {
@@ -55,9 +59,11 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
         currentProjectPath: _currentProjectPath,
         currentProjectId: _currentProjectId,
         currentBridgeId: _currentBridgeId,
+        query: state.query,
         limit: _pageSize,
         offset: 0,
       );
+      if (isClosed || generation != _loadGeneration) return;
 
       emit(
         state.copyWith(
@@ -68,6 +74,7 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
       );
     } catch (e) {
       logger.error('[PromptHistoryCubit] load failed', e);
+      if (isClosed || generation != _loadGeneration) return;
       emit(state.copyWith(isLoading: false));
     }
   }
@@ -75,6 +82,7 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoading) return;
 
+    final generation = _loadGeneration;
     emit(state.copyWith(isLoading: true));
 
     try {
@@ -84,9 +92,11 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
         currentProjectPath: _currentProjectPath,
         currentProjectId: _currentProjectId,
         currentBridgeId: _currentBridgeId,
+        query: state.query,
         limit: _pageSize,
         offset: state.prompts.length,
       );
+      if (isClosed || generation != _loadGeneration) return;
 
       emit(
         state.copyWith(
@@ -97,6 +107,7 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
       );
     } catch (e) {
       logger.error('[PromptHistoryCubit] loadMore failed', e);
+      if (isClosed || generation != _loadGeneration) return;
       emit(state.copyWith(isLoading: false));
     }
   }
@@ -108,6 +119,13 @@ class PromptHistoryCubit extends Cubit<PromptHistoryState> {
       PromptSortOrder.favoritesFirst => PromptSortOrder.frequency,
     };
     emit(state.copyWith(sortOrder: next));
+    await load();
+  }
+
+  /// Narrows the list to prompts containing [query].
+  Future<void> setQuery(String query) async {
+    if (query == state.query) return;
+    emit(state.copyWith(query: query));
     await load();
   }
 

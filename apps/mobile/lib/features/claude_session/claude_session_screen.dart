@@ -1,3 +1,4 @@
+import '../../widgets/shortcut_tooltip.dart';
 import '../chat_session/widgets/lite_mode_controls.dart';
 import '../explore/explore_screen.dart';
 import '../file_browser/file_browser_reference.dart';
@@ -949,11 +950,14 @@ class _ChatScreenBody extends HookWidget {
                 // The list's New is out of reach while a chat owns the strip.
                 stripTools: [
                   if (currentShell?.canRequestNewSession ?? false)
-                    IconButton(
-                      key: const ValueKey('duo_new_session_button'),
-                      icon: const Icon(Icons.edit_square),
-                      tooltip: AppLocalizations.of(context).newSession,
-                      onPressed: currentShell!.requestNewSession,
+                    ShortcutTooltip(
+                      message: AppLocalizations.of(context).newSession,
+                      shortcutId: 'new_session',
+                      child: IconButton(
+                        key: const ValueKey('duo_new_session_button'),
+                        icon: const Icon(Icons.edit_square),
+                        onPressed: currentShell!.requestNewSession,
+                      ),
                     ),
                 ],
                 appBar: AppBar(
@@ -986,52 +990,59 @@ class _ChatScreenBody extends HookWidget {
                   ),
                   actions: [
                     if (effectiveProjectPath != null)
-                      IconButton(
-                        key: const ValueKey('appbar_explore_button'),
-                        icon: Icon(
-                          Icons.folder_outlined,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                        tooltip: 'Explore',
-                        onPressed: () async {
-                          final shell = WorkspaceShellScreen.maybeOf(context);
-                          final initialPath =
-                              parentState?._explorerCurrentPath ??
-                              sessionState.explorerCurrentPath;
-                          final recentPeekedFiles =
-                              parentState?._recentPeekedFiles ??
-                              sessionState.recentPeekedFiles;
-                          if (shell?.canOpenToolPane ?? false) {
-                            shell!.openExplorePane(
+                      ShortcutTooltip(
+                        message: 'Explore',
+                        shortcutId: 'toggle_explorer',
+                        child: IconButton(
+                          key: const ValueKey('appbar_explore_button'),
+                          icon: Icon(
+                            Icons.folder_outlined,
+                            size: 18,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          onPressed: () async {
+                            final shell = WorkspaceShellScreen.maybeOf(context);
+                            final initialPath =
+                                parentState?._explorerCurrentPath ??
+                                sessionState.explorerCurrentPath;
+                            final recentPeekedFiles =
+                                parentState?._recentPeekedFiles ??
+                                sessionState.recentPeekedFiles;
+                            if (shell?.canOpenToolPane ?? false) {
+                              shell!.openExplorePane(
+                                sessionId: sessionId,
+                                projectPath: effectiveProjectPath,
+                                initialFiles: context
+                                    .read<FileListCubit>()
+                                    .state,
+                                initialPath: initialPath,
+                                recentPeekedFiles: recentPeekedFiles,
+                                onResultChanged: handleExploreResult,
+                              );
+                              return;
+                            }
+                            final result = await openExplorerScreen(
+                              context,
                               sessionId: sessionId,
                               projectPath: effectiveProjectPath,
                               initialFiles: context.read<FileListCubit>().state,
                               initialPath: initialPath,
                               recentPeekedFiles: recentPeekedFiles,
-                              onResultChanged: handleExploreResult,
                             );
-                            return;
-                          }
-                          final result = await openExplorerScreen(
-                            context,
-                            sessionId: sessionId,
-                            projectPath: effectiveProjectPath,
-                            initialFiles: context.read<FileListCubit>().state,
-                            initialPath: initialPath,
-                            recentPeekedFiles: recentPeekedFiles,
-                          );
-                          if (result is! ExploreScreenResult ||
-                              !context.mounted) {
-                            return;
-                          }
-                          handleExploreResult(result);
-                        },
+                            if (result is! ExploreScreenResult ||
+                                !context.mounted) {
+                              return;
+                            }
+                            handleExploreResult(result);
+                          },
+                        ),
                       ),
                     if (effectiveProjectPath != null)
                       IconButton(

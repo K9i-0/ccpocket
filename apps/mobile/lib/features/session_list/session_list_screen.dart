@@ -1,3 +1,5 @@
+import '../../widgets/shortcut_tooltip.dart';
+
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -2437,22 +2439,28 @@ class _SessionListScreenState extends State<SessionListScreen>
       enabled: true,
       top: [
         if (compactConnectedStrip)
-          IconButton(
-            key: const ValueKey('duo_search_button'),
-            icon: const Icon(Icons.search),
-            onPressed: () => _homeContentKey.currentState?.toggleSearch(),
-            tooltip: l.search,
+          ShortcutTooltip(
+            message: l.search,
+            shortcutId: 'quick_search',
+            child: IconButton(
+              key: const ValueKey('duo_search_button'),
+              icon: const Icon(Icons.search),
+              onPressed: () => _homeContentKey.currentState?.toggleSearch(),
+            ),
           )
         else ...[
-          IconButton(
-            key: const ValueKey('settings_button'),
-            icon: Badge(
-              isLabelVisible: AppUpdateService.instance.cachedUpdate != null,
-              smallSize: 8,
-              child: const Icon(Icons.settings),
+          ShortcutTooltip(
+            message: l.settings,
+            shortcutId: 'open_settings',
+            child: IconButton(
+              key: const ValueKey('settings_button'),
+              icon: Badge(
+                isLabelVisible: AppUpdateService.instance.cachedUpdate != null,
+                smallSize: 8,
+                child: const Icon(Icons.settings),
+              ),
+              onPressed: _openSettings,
             ),
-            onPressed: _openSettings,
-            tooltip: l.settings,
           ),
           if (canDisconnect)
             IconButton(
@@ -2471,6 +2479,7 @@ class _SessionListScreenState extends State<SessionListScreen>
             // Same icon as the chats' new-session tool on the strip.
             icon: const Icon(Icons.edit_square),
             tooltip: l.newSession,
+            shortcutId: 'new_session',
           ),
       ],
       child: Scaffold(
@@ -2508,16 +2517,19 @@ class _SessionListScreenState extends State<SessionListScreen>
                     child: Text(l.appTitle),
                   ),
                   actions: [
-                    IconButton(
-                      key: const ValueKey('settings_button'),
-                      icon: Badge(
-                        isLabelVisible:
-                            AppUpdateService.instance.cachedUpdate != null,
-                        smallSize: 8,
-                        child: const Icon(Icons.settings),
+                    ShortcutTooltip(
+                      message: l.settings,
+                      shortcutId: 'open_settings',
+                      child: IconButton(
+                        key: const ValueKey('settings_button'),
+                        icon: Badge(
+                          isLabelVisible:
+                              AppUpdateService.instance.cachedUpdate != null,
+                          smallSize: 8,
+                          child: const Icon(Icons.settings),
+                        ),
+                        onPressed: _openSettings,
                       ),
-                      onPressed: _openSettings,
-                      tooltip: l.settings,
                     ),
                     if (canDisconnect)
                       IconButton(
