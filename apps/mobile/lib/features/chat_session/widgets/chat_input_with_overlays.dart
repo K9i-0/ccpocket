@@ -449,10 +449,13 @@ class ChatInputWithOverlays extends HookWidget {
 
           if (slashQuery != null) {
             final query = '/${slashQuery.toLowerCase()}';
+            // Before the session reports its skills, keep the full list so
+            // the button still opens something.
+            final skillCommands = skillOnlySlashRef.value
+                ? commands.where(isClaudeSkillCommand).toList()
+                : const <SlashCommand>[];
             final filtered = rankCommandCompletions(
-              skillOnlySlashRef.value
-                  ? commands.where(isClaudeSkillCommand).toList()
-                  : commands,
+              skillCommands.isEmpty ? commands : skillCommands,
               query,
               (command) => command.command,
             );

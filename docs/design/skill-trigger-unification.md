@@ -153,3 +153,11 @@ normalizeOutgoingInput(String text, SkillCatalog catalog, {Iterable<String>? men
   - Codex: `/cloudflare …` → `$cloudflare …`。スキル一覧が未取得の新規プロジェクトで約 2.2 秒待ってから変換し、構造化入力 `{type:"skill", name:"cloudflare"}` も渡された。
   - Claude: `$cloudflare …` → `/cloudflare …`。スキル本文の読み込みを確認した。
   - そのプロジェクトに無いスキル名（`/codex-guide` は ccpocket 内のスキル）は変換されず、そのまま届く。
+
+## 追記: スキルボタンと文中のスキル（2026-12-04）
+
+- `@` の隣のスキルボタンを Claude / Antigravity にも出した（従来は Codex のみ）。カーソル位置に記号を入れて候補を開く。
+- 文中に置いたスキルの扱いを iPhone シミュレーター + テスト用 Bridge 8766 で確認した。
+  - Claude（Haiku 4.5）: 文中の `/name` はコマンドとして展開されない（上の表のとおり）。ただし「`/agents-sdk` を使って」のように使うことを頼むと、モデルが Skill ツールで読み込む。「実行は不要」と書いた文では読み込まなかった。発動はモデルの判断による。
+  - Antigravity: 文中の `/antigravity-guide` に対して、モデルが該当の `SKILL.md` を読んだ。
+- Claude でスキル一覧がまだ届いていないとき（最初のメッセージの前）は、ボタンから開く候補を絞らず全コマンドを出す。
