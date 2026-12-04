@@ -5444,4 +5444,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiSettingsFilesDisconnectedBody => 'AI 설정을 편집하려면 Bridge에 연결하세요.';
+
+  @override
+  String get quickConnectTitle => '기기에 연결';
+
+  @override
+  String get quickConnectDescription => '연결할 Bridge의 연결 링크, URL 또는 주소를 입력하세요.';
+
+  @override
+  String get quickConnectFieldLabel => '연결 링크 또는 주소';
+
+  @override
+  String get quickConnectPaste => '붙여넣기';
+
+  @override
+  String get quickConnectLinkWithKey => 'API 키가 포함된 링크';
+
+  @override
+  String get quickConnectClear => '입력 지우기';
+
+  @override
+  String get quickConnectInvalid =>
+      '연결 대상을 인식할 수 없습니다. 연결 링크, URL 또는 호스트:포트 형식으로 입력하세요.';
+
+  @override
+  String quickConnectUnreachable(String target) {
+    return '$target의 Bridge에 연결할 수 없습니다. Bridge가 실행 중인지, 주소가 올바른지 확인하세요.';
+  }
+
+  @override
+  String get quickConnectKeyRequired =>
+      '이 Bridge는 API 키가 필요합니다. 키를 입력하고 다시 연결하세요.';
+
+  @override
+  String get quickConnectLinkHint =>
+      '링크는 Bridge를 시작할 때 터미널에 표시됩니다. Mac용 Sozoro에서는 \"연결 링크 복사\"로 가져올 수 있습니다.';
+
+  @override
+  String get quickConnectAdvanced => 'SSH 시작 등 세부 설정';
+
+  @override
+  String get quickConnectChecking => '확인 중…';
 }

@@ -2043,5 +2043,17 @@
   "aiSettingsFilesTruncated": "Some files are not listed.",
   "aiSettingsFilesErrorTitle": "Couldn't load settings files",
   "aiSettingsFilesUnsupportedBody": "This Bridge does not support editing AI settings yet. Update Bridge to the latest version, then try again.",
-  "aiSettingsFilesDisconnectedBody": "Connect to a Bridge to edit its AI settings."
+  "aiSettingsFilesDisconnectedBody": "Connect to a Bridge to edit its AI settings.",
+  "quickConnectTitle": "Connect to a machine",
+  "quickConnectDescription": "Enter the pairing link, URL, or address of the Bridge you want to reach.",
+  "quickConnectFieldLabel": "Pairing link or address",
+  "quickConnectPaste": "Paste",
+  "quickConnectLinkWithKey": "Link with API key",
+  "quickConnectClear": "Clear input",
+  "quickConnectInvalid": "That is not a connection target. Enter a pairing link, a URL, or host:port.",
+  "quickConnectUnreachable": "Could not reach a Bridge at {target}. Check that the Bridge is running and the address is correct.",
+  "quickConnectKeyRequired": "This Bridge requires an API key. Enter the key and connect again.",
+  "quickConnectLinkHint": "The link is printed in the terminal when the Bridge starts. In Sozoro for Mac, use \"Copy pairing link\".",
+  "quickConnectAdvanced": "Set up SSH startup and other details",
+  "quickConnectChecking": "Checking…"
 }

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../../widgets/shortcut_tooltip.dart';
 
 import 'dart:async';
@@ -51,6 +53,7 @@ import 'services/session_start_defaults_store.dart';
 import 'widgets/connect_form.dart';
 import 'widgets/home_content.dart';
 import 'widgets/machine_edit_sheet.dart';
+import 'widgets/machine_quick_connect_sheet.dart';
 import 'widgets/session_list_app_bar.dart';
 import 'widgets/session_list_loading_view.dart';
 import 'workspace_shell_screen.dart';
@@ -3143,7 +3146,56 @@ class _SessionListScreenState extends State<SessionListScreen>
     }
   }
 
+  /// Desktop and web connect to other machines by hand, so adding one starts
+  /// from a single field. Mobile pairs by QR code and keeps the full form.
   void _addMachine() {
+    if (kIsWeb || isDesktopPlatform) {
+      _showQuickConnectSheet();
+    } else {
+      _showAddMachineForm();
+    }
+  }
+
+  void _showQuickConnectSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: macOSModalBottomSheetConstraints(context),
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => MachineQuickConnectSheet(
+        readClipboard: widget.clipboardReader ?? defaultClipboardTextReader,
+        onCheck: _checkQuickConnectTarget,
+        onConnect: (target, apiKey) => _connectWithParams(target, apiKey),
+        onOpenAdvanced: _showAddMachineForm,
+      ),
+    );
+  }
+
+  /// Asks the Bridge's public health endpoint whether it is there and whether
+  /// it needs an API key. No credentials are sent.
+  Future<QuickConnectCheck> _checkQuickConnectTarget(String target) async {
+    Map<String, dynamic>? health;
+    if (target.startsWith('ws://') || target.startsWith('wss://')) {
+      health = await BridgeService.checkHealth(target);
+    } else {
+      final uri = Uri.tryParse('ws://$target');
+      if (uri == null || uri.host.isEmpty) {
+        return const QuickConnectCheck(reachable: false);
+      }
+      final probe = await BridgeEndpointProbe().probe(
+        host: uri.host,
+        port: uri.hasPort ? uri.port : 8765,
+        mode: BridgeConnectionMode.automatic,
+      );
+      health = probe.health;
+    }
+    return QuickConnectCheck(
+      reachable: health != null,
+      authRequired: health?['auth'] == 'required',
+    );
+  }
+
+  void _showAddMachineForm() {
     final cubit = context.read<MachineManagerCubit>();
     Machine? savedMachine;
 

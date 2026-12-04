@@ -2270,5 +2270,24 @@
   "aiSettingsFilesTruncated": "一部のファイルは表示されていません。",
   "aiSettingsFilesErrorTitle": "設定ファイルを読み込めませんでした",
   "aiSettingsFilesUnsupportedBody": "この Bridge はまだ AI 設定の編集に対応していません。Bridge を最新版に更新してから、もう一度試してください。",
-  "aiSettingsFilesDisconnectedBody": "AI 設定を編集するには Bridge に接続してください。"
+  "aiSettingsFilesDisconnectedBody": "AI 設定を編集するには Bridge に接続してください。",
+  "quickConnectTitle": "マシンに接続",
+  "quickConnectDescription": "接続先の Bridge の接続リンク、URL、またはアドレスを入力します。",
+  "quickConnectFieldLabel": "接続リンクまたはアドレス",
+  "quickConnectPaste": "貼り付け",
+  "quickConnectLinkWithKey": "API キーを含むリンク",
+  "quickConnectClear": "入力をクリア",
+  "quickConnectInvalid": "接続先を認識できませんでした。接続リンク、URL、または「ホスト名:ポート」の形式で入力してください。",
+  "quickConnectUnreachable": "{target} の Bridge に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。",
+  "@quickConnectUnreachable": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "quickConnectKeyRequired": "この Bridge は API キーが必要です。キーを入力して、もう一度接続してください。",
+  "quickConnectLinkHint": "リンクは、接続先で Bridge を起動したときにターミナルに表示されます。Mac 版 Sozoro では「接続リンクをコピー」で取得できます。",
+  "quickConnectAdvanced": "SSH での起動などを詳しく設定",
+  "quickConnectChecking": "確認中…"
 }

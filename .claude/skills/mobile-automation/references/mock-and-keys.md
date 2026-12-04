@@ -19,7 +19,15 @@
 - `scan_qr_button` — QRスキャンボタン
 - `demo_try_button` — 接続せずに試す（iOS のみ表示）
 
-マシン追加シートの入力欄（ホスト・ポート・APIキー）にはキーがない。E2E の接続は `bash scripts/e2e-env.sh connect`（ディープリンク）を使う（[e2e.md](e2e.md)）。
+デスクトップと Web の「マシンを追加」は1欄のシートを開く。
+- `quick_connect_input` — 接続リンク・URL・アドレスの入力欄
+- `quick_connect_paste_button` — クリップボードから貼り付けて接続
+- `quick_connect_hidden_summary` — API キー入りの入力を伏せた表示（`quick_connect_clear_button` で解除）
+- `quick_connect_api_key_input` — Bridge がキーを要求したときだけ出る欄
+- `quick_connect_submit_button` — 接続
+- `quick_connect_advanced_button` — 従来の多項目フォームを開く
+
+従来のマシン追加フォームの入力欄（ホスト・ポート・APIキー）にはキーがない。E2E の接続は `bash scripts/e2e-env.sh connect`（ディープリンク）を使う（[e2e.md](e2e.md)）。
 
 ### Chat Input Bar
 - `message_input` — メッセージテキスト入力

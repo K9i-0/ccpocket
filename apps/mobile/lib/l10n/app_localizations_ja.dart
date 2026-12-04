@@ -5406,4 +5406,45 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aiSettingsFilesDisconnectedBody =>
       'AI 設定を編集するには Bridge に接続してください。';
+
+  @override
+  String get quickConnectTitle => 'マシンに接続';
+
+  @override
+  String get quickConnectDescription => '接続先の Bridge の接続リンク、URL、またはアドレスを入力します。';
+
+  @override
+  String get quickConnectFieldLabel => '接続リンクまたはアドレス';
+
+  @override
+  String get quickConnectPaste => '貼り付け';
+
+  @override
+  String get quickConnectLinkWithKey => 'API キーを含むリンク';
+
+  @override
+  String get quickConnectClear => '入力をクリア';
+
+  @override
+  String get quickConnectInvalid =>
+      '接続先を認識できませんでした。接続リンク、URL、または「ホスト名:ポート」の形式で入力してください。';
+
+  @override
+  String quickConnectUnreachable(String target) {
+    return '$target の Bridge に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。';
+  }
+
+  @override
+  String get quickConnectKeyRequired =>
+      'この Bridge は API キーが必要です。キーを入力して、もう一度接続してください。';
+
+  @override
+  String get quickConnectLinkHint =>
+      'リンクは、接続先で Bridge を起動したときにターミナルに表示されます。Mac 版 Sozoro では「接続リンクをコピー」で取得できます。';
+
+  @override
+  String get quickConnectAdvanced => 'SSH での起動などを詳しく設定';
+
+  @override
+  String get quickConnectChecking => '確認中…';
 }

@@ -2096,5 +2096,17 @@
   "aiSettingsFilesTruncated": "部分文件未列出。",
   "aiSettingsFilesErrorTitle": "无法加载设置文件",
   "aiSettingsFilesUnsupportedBody": "此 Bridge 尚不支持编辑 AI 设置。请将 Bridge 更新到最新版本后重试。",
-  "aiSettingsFilesDisconnectedBody": "请连接 Bridge 以编辑其 AI 设置。"
+  "aiSettingsFilesDisconnectedBody": "请连接 Bridge 以编辑其 AI 设置。",
+  "quickConnectTitle": "连接到主机",
+  "quickConnectDescription": "输入要连接的 Bridge 的连接链接、URL 或地址。",
+  "quickConnectFieldLabel": "连接链接或地址",
+  "quickConnectPaste": "粘贴",
+  "quickConnectLinkWithKey": "包含 API 密钥的链接",
+  "quickConnectClear": "清除输入",
+  "quickConnectInvalid": "无法识别连接目标。请输入连接链接、URL 或“主机:端口”。",
+  "quickConnectUnreachable": "无法连接到 {target} 的 Bridge。请确认 Bridge 已启动且地址正确。",
+  "quickConnectKeyRequired": "此 Bridge 需要 API 密钥。请输入密钥后重新连接。",
+  "quickConnectLinkHint": "链接会在 Bridge 启动时显示在终端中。在 Mac 版 Sozoro 中可通过“复制连接链接”获取。",
+  "quickConnectAdvanced": "设置 SSH 启动等详细选项",
+  "quickConnectChecking": "正在检查…"
 }

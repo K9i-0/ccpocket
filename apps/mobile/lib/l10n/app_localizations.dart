@@ -10033,6 +10033,78 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AI 設定を編集するには Bridge に接続してください。'**
   String get aiSettingsFilesDisconnectedBody;
+
+  /// No description provided for @quickConnectTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'マシンに接続'**
+  String get quickConnectTitle;
+
+  /// No description provided for @quickConnectDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続先の Bridge の接続リンク、URL、またはアドレスを入力します。'**
+  String get quickConnectDescription;
+
+  /// No description provided for @quickConnectFieldLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続リンクまたはアドレス'**
+  String get quickConnectFieldLabel;
+
+  /// No description provided for @quickConnectPaste.
+  ///
+  /// In ja, this message translates to:
+  /// **'貼り付け'**
+  String get quickConnectPaste;
+
+  /// No description provided for @quickConnectLinkWithKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'API キーを含むリンク'**
+  String get quickConnectLinkWithKey;
+
+  /// No description provided for @quickConnectClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力をクリア'**
+  String get quickConnectClear;
+
+  /// No description provided for @quickConnectInvalid.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続先を認識できませんでした。接続リンク、URL、または「ホスト名:ポート」の形式で入力してください。'**
+  String get quickConnectInvalid;
+
+  /// No description provided for @quickConnectUnreachable.
+  ///
+  /// In ja, this message translates to:
+  /// **'{target} の Bridge に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。'**
+  String quickConnectUnreachable(String target);
+
+  /// No description provided for @quickConnectKeyRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'この Bridge は API キーが必要です。キーを入力して、もう一度接続してください。'**
+  String get quickConnectKeyRequired;
+
+  /// No description provided for @quickConnectLinkHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクは、接続先で Bridge を起動したときにターミナルに表示されます。Mac 版 Sozoro では「接続リンクをコピー」で取得できます。'**
+  String get quickConnectLinkHint;
+
+  /// No description provided for @quickConnectAdvanced.
+  ///
+  /// In ja, this message translates to:
+  /// **'SSH での起動などを詳しく設定'**
+  String get quickConnectAdvanced;
+
+  /// No description provided for @quickConnectChecking.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認中…'**
+  String get quickConnectChecking;
 }
 
 class _AppLocalizationsDelegate

@@ -5624,4 +5624,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiSettingsFilesDisconnectedBody =>
       'Connect to a Bridge to edit its AI settings.';
+
+  @override
+  String get quickConnectTitle => 'Connect to a machine';
+
+  @override
+  String get quickConnectDescription =>
+      'Enter the pairing link, URL, or address of the Bridge you want to reach.';
+
+  @override
+  String get quickConnectFieldLabel => 'Pairing link or address';
+
+  @override
+  String get quickConnectPaste => 'Paste';
+
+  @override
+  String get quickConnectLinkWithKey => 'Link with API key';
+
+  @override
+  String get quickConnectClear => 'Clear input';
+
+  @override
+  String get quickConnectInvalid =>
+      'That is not a connection target. Enter a pairing link, a URL, or host:port.';
+
+  @override
+  String quickConnectUnreachable(String target) {
+    return 'Could not reach a Bridge at $target. Check that the Bridge is running and the address is correct.';
+  }
+
+  @override
+  String get quickConnectKeyRequired =>
+      'This Bridge requires an API key. Enter the key and connect again.';
+
+  @override
+  String get quickConnectLinkHint =>
+      'The link is printed in the terminal when the Bridge starts. In Sozoro for Mac, use \"Copy pairing link\".';
+
+  @override
+  String get quickConnectAdvanced => 'Set up SSH startup and other details';
+
+  @override
+  String get quickConnectChecking => 'Checking…';
 }

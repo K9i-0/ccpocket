@@ -5342,4 +5342,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiSettingsFilesDisconnectedBody => '请连接 Bridge 以编辑其 AI 设置。';
+
+  @override
+  String get quickConnectTitle => '连接到主机';
+
+  @override
+  String get quickConnectDescription => '输入要连接的 Bridge 的连接链接、URL 或地址。';
+
+  @override
+  String get quickConnectFieldLabel => '连接链接或地址';
+
+  @override
+  String get quickConnectPaste => '粘贴';
+
+  @override
+  String get quickConnectLinkWithKey => '包含 API 密钥的链接';
+
+  @override
+  String get quickConnectClear => '清除输入';
+
+  @override
+  String get quickConnectInvalid => '无法识别连接目标。请输入连接链接、URL 或“主机:端口”。';
+
+  @override
+  String quickConnectUnreachable(String target) {
+    return '无法连接到 $target 的 Bridge。请确认 Bridge 已启动且地址正确。';
+  }
+
+  @override
+  String get quickConnectKeyRequired => '此 Bridge 需要 API 密钥。请输入密钥后重新连接。';
+
+  @override
+  String get quickConnectLinkHint =>
+      '链接会在 Bridge 启动时显示在终端中。在 Mac 版 Sozoro 中可通过“复制连接链接”获取。';
+
+  @override
+  String get quickConnectAdvanced => '设置 SSH 启动等详细选项';
+
+  @override
+  String get quickConnectChecking => '正在检查…';
 }
