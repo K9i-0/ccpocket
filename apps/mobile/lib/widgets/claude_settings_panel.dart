@@ -421,6 +421,9 @@ class ClaudeSettingsSheet extends StatefulWidget {
   })
   onChanged;
 
+  /// Shown below the model controls, e.g. the session's run settings.
+  final Widget? footer;
+
   const ClaudeSettingsSheet({
     super.key,
     required this.models,
@@ -431,6 +434,7 @@ class ClaudeSettingsSheet extends StatefulWidget {
     this.initialUltracode = false,
     this.modelPickerStyle = ModelPickerStyle.bottomSheet,
     required this.onChanged,
+    this.footer,
   });
 
   @override
@@ -482,27 +486,33 @@ class _ClaudeSettingsSheetState extends State<ClaudeSettingsSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: ClaudeSettingsPanel(
-          models: widget.models,
-          modelEfforts: widget.modelEfforts,
-          model: _model,
-          effort: _effort,
-          fastMode: _fastMode,
-          onModelChanged: _selectModel,
-          onEffortChanged: (effort) {
-            setState(() => _effort = effort);
-            widget.onChanged(effort: effort);
-          },
-          onFastModeChanged: (fast) {
-            setState(() => _fastMode = fast);
-            widget.onChanged(fastMode: fast);
-          },
-          ultracode: _ultracode,
-          modelPickerStyle: widget.modelPickerStyle,
-          onUltracodeChanged: (on) {
-            setState(() => _ultracode = on);
-            widget.onChanged(ultracode: on);
-          },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClaudeSettingsPanel(
+              models: widget.models,
+              modelEfforts: widget.modelEfforts,
+              model: _model,
+              effort: _effort,
+              fastMode: _fastMode,
+              onModelChanged: _selectModel,
+              onEffortChanged: (effort) {
+                setState(() => _effort = effort);
+                widget.onChanged(effort: effort);
+              },
+              onFastModeChanged: (fast) {
+                setState(() => _fastMode = fast);
+                widget.onChanged(fastMode: fast);
+              },
+              ultracode: _ultracode,
+              modelPickerStyle: widget.modelPickerStyle,
+              onUltracodeChanged: (on) {
+                setState(() => _ultracode = on);
+                widget.onChanged(ultracode: on);
+              },
+            ),
+            ?widget.footer,
+          ],
         ),
       ),
     );

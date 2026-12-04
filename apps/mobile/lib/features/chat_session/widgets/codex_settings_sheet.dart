@@ -23,6 +23,9 @@ class CodexSettingsSheet extends StatefulWidget {
   final void Function(String model, ReasoningEffort effort) onEffortChanged;
   final ValueChanged<CodexSpeed> onSpeedChanged;
 
+  /// Shown below the model controls, e.g. the session's run settings.
+  final Widget? footer;
+
   const CodexSettingsSheet({
     super.key,
     required this.models,
@@ -38,6 +41,7 @@ class CodexSettingsSheet extends StatefulWidget {
     required this.onModelChanged,
     required this.onEffortChanged,
     required this.onSpeedChanged,
+    this.footer,
   });
 
   @override
@@ -115,57 +119,64 @@ class _CodexSettingsSheetState extends State<CodexSettingsSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: CodexSettingsPanel(
-          modelLabel: codexModelDisplayName(_model),
-          effortLabel: _effort.label,
-          speed: _speed,
-          supportsFast: _availableSpeeds.contains(CodexSpeed.fast),
-          availableSpeeds: _availableSpeeds,
-          onSpeedChanged: _selectSpeed,
-          speedButtonKey: 'codex_speed_button',
-          showAdvanced: _showAdvanced,
-          advancedLabel: l.advanced,
-          toggleButtonKey: 'codex_settings_advanced',
-          onToggleMode: () => setState(() => _showAdvanced = !_showAdvanced),
-          quickPanelKey: 'codex_settings_quick_panel',
-          advancedPanelKey: 'codex_settings_advanced_panel',
-          modelLabelKey: 'codex_settings_model_label',
-          effortLabelKey: 'codex_settings_effort_label',
-          onModelTapWithContext: (anchorContext) =>
-              _showModelPicker(context, anchorContext: anchorContext),
-          quickChild: CodexEffortSlider(
-            efforts: _efforts,
-            value: _effort,
-            onChanged: _selectEffort,
-            sliderKey: 'codex_effort_slider',
-            includeExtended: widget.showExtendedEfforts,
-          ),
-          advancedChild: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Builder(
-                builder: (rowContext) => _SettingsRow(
-                  key: const ValueKey('codex_model_advanced'),
-                  label: l.model,
-                  value: codexModelDisplayName(_model),
-                  onTap: () =>
-                      _showModelPicker(context, anchorContext: rowContext),
-                ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CodexSettingsPanel(
+              modelLabel: codexModelDisplayName(_model),
+              effortLabel: _effort.label,
+              speed: _speed,
+              supportsFast: _availableSpeeds.contains(CodexSpeed.fast),
+              availableSpeeds: _availableSpeeds,
+              onSpeedChanged: _selectSpeed,
+              speedButtonKey: 'codex_speed_button',
+              showAdvanced: _showAdvanced,
+              advancedLabel: l.advanced,
+              toggleButtonKey: 'codex_settings_advanced',
+              onToggleMode: () =>
+                  setState(() => _showAdvanced = !_showAdvanced),
+              quickPanelKey: 'codex_settings_quick_panel',
+              advancedPanelKey: 'codex_settings_advanced_panel',
+              modelLabelKey: 'codex_settings_model_label',
+              effortLabelKey: 'codex_settings_effort_label',
+              onModelTapWithContext: (anchorContext) =>
+                  _showModelPicker(context, anchorContext: anchorContext),
+              quickChild: CodexEffortSlider(
+                efforts: _efforts,
+                value: _effort,
+                onChanged: _selectEffort,
+                sliderKey: 'codex_effort_slider',
+                includeExtended: widget.showExtendedEfforts,
               ),
-              _SettingsRow(
-                key: const ValueKey('codex_effort_advanced'),
-                label: l.effort,
-                value: _effort.label,
-                onTap: () => _showEffortPicker(context),
+              advancedChild: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Builder(
+                    builder: (rowContext) => _SettingsRow(
+                      key: const ValueKey('codex_model_advanced'),
+                      label: l.model,
+                      value: codexModelDisplayName(_model),
+                      onTap: () =>
+                          _showModelPicker(context, anchorContext: rowContext),
+                    ),
+                  ),
+                  _SettingsRow(
+                    key: const ValueKey('codex_effort_advanced'),
+                    label: l.effort,
+                    value: _effort.label,
+                    onTap: () => _showEffortPicker(context),
+                  ),
+                  _SettingsRow(
+                    key: const ValueKey('codex_speed_advanced'),
+                    label: 'Speed',
+                    value: codexSpeedForDisplay(_speed, _availableSpeeds).label,
+                    onTap: () => _showSpeedPicker(context),
+                  ),
+                ],
               ),
-              _SettingsRow(
-                key: const ValueKey('codex_speed_advanced'),
-                label: 'Speed',
-                value: codexSpeedForDisplay(_speed, _availableSpeeds).label,
-                onTap: () => _showSpeedPicker(context),
-              ),
-            ],
-          ),
+            ),
+            ?widget.footer,
+          ],
         ),
       ),
     );

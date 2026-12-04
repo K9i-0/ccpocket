@@ -11,6 +11,7 @@ import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/theme/provider_style.dart';
+import 'package:ccpocket/widgets/claude_settings_panel.dart';
 import 'package:ccpocket/widgets/codex_effort_slider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -136,16 +137,47 @@ class _MockBridgeService extends BridgeService {
   }
 }
 
-Widget _wrap(ChatSessionCubit cubit, {bool showExtendedCodexEfforts = false}) {
+/// A state icon of the bar, found by its tooltip. On desktop the tooltip also
+/// carries the shortcut, so only the start is matched.
+Finder _stateIcon(String tooltip) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Tooltip &&
+      (widget.message ?? widget.richMessage?.toPlainText() ?? '').startsWith(
+        tooltip,
+      ),
+);
+
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('session_mode_bar_button')));
+  await tester.pumpAndSettle();
+}
+
+/// Opens the settings sheet from the bar, then the picker of one of its rows.
+Future<void> _openSettingsRow(WidgetTester tester, String rowKey) async {
+  await _openSettings(tester);
+  final row = find.byKey(ValueKey(rowKey));
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+Widget _wrap(
+  ChatSessionCubit cubit, {
+  bool showExtendedCodexEfforts = false,
+  Future<void> Function()? onBeforeRestart,
+  ThemeData? theme,
+}) {
   return MaterialApp(
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('en'),
-    theme: AppTheme.darkTheme,
+    theme: theme ?? AppTheme.darkTheme,
     home: Scaffold(
       body: BlocProvider<ChatSessionCubit>.value(
         value: cubit,
         child: SessionModeBar(
+          onBeforeRestart: onBeforeRestart,
           showExtendedCodexEfforts: showExtendedCodexEfforts,
         ),
       ),
@@ -293,11 +325,17 @@ void main() {
     await tester.pumpWidget(_wrap(claudeCubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Plan Off'), findsNothing);
-    expect(find.text('Plan On'), findsNothing);
-    expect(find.text('Plan'), findsOneWidget);
+    expect(find.byType(PlanModeChip), findsNothing);
+    expect(_stateIcon('Permission: Plan'), findsOneWidget);
     expect(find.byType(PermissionModeChip), findsOneWidget);
-    expect(find.byKey(const ValueKey('plan_mode_chip_glow')), findsNothing);
+    expect(_stateIcon('Sandbox: Standard'), findsOneWidget);
+    // No label text, and one arrow for the whole bar.
+    expect(find.text('Plan'), findsNothing);
+    expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
+    expect(
+      tester.getCenter(find.byType(PermissionModeChip)).dx,
+      lessThan(tester.getCenter(find.byType(SandboxModeChip)).dx),
+    );
   });
 
   group('antigravity mode bar', () {
@@ -364,14 +402,15 @@ void main() {
         matching: find.byType(ProviderIcon),
       );
       expect(tester.widget<ProviderIcon>(mark).provider, Provider.antigravity);
+      expect(tester.widget<ProviderIcon>(mark).color, antigravityAccentDark);
       expect(
-        tester.widget<ProviderIcon>(mark).color,
-        Theme.of(tester.element(mark)).colorScheme.onSurfaceVariant,
+        tester.widget<Text>(find.text('Gemini 3.8 Flash (High)')).style?.color,
+        antigravityAccentDark,
       );
       expect(find.byType(ProviderIcon), findsOneWidget);
     });
 
-    testWidgets('marks the tool on the mode chip when no model is known', (
+    testWidgets('marks the tool and offers the mode when no model is known', (
       tester,
     ) async {
       antigravityCubit = ChatSessionCubit(
@@ -385,12 +424,17 @@ void main() {
 
       expect(find.byType(AntigravityModelChip), findsNothing);
       expect(
-        find.descendant(
-          of: find.byType(PermissionModeChip),
-          matching: find.byType(ProviderIcon),
-        ),
+        tester.widget<ProviderIcon>(find.byType(ProviderIcon)).provider,
+        Provider.antigravity,
+      );
+      expect(find.byType(PermissionModeChip), findsOneWidget);
+
+      await _openSettings(tester);
+      expect(
+        find.byKey(const ValueKey('session_settings_permission_row')),
         findsOneWidget,
       );
+      expect(find.byType(AntigravityModelSheet), findsNothing);
     });
 
     testWidgets('a starting session shows what was asked for, not yet '
@@ -410,20 +454,26 @@ void main() {
       await tester.pumpWidget(_wrap(antigravityCubit));
 
       expect(find.text('Gemini 3.8 Flash (High)'), findsOneWidget);
-      expect(find.text('Auto'), findsOneWidget);
+      expect(_stateIcon('Permission: Auto'), findsOneWidget);
+
+      // The agent takes no model change yet, so the sheet offers the mode
+      // alone.
+      await _openSettings(tester);
+      expect(find.byType(AntigravityModelSheet), findsNothing);
       expect(
-        tester
-            .widget<AntigravityModelChip>(find.byType(AntigravityModelChip))
-            .onTap,
-        isNull,
+        find.byKey(const ValueKey('antigravity_model_list')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('session_settings_permission_row')),
+        findsOneWidget,
       );
     });
 
     testWidgets('offers only the modes the account supports', (tester) async {
       await pumpBar(tester, settings());
 
-      await tester.tap(find.byType(PermissionModeChip));
-      await tester.pumpAndSettle();
+      await _openSettingsRow(tester, 'session_settings_permission_row');
 
       expect(
         find.byKey(const ValueKey('permission_mode_option_default')),
@@ -463,8 +513,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(PermissionModeChip));
-      await tester.pumpAndSettle();
+      await _openSettingsRow(tester, 'session_settings_permission_row');
 
       expect(
         find.byKey(const ValueKey('permission_mode_option_auto')),
@@ -573,8 +622,7 @@ void main() {
     ) async {
       await pumpBar(tester, settings());
 
-      await tester.tap(find.byType(PermissionModeChip));
-      await tester.pumpAndSettle();
+      await _openSettingsRow(tester, 'session_settings_permission_row');
       await tester.tap(
         find.byKey(const ValueKey('permission_mode_option_plan')),
       );
@@ -587,6 +635,15 @@ void main() {
         'sessionId': 'antigravity-session',
       });
       expect(antigravityCubit.state.permissionMode, PermissionMode.plan);
+      // The settings sheet is still open and shows the new mode.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('session_settings_permission_row')),
+          matching: find.text(PermissionMode.plan.label),
+        ),
+        findsOneWidget,
+      );
+      expect(_stateIcon('Permission: Plan'), findsOneWidget);
     });
 
     testWidgets('on desktop a number key applies the mode at once', (
@@ -594,8 +651,7 @@ void main() {
     ) async {
       await pumpBar(tester, settings());
 
-      await tester.tap(find.byType(PermissionModeChip));
-      await tester.pumpAndSettle();
+      await _openSettingsRow(tester, 'session_settings_permission_row');
       expect(find.byKey(const ValueKey('desktop_palette')), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
       await tester.pumpAndSettle();
@@ -623,7 +679,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(antigravityCubit.state.permissionMode, PermissionMode.defaultMode);
-      expect(find.text('Default'), findsOneWidget);
+      expect(_stateIcon('Permission: Default'), findsOneWidget);
     });
 
     testWidgets('model chip lists the models and sends set_antigravity_model', (
@@ -682,7 +738,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Gemini 3.1 Pro (Low)'), findsOneWidget);
-      expect(find.text('Edits'), findsOneWidget);
+      expect(_stateIcon('Permission: Edits'), findsOneWidget);
     });
   });
 
@@ -750,7 +806,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(claudeCubit.state.claudeModel, isNull);
       expect(claudeCubit.state.claudeEffort, isNull);
-      expect(find.text('Default'), findsWidgets);
     });
 
     testWidgets('is hidden when the Bridge cannot change settings', (
@@ -759,6 +814,19 @@ void main() {
       bridge.claudeSessionSettings = false;
       await pumpWithSettings(tester);
       expect(find.byKey(const ValueKey('claude_model_chip')), findsNothing);
+      expect(find.byType(ProviderIcon), findsOneWidget);
+
+      // The bar still opens the run settings.
+      await _openSettings(tester);
+      expect(find.byType(ClaudeSettingsSheet), findsNothing);
+      expect(
+        find.byKey(const ValueKey('session_settings_permission_row')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('session_settings_sandbox_row')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('effort slider sends set_claude_settings', (tester) async {
@@ -936,7 +1004,8 @@ void main() {
     await tester.pumpWidget(_wrap(claudeCubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Auto'), findsOneWidget);
+    expect(_stateIcon('Permission: Auto'), findsOneWidget);
+    expect(find.text('Auto'), findsNothing);
     expect(find.byIcon(Icons.auto_mode_outlined), findsOneWidget);
 
     await claudeCubit.close();
@@ -957,8 +1026,7 @@ void main() {
 
     await tester.pumpWidget(_wrap(claudeCubit));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Default'));
-    await tester.pumpAndSettle();
+    await _openSettingsRow(tester, 'session_settings_permission_row');
 
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(
@@ -976,10 +1044,13 @@ void main() {
     await tester.pumpWidget(_wrap(cubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    final plan = tester.getCenter(find.text('Plan Off')).dx;
-    final permissions = tester.getCenter(find.text('Default')).dx;
+    final model = tester.getCenter(find.byType(CodexModelChip)).dx;
+    final plan = tester.getCenter(_stateIcon('Plan Off')).dx;
+    final permissions = tester.getCenter(_stateIcon('Permissions: Default')).dx;
 
+    expect(model, lessThan(plan));
     expect(plan, lessThan(permissions));
+    expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
     expect(find.text('Sandbox'), findsNothing);
   });
 
@@ -1371,8 +1442,18 @@ void main() {
     await tester.pumpWidget(_wrap(cubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Chip-local glow is off; bar-level rotating glow is used instead
-    expect(find.byKey(const ValueKey('plan_mode_chip_glow')), findsNothing);
+    expect(_stateIcon('Plan On'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SessionModeBar),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint &&
+              widget.painter.runtimeType.toString() == '_RotatingBorderPainter',
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('plan toggle updates in place for idle codex session', (
@@ -1385,7 +1466,14 @@ void main() {
     await tester.pumpWidget(_wrap(cubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('Plan Off'));
+    await _openSettings(tester);
+    final planSwitch = find.byKey(
+      const ValueKey('session_settings_plan_switch'),
+    );
+    await tester.ensureVisible(planSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(planSwitch).value, isFalse);
+    await tester.tap(planSwitch);
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Enable Plan Mode'), findsNothing);
@@ -1394,6 +1482,9 @@ void main() {
     expect(message['type'], 'set_permission_mode');
     expect(message['planMode'], true);
     expect(message['executionMode'], 'default');
+    // Both the open sheet and the bar follow.
+    expect(tester.widget<SwitchListTile>(planSwitch).value, isTrue);
+    expect(_stateIcon('Plan On'), findsOneWidget);
   });
 
   testWidgets('codex permissions change shows restart confirmation', (
@@ -1402,9 +1493,7 @@ void main() {
     await tester.pumpWidget(_wrap(cubit));
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('Default'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
+    await _openSettingsRow(tester, 'session_settings_permissions_row');
     await tester.tap(find.text('Full access'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
@@ -1419,8 +1508,7 @@ void main() {
     Future<void> openCodexPicker(WidgetTester tester) async {
       await tester.pumpWidget(_wrap(cubit));
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.text('Default'));
-      await tester.pumpAndSettle();
+      await _openSettingsRow(tester, 'session_settings_permissions_row');
     }
 
     testWidgets('desktop: a number key picks and Enter confirms the restart', (
@@ -1428,7 +1516,8 @@ void main() {
     ) async {
       await openCodexPicker(tester);
       expect(find.byKey(palette), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
+      // Only the settings sheet the picker was opened from.
+      expect(find.byType(BottomSheet), findsOneWidget);
       bridge.sentMessages.clear();
 
       await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
@@ -1503,14 +1592,15 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       try {
         await openCodexPicker(tester);
-        expect(find.byType(BottomSheet), findsOneWidget);
+        // The settings sheet and, over it, the picker.
+        expect(find.byType(BottomSheet), findsNWidgets(2));
         expect(find.byKey(palette), findsNothing);
 
         await tester.tap(
           find.byKey(const ValueKey('codex_permissions_option_autoReview')),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(BottomSheet), findsOneWidget);
         expect(find.text('Change Approval Policy'), findsOneWidget);
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -1530,16 +1620,15 @@ void main() {
       try {
         await tester.pumpWidget(_wrap(claudeCubit));
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(find.text('Default'));
-        await tester.pumpAndSettle();
-        expect(find.byType(BottomSheet), findsOneWidget);
+        await _openSettingsRow(tester, 'session_settings_permission_row');
+        expect(find.byType(BottomSheet), findsNWidgets(2));
         expect(find.byKey(palette), findsNothing);
 
         await tester.tap(
           find.byKey(const ValueKey('permission_mode_option_plan')),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(BottomSheet), findsOneWidget);
         expect(find.byType(AlertDialog), findsOneWidget);
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -1556,6 +1645,164 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Sandbox'), findsNothing);
-    expect(find.text('Default'), findsOneWidget);
+    expect(find.byType(SandboxModeChip), findsNothing);
+    expect(_stateIcon('Permissions: Default'), findsOneWidget);
+  });
+
+  group('one button for the whole bar', () {
+    ChatSessionCubit claude(String sessionId) {
+      bridge.claudeSessionSettings = true;
+      final claudeCubit = ChatSessionCubit(
+        sessionId: sessionId,
+        provider: Provider.claude,
+        bridge: bridge,
+        streamingCubit: streamingCubit,
+      );
+      addTearDown(claudeCubit.close);
+      return claudeCubit;
+    }
+
+    for (final (brightness, claudeColor, codexColor) in [
+      (Brightness.dark, null, codexAccentDark),
+      (Brightness.light, claudeAccentLight, codexAccentLight),
+    ]) {
+      testWidgets('model and mark take the tool colour (${brightness.name})', (
+        tester,
+      ) async {
+        final theme = brightness == Brightness.dark
+            ? AppTheme.darkTheme
+            : AppTheme.lightTheme;
+
+        Future<void> expectColour(
+          ChatSessionCubit barCubit,
+          Type chip,
+          Color expected,
+        ) async {
+          await tester.pumpWidget(_wrap(barCubit, theme: theme));
+          await tester.pump(const Duration(milliseconds: 100));
+          final mark = tester.widget<ProviderIcon>(
+            find.descendant(
+              of: find.byType(chip),
+              matching: find.byType(ProviderIcon),
+            ),
+          );
+          final label = tester.widget<Text>(
+            find.descendant(of: find.byType(chip), matching: find.byType(Text)),
+          );
+          expect(mark.color, expected);
+          expect(label.style?.color, expected);
+        }
+
+        await expectColour(cubit, CodexModelChip, codexColor);
+        await expectColour(
+          claude('claude-colour-${brightness.name}'),
+          ClaudeModelChip,
+          claudeColor ?? theme.colorScheme.primary,
+        );
+      });
+    }
+
+    testWidgets('tapping a state icon opens the settings sheet, not a picker', (
+      tester,
+    ) async {
+      final claudeCubit = claude('claude-whole-bar');
+      await tester.pumpWidget(_wrap(claudeCubit));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.byType(SandboxModeChip));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ClaudeSettingsSheet), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('session_run_settings')),
+        findsOneWidget,
+      );
+      expect(find.text('Sandbox (Safe Mode)'), findsNothing);
+    });
+
+    testWidgets('claude sandbox changes from the sheet after confirmation', (
+      tester,
+    ) async {
+      final claudeCubit = claude('claude-sheet-sandbox');
+      var savedDraft = false;
+      await tester.pumpWidget(
+        _wrap(claudeCubit, onBeforeRestart: () async => savedDraft = true),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_stateIcon('Sandbox: Standard'), findsOneWidget);
+
+      await _openSettingsRow(tester, 'session_settings_sandbox_row');
+      await tester.tap(find.text('Sandbox (Safe Mode)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(claudeCubit.state.sandboxMode, SandboxMode.off);
+
+      await tester.tap(find.text('Restart'));
+      await tester.pumpAndSettle();
+
+      expect(savedDraft, isTrue);
+      expect(claudeCubit.state.sandboxMode, SandboxMode.on);
+      expect(_stateIcon('Sandbox: On'), findsOneWidget);
+      // The settings sheet stayed open and shows the new value.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('session_settings_sandbox_row')),
+          matching: find.text('Sandbox (Safe Mode)'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('claude permission changes from the sheet', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        final claudeCubit = claude('claude-sheet-permission');
+        await tester.pumpWidget(_wrap(claudeCubit));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        await _openSettingsRow(tester, 'session_settings_permission_row');
+        await tester.tap(
+          find.byKey(const ValueKey('permission_mode_option_acceptEdits')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Restart'));
+        await tester.pumpAndSettle();
+
+        expect(claudeCubit.state.permissionMode, PermissionMode.acceptEdits);
+        expect(_stateIcon('Permission: Edits'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('session_settings_permission_row')),
+            matching: find.text(PermissionMode.acceptEdits.label),
+          ),
+          findsOneWidget,
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('the codex sheet holds plan mode and permissions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(cubit));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await _openSettings(tester);
+
+      expect(find.byType(CodexSettingsSheet), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('session_settings_plan_switch')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('session_settings_permissions_row')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('session_settings_sandbox_row')),
+        findsNothing,
+      );
+    });
   });
 }

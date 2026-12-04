@@ -71,8 +71,16 @@ void main() {
       final statusLine2 = $.tester.widget<StatusLine>(find.byType(StatusLine));
       expect(statusLine2.inPlanMode, isFalse);
       // Claude sessions show PermissionModeChip (not PlanModeChip),
-      // so after ExitPlanMode approval the chip reverts to "Default".
-      expect(find.text('Default'), findsOneWidget);
+      // so after ExitPlanMode approval its icon reverts to Default.
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Tooltip &&
+              (widget.message ?? widget.richMessage?.toPlainText() ?? '')
+                  .startsWith('Permission: Default'),
+        ),
+        findsOneWidget,
+      );
     });
 
     patrolWidgetTest('J2: Plan reject with feedback triggers re-plan cycle', (

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:ccpocket/l10n/app_localizations.dart';
+import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
@@ -114,6 +116,107 @@ void main() {
 
     expect(find.text('Removed workspace'), findsOneWidget);
     expect(find.text('ccpocket'), findsNothing);
+  });
+
+  group('project name under the session name', () {
+    Future<void> pumpTitle(
+      WidgetTester tester, {
+      String? sessionName,
+      double textScale = 1,
+    }) async {
+      final bridge = _TitleBridgeService(
+        initialProjects: const ProjectsMessage(projects: []),
+        initialSessions: [
+          SessionInfo(
+            id: 'session-1',
+            provider: Provider.claude.value,
+            projectPath: '/workspace/ccpocket',
+            status: 'idle',
+            createdAt: '',
+            lastActivityAt: '',
+            name: sessionName,
+          ),
+        ],
+      );
+      addTearDown(bridge.dispose);
+
+      await tester.pumpWidget(
+        RepositoryProvider<BridgeService>.value(
+          value: bridge,
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            theme: AppTheme.darkTheme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: Scaffold(
+              // The macOS toolbar is the shortest bar the title sits in.
+              appBar: AppBar(
+                toolbarHeight: 52,
+                title: const SessionNameTitle(
+                  sessionId: 'session-1',
+                  provider: Provider.claude,
+                  projectPath: '/workspace/ccpocket',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('a named session shows its project on a second line', (
+      tester,
+    ) async {
+      await pumpTitle(tester, sessionName: 'Fix login');
+
+      final name = find.text('Fix login');
+      final project = find.byKey(const ValueKey('session_title_project_name'));
+      expect(tester.widget<Text>(project).data, 'ccpocket');
+      expect(
+        tester.getTopLeft(project).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
+      );
+      expect(
+        tester.widget<Text>(project).style?.color,
+        AppTheme.darkTheme.colorScheme.onSurfaceVariant,
+      );
+    });
+
+    testWidgets('an unnamed session shows the project once', (tester) async {
+      await pumpTitle(tester);
+
+      expect(find.text('ccpocket'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('session_title_project_name')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('two lines fit the toolbar with large text', (tester) async {
+      await pumpTitle(tester, sessionName: 'Fix login', textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(SessionNameTitle)).height,
+        lessThanOrEqualTo(52),
+      );
+    });
+
+    testWidgets('tapping either line opens the rename dialog', (tester) async {
+      await pumpTitle(tester, sessionName: 'Fix login');
+
+      await tester.tap(
+        find.byKey(const ValueKey('session_title_project_name')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
   });
 
   group('title is not tinted with the provider accent', () {

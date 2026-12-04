@@ -31,6 +31,9 @@ SettingsState? _watchSettingsState(BuildContext context) {
   }
 }
 
+/// Floating bar above a chat: the tool's mark with the model and effort in
+/// the tool's colour, then the permission, sandbox and plan states as icons.
+/// The whole bar is one button that opens the session settings sheet.
 class SessionModeBar extends StatelessWidget {
   final Future<void> Function()? onBeforeRestart;
   final bool showExtendedCodexEfforts;
@@ -88,11 +91,38 @@ class SessionModeBar extends StatelessWidget {
           );
     final hasAntigravityModelChip =
         antigravitySettings != null && antigravitySettings.models.isNotEmpty;
-    final hasModelChip =
-        chatCubit.supportsClaudeSessionSettings || hasAntigravityModelChip;
-
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    void openSettings() {
+      if (isCodex) {
+        showCodexModelMenu(
+          context,
+          chatCubit,
+          showExtendedEfforts: showExtendedCodexEfforts,
+          modelPickerStyle: effectivePickerStyle,
+          enabledModels: effectiveCodexModels,
+          onBeforeRestart: onBeforeRestart,
+        );
+      } else if (chatCubit.isAntigravity) {
+        showAntigravityModelMenu(
+          context,
+          chatCubit,
+          modelPickerStyle: effectivePickerStyle,
+          enabledModels: effectiveAntigravityModels,
+          onBeforeRestart: onBeforeRestart,
+        );
+      } else {
+        showClaudeSettingsMenu(
+          context,
+          chatCubit,
+          modelPickerStyle: effectivePickerStyle,
+          enabledModels: effectiveClaudeModels,
+          onBeforeRestart: onBeforeRestart,
+        );
+      }
+    }
+
     final bar = ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: BackdropFilter(
@@ -110,160 +140,103 @@ class SessionModeBar extends StatelessWidget {
                   : Colors.white.withValues(alpha: 0.6),
             ),
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isCodex) ...[
-                  CodexModelChip(
-                    model: codexModel!,
-                    reasoningEffort: codexReasoningEffort,
-                    speed: codexSpeedForDisplay(
-                      chatCubit.state.codexSpeed,
-                      chatCubit.codexModelServiceTierMetadata[codexModel] ??
-                          const [],
-                    ),
-                    onTap: () => showCodexModelMenu(
-                      context,
-                      chatCubit,
-                      showExtendedEfforts: showExtendedCodexEfforts,
-                      modelPickerStyle: effectivePickerStyle,
-                      enabledModels: effectiveCodexModels,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: cs.outlineVariant.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  PlanModeChip(
-                    enabled: planMode,
-                    activeGlow: false,
-                    onTap: () => togglePlanMode(
-                      context,
-                      chatCubit,
-                      onBeforeRestart: onBeforeRestart,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: cs.outlineVariant.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  ShortcutTooltip(
-                    message: AppLocalizations.of(context)
-                        .shortcutPermissionMode,
-                    shortcutId: 'permission_mode',
-                    child: ExecutionModeChip(
-                      currentMode: executionMode,
-                      codexApprovalPolicy: chatCubit.state.codexApprovalPolicy,
-                      codexApprovalsReviewer:
-                          chatCubit.state.codexApprovalsReviewer,
-                      codexPermissionsMode:
-                          chatCubit.state.codexPermissionsMode,
-                      provider: chatCubit.provider,
-                      onTap: () => showCodexPermissionsMenu(
-                        context,
-                        chatCubit,
-                        onBeforeRestart: onBeforeRestart,
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  if (chatCubit.supportsClaudeSessionSettings) ...[
-                    ClaudeModelChip(
-                      key: const ValueKey('claude_model_chip'),
-                      label: claudeModelLabel(
-                        _claudeModelOptions(chatCubit),
-                        chatCubit.state.claudeModel,
-                      ),
-                      effort: chatCubit.state.claudeEffort,
-                      fastMode: chatCubit.state.claudeFastMode,
-                      ultracode: chatCubit.state.claudeUltracode,
-                      onTap: () => showClaudeSettingsMenu(
-                        context,
-                        chatCubit,
-                        modelPickerStyle: effectivePickerStyle,
-                        enabledModels: effectiveClaudeModels,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        color: cs.outlineVariant.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  ],
-                  if (hasAntigravityModelChip) ...[
-                    AntigravityModelChip(
-                      key: const ValueKey('antigravity_model_chip'),
-                      label:
-                          antigravitySettings.modelSummary ??
-                          AppLocalizations.of(context).model,
-                      onTap: chatCubit.antigravitySettingsProvisional
-                          ? null
-                          : () => showAntigravityModelMenu(
-                              context,
-                              chatCubit,
-                              modelPickerStyle: effectivePickerStyle,
-                              enabledModels: effectiveAntigravityModels,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            clipBehavior: Clip.antiAlias,
+            // One tap target for the whole bar: the icons are too narrow to
+            // hit one by one, so every setting is changed in the sheet.
+            child: InkWell(
+              key: const ValueKey('session_mode_bar_button'),
+              onTap: openSettings,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                child: IntrinsicHeight(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isCodex)
+                        CodexModelChip(
+                          model: codexModel!,
+                          reasoningEffort: codexReasoningEffort,
+                          speed: codexSpeedForDisplay(
+                            chatCubit.state.codexSpeed,
+                            chatCubit
+                                    .codexModelServiceTierMetadata[codexModel] ??
+                                const [],
+                          ),
+                        )
+                      else if (chatCubit.supportsClaudeSessionSettings)
+                        ClaudeModelChip(
+                          key: const ValueKey('claude_model_chip'),
+                          label: claudeModelLabel(
+                            _claudeModelOptions(chatCubit),
+                            chatCubit.state.claudeModel,
+                          ),
+                          effort: chatCubit.state.claudeEffort,
+                          fastMode: chatCubit.state.claudeFastMode,
+                          ultracode: chatCubit.state.claudeUltracode,
+                        )
+                      else if (hasAntigravityModelChip)
+                        AntigravityModelChip(
+                          key: const ValueKey('antigravity_model_chip'),
+                          label:
+                              antigravitySettings.modelSummary ??
+                              AppLocalizations.of(context).model,
+                        )
+                      else
+                        // No model is known, so the tool still shows.
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6, right: 2),
+                          child: Center(
+                            child: _ModeBarProviderMark(
+                              chatCubit.effectiveProvider,
                             ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        color: cs.outlineVariant.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 4,
+                        ),
+                        child: VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          color: cs.outlineVariant.withValues(alpha: 0.4),
+                        ),
                       ),
-                    ),
-                  ],
-                  ShortcutTooltip(
-                    message: AppLocalizations.of(context)
-                        .shortcutPermissionMode,
-                    shortcutId: 'permission_mode',
-                    child: PermissionModeChip(
-                      key: const ValueKey('permission_mode_chip'),
-                      currentMode: permissionMode,
-                      provider: hasModelChip
-                          ? null
-                          : chatCubit.effectiveProvider,
-                      onTap: () => showPermissionModeMenu(
-                        context,
-                        chatCubit,
-                        onBeforeRestart: onBeforeRestart,
+                      if (isCodex) ...[
+                        PlanModeChip(enabled: planMode),
+                        ExecutionModeChip(
+                          currentMode: executionMode,
+                          codexApprovalPolicy:
+                              chatCubit.state.codexApprovalPolicy,
+                          codexApprovalsReviewer:
+                              chatCubit.state.codexApprovalsReviewer,
+                          codexPermissionsMode:
+                              chatCubit.state.codexPermissionsMode,
+                          provider: chatCubit.provider,
+                        ),
+                      ] else
+                        PermissionModeChip(
+                          key: const ValueKey('permission_mode_chip'),
+                          currentMode: permissionMode,
+                        ),
+                      if (chatCubit.supportsSandboxToggle)
+                        SandboxModeChip(
+                          currentMode: sandboxMode,
+                          provider: chatCubit.provider,
+                        ),
+                      Icon(
+                        Icons.arrow_drop_down,
+                        key: const ValueKey('mode_bar_dropdown'),
+                        size: 14,
+                        color: cs.onSurfaceVariant.withValues(alpha: 0.5),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-                if (chatCubit.supportsSandboxToggle) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: cs.outlineVariant.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  SandboxModeChip(
-                    currentMode: sandboxMode,
-                    provider: chatCubit.provider,
-                    onTap: () => showSandboxModeMenu(
-                      context,
-                      chatCubit,
-                      onBeforeRestart: onBeforeRestart,
-                    ),
-                  ),
-                ],
-              ],
+                ),
+              ),
             ),
           ),
         ),
@@ -283,11 +256,7 @@ class _PulsingModeBarSurface extends StatefulWidget {
   final bool inPlanMode;
   final Widget child;
 
-  const _PulsingModeBarSurface({
-    super.key,
-    required this.inPlanMode,
-    required this.child,
-  });
+  const _PulsingModeBarSurface({required this.inPlanMode, required this.child});
 
   @override
   State<_PulsingModeBarSurface> createState() => _PulsingModeBarSurfaceState();
@@ -502,6 +471,7 @@ void showCodexModelMenu(
   bool showExtendedEfforts = false,
   ModelPickerStyle modelPickerStyle = ModelPickerStyle.bottomSheet,
   Set<String> enabledModels = const {},
+  Future<void> Function()? onBeforeRestart,
 }) {
   final allModels = chatCubit.codexModels.isNotEmpty
       ? chatCubit.codexModels
@@ -547,6 +517,11 @@ void showCodexModelMenu(
             onEffortChanged: (model, effort) =>
                 chatCubit.setCodexModel(model, reasoningEffort: effort),
             onSpeedChanged: chatCubit.setCodexSpeed,
+            footer: SessionRunSettingsSection(
+              chatCubit: chatCubit,
+              menuContext: context,
+              onBeforeRestart: onBeforeRestart,
+            ),
           );
         },
       ),
@@ -567,7 +542,13 @@ void showClaudeSettingsMenu(
   ChatSessionCubit chatCubit, {
   ModelPickerStyle modelPickerStyle = ModelPickerStyle.bottomSheet,
   Set<String> enabledModels = const {},
+  Future<void> Function()? onBeforeRestart,
 }) {
+  if (!chatCubit.supportsClaudeSessionSettings) {
+    // An older Bridge cannot change the model; the run settings still can.
+    _showRunSettingsSheet(context, chatCubit, onBeforeRestart: onBeforeRestart);
+    return;
+  }
   final allOptions = _claudeModelOptions(chatCubit);
   showModalBottomSheet<void>(
     context: context,
@@ -605,48 +586,77 @@ void showClaudeSettingsMenu(
                 fastMode: fastMode,
                 ultracode: ultracode,
               ),
+          footer: SessionRunSettingsSection(
+            chatCubit: chatCubit,
+            menuContext: context,
+            onBeforeRestart: onBeforeRestart,
+          ),
         );
       },
     ),
   );
 }
 
-/// Model picker of an Antigravity session. Lists the models the Bridge
+/// Settings sheet of an Antigravity session. Lists the models the Bridge
 /// reported for this account and follows the Bridge's confirmed value, so a
-/// rejected switch shows the model that is really in use.
+/// rejected switch shows the model that is really in use. While the session
+/// starts, or when no model is known, only the run settings are offered.
 void showAntigravityModelMenu(
   BuildContext context,
   ChatSessionCubit chatCubit, {
   ModelPickerStyle modelPickerStyle = ModelPickerStyle.bottomSheet,
   Set<String> enabledModels = const {},
+  Future<void> Function()? onBeforeRestart,
 }) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (_) => BlocBuilder<ChatSessionCubit, ChatSessionState>(
       bloc: chatCubit,
+      // The status is watched too: a starting session takes no model change,
+      // and that ends without the settings themselves changing.
       buildWhen: (prev, next) =>
-          prev.antigravitySettings != next.antigravitySettings,
-      builder: (sheetContext, state) => AntigravityModelSheet(
-        settings: state.antigravitySettings,
-        modelPickerStyle: modelPickerStyle,
-        enabledModels: enabledModels,
-        onSelected: (model) {
-          Navigator.pop(sheetContext);
-          if (model.id == state.antigravitySettings?.model) return;
-          HapticFeedback.lightImpact();
-          chatCubit.setAntigravityModel(model.id);
-        },
-        // The sheet stays open after these, so the level can follow the model.
-        onFamilySelected: (family) {
-          HapticFeedback.lightImpact();
-          chatCubit.setAntigravitySettings(model: family.id);
-        },
-        onThoughtLevelSelected: (level) {
-          HapticFeedback.lightImpact();
-          chatCubit.setAntigravitySettings(thoughtLevel: level);
-        },
-      ),
+          prev.antigravitySettings != next.antigravitySettings ||
+          prev.status != next.status,
+      builder: (sheetContext, state) {
+        final runSettings = SessionRunSettingsSection(
+          chatCubit: chatCubit,
+          menuContext: context,
+          onBeforeRestart: onBeforeRestart,
+          showDivider: false,
+        );
+        final settings = state.antigravitySettings;
+        if (chatCubit.antigravitySettingsProvisional ||
+            settings == null ||
+            settings.models.isEmpty) {
+          return _RunSettingsOnlySheetBody(child: runSettings);
+        }
+        return AntigravityModelSheet(
+          settings: settings,
+          modelPickerStyle: modelPickerStyle,
+          enabledModels: enabledModels,
+          footer: SessionRunSettingsSection(
+            chatCubit: chatCubit,
+            menuContext: context,
+            onBeforeRestart: onBeforeRestart,
+          ),
+          onSelected: (model) {
+            Navigator.pop(sheetContext);
+            if (model.id == state.antigravitySettings?.model) return;
+            HapticFeedback.lightImpact();
+            chatCubit.setAntigravityModel(model.id);
+          },
+          // The sheet stays open after these, so the level can follow the model.
+          onFamilySelected: (family) {
+            HapticFeedback.lightImpact();
+            chatCubit.setAntigravitySettings(model: family.id);
+          },
+          onThoughtLevelSelected: (level) {
+            HapticFeedback.lightImpact();
+            chatCubit.setAntigravitySettings(thoughtLevel: level);
+          },
+        );
+      },
     ),
   );
 }
@@ -662,6 +672,9 @@ class AntigravityModelSheet extends StatelessWidget {
   final ValueChanged<AntigravityModelOption>? onFamilySelected;
   final ValueChanged<String>? onThoughtLevelSelected;
 
+  /// Shown below the model controls, e.g. the session's run settings.
+  final Widget? footer;
+
   const AntigravityModelSheet({
     super.key,
     required this.settings,
@@ -670,6 +683,7 @@ class AntigravityModelSheet extends StatelessWidget {
     this.enabledModels = const {},
     this.onFamilySelected,
     this.onThoughtLevelSelected,
+    this.footer,
   });
 
   @override
@@ -690,14 +704,20 @@ class AntigravityModelSheet extends StatelessWidget {
       return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: AntigravityModelOptionsPanel(
-            modelOptions: filteredOptions,
-            model: settings.baseModel,
-            thoughtLevel: settings.thoughtLevel,
-            thoughtLevels: settings.thoughtLevels,
-            modelPickerStyle: modelPickerStyle,
-            onModelSelected: onFamilySelected!,
-            onThoughtLevelSelected: onThoughtLevelSelected!,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AntigravityModelOptionsPanel(
+                modelOptions: filteredOptions,
+                model: settings.baseModel,
+                thoughtLevel: settings.thoughtLevel,
+                thoughtLevels: settings.thoughtLevels,
+                modelPickerStyle: modelPickerStyle,
+                onModelSelected: onFamilySelected!,
+                onThoughtLevelSelected: onThoughtLevelSelected!,
+              ),
+              ?footer,
+            ],
           ),
         ),
       );
@@ -750,12 +770,247 @@ class AntigravityModelSheet extends StatelessWidget {
                 },
               ),
             ),
+            if (footer case final footer?)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: footer,
+              ),
             const SizedBox(height: 8),
           ],
         ),
       ),
     );
   }
+}
+
+/// The run settings of a session inside its settings sheet: permission and
+/// sandbox for Claude, plan mode and permissions for Codex, permission for
+/// Antigravity. Each row opens the existing picker, with its restart
+/// confirmation, from [menuContext], and follows the session's state.
+class SessionRunSettingsSection extends StatelessWidget {
+  final ChatSessionCubit chatCubit;
+
+  /// Context of the chat screen. The pickers and their dialogs open from it,
+  /// so they outlive the sheet.
+  final BuildContext menuContext;
+  final Future<void> Function()? onBeforeRestart;
+
+  /// False when nothing stands above the section.
+  final bool showDivider;
+
+  const SessionRunSettingsSection({
+    super.key,
+    required this.chatCubit,
+    required this.menuContext,
+    this.onBeforeRestart,
+    this.showDivider = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ChatSessionCubit, ChatSessionState>(
+      bloc: chatCubit,
+      buildWhen: (prev, next) =>
+          prev.permissionMode != next.permissionMode ||
+          prev.sandboxMode != next.sandboxMode ||
+          prev.planMode != next.planMode ||
+          prev.codexPermissionsMode != next.codexPermissionsMode ||
+          prev.codexApprovalPolicy != next.codexApprovalPolicy ||
+          prev.codexApprovalsReviewer != next.codexApprovalsReviewer,
+      builder: (context, state) {
+        final cs = Theme.of(context).colorScheme;
+        final rows = <Widget>[];
+        if (chatCubit.isCodex) {
+          final appColors = Theme.of(context).extension<AppColors>()!;
+          final mode = _effectiveCodexPermissionsMode(
+            state.codexPermissionsMode,
+            state.codexApprovalPolicy,
+            state.codexApprovalsReviewer,
+          );
+          final (icon, _, color) = _codexPermissionsChipStyle(mode, cs);
+          rows.addAll([
+            SwitchListTile.adaptive(
+              key: const ValueKey('session_settings_plan_switch'),
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              secondary: Icon(
+                Icons.assignment_outlined,
+                size: 20,
+                color: state.planMode
+                    ? appColors.statusPlan
+                    : cs.onSurfaceVariant,
+              ),
+              title: const Text('Plan Mode'),
+              value: state.planMode,
+              onChanged: (_) {
+                if (!menuContext.mounted) return;
+                togglePlanMode(
+                  menuContext,
+                  chatCubit,
+                  onBeforeRestart: onBeforeRestart,
+                );
+              },
+            ),
+            _RunSettingRow(
+              key: const ValueKey('session_settings_permissions_row'),
+              icon: icon,
+              iconColor: color,
+              label: 'Permissions',
+              value: mode.label,
+              onTap: () {
+                if (!menuContext.mounted) return;
+                showCodexPermissionsMenu(
+                  menuContext,
+                  chatCubit,
+                  onBeforeRestart: onBeforeRestart,
+                );
+              },
+            ),
+          ]);
+        } else {
+          final (icon, _, color) = _permissionModeStyle(
+            context,
+            state.permissionMode,
+          );
+          rows.add(
+            _RunSettingRow(
+              key: const ValueKey('session_settings_permission_row'),
+              icon: icon,
+              iconColor: color,
+              label: 'Permission',
+              value: state.permissionMode.label,
+              onTap: () {
+                if (!menuContext.mounted) return;
+                showPermissionModeMenu(
+                  menuContext,
+                  chatCubit,
+                  onBeforeRestart: onBeforeRestart,
+                );
+              },
+            ),
+          );
+          if (chatCubit.supportsSandboxToggle) {
+            final (icon, _, color) = _sandboxModeStyle(
+              state.sandboxMode,
+              true,
+              cs,
+            );
+            rows.add(
+              _RunSettingRow(
+                key: const ValueKey('session_settings_sandbox_row'),
+                icon: icon,
+                iconColor: color,
+                label: 'Sandbox',
+                value: _sandboxMenuTitle(state.sandboxMode, true),
+                onTap: () {
+                  if (!menuContext.mounted) return;
+                  showSandboxModeMenu(
+                    menuContext,
+                    chatCubit,
+                    onBeforeRestart: onBeforeRestart,
+                  );
+                },
+              ),
+            );
+          }
+        }
+        return Column(
+          key: const ValueKey('session_run_settings'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showDivider)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Divider(
+                  height: 17,
+                  color: cs.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+            ...rows,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RunSettingRow extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  const _RunSettingRow({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(icon, size: 20, color: iconColor),
+      title: Text(label),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 180),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Sheet body for a session whose model cannot be changed from here.
+class _RunSettingsOnlySheetBody extends StatelessWidget {
+  final Widget child;
+
+  const _RunSettingsOnlySheetBody({required this.child});
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: child,
+    ),
+  );
+}
+
+void _showRunSettingsSheet(
+  BuildContext context,
+  ChatSessionCubit chatCubit, {
+  Future<void> Function()? onBeforeRestart,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _RunSettingsOnlySheetBody(
+      child: SessionRunSettingsSection(
+        chatCubit: chatCubit,
+        menuContext: context,
+        onBeforeRestart: onBeforeRestart,
+        showDivider: false,
+      ),
+    ),
+  );
 }
 
 void showCodexPermissionsMenu(
@@ -1307,8 +1562,7 @@ Future<void> _confirmPermissionModeChange(
   }
 }
 
-/// The tool's mark in front of the first chip of the bar, in the colour of
-/// the model name beside it.
+/// The tool's mark in front of the model name, in the tool's colour.
 class _ModeBarProviderMark extends StatelessWidget {
   final Provider provider;
 
@@ -1321,89 +1575,153 @@ class _ModeBarProviderMark extends StatelessWidget {
       provider,
       key: const ValueKey('mode_bar_provider_icon'),
       size: 12,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      color: providerStyleFor(context, provider).foreground,
     ),
   );
 }
 
-class PermissionModeChip extends StatelessWidget {
-  final PermissionMode currentMode;
-  final VoidCallback onTap;
+/// Model name and effort of the bar, in the tool's colour.
+class _ModeBarModelLabel extends StatelessWidget {
+  final Provider provider;
+  final String label;
+  final double maxWidth;
 
-  /// Set when no model chip stands before this one, so the tool still shows.
-  final Provider? provider;
+  /// Marks such as fast mode, between the tool's mark and the name.
+  final List<Widget> indicators;
 
-  const PermissionModeChip({
-    super.key,
-    required this.currentMode,
-    required this.onTap,
-    this.provider,
+  const _ModeBarModelLabel({
+    required this.provider,
+    required this.label,
+    this.maxWidth = 130,
+    this.indicators = const [],
   });
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    const purple = Color(0xFFBB86FC);
-    final plan = Theme.of(context).extension<AppColors>()!.statusPlan;
-    final appColors = Theme.of(context).extension<AppColors>()!;
-    final autoModeColor = Theme.of(context).brightness == Brightness.dark
-        ? appColors.warningText
-        : appColors.warningBubbleBorder;
-
-    final (IconData icon, String label, Color fg) = switch (currentMode) {
-      PermissionMode.defaultMode => (
-        Icons.tune,
-        'Default',
-        cs.onSurfaceVariant,
-      ),
-      PermissionMode.auto => (Icons.auto_mode_outlined, 'Auto', autoModeColor),
-      PermissionMode.acceptEdits => (Icons.edit_note, 'Edits', purple),
-      PermissionMode.plan => (Icons.assignment_outlined, 'Plan', plan),
-      PermissionMode.bypassPermissions => (Icons.flash_on, 'Bypass', cs.error),
-    };
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (provider case final provider?) _ModeBarProviderMark(provider),
-              Icon(icon, size: 13, color: fg),
-              const SizedBox(width: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ModeBarProviderMark(provider),
+          ...indicators,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: providerStyleFor(context, provider).foreground,
               ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
+/// A state of the bar shown as an icon alone. The state's name is the
+/// tooltip, as the bar has no room for the text.
+class _ModeBarStatusIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final String? shortcutId;
+
+  const _ModeBarStatusIcon({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    this.shortcutId,
+  });
+
+  @override
+  Widget build(BuildContext context) => ShortcutTooltip(
+    message: tooltip,
+    shortcutId: shortcutId,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Icon(icon, size: 14, color: color),
+    ),
+  );
+}
+
+(IconData, String, Color) _permissionModeStyle(
+  BuildContext context,
+  PermissionMode mode,
+) {
+  final cs = Theme.of(context).colorScheme;
+  const purple = Color(0xFFBB86FC);
+  final appColors = Theme.of(context).extension<AppColors>()!;
+  final autoModeColor = Theme.of(context).brightness == Brightness.dark
+      ? appColors.warningText
+      : appColors.warningBubbleBorder;
+  return switch (mode) {
+    PermissionMode.defaultMode => (Icons.tune, 'Default', cs.onSurfaceVariant),
+    PermissionMode.auto => (Icons.auto_mode_outlined, 'Auto', autoModeColor),
+    PermissionMode.acceptEdits => (Icons.edit_note, 'Edits', purple),
+    PermissionMode.plan => (
+      Icons.assignment_outlined,
+      'Plan',
+      appColors.statusPlan,
+    ),
+    PermissionMode.bypassPermissions => (Icons.flash_on, 'Bypass', cs.error),
+  };
+}
+
+(IconData, String, Color) _sandboxModeStyle(
+  SandboxMode mode,
+  bool isClaude,
+  ColorScheme cs,
+) => switch (mode) {
+  SandboxMode.on => (Icons.shield_outlined, 'Sandbox', cs.tertiary),
+  SandboxMode.off =>
+    isClaude
+        ? (Icons.code, 'Standard', cs.onSurfaceVariant)
+        : (Icons.warning_amber, 'No SB', cs.error),
+};
+
+CodexPermissionsMode _effectiveCodexPermissionsMode(
+  CodexPermissionsMode? mode,
+  CodexApprovalPolicy? approvalPolicy,
+  String? approvalsReviewer,
+) =>
+    mode ??
+    codexPermissionsModeFromSettings(
+      approvalPolicy: approvalPolicy?.value,
+      approvalsReviewer: approvalsReviewer,
+      sandboxMode: null,
+    );
+
+/// Permission mode of a Claude or Antigravity session, as an icon.
+class PermissionModeChip extends StatelessWidget {
+  final PermissionMode currentMode;
+
+  const PermissionModeChip({super.key, required this.currentMode});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, label, fg) = _permissionModeStyle(context, currentMode);
+    return _ModeBarStatusIcon(
+      icon: icon,
+      color: fg,
+      tooltip: 'Permission: $label',
+      shortcutId: 'permission_mode',
+    );
+  }
+}
+
+/// Permissions of a Codex session, as an icon.
 class ExecutionModeChip extends StatelessWidget {
   final ExecutionMode currentMode;
   final CodexApprovalPolicy? codexApprovalPolicy;
   final String? codexApprovalsReviewer;
   final CodexPermissionsMode? codexPermissionsMode;
   final Provider? provider;
-  final VoidCallback onTap;
 
   const ExecutionModeChip({
     super.key,
@@ -1412,7 +1730,6 @@ class ExecutionModeChip extends StatelessWidget {
     this.codexApprovalsReviewer,
     this.codexPermissionsMode,
     this.provider,
-    required this.onTap,
   });
 
   @override
@@ -1424,12 +1741,11 @@ class ExecutionModeChip extends StatelessWidget {
 
     final (IconData icon, String label, Color fg) = provider == Provider.codex
         ? _codexPermissionsChipStyle(
-            codexPermissionsMode ??
-                codexPermissionsModeFromSettings(
-                  approvalPolicy: codexApprovalPolicy?.value,
-                  approvalsReviewer: codexApprovalsReviewer,
-                  sandboxMode: null,
-                ),
+            _effectiveCodexPermissionsMode(
+              codexPermissionsMode,
+              codexApprovalPolicy,
+              codexApprovalsReviewer,
+            ),
             cs,
           )
         : switch (currentMode) {
@@ -1442,36 +1758,11 @@ class ExecutionModeChip extends StatelessWidget {
             ExecutionMode.fullAccess => (Icons.flash_on, 'Full', cs.error),
           };
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 13, color: fg),
-              const SizedBox(width: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return _ModeBarStatusIcon(
+      icon: icon,
+      color: fg,
+      tooltip: 'Permissions: $label',
+      shortcutId: 'permission_mode',
     );
   }
 }
@@ -1480,61 +1771,30 @@ class CodexModelChip extends StatelessWidget {
   final String model;
   final ReasoningEffort? reasoningEffort;
   final CodexSpeed speed;
-  final VoidCallback onTap;
 
   const CodexModelChip({
     super.key,
     required this.model,
     this.reasoningEffort,
     required this.speed,
-    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final fg = cs.onSurfaceVariant;
     final label = codexModelDisplayName(model);
     final suffix = reasoningEffort == null ? '' : ' ${reasoningEffort!.label}';
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _ModeBarProviderMark(Provider.codex),
-              if (speed != CodexSpeed.standard) ...[
-                Icon(Icons.bolt, size: 13, color: cs.primary),
-                const SizedBox(width: 2),
-              ],
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 130),
-                child: Text(
-                  '$label$suffix${speed != CodexSpeed.standard && speed != CodexSpeed.fast ? ' · ${speed.label}' : ''}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return _ModeBarModelLabel(
+      provider: Provider.codex,
+      label:
+          '$label$suffix${speed != CodexSpeed.standard && speed != CodexSpeed.fast ? ' · ${speed.label}' : ''}',
+      indicators: [
+        if (speed != CodexSpeed.standard) ...[
+          Icon(Icons.bolt, size: 13, color: cs.primary),
+          const SizedBox(width: 2),
+        ],
+      ],
     );
   }
 }
@@ -1585,56 +1845,14 @@ String _codexPermissionsSubtitle(
 class AntigravityModelChip extends StatelessWidget {
   final String label;
 
-  /// Null while the session starts: the model shown is the one asked for,
-  /// and the agent cannot take a change yet.
-  final VoidCallback? onTap;
-
-  const AntigravityModelChip({
-    super.key,
-    required this.label,
-    required this.onTap,
-  });
+  const AntigravityModelChip({super.key, required this.label});
 
   @override
-  Widget build(BuildContext context) {
-    final fg = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _ModeBarProviderMark(Provider.antigravity),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 170),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
-              ),
-              if (onTap != null)
-                Icon(
-                  Icons.arrow_drop_down,
-                  size: 14,
-                  color: fg.withValues(alpha: 0.5),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _ModeBarModelLabel(
+    provider: Provider.antigravity,
+    label: label,
+    maxWidth: 170,
+  );
 }
 
 class ClaudeModelChip extends StatelessWidget {
@@ -1642,7 +1860,6 @@ class ClaudeModelChip extends StatelessWidget {
   final ClaudeEffort? effort;
   final bool fastMode;
   final bool ultracode;
-  final VoidCallback onTap;
 
   const ClaudeModelChip({
     super.key,
@@ -1650,173 +1867,72 @@ class ClaudeModelChip extends StatelessWidget {
     required this.effort,
     required this.fastMode,
     this.ultracode = false,
-    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final fg = cs.onSurfaceVariant;
     final suffix = effort == null ? '' : ' ${effort!.label}';
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _ModeBarProviderMark(Provider.claude),
-              if (fastMode) ...[
-                Icon(Icons.bolt, size: 13, color: cs.primary),
-                const SizedBox(width: 2),
-              ],
-              if (ultracode) ...[
-                Icon(
-                  Icons.account_tree_outlined,
-                  key: const ValueKey('claude_ultracode_indicator'),
-                  size: 13,
-                  color: cs.primary,
-                ),
-                const SizedBox(width: 2),
-              ],
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 130),
-                child: Text(
-                  '$label$suffix',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
-            ],
+    return _ModeBarModelLabel(
+      provider: Provider.claude,
+      label: '$label$suffix',
+      indicators: [
+        if (fastMode) ...[
+          Icon(Icons.bolt, size: 13, color: cs.primary),
+          const SizedBox(width: 2),
+        ],
+        if (ultracode) ...[
+          Icon(
+            Icons.account_tree_outlined,
+            key: const ValueKey('claude_ultracode_indicator'),
+            size: 13,
+            color: cs.primary,
           ),
-        ),
-      ),
+          const SizedBox(width: 2),
+        ],
+      ],
     );
   }
 }
 
+/// Plan mode of a Codex session, as an icon.
 class PlanModeChip extends StatelessWidget {
   final bool enabled;
-  final bool activeGlow;
-  final VoidCallback onTap;
 
-  const PlanModeChip({
-    super.key,
-    required this.enabled,
-    this.activeGlow = false,
-    required this.onTap,
-  });
+  const PlanModeChip({super.key, required this.enabled});
 
   @override
   Widget build(BuildContext context) {
     final appColors = Theme.of(context).extension<AppColors>()!;
     final cs = Theme.of(context).colorScheme;
-    final fg = enabled ? appColors.statusPlan : cs.onSurfaceVariant;
-
-    final chip = Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                enabled ? 'Plan On' : 'Plan Off',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    if (!activeGlow) return chip;
-
-    return _PulsingModeBarSurface(
-      key: const ValueKey('plan_mode_chip_glow'),
-      inPlanMode: true,
-      child: chip,
+    return _ModeBarStatusIcon(
+      icon: Icons.assignment_outlined,
+      color: enabled
+          ? appColors.statusPlan
+          : cs.onSurfaceVariant.withValues(alpha: 0.45),
+      tooltip: enabled ? 'Plan On' : 'Plan Off',
     );
   }
 }
 
+/// Sandbox of a Claude session, as an icon.
 class SandboxModeChip extends StatelessWidget {
   final SandboxMode currentMode;
   final Provider? provider;
-  final VoidCallback onTap;
 
-  const SandboxModeChip({
-    super.key,
-    required this.currentMode,
-    this.provider,
-    required this.onTap,
-  });
+  const SandboxModeChip({super.key, required this.currentMode, this.provider});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isClaude = provider != Provider.codex;
-
-    final (IconData icon, String label, Color fg) = switch (currentMode) {
-      SandboxMode.on => (Icons.shield_outlined, 'Sandbox', cs.tertiary),
-      SandboxMode.off =>
-        isClaude
-            ? (Icons.code, 'Standard', cs.onSurfaceVariant)
-            : (Icons.warning_amber, 'No SB', cs.error),
-    };
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 13, color: fg),
-              const SizedBox(width: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final (icon, label, fg) = _sandboxModeStyle(
+      currentMode,
+      provider != Provider.codex,
+      Theme.of(context).colorScheme,
+    );
+    return _ModeBarStatusIcon(
+      icon: icon,
+      color: fg,
+      tooltip: label == 'Sandbox' ? 'Sandbox: On' : 'Sandbox: $label',
     );
   }
 }
