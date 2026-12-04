@@ -4080,6 +4080,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionListChecked => '已查看其他会话';
 
   @override
+  String sessionReadChecked(String name) {
+    return '已查看 $name 的最新消息';
+  }
+
+  @override
   String sessionInboxWaiting(int count) {
     return '来自其他会话的消息正在等待（$count 条）';
   }

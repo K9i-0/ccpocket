@@ -1821,6 +1821,14 @@
   },
   "sessionSendNoReply": "返信不要",
   "sessionListChecked": "他のセッションを確認",
+  "sessionReadChecked": "{name}の発言を確認",
+  "@sessionReadChecked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sessionInboxWaiting": "他のセッションから{count}件が待機中",
   "@sessionInboxWaiting": {
     "placeholders": {

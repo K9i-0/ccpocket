@@ -109,6 +109,43 @@ void main() {
     expect(find.text('Checked the other sessions'), findsOneWidget);
   });
 
+  testWidgets('shows a read of another session as one line', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ToolUseTile(
+          name: sessionReadToolName,
+          input: {'session': '@Old helper'},
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('session_read_tool')), findsOneWidget);
+    expect(find.text('Read the latest messages of Old helper'), findsOneWidget);
+  });
+
+  test('hides what was read from another session, not a failed read', () {
+    expect(
+      isRoutineSessionToolResult(
+        sessionReadToolName,
+        'The latest 2 message(s) of "Render" (id b; codex, working) …',
+      ),
+      isTrue,
+    );
+    expect(
+      isRoutineSessionToolResult(
+        sessionReadToolName,
+        '"Render" (id b; codex, idle) has no messages yet.',
+      ),
+      isTrue,
+    );
+    expect(
+      isRoutineSessionToolResult(
+        sessionReadToolName,
+        'No session "x" in this project.',
+      ),
+      isFalse,
+    );
+  });
+
   test('hides only the results that repeat the card', () {
     expect(
       isRoutineSessionToolResult(

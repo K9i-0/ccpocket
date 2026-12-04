@@ -38,7 +38,8 @@ export const SESSION_TOOL_SERVER_NAME = "ccpocket";
 /**
  * Names, parameters and descriptions are frozen: Codex stores them in the
  * thread when it is created and keeps using that copy after a resume. Put
- * guidance that may change into the tool results instead.
+ * guidance that may change into the tool results instead. A tool added later
+ * is missing from the threads created before it.
  */
 export const SESSION_TOOL_DEFINITIONS: readonly SessionToolDefinition[] = [
   {
@@ -71,6 +72,19 @@ export const SESSION_TOOL_DEFINITIONS: readonly SessionToolDefinition[] = [
           "Set to false for a notice that needs no answer. Defaults to true.",
       },
     },
+  },
+  {
+    name: "read_session",
+    description:
+      "Read the latest messages of another agent session running in this project, without sending it anything and without interrupting it. Use it to check what that session is doing or has found before you decide to message it.",
+    params: {
+      session: {
+        type: "string",
+        description: "Session id or name from list_sessions.",
+        required: true,
+      },
+    },
+    readOnly: true,
   },
 ];
 
@@ -183,6 +197,13 @@ export interface SessionRef extends SessionPeer {
   lastMessage?: string;
 }
 
+/** One message of a session's conversation, as another session reads it. */
+export interface SessionTranscriptEntry {
+  /** `session`: a message that came from another session. */
+  role: "user" | "assistant" | "session";
+  text: string;
+}
+
 /** What the agent's turn produced after a delivered message. */
 export type SessionReplyOutcome =
   | { kind: "text"; text: string }
@@ -203,6 +224,8 @@ export interface SessionMessengerHost {
    */
   deliver(sessionId: string, text: string): number | undefined;
   replySince(sessionId: string, seq: number): SessionReplyOutcome;
+  /** The latest `limit` messages with text, oldest first. */
+  recent(sessionId: string, limit: number): SessionTranscriptEntry[];
 }
 
 interface Envelope {
@@ -249,6 +272,10 @@ export interface SessionMessengerOptions {
 
 export const DEFAULT_MAX_AGENT_TURNS = 8;
 export const DEFAULT_MAX_INBOX = 20;
+/** What `read_session` returns: the latest messages, each one cut. */
+export const READ_SESSION_MAX_ENTRIES = 12;
+export const READ_SESSION_ENTRY_MAX_LENGTH = 1_500;
+export const READ_SESSION_MAX_LENGTH = 8_000;
 
 export class SessionMessenger {
   private readonly mailboxes = new Map<string, Mailbox>();
@@ -287,7 +314,46 @@ export class SessionMessenger {
         args.expect_reply !== false,
       );
     }
+    if (name === "read_session") {
+      return this.readSession(
+        sessionId,
+        typeof args.session === "string" ? args.session : "",
+      );
+    }
     return { text: `Unknown tool: ${name}`, isError: true };
+  }
+
+  /** The latest messages of a peer. Starts no turn there. */
+  readSession(fromId: string, target: string): SessionToolResult {
+    if (!this.host.get(fromId)) return notRunning();
+    const resolved = this.resolveTargets(fromId, target, "session");
+    if ("error" in resolved) return { text: resolved.error, isError: true };
+    const peer = resolved.targets[0];
+    const label = `"${sessionMessageName(peer.name)}" (id ${peer.sessionId}; ${peer.provider}, ${peerStatus(peer.status)})`;
+    const entries = this.host.recent(peer.sessionId, READ_SESSION_MAX_ENTRIES);
+    if (entries.length === 0) {
+      return { text: `${label} has no messages yet.` };
+    }
+    // Newest first while there is room, so a long history loses its start.
+    const blocks: string[] = [];
+    let length = 0;
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const entry = entries[i];
+      const text = entry.text.trim();
+      const cut =
+        text.length > READ_SESSION_ENTRY_MAX_LENGTH
+          ? `${text.slice(0, READ_SESSION_ENTRY_MAX_LENGTH)}\n… (cut)`
+          : text;
+      const block = `[${TRANSCRIPT_ROLES[entry.role]}]\n${cut}`;
+      if (blocks.length > 0 && length + block.length > READ_SESSION_MAX_LENGTH) {
+        break;
+      }
+      blocks.unshift(block);
+      length += block.length;
+    }
+    return {
+      text: `The latest ${blocks.length} message(s) of ${label}, oldest first. Tool calls and their results are left out.\n\n${blocks.join("\n\n")}`,
+    };
   }
 
   listSessions(sessionId: string): SessionToolResult {
@@ -548,11 +614,12 @@ export class SessionMessenger {
   private resolveTargets(
     fromId: string,
     to: string,
+    param = "to",
   ): { targets: SessionRef[] } | { error: string } {
     const peers = this.host.peers(fromId);
     const wanted = to.trim().replace(/^@/, "");
     if (!wanted) {
-      return { error: 'Give the session id or name as "to".' };
+      return { error: `Give the session id or name as "${param}".` };
     }
     if (peers.length === 0) {
       return { error: "No other agent session is running in this project." };
@@ -610,6 +677,12 @@ export class SessionMessenger {
     };
   }
 }
+
+const TRANSCRIPT_ROLES: Record<SessionTranscriptEntry["role"], string> = {
+  user: "its user",
+  assistant: "the agent",
+  session: "another session",
+};
 
 function peerOf(ref: SessionRef): SessionPeer {
   return { sessionId: ref.sessionId, name: ref.name, provider: ref.provider };

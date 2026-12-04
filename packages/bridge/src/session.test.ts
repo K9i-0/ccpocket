@@ -1248,8 +1248,8 @@ describe("SessionManager codex path", () => {
       expect(sdkInstances[0].start).toHaveBeenCalledWith("/tmp/off", undefined);
 
       const { claude, codex } = setup();
-      expect(claude.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(2);
-      expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(2);
+      expect(claude.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(3);
+      expect(codex.start.mock.calls[0][1].sessionTools.definitions).toHaveLength(3);
     });
 
     it("starts a turn in the other session and returns its reply", async () => {
@@ -1298,6 +1298,12 @@ describe("SessionManager codex path", () => {
         `(codex, session ${codexId})]\nSaved to out/title.png`,
       );
       expect(claude.dispatchInput.mock.calls[0][0]).toMatch(/^\[ccpocket reply from /);
+
+      // The other session can read the exchange without starting a turn.
+      const read = messenger.readSession(claudeId, codexId).text;
+      expect(read).toContain("[another session]\n[ccpocket message from ");
+      expect(read).toMatch(/\[the agent\]\nSaved to out\/title\.png$/);
+      expect(codex.sendInputStructured).toHaveBeenCalledTimes(1);
     });
 
     it("leaves a session alone while its user has input queued", () => {

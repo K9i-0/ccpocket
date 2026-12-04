@@ -1642,6 +1642,7 @@
   "sessionSendTo": "Sent to {name}",
   "sessionSendNoReply": "No reply needed",
   "sessionListChecked": "Checked the other sessions",
+  "sessionReadChecked": "Read the latest messages of {name}",
   "sessionInboxWaiting": "Messages from other sessions are waiting ({count})",
   "sessionInboxHeldByLimit": "The limit of turns other sessions may start is reached. They are delivered once you write in this session",
   "sessionInboxWaitingForIdle": "They are delivered when this session is free",

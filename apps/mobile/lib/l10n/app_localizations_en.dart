@@ -4282,6 +4282,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionListChecked => 'Checked the other sessions';
 
   @override
+  String sessionReadChecked(String name) {
+    return 'Read the latest messages of $name';
+  }
+
+  @override
   String sessionInboxWaiting(int count) {
     return 'Messages from other sessions are waiting ($count)';
   }

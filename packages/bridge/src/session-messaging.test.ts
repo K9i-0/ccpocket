@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   SESSION_MESSAGE_HEADER,
+  READ_SESSION_ENTRY_MAX_LENGTH,
+  READ_SESSION_MAX_LENGTH,
   SESSION_MESSAGE_MAX_LENGTH,
   SESSION_TOOL_DEFINITIONS,
   SessionMessenger,
@@ -10,6 +12,7 @@ import {
   type SessionMessengerHost,
   type SessionRef,
   type SessionReplyOutcome,
+  type SessionTranscriptEntry,
 } from "./session-messaging.js";
 
 interface FakeSession extends SessionRef {
@@ -17,6 +20,7 @@ interface FakeSession extends SessionRef {
   free: boolean;
   delivered: string[];
   reply: SessionReplyOutcome;
+  transcript: SessionTranscriptEntry[];
 }
 
 function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
@@ -44,6 +48,7 @@ function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
       return seq;
     },
     replySince: (id) => sessions.get(id)?.reply ?? { kind: "empty" },
+    recent: (id, limit) => (sessions.get(id)?.transcript ?? []).slice(-limit),
   };
   const messenger = new SessionMessenger(host, options);
   const add = (
@@ -59,6 +64,7 @@ function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
       free: true,
       delivered: [],
       reply: { kind: "text", text: `answer from ${id}` },
+      transcript: [],
       ...extra,
     };
     sessions.set(id, session);
@@ -196,6 +202,7 @@ describe("tool definitions", () => {
     ).toEqual([
       ["list_sessions", []],
       ["send_message", ["to", "message", "expect_reply"]],
+      ["read_session", ["session"]],
     ]);
     expect(sessionToolInputSchema(SESSION_TOOL_DEFINITIONS[1])).toMatchObject({
       type: "object",
@@ -481,6 +488,65 @@ describe("SessionMessenger", () => {
     expect(messenger.inbox("b")).toHaveLength(0);
     finishTurn("a");
     expect(a.delivered[0]).toContain("discarded your message");
+  });
+
+  it("reads the latest messages of a peer without starting a turn there", () => {
+    const { messenger, add } = setup();
+    add("a");
+    const b = add("b", {
+      name: "Render",
+      provider: "codex",
+      status: "running",
+      free: false,
+      transcript: [
+        { role: "user", text: "Render scene 3" },
+        { role: "session", text: "[ccpocket notice …]" },
+        { role: "assistant", text: "Scene 3 is at frame 120 of 400." },
+      ],
+    });
+    const read = messenger.callTool("a", "read_session", { session: "@Render" });
+    expect(read.isError).toBeUndefined();
+    expect(read.text).toContain(
+      'The latest 3 message(s) of "Render" (id b; codex, working), oldest first.',
+    );
+    expect(read.text).toContain("[its user]\nRender scene 3");
+    expect(read.text).toContain("[another session]\n[ccpocket notice …]");
+    expect(read.text).toMatch(/\[the agent\]\nScene 3 is at frame 120 of 400\.$/);
+    expect(b.delivered).toHaveLength(0);
+    expect(messenger.inbox("b")).toHaveLength(0);
+  });
+
+  it("cuts what it reads to the newest messages that fit", () => {
+    const { messenger, add } = setup();
+    add("a");
+    add("b", {
+      transcript: [
+        { role: "assistant", text: "oldest" },
+        ...Array.from({ length: 6 }, (_, i) => ({
+          role: "assistant" as const,
+          text: `${i}`.repeat(READ_SESSION_ENTRY_MAX_LENGTH + 50),
+        })),
+        { role: "assistant", text: "newest" },
+      ],
+    });
+    const text = messenger.readSession("a", "b").text;
+    expect(text.length).toBeLessThan(READ_SESSION_MAX_LENGTH + 400);
+    expect(text).toContain("… (cut)");
+    expect(text).toMatch(/newest$/);
+    expect(text).not.toContain("oldest\n");
+  });
+
+  it("reads only sessions of the same project", () => {
+    const { messenger, add } = setup();
+    add("a");
+    add("b");
+    add("far", { project: "/elsewhere", transcript: [{ role: "user", text: "secret" }] });
+    const other = messenger.readSession("a", "far");
+    expect(other.isError).toBe(true);
+    expect(other.text).not.toContain("secret");
+    expect(messenger.readSession("a", "").text).toContain('as "session"');
+    expect(messenger.readSession("a", "b").text).toContain("has no messages yet");
+    expect(messenger.readSession("gone", "b").isError).toBe(true);
   });
 
   it("answers tool calls by name", () => {

@@ -7679,6 +7679,12 @@ abstract class AppLocalizations {
   /// **'他のセッションを確認'**
   String get sessionListChecked;
 
+  /// No description provided for @sessionReadChecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の発言を確認'**
+  String sessionReadChecked(String name);
+
   /// No description provided for @sessionInboxWaiting.
   ///
   /// In ja, this message translates to:

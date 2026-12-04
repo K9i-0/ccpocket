@@ -4159,6 +4159,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionListChecked => '다른 세션 확인';
 
   @override
+  String sessionReadChecked(String name) {
+    return '$name의 최근 메시지 확인';
+  }
+
+  @override
   String sessionInboxWaiting(int count) {
     return '다른 세션의 메시지가 대기 중($count건)';
   }

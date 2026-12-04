@@ -68,6 +68,7 @@ describe("SessionToolRelay", () => {
     expect(registered.server.toolNames).toEqual([
       "list_sessions",
       "send_message",
+      "read_session",
     ]);
     const request = startRelayScript(registered.server);
 
@@ -81,6 +82,7 @@ describe("SessionToolRelay", () => {
     expect(listed.result.tools.map((tool: any) => tool.name)).toEqual([
       "list_sessions",
       "send_message",
+      "read_session",
     ]);
     expect(listed.result.tools[1].inputSchema.required).toEqual([
       "to",

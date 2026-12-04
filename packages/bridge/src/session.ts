@@ -60,6 +60,7 @@ import {
   SESSION_MESSAGE_HEADER,
   SessionMessenger,
   type SessionMessengerHost,
+  type SessionTranscriptEntry,
   type SessionInboxState,
   type SessionMessengerOptions,
   type SessionPeer,
@@ -453,6 +454,37 @@ function replyOutcomeSince(
   }
   if (text) return { kind: "text", text };
   return failed ? { kind: "error" } : { kind: "empty" };
+}
+
+/** The latest messages with text, oldest first, for `read_session`. */
+function recentTranscript(
+  session: SessionInfo,
+  limit: number,
+): SessionTranscriptEntry[] {
+  const entries: SessionTranscriptEntry[] = [];
+  for (let i = session.history.length - 1; i >= 0; i--) {
+    if (entries.length >= limit) break;
+    const message = session.history[i];
+    if (message.type === "assistant") {
+      const text = message.message.content
+        .filter((block) => block.type === "text")
+        .map((block) => (block as { text: string }).text)
+        .join("\n")
+        .trim();
+      if (text) entries.unshift({ role: "assistant", text });
+    } else if (message.type === "user_input") {
+      if (message.isMeta || message.isSynthetic || !message.text.trim()) {
+        continue;
+      }
+      entries.unshift({
+        role: SESSION_MESSAGE_HEADER.test(message.text.split("\n", 1)[0])
+          ? "session"
+          : "user",
+        text: message.text,
+      });
+    }
+  }
+  return entries;
 }
 
 export class SessionManager {
@@ -1452,6 +1484,10 @@ export class SessionManager {
       replySince: (sessionId, seq) => {
         const session = this.sessions.get(sessionId);
         return session ? replyOutcomeSince(session, seq) : { kind: "empty" };
+      },
+      recent: (sessionId, limit) => {
+        const session = this.sessions.get(sessionId);
+        return session ? recentTranscript(session, limit) : [];
       },
     };
   }

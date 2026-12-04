@@ -12,7 +12,8 @@ import '../../utils/session_mentions.dart';
 import '../../utils/session_tools.dart';
 
 /// A call of a session messaging tool: the message this agent sent to
-/// another session, or a note that it looked at the other sessions.
+/// another session, or a note that it looked at the other sessions or read
+/// one of them.
 class SessionToolCard extends StatefulWidget {
   final String name;
   final Map<String, dynamic> input;
@@ -48,6 +49,47 @@ class _SessionToolCardState extends State<SessionToolCard> {
     return byName.length == 1 ? byName.single : null;
   }
 
+  /// A call that needs no more than a note that it happened.
+  Widget _line(
+    BuildContext context, {
+    required Key key,
+    required IconData icon,
+    required String text,
+    VoidCallback? onTap,
+  }) {
+    final theme = Theme.of(context);
+    final appColors = theme.extension<AppColors>()!;
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.symmetric(
+        vertical: 4,
+        horizontal: AppSpacing.bubbleMarginH,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: appColors.subtleText),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: appColors.subtleText,
+                ),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right, size: 16, color: appColors.subtleText),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -55,27 +97,32 @@ class _SessionToolCardState extends State<SessionToolCard> {
     final appColors = theme.extension<AppColors>()!;
 
     if (widget.name == sessionListToolName) {
-      return Padding(
+      return _line(
+        context,
         key: const ValueKey('session_list_tool'),
-        padding: const EdgeInsets.symmetric(
-          vertical: 4,
-          horizontal: AppSpacing.bubbleMarginH,
+        icon: Icons.groups_outlined,
+        text: l.sessionListChecked,
+      );
+    }
+    if (widget.name == sessionReadToolName) {
+      final target = widget.input['session']?.toString() ?? '';
+      final session = _recipient(context, target);
+      return _line(
+        context,
+        key: const ValueKey('session_read_tool'),
+        icon: Icons.visibility_outlined,
+        text: l.sessionReadChecked(
+          session == null
+              ? target.trim().replaceFirst(RegExp(r'^@'), '')
+              : sessionMentionLabel(session),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.groups_outlined, size: 14, color: appColors.subtleText),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                l.sessionListChecked,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: appColors.subtleText,
-                ),
+        onTap: session == null
+            ? null
+            : () => openRunningSession(
+                context,
+                sessionId: session.id,
+                provider: providerFromRaw(session.provider).value,
               ),
-            ),
-          ],
-        ),
       );
     }
 
