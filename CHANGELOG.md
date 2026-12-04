@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.203.0] - 2026-12-04
+
+### Added
+
+- Session messaging: when an agent reads another session's latest messages, the chat shows it as one line that opens that session. When an agent postpones its reply to another session, the chat shows that as one line too.
+
+These need Bridge 1.129.0 or later.
+
 ## [1.202.0] - 2026-12-04
 
 ### Added
