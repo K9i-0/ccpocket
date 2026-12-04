@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show ChangeNotifier, kIsWeb;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../core/logger.dart';
 import '../l10n/app_localizations.dart';
 import '../models/messages.dart';
 
@@ -37,23 +40,22 @@ class NotificationService extends ChangeNotifier {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/launcher_icon',
     );
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
-    const macosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+    // Permission is asked for after initialization (see below), not by it:
+    // initialize() would only return once the user has answered, and startup
+    // waits for this method. On macOS the question is a banner that is easy
+    // to miss, and the window stayed black until it was answered.
+    const darwinSettings = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
     const linuxSettings = LinuxInitializationSettings(
       defaultActionName: 'Open Sozoro',
     );
     const settings = InitializationSettings(
       android: androidSettings,
-      iOS: iosSettings,
-      macOS: macosSettings,
+      iOS: darwinSettings,
+      macOS: darwinSettings,
       linux: linuxSettings,
     );
 
@@ -80,6 +82,26 @@ class NotificationService extends ChangeNotifier {
     }
 
     _initialized = true;
+    unawaited(_requestDarwinPermissions());
+  }
+
+  /// Asks for notification permission on iOS and macOS without holding up the
+  /// caller. The system asks the user only the first time.
+  Future<void> _requestDarwinPermissions() async {
+    try {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.requestPermissions(alert: true, badge: true, sound: true);
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            MacOSFlutterLocalNotificationsPlugin
+          >()
+          ?.requestPermissions(alert: true, badge: true, sound: true);
+    } catch (error) {
+      logger.error('[NotificationService] permission request failed', error);
+    }
   }
 
   void _onNotificationResponse(NotificationResponse response) {
