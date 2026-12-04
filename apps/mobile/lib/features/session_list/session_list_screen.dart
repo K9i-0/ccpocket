@@ -1393,6 +1393,22 @@ class _SessionListScreenState extends State<SessionListScreen>
         requestId: pendingId,
       ),
     );
+    final antigravityCatalog = bridge.antigravityCatalog;
+    if (!isOffline &&
+        result.provider == Provider.antigravity &&
+        antigravityCatalog != null) {
+      bridge.rememberAntigravityStartSettings(
+        pendingId,
+        antigravityCatalog.forNewSession(
+          model: result.antigravityModel,
+          thoughtLevel: result.antigravityThoughtLevel,
+          permissionMode: antigravityStartPermissionMode(
+            result.permissionMode,
+            available: antigravityStartPermissionModes(bridge),
+          ),
+        ),
+      );
+    }
     if (isOffline) {
       AppToast.of(context)
           .show(AppLocalizations.of(context).sessionQueuedForReconnect);

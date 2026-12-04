@@ -144,6 +144,12 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
   /// restart confirmation Claude and Codex show.
   bool get appliesPermissionModeLive => isAntigravity;
 
+  /// Whether the Antigravity settings are still the ones the session was
+  /// asked to start with: the agent has not reported its own, and cannot
+  /// take a model change yet.
+  bool get antigravitySettingsProvisional => _antigravitySettingsProvisional;
+  bool _antigravitySettingsProvisional = false;
+
   /// Permission modes to offer in the mode bar.
   List<PermissionMode> get selectablePermissionModes => isAntigravity
       ? (state.antigravitySettings?.selectablePermissionModes ??
@@ -217,6 +223,7 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
     List<String> initialRecentPeekedFiles = const [],
     PermissionMode? initialPermissionMode,
     SandboxMode? initialSandboxMode,
+    AntigravitySettings? initialAntigravitySettings,
     CodexApprovalPolicy? initialCodexApprovalPolicy,
     String? initialCodexApprovalsReviewer,
     CodexPermissionsMode? initialCodexPermissionsMode,
@@ -262,6 +269,9 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
                            )
                          : CodexPermissionsMode.defaultPermissions))
                : CodexPermissionsMode.defaultPermissions,
+           antigravitySettings: provider == Provider.antigravity
+               ? initialAntigravitySettings
+               : null,
            planMode: initialPermissionMode == PermissionMode.plan,
            sandboxMode:
                initialSandboxMode ??
@@ -291,6 +301,8 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
                initialCodexPermissionsMode != null,
          ),
        ) {
+    _antigravitySettingsProvisional =
+        provider == Provider.antigravity && initialAntigravitySettings != null;
     _respondedToolUseIds.addAll(_bridge.respondedToolUseIds(sessionId));
     final cachedContext = _bridge.cachedSessionContext(sessionId);
     if (cachedContext != null) {
@@ -647,8 +659,14 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
             false => SandboxMode.off,
             null => null,
           };
+    // A starting Antigravity session has no model or mode of its own yet:
+    // its summary would put Default over what the session was asked for.
+    final antigravityStarting =
+        isAntigravity && context.status == ProcessStatus.starting.name;
     final keepAntigravityModes =
-        !fresh && isAntigravity && state.antigravitySettings != null;
+        isAntigravity &&
+        (antigravityStarting || (!fresh && state.antigravitySettings != null));
+    if (!antigravityStarting) _antigravitySettingsProvisional = false;
     final pendingPermission = context.pendingPermission;
     _handler.pendingInputs.apply(
       StatusMessage(status: ProcessStatus.fromString(context.status)),
@@ -1239,9 +1257,21 @@ class ChatSessionCubit extends Cubit<ChatSessionState> {
     final usage = calculateUsageTotals(nextEntries);
     // Antigravity sends its whole settings object; the Bridge's value wins
     // over any optimistic model or mode.
-    final antigravity = isAntigravity ? update.antigravitySettings : null;
+    // Before the agent answers the Bridge may send settings with no models;
+    // those must not blank what a starting session was asked for.
+    final incomingAntigravity = isAntigravity
+        ? update.antigravitySettings
+        : null;
+    final antigravity =
+        _antigravitySettingsProvisional &&
+            incomingAntigravity?.models.isEmpty == true
+        ? null
+        : incomingAntigravity;
     final antigravityMode = antigravity?.permissionMode;
-    if (antigravity != null) _pendingAntigravityModelRollback = null;
+    if (antigravity != null) {
+      _pendingAntigravityModelRollback = null;
+      _antigravitySettingsProvisional = false;
+    }
     emit(
       current.copyWith(
         status: update.status ?? current.status,

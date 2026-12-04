@@ -3,12 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/messages.dart';
 import '../services/bridge_service.dart';
-import '../theme/provider_style.dart';
 import 'rename_session_dialog.dart';
 
 /// Tappable session name in the AppBar. Shows session name or project name.
-/// Tap to rename via dialog. The text uses the provider accent color so
-/// Claude and Codex sessions are distinguishable at a glance.
+/// Tap to rename via dialog. The tool shows as a mark in the mode bar, not in
+/// the title's colour.
 class SessionNameTitle extends StatelessWidget {
   final String sessionId;
   final String? projectPath;
@@ -62,10 +61,7 @@ class SessionNameTitle extends StatelessWidget {
             },
             child: Text(
               name != null && name.isNotEmpty ? name : fallback,
-              style: TextStyle(
-                fontSize: 14,
-                color: providerStyleFor(context, provider).foreground,
-              ),
+              style: const TextStyle(fontSize: 14),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

@@ -14,6 +14,7 @@ import '../../../utils/platform_helper.dart';
 import '../../../widgets/desktop_option_palette.dart';
 import '../../../widgets/antigravity_model_options_panel.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/provider_style.dart';
 import '../../../widgets/claude_settings_panel.dart';
 import '../../../widgets/codex_effort_slider.dart';
 import '../../settings/state/settings_cubit.dart';
@@ -85,6 +86,10 @@ class SessionModeBar extends StatelessWidget {
             chatCubit.state.codexModelReasoningEffort,
             _codexReasoningEffortsForModel(context, codexModel),
           );
+    final hasAntigravityModelChip =
+        antigravitySettings != null && antigravitySettings.models.isNotEmpty;
+    final hasModelChip =
+        chatCubit.supportsClaudeSessionSettings || hasAntigravityModelChip;
 
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -197,19 +202,20 @@ class SessionModeBar extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (antigravitySettings != null &&
-                      antigravitySettings.models.isNotEmpty) ...[
+                  if (hasAntigravityModelChip) ...[
                     AntigravityModelChip(
                       key: const ValueKey('antigravity_model_chip'),
                       label:
                           antigravitySettings.modelSummary ??
                           AppLocalizations.of(context).model,
-                      onTap: () => showAntigravityModelMenu(
-                        context,
-                        chatCubit,
-                        modelPickerStyle: effectivePickerStyle,
-                        enabledModels: effectiveAntigravityModels,
-                      ),
+                      onTap: chatCubit.antigravitySettingsProvisional
+                          ? null
+                          : () => showAntigravityModelMenu(
+                              context,
+                              chatCubit,
+                              modelPickerStyle: effectivePickerStyle,
+                              enabledModels: effectiveAntigravityModels,
+                            ),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -227,6 +233,9 @@ class SessionModeBar extends StatelessWidget {
                     child: PermissionModeChip(
                       key: const ValueKey('permission_mode_chip'),
                       currentMode: permissionMode,
+                      provider: hasModelChip
+                          ? null
+                          : chatCubit.effectiveProvider,
                       onTap: () => showPermissionModeMenu(
                         context,
                         chatCubit,
@@ -1298,14 +1307,37 @@ Future<void> _confirmPermissionModeChange(
   }
 }
 
+/// The tool's mark in front of the first chip of the bar, in the colour of
+/// the model name beside it.
+class _ModeBarProviderMark extends StatelessWidget {
+  final Provider provider;
+
+  const _ModeBarProviderMark(this.provider);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: ProviderIcon(
+      provider,
+      key: const ValueKey('mode_bar_provider_icon'),
+      size: 12,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
+}
+
 class PermissionModeChip extends StatelessWidget {
   final PermissionMode currentMode;
   final VoidCallback onTap;
+
+  /// Set when no model chip stands before this one, so the tool still shows.
+  final Provider? provider;
 
   const PermissionModeChip({
     super.key,
     required this.currentMode,
     required this.onTap,
+    this.provider,
   });
 
   @override
@@ -1341,6 +1373,7 @@ class PermissionModeChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (provider case final provider?) _ModeBarProviderMark(provider),
               Icon(icon, size: 13, color: fg),
               const SizedBox(width: 3),
               Text(
@@ -1475,6 +1508,7 @@ class CodexModelChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const _ModeBarProviderMark(Provider.codex),
               if (speed != CodexSpeed.standard) ...[
                 Icon(Icons.bolt, size: 13, color: cs.primary),
                 const SizedBox(width: 2),
@@ -1550,7 +1584,10 @@ String _codexPermissionsSubtitle(
 
 class AntigravityModelChip extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while the session starts: the model shown is the one asked for,
+  /// and the agent cannot take a change yet.
+  final VoidCallback? onTap;
 
   const AntigravityModelChip({
     super.key,
@@ -1572,6 +1609,7 @@ class AntigravityModelChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const _ModeBarProviderMark(Provider.antigravity),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 170),
                 child: Text(
@@ -1585,11 +1623,12 @@ class AntigravityModelChip extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(
-                Icons.arrow_drop_down,
-                size: 14,
-                color: fg.withValues(alpha: 0.5),
-              ),
+              if (onTap != null)
+                Icon(
+                  Icons.arrow_drop_down,
+                  size: 14,
+                  color: fg.withValues(alpha: 0.5),
+                ),
             ],
           ),
         ),
@@ -1630,6 +1669,7 @@ class ClaudeModelChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const _ModeBarProviderMark(Provider.claude),
               if (fastMode) ...[
                 Icon(Icons.bolt, size: 13, color: cs.primary),
                 const SizedBox(width: 2),

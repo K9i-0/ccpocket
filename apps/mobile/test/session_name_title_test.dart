@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
-import 'package:ccpocket/theme/provider_style.dart';
 import 'package:ccpocket/widgets/session_name_title.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,7 +116,7 @@ void main() {
     expect(find.text('ccpocket'), findsNothing);
   });
 
-  group('title color follows the provider accent', () {
+  group('title is not tinted with the provider accent', () {
     Future<Color?> pumpTitle(
       WidgetTester tester, {
       required Provider titleProvider,
@@ -164,37 +163,16 @@ void main() {
     }
 
     for (final brightness in Brightness.values) {
-      for (final sessionName in [null, 'Fix login']) {
-        final label = sessionName == null ? 'project name' : 'session name';
-
-        testWidgets('Claude $label uses provider accent (${brightness.name})', (
-          tester,
-        ) async {
+      for (final provider in Provider.values) {
+        testWidgets('${provider.name} title has no colour of its own '
+            '(${brightness.name})', (tester) async {
           final color = await pumpTitle(
             tester,
-            titleProvider: Provider.claude,
+            titleProvider: provider,
             brightness: brightness,
-            sessionName: sessionName,
+            sessionName: 'Fix login',
           );
-          final expected = brightness == Brightness.dark
-              ? AppTheme.darkTheme.colorScheme.primary
-              : claudeAccentLight;
-          expect(color, expected);
-        });
-
-        testWidgets('Codex $label uses provider accent (${brightness.name})', (
-          tester,
-        ) async {
-          final color = await pumpTitle(
-            tester,
-            titleProvider: Provider.codex,
-            brightness: brightness,
-            sessionName: sessionName,
-          );
-          final expected = brightness == Brightness.dark
-              ? codexAccentDark
-              : codexAccentLight;
-          expect(color, expected);
+          expect(color, isNull);
         });
       }
     }

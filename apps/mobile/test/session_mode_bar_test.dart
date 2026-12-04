@@ -10,6 +10,7 @@ import 'package:ccpocket/features/chat_session/widgets/codex_settings_sheet.dart
 import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
+import 'package:ccpocket/theme/provider_style.dart';
 import 'package:ccpocket/widgets/codex_effort_slider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -353,6 +354,69 @@ void main() {
       expect(find.byType(ClaudeModelChip), findsNothing);
       expect(find.byType(CodexModelChip), findsNothing);
       expect(find.byType(PlanModeChip), findsNothing);
+    });
+
+    testWidgets('marks the tool beside the model name', (tester) async {
+      await pumpBar(tester, settings(subtype: 'init'));
+
+      final mark = find.descendant(
+        of: find.byType(AntigravityModelChip),
+        matching: find.byType(ProviderIcon),
+      );
+      expect(tester.widget<ProviderIcon>(mark).provider, Provider.antigravity);
+      expect(
+        tester.widget<ProviderIcon>(mark).color,
+        Theme.of(tester.element(mark)).colorScheme.onSurfaceVariant,
+      );
+      expect(find.byType(ProviderIcon), findsOneWidget);
+    });
+
+    testWidgets('marks the tool on the mode chip when no model is known', (
+      tester,
+    ) async {
+      antigravityCubit = ChatSessionCubit(
+        sessionId: 'antigravity-session',
+        provider: Provider.antigravity,
+        bridge: bridge,
+        streamingCubit: streamingCubit,
+      );
+      addTearDown(antigravityCubit.close);
+      await tester.pumpWidget(_wrap(antigravityCubit));
+
+      expect(find.byType(AntigravityModelChip), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(PermissionModeChip),
+          matching: find.byType(ProviderIcon),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a starting session shows what was asked for, not yet '
+        'changeable', (tester) async {
+      antigravityCubit = ChatSessionCubit(
+        sessionId: 'antigravity-session',
+        provider: Provider.antigravity,
+        bridge: bridge,
+        streamingCubit: streamingCubit,
+        initialPermissionMode: PermissionMode.auto,
+        initialAntigravitySettings: settings(
+          permissionMode: 'auto',
+          permissionModes: const ['default', 'auto', 'plan'],
+        ).antigravity,
+      );
+      addTearDown(antigravityCubit.close);
+      await tester.pumpWidget(_wrap(antigravityCubit));
+
+      expect(find.text('Gemini 3.8 Flash (High)'), findsOneWidget);
+      expect(find.text('Auto'), findsOneWidget);
+      expect(
+        tester
+            .widget<AntigravityModelChip>(find.byType(AntigravityModelChip))
+            .onTap,
+        isNull,
+      );
     });
 
     testWidgets('offers only the modes the account supports', (tester) async {

@@ -1617,6 +1617,22 @@ class BridgeService implements BridgeServiceBase {
     }
   }
 
+  /// Settings a new Antigravity session was asked to start with, by the
+  /// request id of its `start`. The chat shows them while the agent starts.
+  final _antigravityStartSettings = <String, AntigravitySettings>{};
+
+  void rememberAntigravityStartSettings(
+    String requestId,
+    AntigravitySettings settings,
+  ) {
+    _antigravityStartSettings
+      ..clear()
+      ..[requestId] = settings;
+  }
+
+  AntigravitySettings? takeAntigravityStartSettings(String requestId) =>
+      _antigravityStartSettings.remove(requestId);
+
   /// Returns and forgets an error that already answered [requestId].
   ErrorMessage? takeRequestError(String requestId) =>
       _recentRequestErrors.remove(requestId);

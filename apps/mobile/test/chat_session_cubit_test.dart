@@ -269,6 +269,112 @@ void main() {
             },
           }) as SystemMessage;
 
+      group('a session that is still starting', () {
+        final catalog = AntigravitySettings.fromJsonOrNull({
+          'model': 'gemini-a-low',
+          'models': [
+            {'id': 'gemini-a-low', 'name': 'Gemini A (Low)'},
+            {'id': 'gemini-b-high', 'name': 'Gemini B (High)'},
+          ],
+          'baseModel': 'gemini-a',
+          'modelOptions': [
+            {
+              'id': 'gemini-a',
+              'name': 'Gemini A',
+              'thoughtLevels': ['low'],
+            },
+            {
+              'id': 'gemini-b',
+              'name': 'Gemini B',
+              'thoughtLevels': ['low', 'high'],
+            },
+          ],
+          'thoughtLevel': 'low',
+          'thoughtLevels': ['low'],
+          'permissionModes': ['default', 'auto', 'plan'],
+        })!;
+
+        SessionInfo summary(String status, {bool agentAnswered = false}) =>
+            SessionInfo(
+              id: 's1',
+              provider: 'antigravity',
+              projectPath: '/repo',
+              status: status,
+              createdAt: '',
+              lastActivityAt: '',
+              permissionMode: agentAnswered ? 'default' : null,
+              antigravitySettings: agentAnswered
+                  ? catalog.copyWith(permissionMode: PermissionMode.defaultMode)
+                  : const AntigravitySettings(),
+            );
+
+        test('the catalog shows the family and level asked for', () {
+          final asked = catalog.forNewSession(
+            model: 'gemini-b',
+            thoughtLevel: 'high',
+            permissionMode: PermissionMode.auto,
+          );
+          expect(asked.modelSummary, 'Gemini B · High');
+          expect(asked.permissionMode, PermissionMode.auto);
+          // Nothing chosen: the account's default model.
+          expect(catalog.forNewSession().modelSummary, 'Gemini A · Low');
+          // A level the family does not have is not shown.
+          expect(
+            catalog
+                .forNewSession(model: 'gemini-a', thoughtLevel: 'high')
+                .modelSummary,
+            'Gemini A',
+          );
+        });
+
+        test('keeps what was asked for until the agent answers', () async {
+          final asked = catalog.forNewSession(
+            model: 'gemini-b',
+            thoughtLevel: 'high',
+            permissionMode: PermissionMode.auto,
+          );
+          final cubit = ChatSessionCubit(
+            sessionId: 's1',
+            provider: Provider.antigravity,
+            bridge: mockBridge,
+            streamingCubit: streamingCubit,
+            initialPermissionMode: PermissionMode.auto,
+            initialAntigravitySettings: asked,
+          );
+          addTearDown(cubit.close);
+          expect(cubit.state.antigravitySettings, asked);
+
+          mockBridge.emitSessionList([summary('starting')]);
+          await Future<void>.delayed(Duration.zero);
+          expect(cubit.state.permissionMode, PermissionMode.auto);
+          expect(cubit.state.antigravitySettings, asked);
+
+          // Settings without models come before the agent has answered.
+          mockBridge.emitMessage(
+            ServerMessage.fromJson({
+              'type': 'system',
+              'subtype': 'session_created',
+              'sessionId': 's1',
+              'provider': 'antigravity',
+              'antigravity': {
+                'models': <Object>[],
+                'permissionModes': ['bypassPermissions'],
+              },
+            }),
+            sessionId: 's1',
+          );
+          await Future<void>.delayed(Duration.zero);
+          expect(cubit.state.permissionMode, PermissionMode.auto);
+          expect(cubit.state.antigravitySettings, asked);
+          expect(cubit.antigravitySettingsProvisional, isTrue);
+
+          mockBridge.emitSessionList([summary('idle', agentAnswered: true)]);
+          await Future<void>.delayed(Duration.zero);
+          expect(cubit.state.permissionMode, PermissionMode.defaultMode);
+          expect(cubit.state.antigravitySettings?.baseModel, 'gemini-a');
+        });
+      });
+
       test('capability flags hide what Antigravity does not support', () {
         mockBridge.inputDelivery = true;
         final cubit = createCubit('s1', provider: Provider.antigravity);

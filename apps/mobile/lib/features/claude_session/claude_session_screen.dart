@@ -191,6 +191,9 @@ class _ClaudeSessionScreenState extends State<ClaudeSessionScreen> {
   var _explorerCurrentPath = '';
   List<String> _recentPeekedFiles = const [];
   PermissionMode? _permissionMode;
+
+  /// What a session started from here asked for; shown while it starts.
+  AntigravitySettings? _antigravityStartSettings;
   SandboxMode? _sandboxMode;
   StreamSubscription<ServerMessage>? _pendingSub;
   StreamSubscription<ServerMessage>? _sessionSwitchSub;
@@ -356,6 +359,9 @@ class _ClaudeSessionScreenState extends State<ClaudeSessionScreen> {
     final draftService = context.read<DraftService>();
     draftService.migrateDraft(oldId, newId);
     draftService.migrateImageDraft(oldId, newId);
+    final startSettings = widget.provider == Provider.antigravity
+        ? context.read<BridgeService>().takeAntigravityStartSettings(oldId)
+        : null;
     setState(() {
       _sessionId = newId;
       _projectPath = msg.projectPath ?? _projectPath;
@@ -365,6 +371,9 @@ class _ClaudeSessionScreenState extends State<ClaudeSessionScreen> {
       _permissionMode =
           permissionModeFromRaw(msg.permissionMode) ?? _permissionMode;
       _sandboxMode = sandboxModeFromRaw(msg.sandboxMode) ?? _sandboxMode;
+      _antigravityStartSettings = startSettings?.copyWith(
+        permissionMode: _permissionMode,
+      );
       _isPending = false;
     });
     _syncSessionRouteIdentity();
@@ -525,6 +534,7 @@ class _ClaudeSessionScreenState extends State<ClaudeSessionScreen> {
       recentPeekedFiles: _recentPeekedFiles,
       permissionMode: _permissionMode,
       sandboxMode: _sandboxMode,
+      antigravityStartSettings: _antigravityStartSettings,
       onBackToSessions: widget.onBackToSessions,
       hideSessionBackButton: widget.hideSessionBackButton,
     );
@@ -543,6 +553,7 @@ class _ChatScreenProviders extends StatelessWidget {
   final List<String> recentPeekedFiles;
   final PermissionMode? permissionMode;
   final SandboxMode? sandboxMode;
+  final AntigravitySettings? antigravityStartSettings;
   final VoidCallback? onBackToSessions;
   final bool hideSessionBackButton;
 
@@ -558,6 +569,7 @@ class _ChatScreenProviders extends StatelessWidget {
     this.recentPeekedFiles = const [],
     this.permissionMode,
     this.sandboxMode,
+    this.antigravityStartSettings,
     this.onBackToSessions,
     this.hideSessionBackButton = false,
   });
@@ -578,6 +590,7 @@ class _ChatScreenProviders extends StatelessWidget {
             initialRecentPeekedFiles: recentPeekedFiles,
             initialPermissionMode: permissionMode,
             initialSandboxMode: sandboxMode,
+            initialAntigravitySettings: antigravityStartSettings,
             initialProjectPath: projectPath,
             initialWorktreePath: worktreePath,
             initialGitBranch: gitBranch,

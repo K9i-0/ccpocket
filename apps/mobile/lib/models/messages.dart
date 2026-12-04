@@ -516,6 +516,30 @@ class AntigravitySettings {
         : '$family · ${antigravityThoughtLevelLabel(level)}';
   }
 
+  /// What a session just asked for shows until the agent reports its own
+  /// settings: this catalog with the chosen family, level and mode. A
+  /// [model] or [thoughtLevel] the catalog does not list keeps its default.
+  AntigravitySettings forNewSession({
+    String? model,
+    String? thoughtLevel,
+    PermissionMode? permissionMode,
+  }) {
+    AntigravityModelOption? family;
+    for (final option in modelOptions) {
+      if (option.id == (model ?? baseModel)) family = option;
+    }
+    if (family == null) return copyWith(permissionMode: permissionMode);
+    final levels = family.thoughtLevels;
+    final level =
+        thoughtLevel ?? (family.id == baseModel ? this.thoughtLevel : null);
+    return copyWith(
+      baseModel: family.id,
+      thoughtLevel: level != null && levels.contains(level) ? level : null,
+      thoughtLevels: levels,
+      permissionMode: permissionMode,
+    );
+  }
+
   static const _unset = Object();
 
   AntigravitySettings copyWith({
