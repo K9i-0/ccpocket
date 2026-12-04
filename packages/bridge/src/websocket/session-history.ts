@@ -150,6 +150,22 @@ export function applyCodexCanonicalHistoryBaseline(
       canMatchAssistantContent,
     );
     if (matchIndex === -1) {
+      // Codex lists input steered into a turn ahead of the tool call that
+      // was running when it arrived, so its canonical copy may already be
+      // behind the cursor. It is the same message, not one to keep twice.
+      if (liveEntry.message.type === "user_input") {
+        const liveKeys = server.codexHistoryMessageIdentityKeys(
+          liveEntry.message,
+        );
+        const alreadyListed = canonicalEntries
+          .slice(0, canonicalCursor)
+          .some((entry) =>
+            server
+              .codexHistoryMessageIdentityKeys(entry.message)
+              .some((key) => liveKeys.includes(key)),
+          );
+        if (alreadyListed) continue;
+      }
       let nextMatchIndex = -1;
       for (
         let nextLiveIndex = liveIndex + 1;
