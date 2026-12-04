@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.205.0] - 2026-12-04
+
+### Added
+
+- Chat: the session title shows the project name on a second line. A session without a name says so in the title, like its card in the list.
+
+### Changed
+
+- Chat: the mode bar is one button. It shows the tool's mark, the model and the effort in the tool's color, with permission, sandbox and plan mode as icons, and opens one settings sheet. Permission, sandbox and plan mode are changed in that sheet, below the model settings.
+
 ## [1.204.0] - 2026-12-04
 
 ### Added
