@@ -1162,6 +1162,7 @@
   "tooltipSlashCommand": "コマンド・スキルを入力",
   "tooltipMention": "ファイル・プラグインをメンション",
   "tooltipDollarMention": "スキル・アプリを入力",
+  "tooltipSkill": "スキルを入力",
   "tooltipPermissionMode": "パーミッションモード",
   "tooltipAttachImage": "画像を添付",
   "promptHistorySearchHint": "履歴を検索",

@@ -2749,6 +2749,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tooltipDollarMention => 'スキル・アプリを入力';
 
   @override
+  String get tooltipSkill => 'スキルを入力';
+
+  @override
   String get tooltipPermissionMode => 'パーミッションモード';
 
   @override

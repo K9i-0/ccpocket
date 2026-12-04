@@ -137,7 +137,7 @@ normalizeOutgoingInput(String text, SkillCatalog catalog, {Iterable<String>? men
 ## 実装メモ
 
 - 変換: `lib/utils/skill_invocation.dart`（`convertSkillTriggers` / `SkillTriggerCatalog`）。`ChatSessionCubit.toNativeSkillTriggers` から `sendMessage` と `updateQueuedInput` で呼ぶ。retry は送信済み（変換後）のテキストを使い、Codex の `skills[]` / `mentions[]` を付け直す。
-- 設定: `SkillTriggerStyle`（`settings_skill_trigger_style`）。Claude の `$` ボタンは「常に `$`」のときだけ表示し、`$` 補完は「常に `/`」以外で有効。Codex の `$` 補完は app があるため常に有効。
+- 設定: `SkillTriggerStyle`（`settings_skill_trigger_style`）。スキルボタン（`@` の隣）は全エージェントで常に表示する。Codex は `$`（スキル・アプリ）、Claude は設定に応じて `/` か `$`（スキルのみ。`/` のときはボタンから開いた候補をスキルだけに絞る）、Antigravity は `/`（コマンドとスキルを区別できないので全件）。Claude の `$` 補完は「常に `/`」以外で有効。Codex の `$` 補完は app があるため常に有効。
 - 名前の前後にある日本語などの非 ASCII 文字は区切りとして扱う（`これを/review-prして` も変換する）。
 - `$skill.` のように末尾に記号が付いた場合も、Codex の構造化スキル入力に入るようにした。
 - §3 の案と異なり、Claude の `$` 版は `_buildCommandList` ではなく入力欄ウィジェット側（`_dollarAlias`）で作る。cubit 側の変換は `/` のスキル一覧から判定する。

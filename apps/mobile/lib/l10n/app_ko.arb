@@ -1035,6 +1035,7 @@
   "tooltipSlashCommand": "명령 또는 스킬 삽입",
   "tooltipMention": "파일 또는 플러그인 멘션",
   "tooltipDollarMention": "스킬 또는 앱 삽입",
+  "tooltipSkill": "스킬 삽입",
   "tooltipPermissionMode": "권한 모드",
   "tooltipAttachImage": "이미지 첨부",
   "promptHistorySearchHint": "기록 검색",

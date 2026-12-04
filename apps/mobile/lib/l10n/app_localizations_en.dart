@@ -2848,6 +2848,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipDollarMention => 'Insert skill or app';
 
   @override
+  String get tooltipSkill => 'Insert skill';
+
+  @override
   String get tooltipPermissionMode => 'Permission mode';
 
   @override

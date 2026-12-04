@@ -1166,6 +1166,7 @@
   "tooltipSlashCommand": "输入命令或技能",
   "tooltipMention": "提及文件或插件",
   "tooltipDollarMention": "输入技能或应用",
+  "tooltipSkill": "输入技能",
   "tooltipPermissionMode": "权限模式",
   "tooltipAttachImage": "附加图片",
   "promptHistorySearchHint": "搜索历史",

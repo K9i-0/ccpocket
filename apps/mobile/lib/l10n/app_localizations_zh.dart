@@ -2717,6 +2717,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipDollarMention => '输入技能或应用';
 
   @override
+  String get tooltipSkill => '输入技能';
+
+  @override
   String get tooltipPermissionMode => '权限模式';
 
   @override

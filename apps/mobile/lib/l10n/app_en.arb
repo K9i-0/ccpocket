@@ -1088,6 +1088,7 @@
   "tooltipSlashCommand": "Insert command or skill",
   "tooltipMention": "Mention file or plugin",
   "tooltipDollarMention": "Insert skill or app",
+  "tooltipSkill": "Insert skill",
   "tooltipPermissionMode": "Permission mode",
   "tooltipAttachImage": "Attach image",
   "promptHistorySearchHint": "Search history",

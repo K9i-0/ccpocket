@@ -23,6 +23,36 @@ import 'duo/duo_control_strip.dart';
 import 'soft_keyboard_dismissal.dart';
 import 'frosted_composer.dart';
 
+/// What the composer's skill button inserts and what it offers.
+enum ComposerSkillButtonTarget {
+  /// Codex: `$` completes skills and apps.
+  skillOrApp,
+
+  /// Claude: skills only.
+  skill,
+
+  /// Antigravity: commands and skills share one list.
+  commandOrSkill,
+}
+
+/// The skill button next to `@`, adapted to the session's agent.
+class ComposerSkillButton {
+  const ComposerSkillButton({required this.trigger, required this.target});
+
+  /// `/` or `$`, the character the button inserts.
+  final String trigger;
+  final ComposerSkillButtonTarget target;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ComposerSkillButton &&
+      other.trigger == trigger &&
+      other.target == target;
+
+  @override
+  int get hashCode => Object.hash(trigger, target);
+}
+
 /// Bottom input bar with slash-command button, text field, and action buttons.
 ///
 /// Pure presentation — all actions are dispatched via callbacks.
@@ -55,9 +85,14 @@ class ChatInputBar extends StatelessWidget {
   final bool canDedent;
   final VoidCallback onSlashCommand;
   final VoidCallback onMention;
-  final VoidCallback? onDollarMention;
+
+  /// Inserts the skill trigger at the cursor. Shown next to `@` when
+  /// [skillButton] is set.
+  final VoidCallback? onSkillButton;
   final bool isInMentionContext;
-  final bool showDollarButton;
+
+  /// Look of the skill button for the session's agent; null hides it.
+  final ComposerSkillButton? skillButton;
   final VoidCallback? onShowPromptHistory;
   final VoidCallback? onAttachImage;
   final VoidCallback? onShowAttachmentOptions;
@@ -113,9 +148,9 @@ class ChatInputBar extends StatelessWidget {
     this.canDedent = true,
     required this.onSlashCommand,
     required this.onMention,
-    this.onDollarMention,
+    this.onSkillButton,
     this.isInMentionContext = false,
-    this.showDollarButton = false,
+    this.skillButton,
     this.onShowPromptHistory,
     this.onAttachImage,
     this.onShowAttachmentOptions,
@@ -225,9 +260,9 @@ class ChatInputBar extends StatelessWidget {
               _IndentButton(onTap: onIndent),
               const SizedBox(width: 4),
               _MentionButton(onTap: onMention, enabled: !isInMentionContext),
-              if (showDollarButton) ...[
+              if (skillButton case final skillButton?) ...[
                 const SizedBox(width: 4),
-                _DollarButton(onTap: onDollarMention ?? () {}),
+                _SkillButton(spec: skillButton, onTap: onSkillButton ?? () {}),
               ],
               const SizedBox(width: 4),
               _AttachButton(
@@ -418,8 +453,9 @@ class _MentionButton extends StatelessWidget {
   }
 }
 
-class _DollarButton extends StatelessWidget {
-  const _DollarButton({required this.onTap});
+class _SkillButton extends StatelessWidget {
+  const _SkillButton({required this.spec, required this.onTap});
+  final ComposerSkillButton spec;
   final VoidCallback onTap;
 
   @override
@@ -427,17 +463,29 @@ class _DollarButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
     return _ComposerToolbarButton(
-      tooltip: l.tooltipDollarMention,
-      inkWellKey: const ValueKey('dollar_button'),
+      tooltip: switch (spec.target) {
+        ComposerSkillButtonTarget.skillOrApp => l.tooltipDollarMention,
+        ComposerSkillButtonTarget.skill => l.tooltipSkill,
+        ComposerSkillButtonTarget.commandOrSkill => l.tooltipSlashCommand,
+      },
+      inkWellKey: const ValueKey('skill_button'),
       onTap: onTap,
-      child: Text(
-        r'$',
-        style: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-          color: cs.onSurfaceVariant,
-        ),
-      ),
+      // `/` already labels the command button, so a `/` trigger shows the
+      // icon skills have in the completion list instead.
+      child: spec.trigger == r'$'
+          ? Text(
+              r'$',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
+              ),
+            )
+          : Icon(
+              Icons.extension_outlined,
+              size: 18,
+              color: cs.onSurfaceVariant,
+            ),
     );
   }
 }

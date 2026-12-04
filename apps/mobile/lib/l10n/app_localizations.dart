@@ -5147,6 +5147,12 @@ abstract class AppLocalizations {
   /// **'スキル・アプリを入力'**
   String get tooltipDollarMention;
 
+  /// No description provided for @tooltipSkill.
+  ///
+  /// In ja, this message translates to:
+  /// **'スキルを入力'**
+  String get tooltipSkill;
+
   /// No description provided for @tooltipPermissionMode.
   ///
   /// In ja, this message translates to:

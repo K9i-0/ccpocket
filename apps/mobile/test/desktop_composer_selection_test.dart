@@ -266,6 +266,65 @@ void main() {
         .controller!;
 
     patrolWidgetTest(
+      'skill button inserts / at the cursor and lists skills only',
+      ($) async {
+        await $.pumpWidget(await buildTestChatScreen(bridge: bridge));
+        await pumpN($.tester);
+        await emitAndPump($.tester, bridge, [
+          const StatusMessage(status: ProcessStatus.idle),
+          const SystemMessage(
+            subtype: 'supported_commands',
+            slashCommands: ['review-pr', 'compact'],
+            skills: ['review-pr', 'compact'],
+          ),
+        ]);
+        await pumpN($.tester);
+
+        final ctrl = inputController($.tester);
+        await $.tester.enterText(
+          find.byKey(const ValueKey('message_input')),
+          'please',
+        );
+        await pumpN($.tester);
+
+        await $.tester.tap(find.byKey(const ValueKey('skill_button')));
+        await pumpN($.tester);
+
+        expect(ctrl.text, 'please /');
+        final overlay = find.byType(SlashCommandOverlay);
+        expect(overlay, findsOneWidget);
+        expect(
+          find.descendant(of: overlay, matching: find.text('/review-pr')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: overlay, matching: find.text('/compact')),
+          findsNothing,
+        );
+
+        await $.tester.tap(
+          find.descendant(of: overlay, matching: find.text('/review-pr')),
+        );
+        await pumpN($.tester);
+        expect(ctrl.text, 'please /review-pr ');
+
+        // A typed `/` still lists builtin commands.
+        await $.tester.enterText(
+          find.byKey(const ValueKey('message_input')),
+          '/comp',
+        );
+        await pumpN($.tester);
+        expect(
+          find.descendant(
+            of: find.byType(SlashCommandOverlay),
+            matching: find.text('/compact'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    patrolWidgetTest(
       'moving cursor inside existing /skill does not open overlay and range selection hides it',
       ($) async {
         await $.pumpWidget(await buildTestChatScreen(bridge: bridge));

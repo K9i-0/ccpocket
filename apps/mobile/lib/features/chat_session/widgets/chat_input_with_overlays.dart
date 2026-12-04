@@ -152,6 +152,8 @@ class ChatInputWithOverlays extends HookWidget {
     // not pop up completion overlays.
     final previousTextRef = useRef(inputController.text);
     final allowCompletionRef = useRef(false);
+    // Set by the skill button so the `/` it inserts lists skills only.
+    final skillOnlySlashRef = useRef(false);
 
     // Let a floating composer keep room for the completion options.
     final composerScope = FloatingComposerScope.maybeOf(context);
@@ -420,6 +422,8 @@ class ChatInputWithOverlays extends HookWidget {
             cursorPos,
             trigger: '/',
           );
+          // The skill button's filter lasts until its `/` query closes.
+          if (slashQuery == null) skillOnlySlashRef.value = false;
           final dollarQuery = slashQuery == null && dollarEnabled
               ? _extractTriggerQuery(text, cursorPos, trigger: r'$')
               : null;
@@ -446,7 +450,9 @@ class ChatInputWithOverlays extends HookWidget {
           if (slashQuery != null) {
             final query = '/${slashQuery.toLowerCase()}';
             final filtered = rankCommandCompletions(
-              commands,
+              skillOnlySlashRef.value
+                  ? commands.where(isClaudeSkillCommand).toList()
+                  : commands,
               query,
               (command) => command.command,
             );
@@ -578,8 +584,27 @@ class ChatInputWithOverlays extends HookWidget {
       _insertTrigger(inputController, '@');
     }
 
-    void insertDollar() {
-      _insertTrigger(inputController, r'$');
+    // Codex completes skills and apps with `$`. Claude follows the trigger
+    // chosen in settings, and Antigravity only has `/`.
+    final skillButton = isCodex
+        ? const ComposerSkillButton(
+            trigger: r'$',
+            target: ComposerSkillButtonTarget.skillOrApp,
+          )
+        : isAntigravity
+        ? const ComposerSkillButton(
+            trigger: '/',
+            target: ComposerSkillButtonTarget.commandOrSkill,
+          )
+        : ComposerSkillButton(
+            trigger: composerSkillTrigger(provider, skillTriggerStyle),
+            target: ComposerSkillButtonTarget.skill,
+          );
+
+    void insertSkillTrigger() {
+      // Antigravity reports commands and skills as one untyped list.
+      skillOnlySlashRef.value = skillButton.trigger == '/' && !isAntigravity;
+      _insertTrigger(inputController, skillButton.trigger);
     }
 
     // Callbacks
@@ -1421,14 +1446,8 @@ class ChatInputWithOverlays extends HookWidget {
                         canDedent: canDedent.value,
                         onSlashCommand: insertSlashPrefix,
                         onMention: insertMention,
-                        onDollarMention:
-                            isCodex ||
-                                (!isAntigravity &&
-                                    skillTriggerStyle ==
-                                        SkillTriggerStyle.dollar)
-                            ? insertDollar
-                            : null,
-                        showDollarButton: isCodex,
+                        onSkillButton: insertSkillTrigger,
+                        skillButton: skillButton,
                         isInMentionContext: isInMentionContext.value,
                         onShowPromptHistory: showPromptHistory,
                         onAttachImage: settings.openGalleryDirectly

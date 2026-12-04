@@ -63,9 +63,9 @@ void main() {
     bool canDedent = true,
     VoidCallback? onSlashCommand,
     VoidCallback? onMention,
-    VoidCallback? onDollarMention,
+    VoidCallback? onSkillButton,
     bool isInMentionContext = false,
-    bool showDollarButton = false,
+    ComposerSkillButton? skillButton,
     DiffSelection? attachedDiffSelection,
     Future<bool> Function()? onPasteImage,
     Future<void> Function()? onPasteImageFromContextMenu,
@@ -109,9 +109,9 @@ void main() {
               canDedent: canDedent,
               onSlashCommand: onSlashCommand ?? () {},
               onMention: onMention ?? () {},
-              onDollarMention: onDollarMention,
+              onSkillButton: onSkillButton,
               isInMentionContext: isInMentionContext,
-              showDollarButton: showDollarButton,
+              skillButton: skillButton,
               attachedDiffSelection: attachedDiffSelection,
               onPasteImage: onPasteImage,
               onPasteImageFromContextMenu: onPasteImageFromContextMenu,
@@ -357,28 +357,104 @@ void main() {
       expect(toggled, isTrue);
     });
 
-    testWidgets('shows dollar button when enabled', (tester) async {
+    Tooltip skillButtonTooltip(WidgetTester tester) => tester.widget<Tooltip>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('skill_button')),
+            matching: find.byType(Tooltip),
+          )
+          .first,
+    );
+
+    testWidgets('hides the skill button without a spec', (tester) async {
+      await tester.pumpWidget(buildSubject());
+
+      expect(find.byKey(const ValueKey('skill_button')), findsNothing);
+    });
+
+    testWidgets('Codex skill button shows \$ for skills and apps', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         buildSubject(
-          showDollarButton: true,
-          onDollarMention: () => tapped = true,
+          skillButton: const ComposerSkillButton(
+            trigger: r'$',
+            target: ComposerSkillButtonTarget.skillOrApp,
+          ),
+          onSkillButton: () => tapped = true,
         ),
       );
 
-      expect(find.byKey(const ValueKey('dollar_button')), findsOneWidget);
-      final tooltip = tester.widget<Tooltip>(
-        find
-            .ancestor(
-              of: find.byKey(const ValueKey('dollar_button')),
-              matching: find.byType(Tooltip),
-            )
-            .first,
+      final button = find.byKey(const ValueKey('skill_button'));
+      expect(
+        find.descendant(of: button, matching: find.text(r'$')),
+        findsOneWidget,
       );
-      expect(tooltip.message, 'Insert skill or app');
+      expect(skillButtonTooltip(tester).message, 'Insert skill or app');
 
-      await tester.tap(find.byKey(const ValueKey('dollar_button')));
+      await tester.tap(button);
       expect(tapped, isTrue);
+    });
+
+    testWidgets('Claude skill button shows the skill icon for /', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          skillButton: const ComposerSkillButton(
+            trigger: '/',
+            target: ComposerSkillButtonTarget.skill,
+          ),
+        ),
+      );
+
+      final button = find.byKey(const ValueKey('skill_button'));
+      expect(
+        find.descendant(
+          of: button,
+          matching: find.byIcon(Icons.extension_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(skillButtonTooltip(tester).message, 'Insert skill');
+    });
+
+    testWidgets('Claude skill button shows \$ when skills are typed with it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          skillButton: const ComposerSkillButton(
+            trigger: r'$',
+            target: ComposerSkillButtonTarget.skill,
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('skill_button')),
+          matching: find.text(r'$'),
+        ),
+        findsOneWidget,
+      );
+      expect(skillButtonTooltip(tester).message, 'Insert skill');
+    });
+
+    testWidgets('Antigravity skill button covers commands and skills', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          skillButton: const ComposerSkillButton(
+            trigger: '/',
+            target: ComposerSkillButtonTarget.commandOrSkill,
+          ),
+        ),
+      );
+
+      expect(skillButtonTooltip(tester).message, 'Insert command or skill');
     });
 
     testWidgets('shows disabled send button when starting', (tester) async {

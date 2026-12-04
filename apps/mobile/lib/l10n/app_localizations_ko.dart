@@ -2766,6 +2766,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tooltipDollarMention => '스킬 또는 앱 삽입';
 
   @override
+  String get tooltipSkill => '스킬 삽입';
+
+  @override
   String get tooltipPermissionMode => '권한 모드';
 
   @override
