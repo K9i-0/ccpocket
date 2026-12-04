@@ -611,6 +611,33 @@ class MockBridgeService extends BridgeService {
   @override
   Stream<List<SessionInfo>> get sessionList => const Stream.empty();
 
+  /// Sessions a mock screen reads by id, e.g. for the name in its title.
+  List<SessionInfo> mockSessions = const [];
+
+  @override
+  List<SessionInfo> get sessions => mockSessions;
+
+  /// Gives the mock session [sessionId] a name, as a session started from
+  /// the app would have after its first prompt.
+  void nameMockSession(
+    String sessionId,
+    String name, {
+    required String projectPath,
+    String provider = 'codex',
+  }) {
+    mockSessions = [
+      SessionInfo(
+        id: sessionId,
+        provider: provider,
+        name: name,
+        projectPath: projectPath,
+        status: 'idle',
+        createdAt: '',
+        lastActivityAt: '',
+      ),
+    ];
+  }
+
   String _browserMockProject = '';
   @override
   Stream<FileListMessage> fileListMessagesForProject(String projectPath) =>

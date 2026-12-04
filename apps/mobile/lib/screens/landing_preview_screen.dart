@@ -38,6 +38,11 @@ class _LandingPreviewScreenState extends State<LandingPreviewScreen> {
   void initState() {
     super.initState();
     _bridge = MockBridgeService()..mockHttpBaseUrl = _mediaBaseUrl;
+    _bridge.nameMockSession(
+      _sessionId,
+      widget.scenario == 'LP Imagegen' ? 'Workflow Sketch' : 'Launch Media',
+      projectPath: _projectPath,
+    );
     _bridge.mockFileContents = {
       'outputs/pocket-preview.mp4': const FileContentMessage(
         filePath: 'outputs/pocket-preview.mp4',

@@ -639,6 +639,12 @@ class _StoreChatRouteState extends State<_StoreChatRoute> {
     super.initState();
     _mockService = MockBridgeService();
     final sessionId = _sessionIdForScenario(widget.scenarioName);
+    _mockService.nameMockSession(sessionId, switch (widget.scenarioName) {
+      'Task Progress' => 'Offline Checkout',
+      'Network Resilience' => 'Checkout Refactor',
+      'Images & Screenshots' => 'Checkout Screenshots',
+      _ => 'Checkout Review',
+    }, projectPath: '/store/preview');
     if (widget.scenarioName == 'Images & Screenshots') {
       _mockService.mockHttpBaseUrl = '';
     }
@@ -1345,6 +1351,7 @@ class _StoreWorkspaceRouteState extends State<_StoreWorkspaceRoute> {
       gitStatusCubit: _gitStatusCubit,
     );
     _sessionListCubit = SessionListCubit(bridge: _mockBridge);
+    _mockBridge.mockSessions = _workspaceRunningSessions(widget.preset);
     _mockBridge.mockDiff = storeMockDiff;
     switch (widget.preset.centerKind) {
       case _StoreWorkspaceCenterKind.markdown:
