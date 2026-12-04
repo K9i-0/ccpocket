@@ -5,7 +5,10 @@
 //
 //   cd apps/mobile_preview && flutter run -d macos   # keep the window visible
 //   node scripts/landing-preview/serve.mjs &           # media for LP Video/Audio
-//   node scripts/store-preview/capture.mjs <vm-service-ws-uri> [--only iphone|ipad]
+//   node scripts/store-preview/capture.mjs <vm-service-ws-uri> [--only iphone|ipad|site]
+//
+// `--only site` takes the two iPhone captures that only the website uses
+// (video and audio playback); pass --out for where to put them.
 //
 // Each scenario is opened on every device at once; the iPhone and Duo
 // captures are taken in the dark theme, the iPad ones in the light theme.
@@ -25,7 +28,7 @@ const outDir = path.resolve(
   option('--out') ?? path.join(root, 'apps/mobile/fastlane/screenshots/en-US'),
 );
 if (!uri) {
-  console.error('usage: capture.mjs <ws://127.0.0.1:PORT/TOKEN=/ws> [--only iphone|ipad] [--out dir]');
+  console.error('usage: capture.mjs <ws://127.0.0.1:PORT/TOKEN=/ws> [--only iphone|ipad|site] [--out dir]');
   process.exit(64);
 }
 
@@ -37,6 +40,11 @@ const phoneShots = [
   ['04_git_review', 'ccpocket.navigateToStoreScenario', 'Git Actions'],
   ['05_network_resilience', 'ccpocket.mock.openScenario', 'LP Network'],
   ['06_imagegen', 'ccpocket.mock.openScenario', 'LP Imagegen', 1000],
+];
+// Website-only captures; the store set no longer has these cards.
+const siteShots = [
+  ['video', 'ccpocket.mock.openScenario', 'LP Video', 2000, 'file_peek_video_viewport'],
+  ['audio', 'ccpocket.mock.openScenario', 'LP Audio', 2000],
 ];
 const ipadShots = [
   ['01_workspace_overview', 'Workspace Overview'],
@@ -101,7 +109,13 @@ ws.onopen = async () => {
     const ipad = index('apple-ipad-pro-13-m5');
 
     await ext('ccpocket.setLocale', { locale: 'en' });
-    if (only !== 'ipad') {
+    if (only === 'site') {
+      await ext('ccpocket.setTheme', { theme: 'dark' });
+      for (const [key, extension, scenario, wait, tapKey] of siteShots) {
+        await open(extension, scenario, wait, tapKey);
+        await capture(iphone, `${key}.png`);
+      }
+    } else if (only !== 'ipad') {
       await ext('ccpocket.setTheme', { theme: 'dark' });
       for (const [key, extension, scenario, wait, tapKey] of phoneShots) {
         await open(extension, scenario, wait, tapKey);
@@ -109,7 +123,7 @@ ws.onopen = async () => {
         if (duo !== undefined) await capture(duo, `duo_${key}.png`);
       }
     }
-    if (only !== 'iphone' && ipad !== undefined) {
+    if (only !== 'iphone' && only !== 'site' && ipad !== undefined) {
       await ext('ccpocket.setTheme', { theme: 'light' });
       for (const [key, scenario] of ipadShots) {
         await open('ccpocket.navigateToStoreScenario', scenario);

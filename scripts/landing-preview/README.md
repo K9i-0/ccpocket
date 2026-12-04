@@ -26,12 +26,21 @@ redrawn in HTML. Crops on the LP open the original full screenshot.
 
 | Scenario | Actual UI | LP asset |
 | --- | --- | --- |
-| LP Conversation | CodexSessionScreen | conversation.webp |
+| Self-Hosted Agents (store scenario) | Session list with all three agents running | running-sessions.webp |
+| Task Progress (store scenario) | CodexSessionScreen with a task list in progress | task-progress.webp |
+| Approval List (store scenario) | Session list with inline approvals | approvals.webp |
+| Git Actions (store scenario) | Git changes screen | git-review.webp |
 | LP Network | Network Resilience store scenario + real pending-delivery panel | network.webp |
 | LP Imagegen | CodexSessionScreen + generated-image chat group | imagegen.webp |
 | LP Video | CodexSessionScreen + File Peek video player | video.webp |
 | LP Audio | CodexSessionScreen + File Peek audio player | audio.webp |
-| Approval List (store scenario) | Session list with inline approvals | sessions.webp |
+
+The assets live in `docs/install/assets/`; the site build copies them to
+`site/public/assets/`. All of them are taken from `apps/mobile_preview` with
+`scripts/store-preview/capture.mjs`: the store run writes the first six raw
+captures to `apps/mobile/fastlane/screenshots/en-US/`, and `--only site --out <dir>`
+takes the video and audio ones. Convert each with
+`cwebp -q 88 -resize 804 0 <raw.png> -o docs/install/assets/<asset>.webp`.
 
 LP scenarios are registered only in debug mode. The app's actual theme and
 controls remain unchanged. Imagegen uses the existing generated-landscape
