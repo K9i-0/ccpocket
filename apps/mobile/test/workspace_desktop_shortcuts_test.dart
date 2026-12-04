@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:ccpocket/features/prompt_history/widgets/prompt_history_sheet.dart';
+import 'package:ccpocket/services/database_service.dart';
+import 'package:ccpocket/services/prompt_history_service.dart';
 import 'package:ccpocket/features/git/state/git_status_cubit.dart';
 import 'package:ccpocket/features/git/state/git_view_cache_service.dart';
 import 'package:ccpocket/features/github/state/github_view_cache_service.dart';
@@ -357,6 +360,9 @@ Future<_WorkspaceTestHarness> _pumpWorkspace(
         RepositoryProvider<SupportBannerService>.value(
           value: supportBannerService,
         ),
+        RepositoryProvider<PromptHistoryService>.value(
+          value: PromptHistoryService(DatabaseService()),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -656,6 +662,30 @@ void main() {
         expect(prefs.getBool('workspace_sidebar_collapsed'), isFalse);
       },
     );
+
+    testWidgets('promptHistory reaches the open chat and opens its history', (
+      tester,
+    ) async {
+      final session = _makeSession(id: 'sess-hist', name: 'History');
+      final harness = await _pumpWorkspace(
+        tester,
+        initialSessions: [session],
+        initialSession: WorkspaceSessionSelection(
+          sessionId: session.id,
+          projectPath: session.projectPath,
+          provider: Provider.claude,
+        ),
+      );
+
+      await harness.triggerNativeMenuAction(
+        tester,
+        DesktopMenuAction.promptHistory,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PromptHistorySheet), findsOneWidget);
+    });
 
     testWidgets(
       'zoom, stopGeneration, reload, disconnect, and checkForUpdates actions work',

@@ -947,9 +947,20 @@ class WorkspaceShellScreenState extends State<WorkspaceShellScreen> {
     void visit(Element element) {
       if (found != null) return;
       if (element.widget is BlocProvider<ChatSessionCubit>) {
-        element.visitChildElements((child) {
-          found ??= child;
-        });
+        // The cubit can be read only from below the provider's inherited
+        // scope, which sits a few elements under the BlocProvider itself.
+        void descend(Element parent) {
+          parent.visitChildElements((child) {
+            if (found != null) return;
+            if (parent is InheritedElement) {
+              found = child;
+            } else {
+              descend(child);
+            }
+          });
+        }
+
+        descend(element);
         return;
       }
       element.visitChildElements(visit);
