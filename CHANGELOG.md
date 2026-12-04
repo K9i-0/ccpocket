@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.204.0] - 2026-12-04
+
+### Added
+
+- Desktop: Up / Ctrl+P in an empty composer steps back through the project's prompts, and Down / Ctrl+N steps forward. Cmd+Shift+H (Ctrl+Shift+H) opens the prompt history, which now has a search field and opens as a floating palette over the chat. After you pick a prompt, the composer is focused with the caret at the end.
+- Desktop: the permission mode pickers for Claude, Codex and Antigravity open as a keyboard palette. A number key picks an option at once, arrows or Ctrl+P/N move the selection, and Enter picks it.
+- Desktop: adding a machine opens a sheet with one field that takes a pairing link, a Bridge URL or a bare address. An API key in the input is hidden, and the API key field appears only when the Bridge requires one. The full form is still available for SSH startup and for editing saved machines.
+- Composer: the skill button is shown for Claude and Antigravity too.
+- Chat: the tool's mark sits left of the model name in the mode bar, and the session title no longer takes the tool's color.
+- Tooltips of controls that have a keyboard shortcut show its keys.
+
+### Changed
+
+- Session list: the recent sessions layout defaults to the list, and the remote git badge is on by default.
+- Mac first-run screen: manual machine setup is a button right under the local Bridge card.
+- The offline demo is offered on iOS only.
+
+### Fixed
+
+- A new Antigravity session shows the model, level and mode it was started with while the agent starts, instead of Default with no model.
+- macOS: Prompt History and Permission Mode in the Session menu did nothing.
+- macOS: the first launch showed a black window until the notification prompt was answered.
+- The composer's trigger buttons open their completion list when the composer is not focused, and the skill list stays open before skills are reported.
+- Holding Enter after picking a permission mode no longer confirms the restart.
+
 ## [1.203.0] - 2026-12-04
 
 ### Added
