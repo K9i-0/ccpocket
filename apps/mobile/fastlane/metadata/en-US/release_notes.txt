@@ -3,7 +3,7 @@
 • Settings: "AI settings files" lists the global settings of Claude Code and Codex (CLAUDE.md, settings.json, config.toml, AGENTS.md, skills and more) and opens them in the editor.
 • Usage: "Session list usage items" lets you choose which limits each tool shows in the session list header.
 • Session list: the left edge of a running session card is lit in the color of its status. A new setting moves pinned sessions to the top of the running list.
-• Chat: the tool's mark now sits next to the model name, and the composer's skill button is available for Claude and Antigravity too.
+• Chat: the session title shows the project name under the session name. The mode bar is now one button: it shows the tool's mark, the model and the effort in the tool's color, with permission, sandbox and plan mode as icons, and opens one sheet where all of them are changed. The composer's skill button is available for Claude and Antigravity too.
 • Session messaging: when an agent reads another session's messages or postpones its reply, the chat shows it as one line.
 • Recent sessions now default to the list layout, with the remote Git badge on.
 • Fixed a new Antigravity session showing "Default" with no model while it starts, and long Claude model ids on session cards.

@@ -1,0 +1,3 @@
+• Chat: the session title shows the project name under the session name.
+• Chat: the mode bar is now one button. It shows the tool's mark, the model and the effort in the tool's color, with permission, sandbox and plan mode as icons.
+• Permission, sandbox and plan mode are changed in the same sheet as the model settings.
