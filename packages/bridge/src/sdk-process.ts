@@ -1518,6 +1518,14 @@ export class SdkProcess extends EventEmitter<SdkProcessEvents> {
     return this.pendingInputQueue.length > 0;
   }
 
+  /**
+   * True while a steered input has not been handed to the SDK. One that is
+   * left when its turn ends starts the next turn by itself.
+   */
+  get hasPendingSteer(): boolean {
+    return this.pendingSteerQueue.length > 0;
+  }
+
   dispatchInput(text: string): { queued: boolean; shouldInterrupt: boolean } {
     if (!this.queryInstance) return this.dropInputWithoutQuery();
     const shouldInterrupt =

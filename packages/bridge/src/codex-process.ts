@@ -1458,9 +1458,14 @@ export class CodexProcess extends EventEmitter<CodexProcessEvents> {
       images?: Array<{ base64: string; mimeType: string }>;
       skills?: Array<{ name: string; path: string }>;
       mentions?: Array<{ name: string; path: string }>;
+      /**
+       * Input the user did not write (a notice from another session): it
+       * must not cancel the recovery of the turn it joins.
+       */
+      unattended?: boolean;
     },
   ): Promise<void> {
-    this.noteManualInput();
+    if (!options?.unattended) this.noteManualInput();
     if (!this._threadId || !this.pendingTurnId) {
       throw new Error("No active Codex turn to steer");
     }

@@ -484,6 +484,33 @@ function recentTranscript(
       });
     }
   }
+  // A resumed session, and a Codex session whose history was rebuilt from
+  // its thread, keep the earlier conversation here.
+  const past = session.pastMessages ?? [];
+  for (let i = past.length - 1; i >= 0; i--) {
+    if (entries.length >= limit) break;
+    const item = past[i] as Partial<SessionHistoryMessage> | null;
+    if (!item || item.isMeta) continue;
+    if (item.role !== "user" && item.role !== "assistant") continue;
+    const text = (
+      typeof item.content === "string"
+        ? item.content
+        : (item.content ?? [])
+            .filter((block) => block.type === "text")
+            .map((block) => block.text ?? "")
+            .join("\n")
+    ).trim();
+    if (!text) continue;
+    entries.unshift({
+      role:
+        item.role === "assistant"
+          ? "assistant"
+          : SESSION_MESSAGE_HEADER.test(text.split("\n", 1)[0])
+            ? "session"
+            : "user",
+      text,
+    });
+  }
   return entries;
 }
 
@@ -1582,6 +1609,9 @@ export class SessionManager {
       return (
         session.process.isRunning !== false &&
         !session.process.isTurnActive &&
+        // A steer the SDK has not taken starts the next turn by itself; a
+        // message sent now would get that turn's text as its reply.
+        !session.process.hasPendingSteer &&
         session.process.status === "idle"
       );
     }
@@ -1625,8 +1655,9 @@ export class SessionManager {
 
   /**
    * Put `text` into the running turn and record it as a prompt. It is no
-   * input of the user: the count of agent-started turns is left alone, and
-   * so is what the user may still take back into the composer.
+   * input of the user: the count of agent-started turns is left alone. Once
+   * it is the newest prompt, the stop button no longer takes the user's own
+   * prompt back into the composer.
    */
   private steerAgentInput(
     session: SessionInfo,
@@ -1652,12 +1683,17 @@ export class SessionManager {
     };
     if (session.process instanceof CodexProcess) {
       // Codex answers the steer; a turn that just ended refuses it.
-      session.process.steerInputStructured(text, {}).then(record, (err) => {
-        console.warn(
-          `[session] Steered notice refused for ${session.id}; it waits in the inbox: ${err instanceof Error ? err.message : err}`,
-        );
-        onRejected();
-      });
+      session.process
+        .steerInputStructured(text, { unattended: true })
+        .then(record, (err) => {
+          console.warn(
+            `[session] Steered notice refused for ${session.id}; it waits in the inbox: ${err instanceof Error ? err.message : err}`,
+          );
+          onRejected();
+        })
+        .catch((err) => {
+          console.warn(`[session] Steered notice not recorded for ${session.id}: ${err}`);
+        });
       return true;
     }
     if (session.process instanceof SdkProcess) {

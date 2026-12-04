@@ -516,7 +516,14 @@ describe("SessionMessenger", () => {
       free: false,
       transcript: [
         { role: "user", text: "Render scene 3" },
-        { role: "session", text: "[ccpocket notice …]" },
+        {
+          role: "session",
+          text: formatSessionMessage(
+            "message",
+            { sessionId: "c", name: "Ideas", provider: "claude" },
+            "Is scene 3 ready?",
+          ),
+        },
         { role: "assistant", text: "Scene 3 is at frame 120 of 400." },
       ],
     });
@@ -526,7 +533,11 @@ describe("SessionMessenger", () => {
       'The latest 3 message(s) of "Render" (id b; codex, working), oldest first.',
     );
     expect(read.text).toContain("[its user]\nRender scene 3");
-    expect(read.text).toContain("[another session]\n[ccpocket notice …]");
+    // Who wrote it stays; the instruction to its receiver does not.
+    expect(read.text).toContain(
+      '[another session]\n[ccpocket message from "Ideas" (claude, session c)]\nIs scene 3 ready?\n\n',
+    );
+    expect(read.text).not.toContain("goes back to it as the reply");
     expect(read.text).toMatch(/\[the agent\]\nScene 3 is at frame 120 of 400\.$/);
     expect(b.delivered).toHaveLength(0);
     expect(messenger.inbox("b")).toHaveLength(0);
@@ -547,7 +558,8 @@ describe("SessionMessenger", () => {
     });
     const text = messenger.readSession("a", "b").text;
     expect(text.length).toBeLessThan(READ_SESSION_MAX_LENGTH + 400);
-    expect(text).toContain("… (cut)");
+    // A long message keeps its end.
+    expect(text).toContain(`… (cut)\n${"5".repeat(40)}`);
     expect(text).toMatch(/newest$/);
     expect(text).not.toContain("oldest\n");
   });
@@ -649,6 +661,20 @@ describe("SessionMessenger", () => {
     expect(a.delivered[0]).toContain("stopped before it answered");
   });
 
+  it("reports a stopped session once to a sender with several open messages", () => {
+    const { messenger, sessions, add, finishTurn } = setup();
+    const a = add("a");
+    const b = add("b");
+    messenger.send("a", "b", "first", true);
+    messenger.replyLater("b");
+    finishTurn("b");
+    messenger.send("a", "b", "second", true);
+    sessions.delete("b");
+    messenger.onSessionGone({ sessionId: "b", name: "b", provider: b.provider });
+    expect(a.delivered).toHaveLength(1);
+    expect(a.delivered[0].match(/ccpocket failure from/g)).toHaveLength(1);
+  });
+
   it("drops a postponed reply when its sender stops", () => {
     const { messenger, sessions, add, finishTurn } = setup();
     const a = add("a");
@@ -700,6 +726,23 @@ describe("SessionMessenger", () => {
     expect(messenger.inbox("b")).toHaveLength(1);
   });
 
+  it("does not steer a notice past what its sender still has waiting", () => {
+    const { messenger, add, finishTurn } = setup();
+    add("a");
+    const b = add("b", { free: false, status: "waiting_approval" });
+    messenger.send("a", "b", "first", false);
+    // The session works again; the earlier notice still waits for its turn.
+    b.status = "running";
+    b.steerable = true;
+    expect(messenger.send("a", "b", "second", false).text).toContain("Queued for");
+    expect(b.steered).toHaveLength(0);
+    b.steerable = false;
+    finishTurn("b");
+    expect(b.delivered[0].indexOf("first")).toBeLessThan(
+      b.delivered[0].indexOf("second"),
+    );
+  });
+
   it("counts steered notices towards the limit of agent-started turns", () => {
     const { messenger, add } = setup({ maxAgentTurns: 2 });
     add("a");
@@ -710,9 +753,14 @@ describe("SessionMessenger", () => {
     expect(b.steered).toHaveLength(2);
     expect(third.text).toContain("Held for");
     expect(messenger.inboxState("b")?.heldByLimit).toBe(true);
-    // The user writes: the count starts again.
+    // The user writes: the count starts again. The held notice still goes
+    // first, so the next one waits behind it; another sender's is steered.
     messenger.onUserInput("b");
     messenger.send("a", "b", "four", false);
+    expect(b.steered).toHaveLength(2);
+    expect(messenger.inbox("b")).toHaveLength(2);
+    add("c");
+    messenger.send("c", "b", "from c", false);
     expect(b.steered).toHaveLength(3);
   });
 

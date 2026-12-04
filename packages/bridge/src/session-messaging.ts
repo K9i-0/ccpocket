@@ -387,10 +387,17 @@ export class SessionMessenger {
     let length = 0;
     for (let i = entries.length - 1; i >= 0; i--) {
       const entry = entries[i];
-      const text = entry.text.trim();
+      // The footer of a message from another session is an instruction to
+      // its receiver, not to the session that reads it here.
+      const text = (
+        entry.role === "session"
+          ? entry.text.replace(/\n\[ccpocket: [^\n]*\]\s*$/, "")
+          : entry.text
+      ).trim();
+      // The end is kept: that is where an agent says what came of its work.
       const cut =
         text.length > READ_SESSION_ENTRY_MAX_LENGTH
-          ? `${text.slice(0, READ_SESSION_ENTRY_MAX_LENGTH)}\n… (cut)`
+          ? `… (cut)\n${text.slice(-READ_SESSION_ENTRY_MAX_LENGTH)}`
           : text;
       const block = `[${TRANSCRIPT_ROLES[entry.role]}]\n${cut}`;
       if (blocks.length > 0 && length + block.length > READ_SESSION_MAX_LENGTH) {
@@ -494,9 +501,12 @@ export class SessionMessenger {
       const envelope = this.envelope(kind, peerOf(from), body);
       // A notice asks for nothing back, so it may join the turn the session
       // is in. Anything that is owed a reply needs a turn of its own.
+      // Not past what the same sender still has waiting there: its messages
+      // are read in the order it sent them.
       if (
         kind === "notice" &&
         box.agentTurns < this.maxAgentTurns &&
+        !box.inbox.some((item) => item.from.sessionId === fromId) &&
         this.host.steer(
           target.sessionId,
           formatSessionMessage(kind, envelope.from, envelope.body),
@@ -588,9 +598,10 @@ export class SessionMessenger {
       ...(box.active ? [box.active.envelope] : []),
       ...box.inbox.filter((item) => item.kind === "message"),
     ];
-    for (const envelope of owed) {
+    // One report per sender, however many of its messages were open.
+    for (const senderId of new Set(owed.map((item) => item.from.sessionId))) {
       this.enqueueSystem(
-        envelope.from.sessionId,
+        senderId,
         peer,
         "failure",
         "No reply: the session stopped before it answered your message.",

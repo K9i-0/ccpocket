@@ -123,6 +123,7 @@ vi.mock("./sdk-process.js", () => ({
     public rewindFiles = vi.fn(async () => ({ canRewind: false }));
     public status = "idle";
     public isTurnActive = false;
+    public hasPendingSteer = false;
     public dispatchInput = vi.fn();
     public dispatchInputWithImages = vi.fn();
     public steerInput = vi.fn(() => true);
@@ -1356,6 +1357,32 @@ describe("SessionManager codex path", () => {
       expect(messenger.inbox(claudeId)).toHaveLength(1);
     });
 
+    it("starts no turn while a steer is still on its way into Claude", () => {
+      const { messenger, claudeId, codexId, claude } = setup();
+      // The turn ended before the SDK took the steered input: that input
+      // starts the next turn, and a message sent now would get its text.
+      claude.hasPendingSteer = true;
+      messenger.send(codexId, claudeId, "a question", true);
+      expect(claude.dispatchInput).not.toHaveBeenCalled();
+      claude.hasPendingSteer = false;
+      messenger.poke(claudeId);
+      expect(claude.dispatchInput).toHaveBeenCalledTimes(1);
+    });
+
+    it("reads the earlier conversation of a resumed session", () => {
+      const { manager, messenger, claudeId, codexId } = setup();
+      (manager.get(codexId) as any).pastMessages = [
+        { role: "user", content: "old prompt" },
+        { role: "user", content: "skill", isMeta: true },
+        { role: "tool_result", content: "tool output" },
+        { role: "assistant", content: [{ type: "text", text: "old answer" }] },
+      ];
+      const read = messenger.readSession(claudeId, codexId).text;
+      expect(read).toContain("The latest 2 message(s)");
+      expect(read).toContain("[its user]\nold prompt");
+      expect(read).toMatch(/\[the agent\]\nold answer$/);
+    });
+
     it("does not steer while the session waits for its user", () => {
       const { manager, messenger, claudeId, codexId, claude } = setup();
       claude.isTurnActive = true;
@@ -1385,6 +1412,10 @@ describe("SessionManager codex path", () => {
         ).toHaveLength(1),
       );
       expect(codex.steerInputStructured).toHaveBeenCalledTimes(1);
+      // Not the user's input: the recovery of the turn stays armed.
+      expect(codex.steerInputStructured.mock.calls[0][1]).toEqual({
+        unattended: true,
+      });
 
       codex.steerInputStructured.mockRejectedValueOnce(
         new Error("No active Codex turn to steer"),

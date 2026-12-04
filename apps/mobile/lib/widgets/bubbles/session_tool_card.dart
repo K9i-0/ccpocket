@@ -49,47 +49,6 @@ class _SessionToolCardState extends State<SessionToolCard> {
     return byName.length == 1 ? byName.single : null;
   }
 
-  /// A call that needs no more than a note that it happened.
-  Widget _line(
-    BuildContext context, {
-    required Key key,
-    required IconData icon,
-    required String text,
-    VoidCallback? onTap,
-  }) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>()!;
-    return Padding(
-      key: key,
-      padding: const EdgeInsets.symmetric(
-        vertical: 4,
-        horizontal: AppSpacing.bubbleMarginH,
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: appColors.subtleText),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: appColors.subtleText,
-                ),
-              ),
-            ),
-            if (onTap != null)
-              Icon(Icons.chevron_right, size: 16, color: appColors.subtleText),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -97,16 +56,14 @@ class _SessionToolCardState extends State<SessionToolCard> {
     final appColors = theme.extension<AppColors>()!;
 
     if (widget.name == sessionListToolName) {
-      return _line(
-        context,
+      return _SessionToolLine(
         key: const ValueKey('session_list_tool'),
         icon: Icons.groups_outlined,
         text: l.sessionListChecked,
       );
     }
     if (widget.name == sessionReplyLaterToolName) {
-      return _line(
-        context,
+      return _SessionToolLine(
         key: const ValueKey('session_reply_later_tool'),
         icon: Icons.schedule_send_outlined,
         text: l.sessionReplyPostponed,
@@ -115,8 +72,7 @@ class _SessionToolCardState extends State<SessionToolCard> {
     if (widget.name == sessionReadToolName) {
       final target = widget.input['session']?.toString() ?? '';
       final session = _recipient(context, target);
-      return _line(
-        context,
+      return _SessionToolLine(
         key: const ValueKey('session_read_tool'),
         icon: Icons.visibility_outlined,
         text: l.sessionReadChecked(
@@ -229,6 +185,54 @@ class _SessionToolCardState extends State<SessionToolCard> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A call that needs no more than a note that it happened.
+class _SessionToolLine extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final VoidCallback? onTap;
+
+  const _SessionToolLine({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final appColors = theme.extension<AppColors>()!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: 4,
+        horizontal: AppSpacing.bubbleMarginH,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: appColors.subtleText),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: appColors.subtleText,
+                ),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right, size: 16, color: appColors.subtleText),
+          ],
+        ),
       ),
     );
   }
