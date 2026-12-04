@@ -74,6 +74,7 @@ class MockMachineManagerService implements MachineManagerService {
     String? name,
     bool? useSsl,
     BridgeConnectionMode? connectionMode,
+    bool markFavorite = false,
   }) async {
     calls.add('recordConnection:$host:$port');
     return Machine(

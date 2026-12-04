@@ -89,6 +89,36 @@ void main() {
     },
   );
 
+  test('recordConnection keeps a hand-added machine as a favorite', () async {
+    final manager = await createManager();
+
+    final automatic = await manager.recordConnection(host: 'a.local', port: 1);
+    expect(automatic.isFavorite, isFalse);
+
+    final added = await manager.recordConnection(
+      host: 'b.local',
+      port: 1,
+      markFavorite: true,
+    );
+    expect(added.isFavorite, isTrue);
+
+    // Reconnecting some other way does not drop the favorite; adding an
+    // existing machine by hand promotes it.
+    expect(
+      (await manager.recordConnection(host: 'b.local', port: 1)).isFavorite,
+      isTrue,
+    );
+    expect(
+      (await manager.recordConnection(
+        host: 'a.local',
+        port: 1,
+        markFavorite: true,
+      )).isFavorite,
+      isTrue,
+    );
+    manager.dispose();
+  });
+
   test(
     'init normalizes bracketed saved hosts without changing machine id',
     () async {

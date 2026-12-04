@@ -214,8 +214,13 @@ class MachineManagerCubit extends Cubit<MachineManagerState> {
     String? name,
     bool? useSsl,
     BridgeConnectionMode? connectionMode,
+
+    /// Keep the machine as a favorite: the user added it by hand, so it must
+    /// not age out of the recent history.
+    bool markFavorite = false,
   }) async {
     return await _service.recordConnection(
+      markFavorite: markFavorite,
       host: host,
       port: port,
       apiKey: apiKey,

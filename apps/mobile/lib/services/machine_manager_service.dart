@@ -434,6 +434,7 @@ class MachineManagerService {
     String? name,
     bool? useSsl,
     BridgeConnectionMode? connectionMode,
+    bool markFavorite = false,
   }) async {
     final normalizedHost = normalizeHostInput(host);
     var machine = findByHostPort(normalizedHost, port);
@@ -444,6 +445,7 @@ class MachineManagerService {
         host: normalizedHost,
         lastConnected: DateTime.now(),
         name: name ?? machine.name,
+        isFavorite: markFavorite ? true : machine.isFavorite,
         useSsl: useSsl ?? machine.useSsl,
         connectionMode: connectionMode ?? machine.connectionMode,
         hasResolvedTransport:
@@ -472,6 +474,7 @@ class MachineManagerService {
             connectionMode == BridgeConnectionMode.automatic && useSsl != null,
         lastConnected: DateTime.now(),
         hasApiKey: apiKey != null && apiKey.isNotEmpty,
+        isFavorite: markFavorite,
       );
       _machines.add(machine);
     }

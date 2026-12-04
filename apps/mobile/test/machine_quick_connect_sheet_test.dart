@@ -4,6 +4,7 @@ import 'package:ccpocket/features/session_list/widgets/machine_quick_connect_she
 import 'package:ccpocket/l10n/app_localizations.dart';
 import 'package:ccpocket/l10n/app_localizations_delegates.dart';
 import 'package:ccpocket/theme/app_theme.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,6 +102,28 @@ void main() {
 
     await tester.tap(submit);
     await tester.pumpAndSettle();
+    expect(connected, [('ws://192.168.1.5:8765', _secret)]);
+  });
+
+  testWidgets('a link pasted over longer text is hidden', (tester) async {
+    await openSheet(tester);
+    await tester.enterText(input, 'x' * 200);
+    await tester.enterText(input, _link);
+    await tester.pumpAndSettle();
+
+    expect(summary, findsOneWidget);
+    expect(find.textContaining(_secret), findsNothing);
+  });
+
+  testWidgets('Enter connects after a pasted link replaced the field', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await tester.enterText(input, _link);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
     expect(connected, [('ws://192.168.1.5:8765', _secret)]);
   });
 

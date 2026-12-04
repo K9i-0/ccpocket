@@ -793,6 +793,7 @@ class _SessionListScreenState extends State<SessionListScreen>
     String rawUrl,
     String? apiKey, {
     BridgeConnectionMode? requestedConnectionMode,
+    bool markFavorite = false,
   }) async {
     var url = rawUrl.trim();
     if (url.isEmpty) return;
@@ -882,6 +883,7 @@ class _SessionListScreenState extends State<SessionListScreen>
           apiKey: trimmedApiKey.isNotEmpty ? trimmedApiKey : null,
           useSsl: uri.scheme == 'https',
           connectionMode: connectionMode,
+          markFavorite: markFavorite,
         );
       }
     }
@@ -3165,7 +3167,9 @@ class _SessionListScreenState extends State<SessionListScreen>
       builder: (ctx) => MachineQuickConnectSheet(
         readClipboard: widget.clipboardReader ?? defaultClipboardTextReader,
         onCheck: _checkQuickConnectTarget,
-        onConnect: (target, apiKey) => _connectWithParams(target, apiKey),
+        // Added by hand, like the full form: keep it as a favorite.
+        onConnect: (target, apiKey) =>
+            _connectWithParams(target, apiKey, markFavorite: true),
         onOpenAdvanced: _showAddMachineForm,
       ),
     );

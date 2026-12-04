@@ -300,6 +300,7 @@ class _StaticMachineManagerService implements MachineManagerService {
     String? name,
     bool? useSsl,
     BridgeConnectionMode? connectionMode,
+    bool markFavorite = false,
   }) async => Machine(
     id: 'recorded',
     host: host,

@@ -51,6 +51,7 @@ class _MachineQuickConnectSheetState extends State<MachineQuickConnectSheet> {
   final _keyController = TextEditingController();
   final _inputFocus = FocusNode();
   final _keyFocus = FocusNode();
+  final _submitFocus = FocusNode();
 
   /// Set when the input carried an API key; replaces the text field.
   QuickConnectTarget? _hidden;
@@ -65,13 +66,15 @@ class _MachineQuickConnectSheetState extends State<MachineQuickConnectSheet> {
     _keyController.dispose();
     _inputFocus.dispose();
     _keyFocus.dispose();
+    _submitFocus.dispose();
     super.dispose();
   }
 
   void _onInputChanged(String value) {
-    // More than one character at once is a paste. Pasted text that carries an
-    // API key leaves the field right away.
-    final pasted = value.length - _previousInput.length > 1;
+    // Anything but a single typed or deleted character is a paste, including
+    // one that replaces a selection. Pasted text that carries an API key
+    // leaves the field right away.
+    final pasted = (value.length - _previousInput.length).abs() != 1;
     _previousInput = value;
     if (pasted) {
       final parsed = parseQuickConnectInput(value);
@@ -91,6 +94,8 @@ class _MachineQuickConnectSheetState extends State<MachineQuickConnectSheet> {
       _needsKey = false;
       _error = null;
     });
+    // The field is gone; keep Enter working by moving focus to the button.
+    _submitFocus.requestFocus();
   }
 
   void _clearHidden() {
@@ -299,6 +304,7 @@ class _MachineQuickConnectSheetState extends State<MachineQuickConnectSheet> {
                 const SizedBox(height: 16),
                 FilledButton(
                   key: const ValueKey('quick_connect_submit_button'),
+                  focusNode: _submitFocus,
                   onPressed: _checking ? null : _submit,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
