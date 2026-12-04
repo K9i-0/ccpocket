@@ -2219,7 +2219,7 @@ export class BridgeWebSocketServer {
 
   /**
    * Let the sessions started from now on message each other. Off by default:
-   * every agent gets two more tools, and one session can start a turn in
+   * every agent gets the session tools, and one session can start a turn in
    * another (docs/session-messaging.md). Calling it again can add Antigravity
    * but never takes anything away: that needs a restart.
    */

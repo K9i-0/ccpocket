@@ -229,6 +229,12 @@ export interface SessionMessengerHost {
    * the recorded prompt, or undefined when it could not be sent.
    */
   deliver(sessionId: string, text: string): number | undefined;
+  /**
+   * Put `text` into the session's running turn, without ending it. False
+   * when the session is not in a turn that takes input. An agent may still
+   * refuse it afterwards (its turn just ended): `onRejected` is called then.
+   */
+  steer(sessionId: string, text: string, onRejected: () => void): boolean;
   replySince(sessionId: string, seq: number): SessionReplyOutcome;
   /** The latest `limit` messages with text, oldest first. */
   recent(sessionId: string, limit: number): SessionTranscriptEntry[];
@@ -251,7 +257,10 @@ interface Mailbox {
    * message to the sender is the reply.
    */
   owed: Envelope[];
-  /** Turns started by other sessions since the user last wrote here. */
+  /**
+   * Turns started by other sessions, and notices put into running turns,
+   * since the user last wrote here.
+   */
   agentTurns: number;
 }
 
@@ -483,6 +492,23 @@ export class SessionMessenger {
       }
       const as = postponed ? " as the reply you postponed" : "";
       const envelope = this.envelope(kind, peerOf(from), body);
+      // A notice asks for nothing back, so it may join the turn the session
+      // is in. Anything that is owed a reply needs a turn of its own.
+      if (
+        kind === "notice" &&
+        box.agentTurns < this.maxAgentTurns &&
+        this.host.steer(
+          target.sessionId,
+          formatSessionMessage(kind, envelope.from, envelope.body),
+          () => this.onSteerRejected(target.sessionId, envelope),
+        )
+      ) {
+        box.agentTurns += 1;
+        lines.push(
+          `Delivered to ${label}, which is working: it reads it without waiting for its turn to end.`,
+        );
+        continue;
+      }
       box.inbox.push(envelope);
       this.onInboxChanged?.(target.sessionId);
       this.tryDeliver(target.sessionId);
@@ -613,6 +639,16 @@ export class SessionMessenger {
       }
     }
     return dropped.length;
+  }
+
+  /** The agent did not take a steered notice: it waits like any other. */
+  private onSteerRejected(sessionId: string, envelope: Envelope): void {
+    if (!this.host.get(sessionId)) return;
+    const box = this.mailbox(sessionId);
+    box.agentTurns = Math.max(0, box.agentTurns - 1);
+    box.inbox.push(envelope);
+    this.onInboxChanged?.(sessionId);
+    this.tryDeliver(sessionId);
   }
 
   /** Whether `debtorId` postponed its reply to a message from `senderId`. */

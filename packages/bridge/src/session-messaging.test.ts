@@ -21,6 +21,10 @@ interface FakeSession extends SessionRef {
   delivered: string[];
   reply: SessionReplyOutcome;
   transcript: SessionTranscriptEntry[];
+  /** In a turn that takes steered input. */
+  steerable: boolean;
+  steered: string[];
+  rejectSteer?: () => void;
 }
 
 function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
@@ -47,6 +51,13 @@ function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
       seq += 1;
       return seq;
     },
+    steer: (id, text, onRejected) => {
+      const session = sessions.get(id);
+      if (!session?.steerable) return false;
+      session.steered.push(text);
+      session.rejectSteer = onRejected;
+      return true;
+    },
     replySince: (id) => sessions.get(id)?.reply ?? { kind: "empty" },
     recent: (id, limit) => (sessions.get(id)?.transcript ?? []).slice(-limit),
   };
@@ -65,6 +76,8 @@ function setup(options?: { maxAgentTurns?: number; maxInbox?: number }) {
       delivered: [],
       reply: { kind: "text", text: `answer from ${id}` },
       transcript: [],
+      steerable: false,
+      steered: [],
       ...extra,
     };
     sessions.set(id, session);
@@ -648,6 +661,75 @@ describe("SessionMessenger", () => {
     messenger.onSessionGone({ sessionId: "a", name: "a", provider: a.provider });
     expect(messenger.listSessions("b").text).not.toContain("postponed");
     expect(messenger.replyLater("b").isError).toBe(true);
+  });
+
+  it("puts a notice into the running turn of a busy session", () => {
+    const { messenger, add } = setup();
+    add("a", { name: "Planner" });
+    const b = add("b", { name: "Render", free: false, status: "running", steerable: true });
+    const sent = messenger.send("a", "b", "Scene 2 changed", false);
+    expect(sent.text).toBe(
+      'Delivered to "Render", which is working: it reads it without waiting for its turn to end.',
+    );
+    expect(b.steered).toHaveLength(1);
+    expect(b.steered[0]).toMatch(/^\[ccpocket notice from "Planner" /);
+    expect(b.steered[0]).toContain("No reply is expected");
+    expect(messenger.inbox("b")).toHaveLength(0);
+    expect(b.delivered).toHaveLength(0);
+  });
+
+  it("never steers a message that wants a reply", () => {
+    const { messenger, add, finishTurn } = setup();
+    add("a");
+    const b = add("b", { free: false, status: "running", steerable: true });
+    expect(messenger.send("a", "b", "a question", true).text).toContain(
+      "Queued for",
+    );
+    expect(b.steered).toHaveLength(0);
+    expect(messenger.inbox("b")).toHaveLength(1);
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(1);
+  });
+
+  it("queues a notice the session cannot take into its turn", () => {
+    const { messenger, add } = setup();
+    add("a");
+    const b = add("b", { free: false, status: "waiting_approval" });
+    expect(messenger.send("a", "b", "fyi", false).text).toContain("Queued for");
+    expect(b.steered).toHaveLength(0);
+    expect(messenger.inbox("b")).toHaveLength(1);
+  });
+
+  it("counts steered notices towards the limit of agent-started turns", () => {
+    const { messenger, add } = setup({ maxAgentTurns: 2 });
+    add("a");
+    const b = add("b", { free: false, status: "running", steerable: true });
+    messenger.send("a", "b", "one", false);
+    messenger.send("a", "b", "two", false);
+    const third = messenger.send("a", "b", "three", false);
+    expect(b.steered).toHaveLength(2);
+    expect(third.text).toContain("Held for");
+    expect(messenger.inboxState("b")?.heldByLimit).toBe(true);
+    // The user writes: the count starts again.
+    messenger.onUserInput("b");
+    messenger.send("a", "b", "four", false);
+    expect(b.steered).toHaveLength(3);
+  });
+
+  it("delivers a refused steer as a turn of its own", () => {
+    const { messenger, add, finishTurn } = setup({ maxAgentTurns: 1 });
+    add("a");
+    const b = add("b", { free: false, status: "running", steerable: true });
+    messenger.send("a", "b", "late", false);
+    expect(b.steered).toHaveLength(1);
+    // The agent's turn had just ended: it refuses, and the notice waits.
+    b.steerable = false;
+    b.rejectSteer!();
+    expect(messenger.inbox("b")).toHaveLength(1);
+    expect(messenger.inboxState("b")?.heldByLimit).toBe(false);
+    finishTurn("b");
+    expect(b.delivered).toHaveLength(1);
+    expect(b.delivered[0]).toContain("late");
   });
 
   it("answers tool calls by name", () => {

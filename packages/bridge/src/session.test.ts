@@ -1331,6 +1331,74 @@ describe("SessionManager codex path", () => {
       expect(codex.sendInputStructured.mock.calls[1][0]).toContain("agent second");
     });
 
+    it("steers a notice into the running turn and records it as a prompt", () => {
+      const { manager, messenger, claudeId, codexId, claude, forwarded } = setup();
+      claude.isTurnActive = true;
+      claude.emit("status", "running");
+      const sent = messenger.send(codexId, claudeId, "Scene 2 changed", false);
+      expect(sent.text).toContain("without waiting for its turn to end");
+      expect(claude.steerInput).toHaveBeenCalledTimes(1);
+      expect(claude.dispatchInput).not.toHaveBeenCalled();
+      const text = claude.steerInput.mock.calls[0][0] as string;
+      expect(text).toMatch(/^\[ccpocket notice from /);
+      const recorded = forwarded.filter(
+        (item) => item.id === claudeId && item.message.type === "user_input",
+      );
+      expect(recorded).toHaveLength(1);
+      expect((recorded[0].message as { text: string }).text).toBe(text);
+      // It is not the user's prompt to take back.
+      expect(manager.retractableUserInput(claudeId)).toBeNull();
+      expect(messenger.inbox(claudeId)).toHaveLength(0);
+
+      // A question still waits for a turn of its own.
+      messenger.send(codexId, claudeId, "And a question", true);
+      expect(claude.steerInput).toHaveBeenCalledTimes(1);
+      expect(messenger.inbox(claudeId)).toHaveLength(1);
+    });
+
+    it("does not steer while the session waits for its user", () => {
+      const { manager, messenger, claudeId, codexId, claude } = setup();
+      claude.isTurnActive = true;
+      claude.emit("status", "waiting_approval");
+      messenger.send(codexId, claudeId, "one", false);
+      claude.emit("status", "running");
+      manager.queueInput(claudeId, {
+        itemId: "q1", text: "user first", createdAt: new Date().toISOString(),
+      });
+      messenger.send(codexId, claudeId, "two", false);
+      manager.beginUserInput(claudeId);
+      messenger.send(codexId, claudeId, "three", false);
+      expect(claude.steerInput).not.toHaveBeenCalled();
+      expect(messenger.inbox(claudeId)).toHaveLength(3);
+    });
+
+    it("queues a notice that Codex refuses to steer", async () => {
+      const { messenger, claudeId, codexId, codex, forwarded } = setup();
+      codex.isWaitingForInput = false;
+      codex.emit("status", "running");
+      messenger.send(claudeId, codexId, "first", false);
+      await vi.waitFor(() =>
+        expect(
+          forwarded.filter(
+            (item) => item.id === codexId && item.message.type === "user_input",
+          ),
+        ).toHaveLength(1),
+      );
+      expect(codex.steerInputStructured).toHaveBeenCalledTimes(1);
+
+      codex.steerInputStructured.mockRejectedValueOnce(
+        new Error("No active Codex turn to steer"),
+      );
+      messenger.send(claudeId, codexId, "second", false);
+      await vi.waitFor(() => expect(messenger.inbox(codexId)).toHaveLength(1));
+      expect(
+        forwarded.filter(
+          (item) => item.id === codexId && item.message.type === "user_input",
+        ),
+      ).toHaveLength(1);
+      expect(codex.sendInputStructured).not.toHaveBeenCalled();
+    });
+
     it("does not deliver while delivery is blocked or the session waits for approval", () => {
       const { manager, messenger, claudeId, codexId, codex } = setup();
       let blocked = true;

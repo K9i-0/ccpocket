@@ -1395,7 +1395,7 @@ export class SessionManager {
 
   /**
    * Let the sessions started from now on message each other. Off by
-   * default: it gives every agent two more tools and lets one session start
+   * default: it gives every agent the session tools and lets one session start
    * a turn in another.
    */
   enableSessionMessaging(
@@ -1480,6 +1480,11 @@ export class SessionManager {
         const session = this.sessions.get(sessionId);
         if (!session || !this.canStartAgentTurn(session)) return undefined;
         return this.startAgentTurn(session, text);
+      },
+      steer: (sessionId, text, onRejected) => {
+        const session = this.sessions.get(sessionId);
+        if (!session || !this.canSteerAgentInput(session)) return false;
+        return this.steerAgentInput(session, text, onRejected);
       },
       replySince: (sessionId, seq) => {
         const session = this.sessions.get(sessionId);
@@ -1589,6 +1594,84 @@ export class SessionManager {
       );
     }
     return false;
+  }
+
+  /**
+   * Whether input from another session may join the running turn. Not while
+   * the session waits for its user (approval, queued or arriving input), and
+   * not while it compacts, is limited or is handed off.
+   */
+  private canSteerAgentInput(session: SessionInfo): boolean {
+    if (!this.isSessionPublished(session.id)) return false;
+    if (session.status !== "running" || session.queuedInput) return false;
+    if (this.userInputsInFlight.has(session.id)) return false;
+    if (this.isUsageLimited(session.id)) return false;
+    if (this.sessionDeliveryBlocked?.(session.id)) return false;
+    if (session.process instanceof CodexProcess) {
+      return !session.process.isWaitingForInput;
+    }
+    if (session.process instanceof SdkProcess) {
+      return session.process.isRunning !== false && session.process.isTurnActive;
+    }
+    if (session.process instanceof AntigravityProcess) {
+      return (
+        session.process.isRunning &&
+        !session.process.isReplaying &&
+        session.process.isTurnActive
+      );
+    }
+    return false;
+  }
+
+  /**
+   * Put `text` into the running turn and record it as a prompt. It is no
+   * input of the user: the count of agent-started turns is left alone, and
+   * so is what the user may still take back into the composer.
+   */
+  private steerAgentInput(
+    session: SessionInfo,
+    text: string,
+    onRejected: () => void,
+  ): boolean {
+    const record = () => {
+      if (this.sessions.get(session.id) !== session) return;
+      const userMsg = {
+        type: "user_input",
+        text,
+        ...(session.process instanceof CodexProcess
+          ? { userMessageUuid: nextCodexUserTurnUuid(session) }
+          : {}),
+        timestamp: new Date().toISOString(),
+      } as ServerMessage;
+      session.lastActivityAt = new Date();
+      const hadTurnOutput = session.turnOutputSinceUserInput;
+      this.appendHistoryToSession(session, userMsg);
+      session.turnOutputSinceUserInput = hadTurnOutput;
+      this.markPendingCodexUserEcho(session, userMsg);
+      this.onMessage(session.id, userMsg);
+    };
+    if (session.process instanceof CodexProcess) {
+      // Codex answers the steer; a turn that just ended refuses it.
+      session.process.steerInputStructured(text, {}).then(record, (err) => {
+        console.warn(
+          `[session] Steered notice refused for ${session.id}; it waits in the inbox: ${err instanceof Error ? err.message : err}`,
+        );
+        onRejected();
+      });
+      return true;
+    }
+    if (session.process instanceof SdkProcess) {
+      // Without a running turn `steerInput` would start one.
+      if (!session.process.isTurnActive) return false;
+      session.process.steerInput(text);
+    } else if (session.process instanceof AntigravityProcess) {
+      // A prompt sent during a turn joins it.
+      if (!session.process.sendInput(text)) return false;
+    } else {
+      return false;
+    }
+    record();
+    return true;
   }
 
   /** Record `text` as a prompt and start a turn with it. */
