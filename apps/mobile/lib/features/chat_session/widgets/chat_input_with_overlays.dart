@@ -1236,26 +1236,28 @@ class ChatInputWithOverlays extends HookWidget {
       final bridge = context.read<BridgeService>();
       final projectPath = context.read<ChatSessionCubit>().state.projectPath;
       historySheetOpen.value = true;
+      final macConstraints = macOSModalBottomSheetConstraints(context);
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        constraints:
-            macOSModalBottomSheetConstraints(context) ??
-            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-        builder: (_) => PromptHistorySheet(
-          service: service,
-          bridgeService: bridge,
-          currentProjectPath: projectPath,
-          currentProjectId: workspace?.projectId,
-          currentBridgeId:
-              bridge.promptHistoryBridgeId ??
-              service.bridgeIdForUrl(bridge.lastUrl),
-          onSelect: (text) {
-            inputController.text = text;
-            inputController.selection = TextSelection.fromPosition(
-              TextPosition(offset: text.length),
-            );
-          },
+        constraints: macConstraints ?? const BoxConstraints(),
+        builder: (sheetContext) => _PromptHistorySheetFrame(
+          limitHeight: macConstraints == null,
+          child: PromptHistorySheet(
+            service: service,
+            bridgeService: bridge,
+            currentProjectPath: projectPath,
+            currentProjectId: workspace?.projectId,
+            currentBridgeId:
+                bridge.promptHistoryBridgeId ??
+                service.bridgeIdForUrl(bridge.lastUrl),
+            onSelect: (text) {
+              inputController.text = text;
+              inputController.selection = TextSelection.fromPosition(
+                TextPosition(offset: text.length),
+              );
+            },
+          ),
         ),
       ).whenComplete(() => historySheetOpen.value = false);
     }
@@ -1280,6 +1282,9 @@ class ChatInputWithOverlays extends HookWidget {
           text: next,
           selection: TextSelection.collapsed(offset: next.length),
         );
+        // A recalled `/command` or `@file` must not open its completion list:
+        // the list would take the next arrow key and Enter.
+        hideAllCompletions();
       }());
       return KeyEventResult.handled;
     }
@@ -1868,4 +1873,39 @@ class _TextOffsetEdit {
     required this.end,
     required this.replacementLength,
   });
+}
+
+/// Keeps the prompt history above the on-screen keyboard.
+///
+/// The sheet is at most 70% of the screen, plus the keyboard's height while
+/// it is up, so the rows stay visible during a search.
+class _PromptHistorySheetFrame extends StatelessWidget {
+  const _PromptHistorySheetFrame({
+    required this.limitHeight,
+    required this.child,
+  });
+
+  /// False on macOS, where the route's own constraints size the sheet.
+  final bool limitHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final inset = media.viewInsets.bottom;
+    final padded = Padding(
+      padding: EdgeInsets.only(bottom: inset),
+      child: child,
+    );
+    if (!limitHeight) return padded;
+    final screen = media.size.height;
+    final wanted = screen * 0.7 + inset;
+    final available = screen - media.viewPadding.top - 16;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: wanted < available ? wanted : available,
+      ),
+      child: padded,
+    );
+  }
 }

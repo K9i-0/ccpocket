@@ -256,14 +256,17 @@ class _PromptHistorySheetBodyState extends State<_PromptHistorySheetBody> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              l.promptHistory,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Text(
+                                l.promptHistory,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                            const Spacer(),
                             _HeaderIconButton(
                               key: const ValueKey(
                                 'prompt_history_filter_button',

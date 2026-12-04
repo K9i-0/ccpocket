@@ -14,9 +14,9 @@ bool isPlainKeyPress(KeyEvent event, LogicalKeyboardKey key) {
 /// Whether [event] is Ctrl+[key], e.g. Ctrl+P.
 ///
 /// macOS can deliver Ctrl+letter text-editing bindings without the control
-/// modifier set, so the control character itself also counts. A press that
-/// carries no character and no modifier does not: with a Japanese input
-/// method that is how an ordinary letter can arrive.
+/// modifier set, so a press that carries the control character, or no
+/// character at all, also counts. A typed letter always carries its
+/// character. The composer's Ctrl+K / Ctrl+D handling works the same way.
 bool isControlLetterPress(
   KeyEvent event, {
   required LogicalKeyboardKey key,
@@ -32,7 +32,7 @@ bool isControlLetterPress(
   }
   if (hardware.isControlPressed) return true;
   final character = event.character;
-  if (character == null) return false;
+  if (character == null) return true;
   final runes = character.runes.toList(growable: false);
   return runes.length == 1 && runes.single == controlCharacter;
 }

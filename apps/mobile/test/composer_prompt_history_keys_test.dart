@@ -13,6 +13,7 @@ import 'package:ccpocket/services/draft_service.dart';
 import 'package:ccpocket/services/prompt_history_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/utils/composer_tokens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -230,6 +231,24 @@ void main() {
       expect(input.text, '/');
     });
 
+    testWidgets('steps over a recalled command or mention', (tester) async {
+      final (input, _, history) = await pumpComposer(tester);
+      history.texts
+        ..clear()
+        ..addAll(['newest', '/compact', 'see @lib/main.dart', 'oldest']);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(input.text, '/compact');
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(input.text, 'see @lib/main.dart');
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(input.text, 'oldest');
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(input.text, '/compact');
+    });
+
     testWidgets('↓ in an empty composer does nothing', (tester) async {
       final (input, _, history) = await pumpComposer(tester);
 
@@ -257,6 +276,33 @@ void main() {
       chat.requestPromptHistory();
       await tester.pumpAndSettle();
       expect(find.byType(PromptHistorySheet), findsOneWidget);
+    });
+
+    testWidgets('on a phone the sheet stays above the on-screen keyboard', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      try {
+        final (_, chat, _) = await pumpComposer(tester);
+
+        chat.requestPromptHistory();
+        await tester.pumpAndSettle();
+        tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
+        await tester.pumpAndSettle();
+
+        const keyboardTop = 844.0 - 336.0;
+        final sheet = tester.getRect(find.byType(PromptHistorySheet));
+        expect(sheet.bottom, lessThanOrEqualTo(keyboardTop));
+        for (final text in ['newest', 'oldest']) {
+          final row = tester.getRect(find.text(text));
+          expect(row.bottom, lessThanOrEqualTo(keyboardTop));
+        }
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     testWidgets('search, select with the keyboard, and land in the composer', (
