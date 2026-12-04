@@ -49,8 +49,8 @@ make_phone() {
 }
 
 # Back phone: approvals list, tilted slightly left; Front phone: conversation, tilted slightly right
-make_phone "$RAW/03_approval_list.png" 214 -6 "$work_dir/phone_back.png"
-make_phone "$RAW/01_conversation.png" 236 5 "$work_dir/phone_front.png"
+make_phone "$RAW/02_task_progress.png" 214 -6 "$work_dir/phone_back.png"
+make_phone "$RAW/01_running_sessions.png" 236 5 "$work_dir/phone_front.png"
 
 # Agent pill strip
 make_agent_pill() {

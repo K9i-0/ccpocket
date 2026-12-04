@@ -8,12 +8,13 @@
 
 ```bash
 bash scripts/landing-preview/prepare.sh
-node scripts/landing-preview/serve.mjs &                # LP Video / Audio のメディア。PIDを控える
+node scripts/landing-preview/serve.mjs &                # 公式サイト用の Video / Audio を撮るときだけ必要。PIDを控える
 cd apps/mobile_preview
 flutter run -d macos --debug --pid-file /tmp/mdp-run.pid > /tmp/mdp-run.log 2>&1 &
 grep "Dart VM Service" /tmp/mdp-run.log                 # 起動を待ち、さらに数秒（初期化）待つ
 cd ../..
 node scripts/store-preview/capture.mjs ws://127.0.0.1:<port>/<token>=/ws   # --only iphone|ipad で絞れる
+# 公式サイト専用の Video / Audio（ストアには使わない）: --only site --out <dir>
 ```
 
 - `capture.mjs` が下の表の全シナリオを開き、iPhone・Duo はダーク、iPad はライトで `en-US/` に保存し、最後にテーマと言語を system に戻す。
@@ -125,7 +126,7 @@ grep "Dart VM Service" /tmp/ss-run.log   # 起動完了まで待つ
 
 出力の `http://127.0.0.1:<port>/<token>=/` を `ws://127.0.0.1:<port>/<token>=/ws` にして Marionette `connect` に渡す。dart-mcp `launch_app` が使える環境ならそれでもよい。
 
-LP シナリオ（Video / Audio）用のメディアを用意する。サーバーは撮影が終わるまで動かしておく。
+公式サイト用の Video / Audio を撮る場合だけ、メディアを用意する（ストア用の6枚には不要）。サーバーは撮影が終わるまで動かしておく。
 
 ```bash
 bash scripts/landing-preview/prepare.sh
@@ -144,7 +145,7 @@ node scripts/landing-preview/serve.mjs &   # 127.0.0.1:8898。PIDを控える
 各 Key について次を繰り返す。
 
 1. 表の呼び出しと `scenario` で遷移する。
-2. 3秒待つ（Video / Audio はメディアの読み込みを待つ）。
+2. 3秒待つ。
 3. 撮影する。
 
    ```bash
@@ -166,7 +167,7 @@ Duo は他の作業でも使われていることが多い。`mise exec -- agent
 xcrun simctl io $ID screenshot --display=1 apps/mobile/fastlane/screenshots/en-US/duo_<key>.png
 ```
 
-各 Key は iPhone と同じく、遷移 → 3秒待機（Video / Audio は読み込み待ちと操作UI表示）→ 撮影 → `ccpocket.popToRoot`。`Recent Sessions` / `Approval List` のストア用モック一覧は、操作列があると本物と同じく検索と New を列に、ギャラリー等をタイトル横の接続先メニューに移す。撮影後に `fold open` と `status_bar clear` で戻す。
+各 Key は iPhone と同じく、遷移 → 3秒待機 → 撮影 → `ccpocket.popToRoot`。`Self-Hosted Agents` / `Approval List` のストア用モック一覧は、操作列があると本物と同じく検索と New を列に、ギャラリー等をタイトル横の接続先メニューに移す。撮影後に `fold open` と `status_bar clear` で戻す。
 
 ## 4. iPad 撮影
 
