@@ -636,6 +636,7 @@ void main() {
         {
           'codex': ['5h', '1w'],
           'claude': ['5h', '1w', 'model:Fable'],
+          // Not reported now: only the saved window, so it can be removed.
           'antigravity:Gemini Models': ['5h'],
         },
       );

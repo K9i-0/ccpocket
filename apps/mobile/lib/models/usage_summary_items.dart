@@ -143,11 +143,8 @@ List<UsageInfo> _orderedEntries(
     ),
 ];
 
-String _defaultWindow(UsageInfo info) =>
-    info.fiveHour != null ? usageWindowFiveHour : usageWindowSevenDay;
-
 /// The selection used until the user customizes it: the 5h window of every
-/// entry, or 1w for an entry that reports no 5h window. Antigravity has several quota groups; only one is picked, the Gemini
+/// entry. Antigravity has several quota groups; only one is picked, the Gemini
 /// one (its own models) when present.
 List<UsageSummaryItem> defaultUsageSummaryItems(List<UsageInfo> providers) {
   final items = <UsageSummaryItem>[];
@@ -166,13 +163,13 @@ List<UsageSummaryItem> defaultUsageSummaryItems(List<UsageInfo> providers) {
       items.add(
         UsageSummaryItem(
           usageKey: picked.usageKey,
-          window: _defaultWindow(picked),
+          window: usageWindowFiveHour,
         ),
       );
       continue;
     }
     items.add(
-      UsageSummaryItem(usageKey: usage.usageKey, window: _defaultWindow(usage)),
+      UsageSummaryItem(usageKey: usage.usageKey, window: usageWindowFiveHour),
     );
   }
   return items;
@@ -265,8 +262,9 @@ class UsageSummaryOptionGroup {
   });
 }
 
-/// Builds the choices for the summary item sheet: every window the Bridge
-/// reports for the entries not hidden by [hiddenUsageKeys], plus saved
+/// Builds the choices for the summary item sheet: 5h, 1w and every model
+/// window the Bridge reports for the entries not hidden by
+/// [hiddenUsageKeys], plus saved
 /// [selection] items that are not reported now so they can still be removed.
 List<UsageSummaryOptionGroup> buildUsageSummaryOptionGroups({
   required List<UsageInfo> providers,
@@ -280,7 +278,13 @@ List<UsageSummaryOptionGroup> buildUsageSummaryOptionGroups({
     providerOrder,
     hiddenUsageKeys,
   )) {
-    final windows = windowsByKey.putIfAbsent(info.usageKey, () => []);
+    // 5h and 1w are always offered: a window can be missing for a while (an
+    // expired window, a short-term limit switched off), and the choice must
+    // not depend on when the sheet is opened.
+    final windows = windowsByKey.putIfAbsent(
+      info.usageKey,
+      () => [usageWindowFiveHour, usageWindowSevenDay],
+    );
     for (final id in usageWindowIds(info)) {
       if (!windows.contains(id)) windows.add(id);
     }

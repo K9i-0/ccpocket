@@ -4,6 +4,7 @@ import 'package:ccpocket/features/session_list/state/recent_session_filters.dart
 import 'package:ccpocket/features/session_list/state/session_list_cubit.dart';
 import 'package:ccpocket/features/session_list/state/session_list_state.dart';
 import 'package:ccpocket/features/session_list/widgets/home_content.dart';
+import 'package:ccpocket/features/session_list/widgets/running_sessions_header.dart';
 import 'package:ccpocket/features/session_list/widgets/session_filter_bar.dart';
 import 'package:ccpocket/features/session_list/widgets/session_list_loading_view.dart';
 import 'package:ccpocket/models/messages.dart';
@@ -559,6 +560,36 @@ void main() {
         find.byKey(const ValueKey('running_sessions_empty_message')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('records the header width for the usage settings preview', (
+      tester,
+    ) async {
+      // A narrow sidebar: the preview must shrink the way this pane does.
+      tester.view.physicalSize = const Size(260, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      RunningSessionsHeader.lastListWidth = null;
+
+      await tester.pumpWidget(
+        _buildHomeContent(
+          recentSessions: [_session(id: 's1')],
+          usageOverride: const [
+            UsageInfo(
+              provider: 'codex',
+              sevenDay: UsageWindow(utilization: 14, resetsAt: ''),
+            ),
+          ],
+          cubit: cubit,
+          draftService: draftService,
+          revenueCatService: revenueCatService,
+          supportBannerService: supportBannerService,
+        ),
+      );
+      await tester.pump();
+
+      // 260 minus the 12px list padding on each side.
+      expect(RunningSessionsHeader.lastListWidth, 236);
     });
 
     testWidgets('keeps Codex usage visible when no session is active', (

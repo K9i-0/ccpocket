@@ -238,7 +238,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('picks 1w by default for a tool without a 5h window', (
+    testWidgets('offers 5h for a tool that reports no 5h window right now', (
       tester,
     ) async {
       const weeklyOnly = UsageInfo(
@@ -248,8 +248,14 @@ void main() {
       await tester.pumpWidget(
         _buildSheet(onSaved: (_) {}, providers: const [weeklyOnly]),
       );
-      expect(_chip('claude', '5h'), findsNothing);
-      expect(tester.widget<FilterChip>(_chip('claude', '1w')).selected, isTrue);
+      // The 5h window comes back later, so it stays selectable; meanwhile
+      // the header shows 1w in its place.
+      expect(tester.widget<FilterChip>(_chip('claude', '5h')).selected, isTrue);
+      expect(
+        tester.widget<FilterChip>(_chip('claude', '1w')).selected,
+        isFalse,
+      );
+      expect(_inPreview(find.text('1w 92%')), findsOneWidget);
     });
 
     testWidgets('keeps a saved window the Bridge no longer reports', (
