@@ -143,8 +143,11 @@ List<UsageInfo> _orderedEntries(
     ),
 ];
 
+String _defaultWindow(UsageInfo info) =>
+    info.fiveHour != null ? usageWindowFiveHour : usageWindowSevenDay;
+
 /// The selection used until the user customizes it: the 5h window of every
-/// entry. Antigravity has several quota groups; only one is picked, the Gemini
+/// entry, or 1w for an entry that reports no 5h window. Antigravity has several quota groups; only one is picked, the Gemini
 /// one (its own models) when present.
 List<UsageSummaryItem> defaultUsageSummaryItems(List<UsageInfo> providers) {
   final items = <UsageSummaryItem>[];
@@ -163,13 +166,13 @@ List<UsageSummaryItem> defaultUsageSummaryItems(List<UsageInfo> providers) {
       items.add(
         UsageSummaryItem(
           usageKey: picked.usageKey,
-          window: usageWindowFiveHour,
+          window: _defaultWindow(picked),
         ),
       );
       continue;
     }
     items.add(
-      UsageSummaryItem(usageKey: usage.usageKey, window: usageWindowFiveHour),
+      UsageSummaryItem(usageKey: usage.usageKey, window: _defaultWindow(usage)),
     );
   }
   return items;

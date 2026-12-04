@@ -42,8 +42,10 @@ Widget _buildSheet({
   bool initialSmart = true,
   List<UsageInfo> providers = const [_claude, _gemini, _others],
   double width = 400,
+  bool useAmbientMediaQuery = false,
 }) {
   return MaterialApp(
+    useInheritedMediaQuery: useAmbientMediaQuery,
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('ja'),
@@ -193,6 +195,7 @@ void main() {
     });
 
     testWidgets('reset restores the default and smart display', (tester) async {
+      await useTallSurface(tester);
       _Saved? saved;
       await tester.pumpWidget(
         _buildSheet(
@@ -208,6 +211,45 @@ void main() {
       );
       expect(saved!.items, isNull);
       expect(saved!.smart, isTrue);
+    });
+
+    testWidgets('matches the list width when the sheet is as wide', (
+      tester,
+    ) async {
+      // On a phone the list is the screen minus its 12px padding.
+      RunningSessionsHeader.lastListWidth = 376;
+      await tester.pumpWidget(_buildSheet(onSaved: (_) {}, width: 400));
+      final header = _inPreview(
+        find.byKey(const ValueKey('running_sessions_header')),
+      );
+      expect(tester.getSize(header).width, closeTo(374, 0.01));
+    });
+
+    testWidgets('fits at the largest text size', (tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(400, 800),
+            textScaler: TextScaler.linear(3),
+          ),
+          child: _buildSheet(onSaved: (_) {}, useAmbientMediaQuery: true),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('picks 1w by default for a tool without a 5h window', (
+      tester,
+    ) async {
+      const weeklyOnly = UsageInfo(
+        provider: 'claude',
+        sevenDay: UsageWindow(utilization: 8, resetsAt: ''),
+      );
+      await tester.pumpWidget(
+        _buildSheet(onSaved: (_) {}, providers: const [weeklyOnly]),
+      );
+      expect(_chip('claude', '5h'), findsNothing);
+      expect(tester.widget<FilterChip>(_chip('claude', '1w')).selected, isTrue);
     });
 
     testWidgets('keeps a saved window the Bridge no longer reports', (

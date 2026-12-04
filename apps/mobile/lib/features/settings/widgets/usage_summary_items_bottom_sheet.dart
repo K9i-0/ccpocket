@@ -172,7 +172,7 @@ class _UsageSummaryItemsSheetContentState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 6),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Row(
               children: [
                 Icon(Icons.view_week_outlined, color: cs.primary, size: 20),
@@ -180,29 +180,17 @@ class _UsageSummaryItemsSheetContentState
                 Expanded(
                   child: Text(
                     l.usageSummaryItemsTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-                TextButton(
-                  key: const ValueKey('usage_summary_items_reset_button'),
-                  onPressed: _reset,
-                  child: Text(l.usageSummaryItemsReset),
                 ),
               ],
             ),
           ),
+          // Pinned above the choices so the effect of each one stays in view.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                l.usageSummaryItemsDescription,
-                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.only(bottom: 12),
             child: UsageSummaryPreview(
               providers: widget.providers,
               hiddenUsageKeys: widget.hiddenUsageKeys,
@@ -218,6 +206,13 @@ class _UsageSummaryItemsSheetContentState
               key: const ValueKey('usage_summary_items_list'),
               shrinkWrap: true,
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Text(
+                    l.usageSummaryItemsDescription,
+                    style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+                  ),
+                ),
                 SwitchListTile.adaptive(
                   key: const ValueKey('usage_summary_smart_toggle'),
                   secondary: Icon(Icons.auto_awesome_outlined, size: 20),
@@ -246,6 +241,17 @@ class _UsageSummaryItemsSheetContentState
                     selected: _selected,
                     onToggle: _toggle,
                   ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: TextButton(
+                      key: const ValueKey('usage_summary_items_reset_button'),
+                      onPressed: _reset,
+                      child: Text(l.usageSummaryItemsReset),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -269,7 +275,9 @@ class _UsageSummaryItemsSheetContentState
 
 /// The Running header of the session list as it will look with [items],
 /// laid out at the width the list currently has so that an overfull selection
-/// shrinks here the same way it does there.
+/// shrinks here the same way it does there. It spans the sheet edge to edge:
+/// on a phone the list is as wide as the sheet, and any margin here would
+/// make the preview shrink more than the list does.
 class UsageSummaryPreview extends StatelessWidget {
   final List<UsageInfo> providers;
   final Set<String> hiddenUsageKeys;
@@ -290,7 +298,6 @@ class UsageSummaryPreview extends StatelessWidget {
 
   /// Horizontal padding of the session list around its header.
   static const _listPadding = 12.0;
-  static const _borderWidth = 1.0;
 
   @override
   Widget build(BuildContext context) {
@@ -309,13 +316,16 @@ class UsageSummaryPreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l.usageSummaryPreviewLabel,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-            color: cs.onSurfaceVariant,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            l.usageSummaryPreviewLabel,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+              color: cs.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -323,7 +333,7 @@ class UsageSummaryPreview extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: listWidth == null
                 ? double.infinity
-                : listWidth + (_listPadding + _borderWidth) * 2,
+                : listWidth + _listPadding * 2,
           ),
           child: Container(
             key: const ValueKey('usage_summary_preview'),
@@ -331,8 +341,9 @@ class UsageSummaryPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: _listPadding),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: cs.outlineVariant, width: _borderWidth),
+              border: Border.symmetric(
+                horizontal: BorderSide(color: cs.outlineVariant),
+              ),
             ),
             child: ExcludeSemantics(
               child: RunningSessionsHeader(
