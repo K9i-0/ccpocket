@@ -2767,6 +2767,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get promptHistoryKeyboardHint => '↑↓ で選択 · Enter で挿入 · Esc で閉じる';
 
   @override
+  String get optionPaletteKeyboardHint =>
+      '数字キーで即決 · ↑↓ で選択 · Enter で決定 · Esc で閉じる';
+
+  @override
   String get shortcutRecallPrompt => '以前のプロンプトを呼び出す（入力欄が空のとき）';
 
   @override

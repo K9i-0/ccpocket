@@ -5183,6 +5183,12 @@ abstract class AppLocalizations {
   /// **'↑↓ で選択 · Enter で挿入 · Esc で閉じる'**
   String get promptHistoryKeyboardHint;
 
+  /// No description provided for @optionPaletteKeyboardHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'数字キーで即決 · ↑↓ で選択 · Enter で決定 · Esc で閉じる'**
+  String get optionPaletteKeyboardHint;
+
   /// No description provided for @shortcutRecallPrompt.
   ///
   /// In ja, this message translates to:

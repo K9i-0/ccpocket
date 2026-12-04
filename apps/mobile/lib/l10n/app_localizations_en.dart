@@ -2867,6 +2867,10 @@ class AppLocalizationsEn extends AppLocalizations {
       '↑↓ to select · Enter to insert · Esc to close';
 
   @override
+  String get optionPaletteKeyboardHint =>
+      'Number key to pick · ↑↓ to select · Enter to confirm · Esc to close';
+
+  @override
   String get shortcutRecallPrompt => 'Recall earlier prompts (empty input)';
 
   @override

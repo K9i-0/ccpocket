@@ -11,6 +11,8 @@ import 'package:ccpocket/models/messages.dart';
 import 'package:ccpocket/services/bridge_service.dart';
 import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/widgets/codex_effort_slider.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -521,6 +523,22 @@ void main() {
         'sessionId': 'antigravity-session',
       });
       expect(antigravityCubit.state.permissionMode, PermissionMode.plan);
+    });
+
+    testWidgets('on desktop a number key applies the mode at once', (
+      tester,
+    ) async {
+      await pumpBar(tester, settings());
+
+      await tester.tap(find.byType(PermissionModeChip));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('desktop_palette')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('desktop_palette')), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(_decode(bridge.sentMessages.single)['mode'], 'plan');
     });
 
     testWidgets('a rejected mode returns to the previous one', (tester) async {
@@ -1329,6 +1347,117 @@ void main() {
 
     expect(find.text('Change Approval Policy'), findsOneWidget);
     expect(find.textContaining('will restart the session'), findsOneWidget);
+  });
+
+  group('permission picker by platform', () {
+    const palette = ValueKey('desktop_palette');
+
+    Future<void> openCodexPicker(WidgetTester tester) async {
+      await tester.pumpWidget(_wrap(cubit));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Default'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('desktop: a number key picks and Enter confirms the restart', (
+      tester,
+    ) async {
+      await openCodexPicker(tester);
+      expect(find.byKey(palette), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      bridge.sentMessages.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+      await tester.pumpAndSettle();
+      expect(find.byKey(palette), findsNothing);
+      expect(find.text('Change Approval Policy'), findsOneWidget);
+      expect(bridge.sentMessages, isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(cubit.state.codexPermissionsMode, CodexPermissionsMode.autoReview);
+      expect(bridge.sentMessages, isNotEmpty);
+    });
+
+    testWidgets('desktop: Enter does not confirm Full access', (tester) async {
+      await openCodexPicker(tester);
+      bridge.sentMessages.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+      await tester.pumpAndSettle();
+      expect(find.text('Change Approval Policy'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(bridge.sentMessages, isEmpty);
+    });
+
+    testWidgets('desktop: picking the current mode just closes', (
+      tester,
+    ) async {
+      await openCodexPicker(tester);
+      bridge.sentMessages.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(palette), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(bridge.sentMessages, isEmpty);
+    });
+
+    testWidgets('phone: Codex permissions stay in a bottom sheet', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        await openCodexPicker(tester);
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.byKey(palette), findsNothing);
+
+        await tester.tap(
+          find.byKey(const ValueKey('codex_permissions_option_autoReview')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.text('Change Approval Policy'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('phone: Claude permission modes stay in a bottom sheet', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final claudeCubit = ChatSessionCubit(
+        sessionId: 'claude-phone-session',
+        provider: Provider.claude,
+        bridge: bridge,
+        streamingCubit: streamingCubit,
+      );
+      try {
+        await tester.pumpWidget(_wrap(claudeCubit));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.text('Default'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.byKey(palette), findsNothing);
+
+        await tester.tap(
+          find.byKey(const ValueKey('permission_mode_option_plan')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(AlertDialog), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        await claudeCubit.close();
+        await tester.pump(const Duration(seconds: 1));
+      }
+    });
   });
 
   testWidgets('codex mode bar does not render separate sandbox control', (

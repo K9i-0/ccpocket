@@ -687,6 +687,38 @@ void main() {
       expect(find.byType(PromptHistorySheet), findsOneWidget);
     });
 
+    testWidgets('permissionMode opens the palette and closes it again', (
+      tester,
+    ) async {
+      final session = _makeSession(id: 'sess-perm', name: 'Permission');
+      final harness = await _pumpWorkspace(
+        tester,
+        initialSessions: [session],
+        initialSession: WorkspaceSessionSelection(
+          sessionId: session.id,
+          projectPath: session.projectPath,
+          provider: Provider.claude,
+        ),
+      );
+      const palette = ValueKey('desktop_palette');
+
+      await harness.triggerNativeMenuAction(
+        tester,
+        DesktopMenuAction.permissionMode,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(palette), findsOneWidget);
+
+      // The menu shortcut fires whatever has focus: it must not stack.
+      await harness.triggerNativeMenuAction(
+        tester,
+        DesktopMenuAction.permissionMode,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(palette), findsNothing);
+    });
+
     testWidgets(
       'zoom, stopGeneration, reload, disconnect, and checkForUpdates actions work',
       (tester) async {

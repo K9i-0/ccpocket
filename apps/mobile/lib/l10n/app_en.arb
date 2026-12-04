@@ -1094,6 +1094,7 @@
   "promptHistorySearchHint": "Search history",
   "promptHistoryNoSearchResults": "No matching prompts",
   "promptHistoryKeyboardHint": "↑↓ to select · Enter to insert · Esc to close",
+  "optionPaletteKeyboardHint": "Number key to pick · ↑↓ to select · Enter to confirm · Esc to close",
   "shortcutRecallPrompt": "Recall earlier prompts (empty input)",
   "tooltipPromptHistory": "Open prompt history",
   "tooltipVoiceInput": "Start voice input",

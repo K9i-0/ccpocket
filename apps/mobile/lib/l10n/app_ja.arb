@@ -1168,6 +1168,7 @@
   "promptHistorySearchHint": "履歴を検索",
   "promptHistoryNoSearchResults": "一致するプロンプトがありません",
   "promptHistoryKeyboardHint": "↑↓ で選択 · Enter で挿入 · Esc で閉じる",
+  "optionPaletteKeyboardHint": "数字キーで即決 · ↑↓ で選択 · Enter で決定 · Esc で閉じる",
   "shortcutRecallPrompt": "以前のプロンプトを呼び出す（入力欄が空のとき）",
   "tooltipPromptHistory": "プロンプト履歴を開く",
   "tooltipVoiceInput": "音声入力を開始",

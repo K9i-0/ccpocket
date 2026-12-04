@@ -2735,6 +2735,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get promptHistoryKeyboardHint => '↑↓ 选择 · Enter 插入 · Esc 关闭';
 
   @override
+  String get optionPaletteKeyboardHint => '数字键直接选择 · ↑↓ 选择 · Enter 确认 · Esc 关闭';
+
+  @override
   String get shortcutRecallPrompt => '调出之前的提示词（输入框为空时）';
 
   @override

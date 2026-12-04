@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
 import '../../../models/model_picker_style.dart';
 import '../../../utils/model_filter.dart';
+import '../../../utils/platform_helper.dart';
+import '../../../widgets/desktop_option_palette.dart';
 import '../../../widgets/antigravity_model_options_panel.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/claude_settings_panel.dart';
@@ -762,6 +764,43 @@ void showCodexPermissionsMenu(
   }
   final currentMode = chatCubit.state.codexPermissionsMode;
 
+  void apply(CodexPermissionsMode mode) {
+    if (mode == currentMode) return;
+    HapticFeedback.lightImpact();
+    _confirmCodexPermissionsModeChange(
+      context,
+      chatCubit,
+      mode,
+      onBeforeRestart: onBeforeRestart,
+    );
+  }
+
+  if (isDesktopPlatform) {
+    final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    showDesktopOptionPalette<CodexPermissionsMode>(
+      context: context,
+      title: 'Permissions',
+      current: currentMode,
+      options: [
+        for (final mode in CodexPermissionsMode.values)
+          PaletteOption(
+            value: mode,
+            key: ValueKey('codex_permissions_option_${mode.name}'),
+            label: mode.label,
+            icon: _codexPermissionsIcon(mode),
+            description: _codexPermissionsSubtitle(mode, l),
+            color: mode == CodexPermissionsMode.fullAccess
+                ? cs.error
+                : cs.primary,
+          ),
+      ],
+    ).then((mode) {
+      if (mode != null && context.mounted) apply(mode);
+    });
+    return;
+  }
+
   showModalBottomSheet(
     context: context,
     builder: (sheetContext) {
@@ -787,6 +826,7 @@ void showCodexPermissionsMenu(
               ),
               for (final mode in CodexPermissionsMode.values)
                 ListTile(
+                  key: ValueKey('codex_permissions_option_${mode.name}'),
                   leading: Icon(
                     _codexPermissionsIcon(mode),
                     color: mode == currentMode
@@ -814,14 +854,7 @@ void showCodexPermissionsMenu(
                       : null,
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    if (mode == currentMode) return;
-                    HapticFeedback.lightImpact();
-                    _confirmCodexPermissionsModeChange(
-                      context,
-                      chatCubit,
-                      mode,
-                      onBeforeRestart: onBeforeRestart,
-                    );
+                    apply(mode);
                   },
                 ),
               const SizedBox(height: 8),
@@ -855,6 +888,10 @@ Future<void> _confirmCodexPermissionsModeChange(
             child: Text(l.cancel),
           ),
           FilledButton(
+            // Enter confirms on desktop, but never the mode that drops
+            // every check.
+            autofocus:
+                isDesktopPlatform && mode != CodexPermissionsMode.fullAccess,
             onPressed: () => Navigator.pop(dialogContext, true),
             style: mode == CodexPermissionsMode.fullAccess
                 ? FilledButton.styleFrom(backgroundColor: cs.error)
@@ -1123,6 +1160,44 @@ void showPermissionModeMenu(
         ),
       };
 
+  void apply(PermissionMode mode) {
+    if (mode == currentMode) return;
+    HapticFeedback.lightImpact();
+    if (chatCubit.appliesPermissionModeLive) {
+      // No restart, so nothing to confirm.
+      chatCubit.setPermissionMode(mode);
+      return;
+    }
+    _confirmPermissionModeChange(
+      context,
+      chatCubit,
+      mode,
+      onBeforeRestart: onBeforeRestart,
+    );
+  }
+
+  if (isDesktopPlatform) {
+    showDesktopOptionPalette<PermissionMode>(
+      context: context,
+      title: 'Permission',
+      current: currentMode,
+      options: [
+        for (final mode in chatCubit.selectablePermissionModes)
+          PaletteOption(
+            value: mode,
+            key: ValueKey('permission_mode_option_${mode.value}'),
+            label: mode.label,
+            icon: modeDetails[mode]!.icon,
+            description: modeDetails[mode]!.description,
+            color: modeDetails[mode]!.color,
+          ),
+      ],
+    ).then((mode) {
+      if (mode != null && context.mounted) apply(mode);
+    });
+    return;
+  }
+
   showModalBottomSheet(
     context: context,
     builder: (sheetContext) {
@@ -1169,19 +1244,7 @@ void showPermissionModeMenu(
                       : null,
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    if (mode == currentMode) return;
-                    HapticFeedback.lightImpact();
-                    if (chatCubit.appliesPermissionModeLive) {
-                      // No restart, so nothing to confirm.
-                      chatCubit.setPermissionMode(mode);
-                      return;
-                    }
-                    _confirmPermissionModeChange(
-                      context,
-                      chatCubit,
-                      mode,
-                      onBeforeRestart: onBeforeRestart,
-                    );
+                    apply(mode);
                   },
                 ),
               const SizedBox(height: 8),
@@ -1213,6 +1276,10 @@ Future<void> _confirmPermissionModeChange(
             child: Text(l.cancel),
           ),
           FilledButton(
+            // Enter confirms on desktop, but never the mode that drops
+            // every check.
+            autofocus:
+                isDesktopPlatform && mode != PermissionMode.bypassPermissions,
             onPressed: () => Navigator.pop(dialogContext, true),
             style: mode == PermissionMode.bypassPermissions
                 ? FilledButton.styleFrom(backgroundColor: cs.error)

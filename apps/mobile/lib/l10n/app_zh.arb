@@ -1172,6 +1172,7 @@
   "promptHistorySearchHint": "搜索历史",
   "promptHistoryNoSearchResults": "没有匹配的提示词",
   "promptHistoryKeyboardHint": "↑↓ 选择 · Enter 插入 · Esc 关闭",
+  "optionPaletteKeyboardHint": "数字键直接选择 · ↑↓ 选择 · Enter 确认 · Esc 关闭",
   "shortcutRecallPrompt": "调出之前的提示词（输入框为空时）",
   "tooltipPromptHistory": "打开提示词历史",
   "tooltipVoiceInput": "开始语音输入",

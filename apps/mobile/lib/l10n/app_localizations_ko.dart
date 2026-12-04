@@ -2784,6 +2784,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get promptHistoryKeyboardHint => '↑↓ 선택 · Enter 삽입 · Esc 닫기';
 
   @override
+  String get optionPaletteKeyboardHint =>
+      '숫자 키로 바로 선택 · ↑↓ 선택 · Enter 확정 · Esc 닫기';
+
+  @override
   String get shortcutRecallPrompt => '이전 프롬프트 불러오기(입력란이 비어 있을 때)';
 
   @override
