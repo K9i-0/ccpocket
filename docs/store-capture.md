@@ -7,14 +7,12 @@ raw PNGs under en-US, ja, zh-CN, and ko respectively.
 
 | File key | Scenario | Extension |
 | --- | --- | --- |
-| 01_conversation | LP Conversation | ccpocket.mock.openScenario |
-| 02_recent_sessions | Recent Sessions | ccpocket.navigateToStoreScenario |
+| 01_running_sessions | Self-Hosted Agents | ccpocket.navigateToStoreScenario |
+| 02_task_progress | Task Progress | ccpocket.navigateToStoreScenario |
 | 03_approval_list | Approval List | ccpocket.navigateToStoreScenario |
 | 04_git_review | Git Actions | ccpocket.navigateToStoreScenario |
 | 05_network_resilience | LP Network | ccpocket.mock.openScenario |
 | 06_imagegen | LP Imagegen | ccpocket.mock.openScenario |
-| 07_video | LP Video | ccpocket.mock.openScenario |
-| 08_audio | LP Audio | ccpocket.mock.openScenario |
 
 Call `ccpocket.popToRoot` between scenarios and wait for rendering before
 capturing. For media fixtures, run `scripts/landing-preview/prepare.sh` and

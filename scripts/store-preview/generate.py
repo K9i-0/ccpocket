@@ -52,8 +52,8 @@ def main():
 <h2>{label}</h2><h3>README</h3><img class="banner" src="{banner_src}" alt="README banner">
 <p><a href="https://github.com/K9i-0/ccpocket/blob/main/{readme}" target="_blank">GitHubでREADMEを見る ↗</a></p>
 <details><summary>READMEの全文</summary><pre>{text(ROOT/readme)}</pre></details>
-<h3>スマホ8枚・iPad5枚</h3><p>画像をクリックすると原寸で開きます。Androidには同じスマホ8枚を使用します。</p>
-<div class="gallery">{''.join(cards[:8])}</div><div class="gallery tablet">{''.join(cards[8:])}</div>
+<h3>スマホ6枚・iPad5枚</h3><p>画像をクリックすると原寸で開きます。Androidには同じスマホ6枚を使用します。</p>
+<div class="gallery">{''.join(cards[:6])}</div><div class="gallery tablet">{''.join(cards[6:])}</div>
 <h3>Google Play フィーチャーグラフィック</h3><img class="graphic" src="{graphic_src}" alt="Feature graphic">
 <h3>App Store</h3>{field('名前',META/locale/'name.txt',30)}{field('サブタイトル',META/locale/'subtitle.txt',30)}{field('プロモーション文',META/locale/'promotional_text.txt',170)}{field('説明文',META/locale/'description.txt',4000)}
 <h3>Google Play</h3>{field('短い説明',META/'android'/android/'short_description.txt',80)}{field('説明文',META/'android'/android/'full_description.txt',4000)}

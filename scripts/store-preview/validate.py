@@ -9,7 +9,7 @@ locales={'en-US':'en-US','ja':'ja-JP','zh-Hans':'zh-CN','ko':'ko-KR'}
 count=0
 for ios,android in locales.items():
  shots=sorted((base/'screenshots/store'/ios).glob('*.png'))
- assert len(shots)==13,(ios,len(shots))
+ assert len(shots)==11,(ios,len(shots))
  for p in shots:
   data=p.read_bytes();w,h,depth,color=struct.unpack('>IIBB',data[16:26])
   assert (w,h)==((2752,2064) if p.name.startswith('ipad_') else (1320,2868)),p
@@ -27,4 +27,4 @@ for ios,android in locales.items():
  q=base/'metadata/android'/android/'images/featureGraphic.png';data=q.read_bytes()
  assert struct.unpack('>II',data[16:24])==(1024,500)
  assert data[25] in [0,2,3]
-print(f'PASS: {count} App Store images, 32 identical Android images, 4 feature graphics; dimensions, no alpha, and all metadata limits.')
+print(f'PASS: {count} App Store images, 24 identical Android images, 4 feature graphics; dimensions, no alpha, and all metadata limits.')

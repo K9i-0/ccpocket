@@ -111,7 +111,8 @@ void registerStoreScreenshotExtensions() {
     description:
         'Navigate to a store screenshot scenario by name. '
         'Available scenarios: Self-Hosted Agents, Recent Sessions, '
-        'Approval List, Multi-Question Approval, Project Explorer, '
+        'Task Progress, Approval List, Multi-Question Approval, '
+        'Project Explorer, '
         'Git Actions, Images & Screenshots, Network Resilience, '
         'Adaptive Workspace, Workspace Overview, Workspace Explorer, '
         'Approval In Context, Approval Queue, Dark Workspace',
@@ -308,6 +309,7 @@ Route<void> buildStoreScenarioRoute(
         builder: (_) => _StoreNewSessionRoute(draftService: draftService),
       );
     case 'Multi-Question Approval':
+    case 'Task Progress':
       return MaterialPageRoute(
         builder: (_) => _StoreChatRoute(scenarioName: scenarioName),
       );
@@ -654,6 +656,7 @@ class _StoreChatRouteState extends State<_StoreChatRoute> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final history = switch (widget.scenarioName) {
         'Multi-Question Approval' => storeChatMultiQuestion,
+        'Task Progress' => storeChatTaskProgress(),
         'Images & Screenshots' => await _storeChatImageResult(),
         'Network Resilience' => _storeChatMessageQueue(),
         _ => <ServerMessage>[],

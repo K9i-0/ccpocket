@@ -31,14 +31,12 @@ if (!uri) {
 
 // [key, extension, scenario, extra wait in ms, tap key before capture]
 const phoneShots = [
-  ['01_conversation', 'ccpocket.mock.openScenario', 'LP Conversation'],
-  ['02_recent_sessions', 'ccpocket.navigateToStoreScenario', 'Recent Sessions'],
+  ['01_running_sessions', 'ccpocket.navigateToStoreScenario', 'Self-Hosted Agents'],
+  ['02_task_progress', 'ccpocket.navigateToStoreScenario', 'Task Progress'],
   ['03_approval_list', 'ccpocket.navigateToStoreScenario', 'Approval List'],
   ['04_git_review', 'ccpocket.navigateToStoreScenario', 'Git Actions'],
   ['05_network_resilience', 'ccpocket.mock.openScenario', 'LP Network'],
   ['06_imagegen', 'ccpocket.mock.openScenario', 'LP Imagegen', 1000],
-  ['07_video', 'ccpocket.mock.openScenario', 'LP Video', 2000, 'file_peek_video_viewport'],
-  ['08_audio', 'ccpocket.mock.openScenario', 'LP Audio', 2000],
 ];
 const ipadShots = [
   ['01_workspace_overview', 'Workspace Overview'],

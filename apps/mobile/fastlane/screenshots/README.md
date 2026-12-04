@@ -31,16 +31,14 @@ Korean. Final phone cards are 1320×2868.
 
 | File | Actual preview scenario | Source |
 | --- | --- | --- |
-| 01_conversation | LP Conversation | LP capture |
-| 02_recent_sessions | Recent Sessions | Fresh store capture |
-| 03_approval_list | Approval List | LP capture |
+| 01_running_sessions | Self-Hosted Agents | Fresh store capture |
+| 02_task_progress | Task Progress | Fresh store capture |
+| 03_approval_list | Approval List | Fresh store capture |
 | 04_git_review | Git Actions | Fresh store capture |
 | 05_network_resilience | LP Network | LP capture |
 | 06_imagegen | LP Imagegen | LP capture |
-| 07_video | LP Video | LP capture |
-| 08_audio | LP Audio | LP capture |
 
-The same eight scenarios are also captured on the iPhone Duo cover display as
+The same six scenarios are also captured on the iPhone Duo cover display as
 `en-US/duo_<key>.png` (1398×2034, portrait, dark, English). They show the Duo
 control strip and are composed with the same pill kickers and two-tone
 headlines at the `APP_IPHONE_DUO` cover size.
@@ -60,17 +58,17 @@ kickers; their final size is 2752×2064. They represent iPad, not macOS.
 
 ## Outputs
 
-- `store/{en-US,ja,zh-Hans,ko}/`: 8 phone and 5 iPad cards per locale; the
+- `store/{en-US,ja,zh-Hans,ko}/`: 6 phone and 5 iPad cards per locale; the
   canonical App Store upload path used by `fastlane ios metadata`.
-- `store_duo/{en-US,ja,zh-Hans,ko}/`: 8 iPhone Duo cards per locale
+- `store_duo/{en-US,ja,zh-Hans,ko}/`: 6 iPhone Duo cards per locale
   (1398×2034). Kept out of `store/` because fastlane deliver does not know the
   Duo sizes; `upload-metadata.yml` uploads them with asc as `APP_IPHONE_DUO`
   when `upload_duo_screenshots` is set (`scripts/store-review/upload-duo-screenshots.py`
   skips an identical remote set and replaces anything else).
 - `../metadata/android/{en-US,ja-JP,zh-CN,ko-KR}/images/phoneScreenshots/`:
-  the same 8 phone cards, shared with iOS by the maintainer's explicit choice.
+  the same 6 phone cards, shared with iOS by the maintainer's explicit choice.
 - `docs/images/screenshots*.png`: four-card flagship README banners
-  (`01_conversation`, `02_recent_sessions`, `03_approval_list`, `04_git_review`).
+  (`01_running_sessions`, `02_task_progress`, `03_approval_list`, `04_git_review`).
 - Android `featureGraphic.png`: 1024×500 dual-glow graphics with tilted framed
   devices and three-agent pills in all four locales.
 

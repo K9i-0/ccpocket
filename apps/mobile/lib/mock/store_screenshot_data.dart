@@ -7,11 +7,11 @@ import 'mock_scenarios.dart';
 // Store Screenshot Scenarios
 // =============================================================================
 
-/// 01: Self-hosted agents running on Mac/Linux, controlled from mobile.
+/// 01: Codex, Claude and Antigravity sessions running side by side.
 final storeSelfHostedAgentsScenario = MockScenario(
   name: 'Self-Hosted Agents',
   icon: Icons.history,
-  description: '01: Self-hosted agent sessions controlled from mobile',
+  description: '01: Sessions of all three agents running at once',
   steps: [],
   section: MockScenarioSection.storeScreenshot,
   provider: MockScenarioProvider.codex,
@@ -25,6 +25,16 @@ final storeRecentSessionsScenario = MockScenario(
   name: 'Recent Sessions',
   icon: Icons.devices,
   description: '02: Continue sessions across devices',
+  steps: [],
+  section: MockScenarioSection.storeScreenshot,
+  provider: MockScenarioProvider.codex,
+);
+
+/// 02: Chat with a task list being worked through.
+final storeTaskProgressScenario = MockScenario(
+  name: 'Task Progress',
+  icon: Icons.checklist,
+  description: '02: Chat with a task list in progress',
   steps: [],
   section: MockScenarioSection.storeScreenshot,
   provider: MockScenarioProvider.codex,
@@ -176,6 +186,7 @@ final storeIpadDarkWorkspaceScenario = MockScenario(
 final List<MockScenario> storeScreenshotScenarios = [
   storeSelfHostedAgentsScenario,
   storeRecentSessionsScenario,
+  storeTaskProgressScenario,
   storeApprovalListScenario,
   storeChatMultiQuestionScenario,
   storeProjectExplorerScenario,
@@ -193,58 +204,95 @@ final List<MockScenario> storeScreenshotScenarios = [
 // Running Sessions (for Session List screenshots)
 // =============================================================================
 
-List<SessionInfo> storeHomeRunningSessions() => [
-  SessionInfo(
-    id: 'store-home-1',
-    provider: 'antigravity',
-    projectPath: '/Users/dev/projects/web-store',
-    name: 'Checkout Redesign',
-    status: 'running',
-    antigravitySettings: const AntigravitySettings(
-      model: 'gemini-4-neon-high',
-      baseModel: 'gemini-4-neon',
-      thoughtLevel: 'High',
-      models: [
-        AntigravityModel(
-          id: 'gemini-4-neon-high',
-          name: 'Gemini 4 Neon · High',
-        ),
-      ],
+List<SessionInfo> storeHomeRunningSessions() {
+  String ago(Duration d) => DateTime.now().subtract(d).toIso8601String();
+  return [
+    SessionInfo(
+      id: 'store-home-1',
+      provider: 'codex',
+      projectPath: '/Users/dev/projects/web-store',
+      name: 'Checkout Redesign',
+      status: 'running',
+      codexModel: 'gpt-5.5',
+      codexModelReasoningEffort: 'high',
+      createdAt: ago(const Duration(minutes: 18)),
+      lastActivityAt: ago(const Duration(seconds: 20)),
+      gitBranch: 'feat/checkout-redesign',
+      lastMessage: 'Editing the payment form and its order summary.',
+      queuedInput: const QueuedInputItem(
+        itemId: 'store-home-queued',
+        text: 'Stage the checkout files after the current turn finishes.',
+        createdAt: '2026-05-01T02:00:00.000Z',
+      ),
     ),
-    createdAt: DateTime.now()
-        .subtract(const Duration(minutes: 15))
-        .toIso8601String(),
-    lastActivityAt: DateTime.now()
-        .subtract(const Duration(minutes: 2))
-        .toIso8601String(),
-    gitBranch: 'feat/checkout-redesign',
-    lastMessage:
-        'Refactoring the checkout flow and preparing the diff for review...',
-    queuedInput: const QueuedInputItem(
-      itemId: 'store-home-queued',
-      text: 'Stage the checkout files after the current turn finishes.',
-      createdAt: '2026-05-01T02:00:00.000Z',
-      imageCount: 1,
+    SessionInfo(
+      id: 'store-home-2',
+      provider: 'claude',
+      projectPath: '/Users/dev/projects/api-server',
+      name: 'API Rate Limits',
+      status: 'running',
+      model: 'claude-opus-5-5',
+      claudeEffort: 'high',
+      createdAt: ago(const Duration(minutes: 12)),
+      lastActivityAt: ago(const Duration(seconds: 40)),
+      gitBranch: 'feat/rate-limits',
+      lastMessage: 'Running the API test suite with three reviewers.',
+      backgroundTaskCount: 3,
+      backgroundAgentCount: 3,
     ),
-  ),
-  SessionInfo(
-    id: 'store-home-2',
-    provider: 'claude',
-    projectPath: '/Users/dev/projects/docs-site',
-    name: 'Setup Guide Refresh',
-    status: 'running',
-    model: 'claude-opus-5-5',
-    claudeEffort: 'high',
-    createdAt: DateTime.now()
-        .subtract(const Duration(minutes: 9))
-        .toIso8601String(),
-    lastActivityAt: DateTime.now()
-        .subtract(const Duration(minutes: 1))
-        .toIso8601String(),
-    gitBranch: 'docs/api-refresh',
-    lastMessage: 'Claude Code is checking the setup guide and release copy.',
-  ),
-];
+    SessionInfo(
+      id: 'store-home-3',
+      provider: 'antigravity',
+      projectPath: '/Users/dev/projects/dashboard',
+      name: 'Usage Charts',
+      status: 'running',
+      antigravitySettings: const AntigravitySettings(
+        model: 'gemini-4-neon-high',
+        baseModel: 'gemini-4-neon',
+        thoughtLevel: 'High',
+        models: [
+          AntigravityModel(
+            id: 'gemini-4-neon-high',
+            name: 'Gemini 4 Neon · High',
+          ),
+        ],
+      ),
+      createdAt: ago(const Duration(minutes: 9)),
+      lastActivityAt: ago(const Duration(minutes: 1)),
+      gitBranch: 'feat/usage-charts',
+      lastMessage: 'Drawing the weekly usage chart from the new endpoint.',
+    ),
+    SessionInfo(
+      id: 'store-home-4',
+      provider: 'codex',
+      projectPath: '/Users/dev/projects/mobile-app',
+      name: 'Offline Resend',
+      status: 'running',
+      codexModel: 'gpt-5.5',
+      codexModelReasoningEffort: 'high',
+      createdAt: ago(const Duration(minutes: 7)),
+      lastActivityAt: ago(const Duration(minutes: 1)),
+      gitBranch: 'feat/offline-queue',
+      worktreePath: '/Users/dev/projects/mobile-app-worktrees/offline-queue',
+      worktreeBranch: 'feat/offline-queue',
+      lastMessage: 'Adding a send queue that survives a dropped connection.',
+      backgroundTaskCount: 1,
+    ),
+    SessionInfo(
+      id: 'store-home-5',
+      provider: 'claude',
+      projectPath: '/Users/dev/projects/docs-site',
+      name: 'Setup Guide Refresh',
+      status: 'idle',
+      model: 'claude-opus-5-5',
+      claudeEffort: 'high',
+      createdAt: ago(const Duration(minutes: 25)),
+      lastActivityAt: ago(const Duration(minutes: 3)),
+      gitBranch: 'docs/setup-guide',
+      lastMessage: 'The setup guide is updated. Ready for your review.',
+    ),
+  ];
+}
 
 List<SessionInfo> storeApprovalRunningSessions() => [
   SessionInfo(
@@ -945,3 +993,75 @@ index iii..jjj 100644
 +  static const settingsRegion = 'Region';
    static const settingsAbout = 'About';
  ''';
+
+// =============================================================================
+// Task Progress (chat with a task list being worked through)
+// =============================================================================
+
+List<ServerMessage> storeChatTaskProgress() => [
+  const SystemMessage(
+    subtype: 'init',
+    sessionId: 'store-task-progress',
+    model: 'gpt-5.5',
+    projectPath: '/Users/dev/projects/web-store',
+  ),
+  const StatusMessage(status: ProcessStatus.running),
+  const UserInputMessage(text: 'Make checkout survive a dropped connection.'),
+  const AssistantServerMessage(
+    message: AssistantMessage(
+      id: 'store-task-a1',
+      role: 'assistant',
+      model: 'gpt-5.5',
+      content: [
+        TextContent(text: 'Orders now queue while offline. Tests are next.'),
+        ToolUseContent(
+          id: 'store-task-todo',
+          name: 'TodoWrite',
+          input: {
+            'todos': [
+              {
+                'content': 'Trace how checkout submits an order',
+                'status': 'completed',
+                'activeForm': 'Tracing how checkout submits an order',
+              },
+              {
+                'content': 'Add a send queue that survives a restart',
+                'status': 'completed',
+                'activeForm': 'Adding a send queue',
+              },
+              {
+                'content': 'Resend queued orders on reconnect',
+                'status': 'completed',
+                'activeForm': 'Resending queued orders on reconnect',
+              },
+              {
+                'content': 'Cover the retry path with tests',
+                'status': 'in_progress',
+                'activeForm': 'Writing send-queue.test.ts',
+              },
+              {
+                'content': 'Update the checkout docs',
+                'status': 'pending',
+                'activeForm': 'Updating the checkout docs',
+              },
+            ],
+          },
+        ),
+      ],
+    ),
+  ),
+  const AssistantServerMessage(
+    message: AssistantMessage(
+      id: 'store-task-a3',
+      role: 'assistant',
+      model: 'gpt-5.5',
+      content: [
+        ToolUseContent(
+          id: 'store-task-test',
+          name: 'Bash',
+          input: {'command': 'npm test -- checkout/send-queue'},
+        ),
+      ],
+    ),
+  ),
+];

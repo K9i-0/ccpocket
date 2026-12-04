@@ -4,7 +4,7 @@
 
 ## 既定: macOS のプレビューで一括撮影
 
-[apps/mobile_preview](../../../../apps/mobile_preview/README.md) は [multi_device_preview](https://pub.dev/packages/multi_device_preview) で Sozoro を iPhone 17 Pro・iPhone Duo（閉）・iPad Pro 13-inch (M5)（横）の3台に並べて動かす macOS アプリ。1回の遷移で3台が同じシナリオを表示し、各端末の画面をストアの解像度（1206x2622 / 1398x2034 / 2752x2064、アルファなし、ステータスバー 9:41）で保存する。シミュレーター・言語設定・権限ダイアログ・iPad の回転は不要。2026-11-03 に全29枚と compose.sh を通して確認済み。
+[apps/mobile_preview](../../../../apps/mobile_preview/README.md) は [multi_device_preview](https://pub.dev/packages/multi_device_preview) で Sozoro を iPhone 17 Pro・iPhone Duo（閉）・iPad Pro 13-inch (M5)（横）の3台に並べて動かす macOS アプリ。1回の遷移で3台が同じシナリオを表示し、各端末の画面をストアの解像度（1206x2622 / 1398x2034 / 2752x2064、アルファなし、ステータスバー 9:41）で保存する。シミュレーター・言語設定・権限ダイアログ・iPad の回転は不要。2026-12-04 に全17枚（iPhone 6・Duo 6・iPad 5）と compose.sh を通して確認済み。
 
 ```bash
 bash scripts/landing-preview/prepare.sh
@@ -34,26 +34,24 @@ node scripts/store-preview/capture.mjs ws://127.0.0.1:<port>/<token>=/ws   # --o
 
 ## 撮影対象
 
-### iPhone（8枚・ダークテーマ・英語UI）
+### iPhone（6枚・ダークテーマ・英語UI）
 
 raw は `apps/mobile/fastlane/screenshots/en-US/<key>.png`。各言語の枠付き画像は `compose.sh` が en-US の raw から作る。
 
 | Key | 呼び出し | 引数 `scenario` | 補足 |
 |-----|---------|----------------|------|
-| `01_conversation` | `ccpocket.mock.openScenario` | `LP Conversation` | |
-| `02_recent_sessions` | `ccpocket.navigateToStoreScenario` | `Recent Sessions` | |
+| `01_running_sessions` | `ccpocket.navigateToStoreScenario` | `Self-Hosted Agents` | 3ツールの実行中セッション一覧 |
+| `02_task_progress` | `ccpocket.navigateToStoreScenario` | `Task Progress` | Todo が進行中のチャット。Duo の高さに収まる量にしてある |
 | `03_approval_list` | `ccpocket.navigateToStoreScenario` | `Approval List` | |
-| `04_git_review` | `ccpocket.navigateToStoreScenario` | `Git Actions` | 既存画像には差分コメント（"Keep retries safe…"）が表示されているが、遷移だけでは出ない。再現手順は未確立 |
+| `04_git_review` | `ccpocket.navigateToStoreScenario` | `Git Actions` | |
 | `05_network_resilience` | `ccpocket.mock.openScenario` | `LP Network` | |
-| `06_imagegen` | `ccpocket.mock.openScenario` | `LP Imagegen` | |
-| `07_video` | `ccpocket.mock.openScenario` | `LP Video` | 読み込み後に Marionette `tap` key `file_peek_video_viewport` で操作UIを出してから撮る。12s 表示を確認 |
-| `08_audio` | `ccpocket.mock.openScenario` | `LP Audio` | 12s 表示を確認 |
+| `06_imagegen` | `ccpocket.mock.openScenario` | `LP Imagegen` | 見出しで動画・音声の再生にも触れる |
 
 会話内の時刻はモックが現在時刻から生成するため、撮影時刻に応じて変わる。
 
-### iPhone Duo（8枚・外側画面・ダークテーマ・英語UI）
+### iPhone Duo（6枚・外側画面・ダークテーマ・英語UI）
 
-iPhone と同じ8シナリオ・同じ見出しを、iPhone Duo の外側画面（縦 1398x2034）で撮る。raw は `en-US/duo_<key>.png`（`<key>` は iPhone の表と同じ）。Duo の操作列（右の縦列）が写る。手順は「3b. iPhone Duo 撮影」。
+iPhone と同じ6シナリオ・同じ見出しを、iPhone Duo の外側画面（縦 1398x2034）で撮る。raw は `en-US/duo_<key>.png`（`<key>` は iPhone の表と同じ）。Duo の操作列（右の縦列）が写る。手順は「3b. iPhone Duo 撮影」。
 
 ### iPad（5枚・landscape・英語UI）
 
@@ -113,7 +111,7 @@ mise exec -- agent-device alert accept --platform ios --udid $ID
 
 ### ソフトウェアキーボード
 
-Xcode 27.2（DeviceHub）では `defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true` が効かず、入力欄にフォーカスするとソフトウェアキーボードが出る。現行の13シナリオは入力欄にフォーカスしないので対策は不要。映り込んだら `ccpocket.popToRoot` してシナリオを開き直す。
+Xcode 27.2（DeviceHub）では `defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true` が効かず、入力欄にフォーカスするとソフトウェアキーボードが出る。現行の11シナリオは入力欄にフォーカスしないので対策は不要。映り込んだら `ccpocket.popToRoot` してシナリオを開き直す。
 
 ## 2. アプリ起動 & Marionette 接続
 
@@ -199,7 +197,7 @@ raw がすべて期待値（iPhone 1206x2622、iPad 2752x2064、iPhone Duo 1398x
 
 ```bash
 cd apps/mobile/fastlane/screenshots/en-US
-for f in 0[1-8]_*.png ipad_0[1-5]_*.png; do
+for f in 0[1-6]_*.png ipad_0[1-5]_*.png; do
   case $f in *_framed.png) continue;; esac
   echo "$f $(sips -g pixelWidth -g pixelHeight $f | tail -2 | awk '{print $2}' | tr '\n' ' ')"
 done
@@ -213,9 +211,9 @@ bash apps/mobile/fastlane/screenshots/compose.sh
 
 所要時間は約2分。en-US の raw を ja / zh-CN / ko にコピーし、各言語の見出しで枠付き画像を作る。出力先は次のとおり。
 
-- `fastlane/screenshots/store/{en-US,ja,zh-Hans,ko}/`: iPhone 8枚 + iPad 5枚（1320x2868 / 2752x2064、alpha なし）
-- `fastlane/metadata/android/{en-US,ja-JP,zh-CN,ko-KR}/images/phoneScreenshots/`: iPhone 8枚
-- `fastlane/screenshots/store_duo/{en-US,ja,zh-Hans,ko}/`: iPhone Duo 8枚（1398x2034、alpha なし）。fastlane deliver は Duo のサイズを扱えないため `store/` とは分け、`upload-metadata.yml` の `upload_duo_screenshots` で asc（`APP_IPHONE_DUO`）から上げる。
+- `fastlane/screenshots/store/{en-US,ja,zh-Hans,ko}/`: iPhone 6枚 + iPad 5枚（1320x2868 / 2752x2064、alpha なし）
+- `fastlane/metadata/android/{en-US,ja-JP,zh-CN,ko-KR}/images/phoneScreenshots/`: iPhone 6枚
+- `fastlane/screenshots/store_duo/{en-US,ja,zh-Hans,ko}/`: iPhone Duo 6枚（1398x2034、alpha なし）。fastlane deliver は Duo のサイズを扱えないため `store/` とは分け、`upload-metadata.yml` の `upload_duo_screenshots` で asc（`APP_IPHONE_DUO`）から上げる。
 - `docs/images/screenshots*.png`: README バナー
 
 合成の挙動だけを試すときは、`apps/mobile/fastlane/{screenshots,metadata/android}` を `/tmp/<dir>/apps/mobile/fastlane/` に複製し、`/tmp/<dir>/docs/images` を作ってから複製側の `compose.sh` を実行すれば、リポジトリの素材を変更しない。

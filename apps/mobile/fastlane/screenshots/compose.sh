@@ -63,14 +63,12 @@ FONT_KO_REG="$(resolve_font_candidates \
 # Screenshot definitions:
 # key | kicker | glow1 | glow2 | accent | kw1_en | kw2_en | tt_en | kw1_ja | kw2_ja | tt_ja | kw1_zh | kw2_zh | tt_zh | kw1_ko | kw2_ko | tt_ko
 SCREENSHOTS=(
-  "01_conversation|CODEX · CLAUDE · ANTIGRAVITY|#2BB38A|#D96B2B|#9BDDC5|Your agents.|In your pocket.|Codex, Claude, and Antigravity in one chat UI.|エージェントを、|ポケットに。|Codex・Claude・AntigravityをひとつのチャットUIで。|把编程代理，|装进口袋。|在一个聊天界面操控 Codex、Claude 和 Antigravity。|에이전트를|주머니에.|Codex, Claude, Antigravity를 하나의 채팅 UI로."
-  "02_recent_sessions|THREE AGENTS · ONE LIST|#2BB38A|#4C8BF5|#9BDDC5|Three agents.|One timeline.|Pick up any session across phone, iPad, and Mac.|3つのエージェントを、|ひとつの一覧に。|スマホ・iPad・Macで、同じ作業の続きから。|三大代理，|同一列表。|在手机、iPad 和 Mac 上无缝继续任意会话。|세 에이전트를|한 목록에서.|휴대폰, iPad, Mac 어디서든 같은 작업 이어가기."
+  "01_running_sessions|CODEX · CLAUDE · ANTIGRAVITY|#2BB38A|#4C8BF5|#9BDDC5|Three agents.|Running at once.|Codex, Claude, and Antigravity on your own machine.|3つのエージェントを、|同時に走らせる。|自分のMacで動くCodex・Claude・Antigravityを一覧で。|三大代理，|同时开工。|自己电脑上的 Codex、Claude 和 Antigravity，一览无余。|세 에이전트를|동시에 실행.|내 컴퓨터에서 도는 Codex, Claude, Antigravity를 한 목록에서."
+  "02_task_progress|LIVE PROGRESS|#2BB38A|#D96B2B|#9BDDC5|Prompts and progress.|From your pocket.|Watch tasks tick off, commands run, and files change.|指示も進捗も、|ポケットから。|タスクの進み具合もコマンド実行も、その場で見える。|指令与进度，|尽在口袋。|任务进度、命令执行与文件修改，实时可见。|지시도 진행 상황도|주머니에서.|작업 진행, 명령 실행, 파일 변경을 실시간으로."
   "03_approval_list|ONE-TAP APPROVALS|#E07838|#2BB38A|#F5B380|Your next move.|One tap away.|Approve commands, edits, and plans from one list.|次の判断を、|ワンタップで。|コマンド実行もプラン承認も、ひとつの一覧から。|下一步操作，|轻点即批。|在一个列表中审批命令、文件编辑与实施计划。|다음 결정도|한 번의 탭으로.|명령 실행, 편집, 플랜 승인을 한 목록에서."
   "04_git_review|DIFF REVIEW & GIT|#32B27C|#D96B2B|#9BDDC5|Review diffs.|Ship changes.|Comment on code, stage, commit, and push.|差分を見て、|そのまま反映。|行コメントからstage、commit、pushまで。|审查差异，|直接提交。|评论代码差异，完成暂存、提交与推送。|diff 검토부터|바로 반영까지.|코드 댓글, stage, commit, push를 한 번에."
   "05_network_resilience|OFFLINE-FIRST QUEUE|#2FA89B|#D4883A|#9BDDC5|Weak signal.|Zero lost work.|Queued prompts send automatically on reconnect.|電波が途切れても、|止まらない。|送信待ちを保持し、再接続後に自動で送信。|弱网断连，|输入不丢。|消息自动排队，恢复连接后即刻发送。|신호가 끊겨도|작업은 그대로.|메시지를 보관하고 재연결되면 자동 전송."
-  "06_imagegen|IMAGE GENERATION|#E07838|#2BB38A|#F5B380|An idea.|An image.|Generate with Codex or Antigravity. View in chat.|アイデアを、|そのまま画像に。|Codex・Antigravityで生成し、チャットで確認。|灵光一现，|即刻成图。|用 Codex 或 Antigravity 生成，在聊天中查看。|아이디어를|바로 이미지로.|Codex·Antigravity로 생성하고 채팅에서 확인."
-  "07_video|IN-APP VIDEO|#4C8BF5|#2BB38A|#9EC5FB|Press play.|Stay in flow.|Preview video, scrub frames, or go full screen.|つくった動画を、|その場で再生。|シーク、再生速度の調整、全画面表示まで。|即点即播，|留在应用内。|预览视频、拖动进度、倍速与全屏播放。|만든 영상을|바로 재생.|탐색, 배속 조절, 전체 화면까지 앱 안에서."
-  "08_audio|IN-APP AUDIO|#E07838|#2FA89B|#F5B380|Listen right|inside the app.|Play generated audio without switching tools.|音も、そのまま。|アプリの中で。|アプリを切り替えずに、音声ファイルを試聴。|听一听，|继续创作。|无需切换应用，直接试听音频文件。|소리도 바로|앱 안에서.|앱을 바꾸지 않고 오디오 파일을 재생."
+  "06_imagegen|IMAGES · VIDEO · AUDIO|#E07838|#2BB38A|#F5B380|Make it.|See it. Hear it.|View generated images and play video and audio in the app.|つくる、|見る、聴く。|生成した画像も、動画や音声も、アプリの中で確認。|创作，|即看即听。|生成的图片、视频和音频，都能在应用内查看播放。|만들고,|보고, 듣고.|생성한 이미지도 영상과 오디오도 앱 안에서 확인."
 )
 
 # iPad definitions:
@@ -102,9 +100,10 @@ cleanup_obsolete_phone_outputs() {
 
   local f name key
   shopt -s nullglob
-  for f in "$dir"/0[1-8]_*.png; do
+  for f in "$dir"/0[1-8]_*.png "$dir"/duo_0[1-8]_*.png; do
     name="$(basename "$f" .png)"
     key="${name%_framed}"
+    key="${key#duo_}"
     if ! phone_key_is_current "$key"; then
       rm -f "$f"
       echo "Removed obsolete screenshot: $f"
@@ -493,7 +492,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
 README_IMG_DIR="${REPO_ROOT}/docs/images"
 mkdir -p "$README_IMG_DIR"
 
-README_KEYS=("01_conversation" "02_recent_sessions" "03_approval_list" "04_git_review")
+README_KEYS=("01_running_sessions" "02_task_progress" "03_approval_list" "04_git_review")
 
 for lang_dir in en-US ja zh-CN ko; do
   README_INPUTS=()
