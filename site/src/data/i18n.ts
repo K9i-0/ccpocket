@@ -80,6 +80,7 @@ export const translations = {
       'The self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity. Run agents on your own machine and work from iPhone, Android, iPad, and Mac. Free and open source. Formerly CC Pocket.',
     homeFormerly: 'Formerly CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · Free & MIT open source',
+    homeHeroEyebrowShort: 'ADE · Free & MIT open source',
     homeHeroTitle1: 'The self-hosted,',
     homeHeroTitle2: 'mobile-first ADE.',
     homeHeroDesc:
@@ -408,6 +409,7 @@ export const translations = {
       'Codex・Claude・Antigravity を束ねる、セルフホスト＆モバイルファーストの ADE（Agentic Development Environment）。自分のマシンで動かし、iPhone・Android・iPad・Mac から指示・承認・差分レビューまで。無料・オープンソース。旧称 CC Pocket。',
     homeFormerly: '旧称 CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 無料・MIT オープンソース',
+    homeHeroEyebrowShort: 'ADE · 無料・MIT オープンソース',
     homeHeroTitle1: 'セルフホストで動く、',
     homeHeroTitle2: 'モバイルファースト ADE。',
     homeHeroDesc:
@@ -723,6 +725,7 @@ export const translations = {
       '面向 Codex、Claude 与 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。运行在你自己的电脑上，在 iPhone、Android、iPad 与 Mac 上统一操控。免费、开源。原名 CC Pocket。',
     homeFormerly: '原名 CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 免费 · MIT 开源',
+    homeHeroEyebrowShort: 'ADE · 免费 · MIT 开源',
     homeHeroTitle1: '自托管的',
     homeHeroTitle2: '移动优先 ADE。',
     homeHeroDesc:
@@ -992,6 +995,7 @@ export const translations = {
       'Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment). 내 컴퓨터에서 직접 실행하고 iPhone, Android, iPad, Mac에서 제어하세요. 무료·오픈 소스. 이전 이름은 CC Pocket.',
     homeFormerly: '이전 이름: CC Pocket',
     homeHeroEyebrow: 'Agentic Development Environment · 무료 · MIT 오픈 소스',
+    homeHeroEyebrowShort: 'ADE · 무료 · MIT 오픈 소스',
     homeHeroTitle1: '셀프 호스팅,',
     homeHeroTitle2: '모바일 퍼스트 ADE.',
     homeHeroDesc:

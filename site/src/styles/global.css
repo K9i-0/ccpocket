@@ -530,6 +530,21 @@ pre,
   flex: none;
 }
 
+/* The hero badge spells the category out where it fits on one line and
+   abbreviates it below 640px, where the Japanese label would wrap. */
+.eyebrow-pill > .eyebrow-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .eyebrow-pill > .eyebrow-full {
+    display: none;
+  }
+  .eyebrow-pill > .eyebrow-short {
+    display: inline;
+  }
+}
+
 .hero-desc {
   margin: 0 0 28px;
   font-size: 1.06rem;
