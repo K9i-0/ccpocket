@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.202.0] - 2026-12-04
+
+### Added
+
+- Settings: "Session list usage items" under usage lets you choose which limits (5h, 1w and per-model) each tool shows in the session list header, with a preview at the width of the list. "Smart display" (on by default) keeps the previous rule of showing only 1w for a tool whose weekly limit is used up.
+- Session list: the left edge of a running session card is lit in the color of its status.
+
+### Changed
+
+- Usage: tools in the session list header and the usage settings card now follow the tab order of the new session sheet. With the default order, Codex comes before Claude.
+- Usage: once you customize the session list usage items, a tool that appears later is not shown in the header until you select it.
+
 ## [1.201.0] - 2026-12-04
 
 ### Added
