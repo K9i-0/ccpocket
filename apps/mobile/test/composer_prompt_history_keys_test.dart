@@ -311,6 +311,36 @@ void main() {
       }
     });
 
+    testWidgets('a selected prompt leaves the composer focused, caret at end', (
+      tester,
+    ) async {
+      final (input, chat, _) = await pumpComposer(tester);
+      // Opened with the mouse: the composer does not have focus beforehand.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      chat.requestPromptHistory();
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(input.text, 'two\nlines');
+      expect(
+        input.selection,
+        const TextSelection.collapsed(offset: 'two\nlines'.length),
+      );
+      final field = tester.widget<EditableText>(
+        find.descendant(of: inputFinder, matching: find.byType(EditableText)),
+      );
+      expect(field.focusNode.hasPrimaryFocus, isTrue);
+
+      // Typing continues at the end.
+      tester.testTextInput.enterText('two\nlines!');
+      await tester.pump();
+      expect(input.text, 'two\nlines!');
+    });
+
     testWidgets('search, select with the keyboard, and land in the composer', (
       tester,
     ) async {

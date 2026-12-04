@@ -205,6 +205,8 @@ class ChatInputWithOverlays extends HookWidget {
 
     // Prompt history: the sheet (button or shortcut) and ↑ / ↓ recall.
     final historySheetOpen = useRef(false);
+    final composerFocusRequests = useMemoized(() => ValueNotifier<int>(0));
+    useEffect(() => composerFocusRequests.dispose, [composerFocusRequests]);
     final showPromptHistoryRef = useRef<VoidCallback?>(null);
     useEffect(() {
       final sub = retractCubit.promptHistoryRequests.listen((_) {
@@ -1277,10 +1279,16 @@ class ChatInputWithOverlays extends HookWidget {
             bridge.promptHistoryBridgeId ??
             service.bridgeIdForUrl(bridge.lastUrl),
         onSelect: (text) {
-          inputController.text = text;
-          inputController.selection = TextSelection.fromPosition(
-            TextPosition(offset: text.length),
+          inputController.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
           );
+          // On desktop the prompt is ready to edit or send: focus the field,
+          // caret at the end. Elsewhere that would raise the keyboard.
+          if (!isDesktopPlatform) return;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) composerFocusRequests.value++;
+          });
         },
       );
       // Desktop: a floating palette driven from the keyboard. Elsewhere: a
@@ -1499,6 +1507,7 @@ class ChatInputWithOverlays extends HookWidget {
                         onNativePasteImage: addNativePastedImage,
                         hasImageInClipboard: hasContextMenuClipboardImage,
                         imagePasteShortcut: settings.imagePasteShortcut,
+                        focusRequests: composerFocusRequests,
                         onCompletionKeyEvent: (event) {
                           final result = handleCompletionKeyEvent(event);
                           if (result != KeyEventResult.ignored) return result;

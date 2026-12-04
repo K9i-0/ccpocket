@@ -126,6 +126,9 @@ class ChatInputBar extends StatelessWidget {
   /// Handles keyboard events while an input completion overlay is open.
   final KeyEventResult Function(KeyEvent event)? onCompletionKeyEvent;
 
+  /// Each notification moves keyboard focus to the text field.
+  final Listenable? focusRequests;
+
   /// Called when the input text field gains or loses focus.
   final ValueChanged<bool>? onFocusChanged;
 
@@ -169,6 +172,7 @@ class ChatInputBar extends StatelessWidget {
     this.hasImageInClipboard,
     this.imagePasteShortcut = ImagePasteShortcut.ctrlV,
     this.onCompletionKeyEvent,
+    this.focusRequests,
     this.onFocusChanged,
   });
 
@@ -236,6 +240,7 @@ class ChatInputBar extends StatelessWidget {
             hasImageInClipboard: hasImageInClipboard,
             imagePasteShortcut: imagePasteShortcut,
             onCompletionKeyEvent: onCompletionKeyEvent,
+            focusRequests: focusRequests,
             onFocusChanged: onFocusChanged,
             onIndent: onIndent,
             onDedent: onDedent,
@@ -817,6 +822,7 @@ class _InputTextField extends StatefulWidget {
     this.hasImageInClipboard,
     required this.imagePasteShortcut,
     this.onCompletionKeyEvent,
+    this.focusRequests,
     this.onFocusChanged,
     this.onIndent,
     this.onDedent,
@@ -844,6 +850,9 @@ class _InputTextField extends StatefulWidget {
   /// Gives active completion overlays first chance to handle navigation,
   /// dismissal, and selection shortcuts.
   final KeyEventResult Function(KeyEvent event)? onCompletionKeyEvent;
+
+  /// Each notification moves keyboard focus to the text field.
+  final Listenable? focusRequests;
 
   /// Called when the input field gains or loses focus.
   final ValueChanged<bool>? onFocusChanged;
@@ -880,6 +889,7 @@ class _InputTextFieldState extends State<_InputTextField>
     _undoController = UndoHistoryController();
     _focusNode.addListener(_handleFocusChanged);
     FocusManager.instance.addListener(_syncAndroidImeOwner);
+    widget.focusRequests?.addListener(_focusNode.requestFocus);
   }
 
   @override
@@ -887,6 +897,10 @@ class _InputTextFieldState extends State<_InputTextField>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.imagePasteShortcut != widget.imagePasteShortcut) {
       _syncNativePasteBridge();
+    }
+    if (!identical(oldWidget.focusRequests, widget.focusRequests)) {
+      oldWidget.focusRequests?.removeListener(_focusNode.requestFocus);
+      widget.focusRequests?.addListener(_focusNode.requestFocus);
     }
   }
 
@@ -896,6 +910,7 @@ class _InputTextFieldState extends State<_InputTextField>
     FocusManager.instance.removeListener(_syncAndroidImeOwner);
     if (identical(_androidImeOwner, this)) _androidImeOwner = null;
     NativePasteBridge.instance.deactivate(this);
+    widget.focusRequests?.removeListener(_focusNode.requestFocus);
     _focusNode.removeListener(_handleFocusChanged);
     _focusNode.dispose();
     _scrollController.dispose();
