@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:ccpocket/features/session_list/widgets/machine_edit_sheet.dart';
 import 'package:ccpocket/features/session_list/state/session_list_cubit.dart';
 import 'package:ccpocket/features/codex_session/codex_session_screen.dart';
 import 'package:ccpocket/features/chat_session/state/chat_session_cubit.dart';
@@ -3604,6 +3606,52 @@ void main() {
       expect(find.text('Server Unreachable'), findsOneWidget);
       expect(notifier.value, isNull);
     }
+
+    testWidgets('desktop add-machine opens the one-field sheet, which checks '
+        'the target and offers the full form', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final notifier = ValueNotifier<ConnectionParams?>(null);
+      addTearDown(notifier.dispose);
+      await pumpRouterApp(tester, notifier);
+
+      Future<void> openAddMachine() async {
+        final add = find.byKey(
+          const ValueKey('onboarding_manual_add_machine_button'),
+        );
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+      }
+
+      await openAddMachine();
+      expect(find.byKey(const ValueKey('quick_connect_sheet')), findsOneWidget);
+      expect(find.byType(MachineEditSheet), findsNothing);
+
+      // The health check fails in tests, so the sheet stays open with an
+      // error instead of connecting.
+      await tester.enterText(
+        find.byKey(const ValueKey('quick_connect_input')),
+        '127.0.0.1:9',
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('quick_connect_submit_button')),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('quick_connect_error')), findsOneWidget);
+      expect(find.text('Server Unreachable'), findsNothing);
+
+      await tester.tap(
+        find.byKey(const ValueKey('quick_connect_advanced_button')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('quick_connect_sheet')), findsNothing);
+      expect(find.byType(MachineEditSheet), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
 
     testWidgets('link received while the session list is mounted connects', (
       tester,
