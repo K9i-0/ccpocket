@@ -2,6 +2,23 @@
 
 All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
 
+## [1.129.0] - 2026-12-04
+
+### Added
+
+- Session messaging: `read_session` lets an agent read the latest messages of another session in the project without sending it anything or starting a turn there.
+- Session messaging: `reply_later` lets the session that received a message postpone its reply. Nothing goes back when its turn ends, and its next `send_message` to the sender is delivered as the reply. `list_sessions` shows a postponed reply on both sides.
+
+### Changed
+
+- Session messaging: a notice (`expect_reply: false`) sent to a session that is working now joins its running turn instead of waiting for the turn to end. Messages that expect a reply are still delivered between turns. Steered notices count towards the limit of turns other sessions may start, are not steered while the session waits for its user, and are not steered past earlier messages of the same sender.
+- Session messaging: the session tools grew from two to four. Codex threads created before this release keep the two tools they were created with.
+
+### Fixed
+
+- Codex: input steered into a turn while a tool call was running appeared twice after the history was reloaded.
+- Session messaging: no message is delivered to a Claude session while a steered input is still about to start its next turn, so a reply is not taken from the wrong turn.
+
 ## [1.128.0] - 2026-12-04
 
 ### Added

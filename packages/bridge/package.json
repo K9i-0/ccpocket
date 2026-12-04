@@ -1,6 +1,6 @@
 {
   "name": "sozoro-bridge",
-  "version": "1.128.0",
+  "version": "1.129.0",
   "description": "Self-hosted WebSocket bridge server for Sozoro, a mobile-first ADE for Claude Agent SDK, Codex CLI, and Antigravity CLI",
   "private": false,
   "type": "module",
