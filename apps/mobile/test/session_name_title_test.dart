@@ -64,6 +64,9 @@ void main() {
       RepositoryProvider<BridgeService>.value(
         value: bridge,
         child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale('en'),
           home: Scaffold(
             body: SessionNameTitle(
               sessionId: 'pending-1',
@@ -97,6 +100,9 @@ void main() {
       RepositoryProvider<BridgeService>.value(
         value: bridge,
         child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale('en'),
           home: Scaffold(
             body: SessionNameTitle(
               sessionId: 'pending-1',
@@ -187,13 +193,23 @@ void main() {
       );
     });
 
-    testWidgets('an unnamed session shows the project once', (tester) async {
+    testWidgets('an unnamed session says so above its project, dimmed', (
+      tester,
+    ) async {
       await pumpTitle(tester);
 
+      final name = find.byKey(const ValueKey('session_title_name'));
+      final project = find.byKey(const ValueKey('session_title_project_name'));
+      expect(tester.widget<Text>(name).data, 'No Name');
+      expect(
+        tester.widget<Text>(name).style?.color,
+        AppTheme.darkTheme.extension<AppColors>()!.subtleText,
+      );
+      expect(tester.widget<Text>(project).data, 'ccpocket');
       expect(find.text('ccpocket'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('session_title_project_name')),
-        findsNothing,
+        tester.getTopLeft(project).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
       );
     });
 
@@ -247,6 +263,9 @@ void main() {
         RepositoryProvider<BridgeService>.value(
           value: bridge,
           child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
             theme: brightness == Brightness.dark
                 ? AppTheme.darkTheme
                 : AppTheme.lightTheme,
