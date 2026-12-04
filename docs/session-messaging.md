@@ -275,6 +275,13 @@ A と B が延々と往復するのを止めるための仕組み。返事（`re
   - Claude → Antigravity（APIキー）: agy でターンが始まり、返事が Claude に届いた。
   - Antigravity → Codex（APIキー、Google ログインの各1回）: agy が中継スクリプト経由で `list_sessions` と `send_message` を呼び、承認の要求はユーザーに出ず、Codex の返事が agy に届いた。
 
+- 2026-12-04、テスト用 Bridge、同じディレクトリに Claude と Codex のセッションを1つずつ（`read_session`、`reply_later`、連絡のステア）:
+  - Claude が `read_session` で Codex の直近の発言を読んだ。Codex の履歴に入力は増えず、ターンも始まらなかった。
+  - Claude の依頼を受けた Codex が `reply_later` を呼んでターンを終えた。Claude には何も届かず、Claude の `list_sessions` に「postponed its reply to you」と出た。そのあと Codex が `send_message` を呼ぶと、Claude に `reply` として届いた。
+  - 実行中（シェルコマンドの待ち）の Codex に Claude が連絡を送ると、ターンの途中に記録され、Codex はそのターンの最後の発言で連絡の内容に触れた。ターンは増えなかった。
+  - 送り手と受け手を入れ替えても同じに動いた（実行中の Claude に Codex が連絡を送る）。
+  - Antigravity、ステアの拒否（受信箱へ戻す）、回数の上限、保留したままの停止は、自動テストだけで確かめている。
+
 ## 他ツールの調査（2026-12-01、公開ドキュメントの範囲）
 
 | | Orca | Paseo |
