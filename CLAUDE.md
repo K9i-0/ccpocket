@@ -27,6 +27,7 @@ Claude Code / Codex / Antigravity 対応モバイルクライアント。Bridge 
 - シミュレーターをリモートで見せる場合: [.claude/skills/sim-preview/SKILL.md](.claude/skills/sim-preview/SKILL.md)
 - プロジェクト構成・接続設定・環境変数・プロトコルの概要: [docs/agent-project-reference.md](docs/agent-project-reference.md)。実際の型・設定はコードと照合する。
 - 製品名の変更（CC Pocket → Sozoro）で変える名前・残す識別子・互換性方針: [docs/sozoro-rename.md](docs/sozoro-rename.md)。リポジトリ名・`com.k9i.ccpocket`・`~/.ccpocket` などは旧名のまま。
+- macOS の開発版アプリ（Sozoro Dev、別ID・別データ）と署名の直し方: [docs/macos-dev-app.md](docs/macos-dev-app.md)
 - Antigravity（`agy acp`）連携の開発・改修・検証: [docs/antigravity-acp-integration.md](docs/antigravity-acp-integration.md)。着手前に認証ルールを読む。
 
 Bridge と Flutter の両方を変更する場合は両方の検証を選ぶ。文書のみの変更は参照・形式・内容を検証する。

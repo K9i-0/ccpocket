@@ -125,3 +125,9 @@ MCP が必要な操作はアプリのランタイムに接続して情報を取�
 | フォーマット | `dart format apps/mobile` |
 | 依存関係 | `cd apps/mobile && flutter pub get` |
 | ネイティブダイアログ・回転 | `mise exec -- agent-device ...`（[agent-device.md](agent-device.md)） |
+
+## macOS で動かす
+
+macOS の debug / profile ビルドは、リリース版とは別のアプリ「Sozoro Dev」（`com.k9i.ccpocket.dev`、DEV 帯つきアイコン）として起動する。データはリリース版と分かれているので、インストール済みの Sozoro を動かしたまま使える。初回は保存済みの接続先がない。
+
+署名で失敗したら `bash scripts/macos-dev-signing.sh` を実行する。詳細は [docs/macos-dev-app.md](../../../../docs/macos-dev-app.md)。

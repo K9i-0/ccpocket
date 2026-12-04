@@ -20,7 +20,9 @@ them would need data migration on user machines for no visible gain.
 
 ## What stays (do not rename)
 
-- Bundle / application IDs: `com.k9i.ccpocket` (iOS, macOS, Android), Linux
+- Bundle / application IDs: `com.k9i.ccpocket` (iOS, macOS, Android; the macOS
+  Debug and Profile builds use `com.k9i.ccpocket.dev`, see
+  [macos-dev-app.md](macos-dev-app.md)), Linux
   `APPLICATION_ID` and `BINARY_NAME "ccpocket"`, Windows `BINARY_NAME`,
   `ProductName`, `InternalName`.
 - Android `<activity-alias>` component names (`.MainActivityDefault`, …). Only
