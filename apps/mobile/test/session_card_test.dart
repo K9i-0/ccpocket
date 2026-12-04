@@ -11,6 +11,7 @@ import 'package:ccpocket/theme/app_theme.dart';
 import 'package:ccpocket/theme/provider_style.dart';
 import 'package:ccpocket/widgets/session_card.dart';
 import 'package:ccpocket/widgets/session_card/settings_summary.dart';
+import 'package:ccpocket/widgets/session_card/status_accent.dart';
 import 'package:ccpocket/widgets/session_visual_status.dart';
 
 Widget _wrap(Widget child) {
@@ -893,6 +894,114 @@ void main() {
         expect(
           shape.side.color,
           appColors.statusRunning.withValues(alpha: 0.95),
+        );
+      },
+    );
+
+    testWidgets(
+      'left-edge status accent renders for working, approval, and unseen ready, but hides for seen ready',
+      (tester) async {
+        final now = DateTime.now().toIso8601String();
+
+        // Working session: visible, pulsing, statusRunning color.
+        await tester.pumpWidget(
+          _wrap(
+            RunningSessionCard(
+              session: SessionInfo(
+                id: 'accent-working',
+                projectPath: '/home/user/my-app',
+                status: 'running',
+                createdAt: now,
+                lastActivityAt: now,
+              ),
+              onTap: () {},
+            ),
+          ),
+        );
+        var theme = Theme.of(
+          tester.element(find.byType(SessionCardStatusAccentLayer)),
+        );
+        var appColors = theme.extension<AppColors>()!;
+        var layer = tester.widget<SessionCardStatusAccentLayer>(
+          find.byType(SessionCardStatusAccentLayer),
+        );
+        expect(layer.visible, isTrue);
+        expect(layer.animate, isTrue);
+        expect(layer.color, appColors.statusRunning);
+        expect(
+          find.descendant(
+            of: find.byType(SessionCardStatusAccentLayer),
+            matching: find.byType(CustomPaint),
+          ),
+          findsOneWidget,
+        );
+
+        // Seen Ready session: hidden, no CustomPaint rendered.
+        await tester.pumpWidget(
+          _wrap(
+            RunningSessionCard(
+              session: SessionInfo(
+                id: 'accent-seen-ready',
+                projectPath: '/home/user/my-app',
+                status: 'idle',
+                createdAt: now,
+                lastActivityAt: now,
+              ),
+              isUnseen: false,
+              onTap: () {},
+            ),
+          ),
+        );
+        layer = tester.widget<SessionCardStatusAccentLayer>(
+          find.byType(SessionCardStatusAccentLayer),
+        );
+        expect(layer.visible, isFalse);
+        expect(layer.animate, isFalse);
+        expect(
+          find.descendant(
+            of: find.byType(SessionCardStatusAccentLayer),
+            matching: find.byType(CustomPaint),
+          ),
+          findsNothing,
+        );
+
+        // Unseen Ready session in light theme: visible, static, onSurface color.
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: RunningSessionCard(
+                session: SessionInfo(
+                  id: 'accent-unseen-ready',
+                  projectPath: '/home/user/my-app',
+                  status: 'idle',
+                  createdAt: now,
+                  lastActivityAt: now,
+                ),
+                isUnseen: true,
+                onTap: () {},
+              ),
+            ),
+          ),
+        );
+        theme = Theme.of(
+          tester.element(find.byType(SessionCardStatusAccentLayer)),
+        );
+        layer = tester.widget<SessionCardStatusAccentLayer>(
+          find.byType(SessionCardStatusAccentLayer),
+        );
+        expect(layer.visible, isTrue);
+        expect(layer.animate, isFalse);
+        expect(layer.color, theme.colorScheme.onSurface);
+        expect(
+          find.descendant(
+            of: find.byType(SessionCardStatusAccentLayer),
+            matching: find.byType(CustomPaint),
+          ),
+          findsOneWidget,
         );
       },
     );

@@ -10,6 +10,7 @@ import 'codex_environment_summary.dart';
 import 'plan_detail_sheet.dart';
 import 'pin_toggle_button.dart';
 import 'session_visual_status.dart';
+import 'session_card/status_accent.dart';
 import 'session_card/status_dot.dart';
 import 'session_card/header_widgets.dart';
 import 'session_card/approval_areas.dart';
@@ -156,72 +157,130 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
     final colorScheme = Theme.of(context).colorScheme;
     final isWorktree = session.worktreePath != null;
     final isCompacting = session.status == 'compacting';
-    final card = Card(
-      margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 0),
-      elevation: 0,
-      color: colorScheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: widget.isSelected
-              ? statusColor.withValues(alpha: 0.95)
-              : colorScheme.outlineVariant.withValues(alpha: 0.45),
-          width: widget.isSelected ? 2.2 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: widget.onTap,
-        onLongPress: widget.onShowActions == null ? widget.onLongPress : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _RunningSessionCardHeader(
-              sessionId: session.id,
-              sessionName: hasName ? sessionName : null,
-              visualStatus: visualStatus,
-              statusDetail: statusDetail,
-              statusColor: statusColor,
-              isReadyUnseen: isReadyUnseen,
-              isPinned: widget.isPinned,
-              onTogglePinned: widget.onTogglePinned,
-              onRename: widget.onRename,
-              onStop: widget.onStop,
-              hasBottomSection: hasPermission,
+    const cardMargin = EdgeInsets.symmetric(vertical: 3, horizontal: 0);
+    final card = Stack(
+      children: [
+        Card(
+          margin: cardMargin,
+          elevation: 0,
+          color: colorScheme.surfaceContainerHigh,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(sessionCardBorderRadius),
+            side: BorderSide(
+              color: widget.isSelected
+                  ? statusColor.withValues(alpha: 0.95)
+                  : colorScheme.outlineVariant.withValues(alpha: 0.45),
+              width: widget.isSelected ? 2.2 : 1,
             ),
-            // Approval area (shown when waiting for permission)
-            if (hasPermission)
-              isCodexSession
-                  ? (isPlanApproval
-                        ? SessionCardCodexPlanApprovalArea(
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onTap,
+            onLongPress: widget.onShowActions == null
+                ? widget.onLongPress
+                : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _RunningSessionCardHeader(
+                  sessionId: session.id,
+                  sessionName: hasName ? sessionName : null,
+                  visualStatus: visualStatus,
+                  statusDetail: statusDetail,
+                  statusColor: statusColor,
+                  isReadyUnseen: isReadyUnseen,
+                  isPinned: widget.isPinned,
+                  onTogglePinned: widget.onTogglePinned,
+                  onRename: widget.onRename,
+                  onStop: widget.onStop,
+                  hasBottomSection: hasPermission,
+                ),
+                // Approval area (shown when waiting for permission)
+                if (hasPermission)
+                  isCodexSession
+                      ? (isPlanApproval
+                            ? SessionCardCodexPlanApprovalArea(
+                                statusColor: statusColor,
+                                canOpenPlan:
+                                    _extractPlanText(permission) != null,
+                                onOpenPlan: () => _openPlanSheet(permission),
+                                onApprove: () => widget.onApprove?.call(
+                                  permission.toolUseId,
+                                  clearContext: false,
+                                ),
+                                onReject: () =>
+                                    widget.onReject?.call(permission.toolUseId),
+                              )
+                            : isToolSuggestion
+                            ? SessionCardToolSuggestionArea(
+                                permission: permission,
+                                statusColor: statusColor,
+                                onTap: widget.onTap,
+                              )
+                            : hasQuestionPrompt
+                            ? SessionCardAskUserArea(
+                                permission: permission,
+                                statusColor: statusColor,
+                                preferQuestionIds: isCodexSession,
+                                onAnswer: (result) => widget.onAnswer?.call(
+                                  permission.toolUseId,
+                                  result,
+                                ),
+                                onTap: widget.onTap,
+                              )
+                            : SessionCardToolApprovalArea(
+                                permission: permission,
+                                statusColor: statusColor,
+                                isCodex: isCodexSession,
+                                onApprove: () => widget.onApprove?.call(
+                                  permission.toolUseId,
+                                  clearContext: false,
+                                ),
+                                onApproveAlways: widget.onApproveAlways == null
+                                    ? null
+                                    : () => widget.onApproveAlways!(
+                                        permission.toolUseId,
+                                      ),
+                                onReject: () =>
+                                    widget.onReject?.call(permission.toolUseId),
+                              ))
+                      : switch (permission.toolName) {
+                          'AskUserQuestion' || 'McpElicitation'
+                              when hasQuestionPrompt =>
+                            SessionCardAskUserArea(
+                              permission: permission,
+                              statusColor: statusColor,
+                              preferQuestionIds: isCodexSession,
+                              onAnswer: (result) => widget.onAnswer?.call(
+                                permission.toolUseId,
+                                result,
+                              ),
+                              onTap: widget.onTap,
+                            ),
+                          'ExitPlanMode' => SessionCardPlanApprovalArea(
                             statusColor: statusColor,
+                            planFeedbackController: _planFeedbackController,
                             canOpenPlan: _extractPlanText(permission) != null,
                             onOpenPlan: () => _openPlanSheet(permission),
                             onApprove: () => widget.onApprove?.call(
                               permission.toolUseId,
                               clearContext: false,
                             ),
-                            onReject: () =>
-                                widget.onReject?.call(permission.toolUseId),
-                          )
-                        : isToolSuggestion
-                        ? SessionCardToolSuggestionArea(
-                            permission: permission,
-                            statusColor: statusColor,
-                            onTap: widget.onTap,
-                          )
-                        : hasQuestionPrompt
-                        ? SessionCardAskUserArea(
-                            permission: permission,
-                            statusColor: statusColor,
-                            preferQuestionIds: isCodexSession,
-                            onAnswer: (result) => widget.onAnswer?.call(
+                            onApproveClearContext: () => widget.onApprove?.call(
                               permission.toolUseId,
-                              result,
+                              clearContext: true,
                             ),
-                            onTap: widget.onTap,
-                          )
-                        : SessionCardToolApprovalArea(
+                            onKeepPlanning: () {
+                              final feedback = _planFeedbackController.text
+                                  .trim();
+                              widget.onReject?.call(
+                                permission.toolUseId,
+                                message: feedback.isNotEmpty ? feedback : null,
+                              );
+                              _planFeedbackController.clear();
+                            },
+                          ),
+                          _ => SessionCardToolApprovalArea(
                             permission: permission,
                             statusColor: statusColor,
                             isCodex: isCodexSession,
@@ -229,107 +288,77 @@ class _RunningSessionCardState extends State<RunningSessionCard> {
                               permission.toolUseId,
                               clearContext: false,
                             ),
-                            onApproveAlways: widget.onApproveAlways == null
-                                ? null
-                                : () => widget.onApproveAlways!(
-                                    permission.toolUseId,
-                                  ),
+                            onApproveAlways: () => widget.onApproveAlways?.call(
+                              permission.toolUseId,
+                            ),
                             onReject: () =>
                                 widget.onReject?.call(permission.toolUseId),
-                          ))
-                  : switch (permission.toolName) {
-                      'AskUserQuestion' || 'McpElicitation'
-                          when hasQuestionPrompt =>
-                        SessionCardAskUserArea(
-                          permission: permission,
-                          statusColor: statusColor,
-                          preferQuestionIds: isCodexSession,
-                          onAnswer: (result) => widget.onAnswer?.call(
-                            permission.toolUseId,
-                            result,
                           ),
-                          onTap: widget.onTap,
-                        ),
-                      'ExitPlanMode' => SessionCardPlanApprovalArea(
-                        statusColor: statusColor,
-                        planFeedbackController: _planFeedbackController,
-                        canOpenPlan: _extractPlanText(permission) != null,
-                        onOpenPlan: () => _openPlanSheet(permission),
-                        onApprove: () => widget.onApprove?.call(
-                          permission.toolUseId,
-                          clearContext: false,
-                        ),
-                        onApproveClearContext: () => widget.onApprove?.call(
-                          permission.toolUseId,
-                          clearContext: true,
-                        ),
-                        onKeepPlanning: () {
-                          final feedback = _planFeedbackController.text.trim();
-                          widget.onReject?.call(
-                            permission.toolUseId,
-                            message: feedback.isNotEmpty ? feedback : null,
-                          );
-                          _planFeedbackController.clear();
                         },
-                      ),
-                      _ => SessionCardToolApprovalArea(
-                        permission: permission,
-                        statusColor: statusColor,
-                        isCodex: isCodexSession,
-                        onApprove: () => widget.onApprove?.call(
-                          permission.toolUseId,
-                          clearContext: false,
-                        ),
-                        onApproveAlways: () =>
-                            widget.onApproveAlways?.call(permission.toolUseId),
-                        onReject: () =>
-                            widget.onReject?.call(permission.toolUseId),
-                      ),
-                    },
-            Padding(
-              padding: EdgeInsets.fromLTRB(12, hasPermission ? 7 : 1, 12, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (agentLabel != null) ...[
-                    SessionAgentLabel(label: agentLabel),
-                    const SizedBox(height: 3),
-                  ],
-                  if (showSecondaryMessage) ...[
-                    Text(
-                      displayMessage,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.32,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 5),
-                  ] else if (!hasPermission) ...[
-                    const SizedBox(height: 2),
-                  ],
-                  _RunningSessionCardMetaRow(
-                    session: session,
-                    projectName: projectName,
-                    provider: provider,
-                    providerStyle: providerStyle,
-                    isCodexSession: isCodexSession,
-                    inboxCount: session.sessionInbox?.items.length,
-                    queuedInput: queuedInput,
-                    subagentBadgeCount: subagentBadgeCount,
-                    backgroundBadgeCount: backgroundBadgeCount,
-                    backgroundWorkColor: backgroundWorkColor,
-                    isCompacting: isCompacting,
-                    isWorktree: isWorktree,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    12,
+                    hasPermission ? 7 : 1,
+                    12,
+                    8,
                   ),
-                ],
-              ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (agentLabel != null) ...[
+                        SessionAgentLabel(label: agentLabel),
+                        const SizedBox(height: 3),
+                      ],
+                      if (showSecondaryMessage) ...[
+                        Text(
+                          displayMessage,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.32,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 5),
+                      ] else if (!hasPermission) ...[
+                        const SizedBox(height: 2),
+                      ],
+                      _RunningSessionCardMetaRow(
+                        session: session,
+                        projectName: projectName,
+                        provider: provider,
+                        providerStyle: providerStyle,
+                        isCodexSession: isCodexSession,
+                        inboxCount: session.sessionInbox?.items.length,
+                        queuedInput: queuedInput,
+                        subagentBadgeCount: subagentBadgeCount,
+                        backgroundBadgeCount: backgroundBadgeCount,
+                        backgroundWorkColor: backgroundWorkColor,
+                        isCompacting: isCompacting,
+                        isWorktree: isWorktree,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          left: cardMargin.left,
+          right: cardMargin.right,
+          top: cardMargin.top,
+          bottom: cardMargin.bottom,
+          child: SessionCardStatusAccentLayer(
+            color: statusColor,
+            animate: visualStatus.animate,
+            visible:
+                visualStatus.primary != SessionPrimaryStatus.ready ||
+                isReadyUnseen,
+          ),
+        ),
+      ],
     );
 
     final onShowActions = widget.onShowActions;
