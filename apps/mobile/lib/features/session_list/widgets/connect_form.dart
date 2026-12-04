@@ -463,15 +463,21 @@ class _MacFirstRunConnectView extends StatelessWidget {
               const _MacFirstRunHeroCard(),
               const SizedBox(height: 16),
               statusCards,
-              const _DemoTryButton(fullWidth: true),
-              if (onViewSetupGuide != null) ...[
-                const SizedBox(height: 10),
-                _SetupGuideTextButton(onPressed: onViewSetupGuide!),
-              ],
+              // Connecting to another machine is a normal path on the Mac, so
+              // it sits right under the hero. The offline demo exists for
+              // store review and shows little of the app, so it goes last.
               if (onAddMachine != null) ...[
-                const SizedBox(height: 4),
-                _ManualAddMachineButton(onPressed: onAddMachine!),
+                _ManualAddMachineButton(
+                  onPressed: onAddMachine!,
+                  outlined: true,
+                ),
+                const SizedBox(height: 10),
               ],
+              if (onViewSetupGuide != null) ...[
+                _SetupGuideTextButton(onPressed: onViewSetupGuide!),
+                const SizedBox(height: 4),
+              ],
+              const _DemoTryButton(fullWidth: true, subtle: true),
             ],
           ),
         ),
@@ -742,13 +748,41 @@ class _ClipboardConnectButton extends StatelessWidget {
 }
 
 class _DemoTryButton extends StatelessWidget {
-  const _DemoTryButton({required this.fullWidth});
+  const _DemoTryButton({required this.fullWidth, this.subtle = false});
 
   final bool fullWidth;
+
+  /// Renders a small muted text link instead of an outlined button.
+  final bool subtle;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    void openDemo() =>
+        Navigator.of(context)
+            .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen()));
+
+    if (subtle) {
+      final cs = Theme.of(context).colorScheme;
+      return TextButton.icon(
+        key: const ValueKey('demo_try_button'),
+        style: TextButton.styleFrom(
+          foregroundColor: cs.onSurfaceVariant,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: openDemo,
+        icon: const Icon(Icons.play_circle_outline, size: 17),
+        label: Text(
+          l.demoTry,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13),
+        ),
+      );
+    }
+
     final button = OutlinedButton.icon(
       key: const ValueKey('demo_try_button'),
       style: fullWidth
@@ -760,8 +794,7 @@ class _DemoTryButton extends StatelessWidget {
               ),
             )
           : null,
-      onPressed: () => Navigator.of(context)
-          .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen())),
+      onPressed: openDemo,
       icon: const Icon(Icons.play_circle_outline),
       label: Text(l.demoTry),
     );
@@ -798,14 +831,45 @@ class _SetupGuideTextButton extends StatelessWidget {
 }
 
 class _ManualAddMachineButton extends StatelessWidget {
-  const _ManualAddMachineButton({required this.onPressed});
+  const _ManualAddMachineButton({
+    required this.onPressed,
+    this.outlined = false,
+  });
 
   final VoidCallback onPressed;
+
+  /// Renders a full-width neutral outlined button instead of a muted link.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
+
+    if (outlined) {
+      return SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          key: const ValueKey('onboarding_manual_add_machine_button'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            foregroundColor: cs.onSurface,
+            side: BorderSide(color: cs.outlineVariant),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          onPressed: onPressed,
+          icon: Icon(Icons.tune_rounded, size: 19, color: cs.onSurfaceVariant),
+          label: Text(
+            l.onboardingAddMachineManually,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
 
     return TextButton.icon(
       key: const ValueKey('onboarding_manual_add_machine_button'),

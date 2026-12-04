@@ -197,6 +197,19 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(const ValueKey('scan_qr_button')), findsNothing);
+
+        // Manual add is a normal path on the Mac; the review-only demo is
+        // the least prominent entry and sits below it.
+        final manualAdd = find.byKey(
+          const ValueKey('onboarding_manual_add_machine_button'),
+        );
+        final demo = find.byKey(const ValueKey('demo_try_button'));
+        expect(manualAdd.evaluate().single.widget, isA<OutlinedButton>());
+        expect(demo.evaluate().single.widget, isA<TextButton>());
+        expect(
+          tester.getTopLeft(manualAdd).dy,
+          lessThan(tester.getTopLeft(demo).dy),
+        );
       },
     );
 
