@@ -879,26 +879,27 @@ Future<void> _confirmCodexPermissionsModeChange(
     context: context,
     builder: (dialogContext) {
       final cs = Theme.of(dialogContext).colorScheme;
-      return AlertDialog(
-        title: Text(l.changeApprovalPolicyTitle),
-        content: Text(l.changeApprovalPolicyBody(mode.label)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            // Enter confirms on desktop, but never the mode that drops
-            // every check.
-            autofocus:
-                isDesktopPlatform && mode != CodexPermissionsMode.fullAccess,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: mode == CodexPermissionsMode.fullAccess
-                ? FilledButton.styleFrom(backgroundColor: cs.error)
-                : null,
-            child: Text(l.restart),
-          ),
-        ],
+      return _ConfirmOnEnter(
+        // Never by Enter for the mode that drops every check.
+        enabled: mode != CodexPermissionsMode.fullAccess,
+        onConfirm: () => Navigator.pop(dialogContext, true),
+        child: AlertDialog(
+          title: Text(l.changeApprovalPolicyTitle),
+          content: Text(l.changeApprovalPolicyBody(mode.label)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: mode == CodexPermissionsMode.fullAccess
+                  ? FilledButton.styleFrom(backgroundColor: cs.error)
+                  : null,
+              child: Text(l.restart),
+            ),
+          ],
+        ),
       );
     },
   );
@@ -1267,26 +1268,27 @@ Future<void> _confirmPermissionModeChange(
     context: context,
     builder: (dialogContext) {
       final cs = Theme.of(dialogContext).colorScheme;
-      return AlertDialog(
-        title: Text(l.changePermissionModeTitle),
-        content: Text(l.changePermissionModeBody(mode.label)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            // Enter confirms on desktop, but never the mode that drops
-            // every check.
-            autofocus:
-                isDesktopPlatform && mode != PermissionMode.bypassPermissions,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: mode == PermissionMode.bypassPermissions
-                ? FilledButton.styleFrom(backgroundColor: cs.error)
-                : null,
-            child: Text(l.restart),
-          ),
-        ],
+      return _ConfirmOnEnter(
+        // Never by Enter for the mode that drops every check.
+        enabled: mode != PermissionMode.bypassPermissions,
+        onConfirm: () => Navigator.pop(dialogContext, true),
+        child: AlertDialog(
+          title: Text(l.changePermissionModeTitle),
+          content: Text(l.changePermissionModeBody(mode.label)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: mode == PermissionMode.bypassPermissions
+                  ? FilledButton.styleFrom(backgroundColor: cs.error)
+                  : null,
+              child: Text(l.restart),
+            ),
+          ],
+        ),
       );
     },
   );
@@ -1775,6 +1777,39 @@ class SandboxModeChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Lets Enter confirm a dialog on desktop, where the mode pickers are driven
+/// by the keyboard.
+///
+/// Key repeats are ignored: the Enter that picked the mode in the palette is
+/// often still held when the dialog appears, and must not confirm it unseen.
+class _ConfirmOnEnter extends StatelessWidget {
+  const _ConfirmOnEnter({
+    required this.enabled,
+    required this.onConfirm,
+    required this.child,
+  });
+
+  final bool enabled;
+  final VoidCallback onConfirm;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled || !isDesktopPlatform) return child;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+            onConfirm,
+        const SingleActivator(
+          LogicalKeyboardKey.numpadEnter,
+          includeRepeats: false,
+        ): onConfirm,
+      },
+      child: Focus(autofocus: true, child: child),
     );
   }
 }

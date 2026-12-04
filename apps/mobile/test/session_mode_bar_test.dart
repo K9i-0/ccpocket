@@ -1380,6 +1380,31 @@ void main() {
       expect(bridge.sentMessages, isNotEmpty);
     });
 
+    testWidgets('desktop: a held Enter does not confirm the restart', (
+      tester,
+    ) async {
+      await openCodexPicker(tester);
+      bridge.sentMessages.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Change Approval Policy'), findsOneWidget);
+
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(bridge.sentMessages, isEmpty);
+
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(bridge.sentMessages, isNotEmpty);
+    });
+
     testWidgets('desktop: Enter does not confirm Full access', (tester) async {
       await openCodexPicker(tester);
       bridge.sentMessages.clear();

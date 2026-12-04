@@ -719,6 +719,38 @@ void main() {
       expect(find.byKey(palette), findsNothing);
     });
 
+    testWidgets('a number key picks from the palette opened by the menu', (
+      tester,
+    ) async {
+      final session = _makeSession(id: 'sess-digit', name: 'Digit');
+      final harness = await _pumpWorkspace(
+        tester,
+        initialSessions: [session],
+        initialSession: WorkspaceSessionSelection(
+          sessionId: session.id,
+          projectPath: session.projectPath,
+          provider: Provider.claude,
+        ),
+      );
+      final input = find.byKey(const ValueKey('message_input'));
+
+      await harness.triggerNativeMenuAction(
+        tester,
+        DesktopMenuAction.permissionMode,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('desktop_palette')), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byKey(const ValueKey('desktop_palette')), findsNothing);
+      // Claude restarts to change the mode, so the pick asks first.
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.widget<TextField>(input).controller!.text, isEmpty);
+    });
+
     testWidgets(
       'zoom, stopGeneration, reload, disconnect, and checkForUpdates actions work',
       (tester) async {
