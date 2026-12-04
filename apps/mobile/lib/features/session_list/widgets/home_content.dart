@@ -284,7 +284,7 @@ class HomeContentState extends State<HomeContent> {
   List<RecentProjectOption> _projectOptions = const [];
   bool _updateBannerDismissed = false;
   bool _showSupportBanner = false;
-  bool _groupRecentSessions = true;
+  bool _groupRecentSessions = false;
   SessionDisplayMode _displayMode = SessionDisplayMode.first;
   RevenueCatService? _revenueCatService;
   VoidCallback? _catalogStateListener;
@@ -301,7 +301,7 @@ class HomeContentState extends State<HomeContent> {
     final prefs = await SharedPreferences.getInstance();
     final modeStr = prefs.getString(_displayModePreferenceKey);
     final groupRecentSessions =
-        prefs.getBool(_groupRecentSessionsPreferenceKey) ?? true;
+        prefs.getBool(_groupRecentSessionsPreferenceKey) ?? false;
     if (!mounted) return;
     setState(() {
       if (modeStr != null) {

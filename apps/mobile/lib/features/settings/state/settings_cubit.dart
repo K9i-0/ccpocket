@@ -250,7 +250,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     final gitDiffFocusAutoLandscape =
         prefs.getBool(_keyGitDiffFocusAutoLandscape) ?? false;
     final showRemoteGitStatusBadge =
-        prefs.getBool(_keyShowRemoteGitStatusBadge) ?? false;
+        prefs.getBool(_keyShowRemoteGitStatusBadge) ?? true;
     final showBridgeNameInSessionList =
         prefs.getBool(_keyShowBridgeNameInSessionList) ?? true;
     final prioritizePinnedRunningSessions =

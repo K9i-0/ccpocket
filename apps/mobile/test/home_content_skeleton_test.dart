@@ -212,6 +212,11 @@ Widget _buildHomeContent({
   );
 }
 
+Future<void> _useGroupedLayout() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('session_list_group_recent_sessions', true);
+}
+
 void main() {
   late _MockBridgeService mockBridge;
   late SessionListCubit cubit;
@@ -759,6 +764,7 @@ void main() {
     testWidgets('hides a project after its recent sessions are exhausted', (
       tester,
     ) async {
+      await _useGroupedLayout();
       const emptyProject = '/home/user/empty-project';
       const activeProject = '/home/user/active-project';
       await tester.pumpWidget(
@@ -835,6 +841,7 @@ void main() {
     testWidgets('shows only five sessions per project by default', (
       tester,
     ) async {
+      await _useGroupedLayout();
       await tester.pumpWidget(
         _buildHomeContent(
           recentSessions: [for (var i = 1; i <= 6; i++) _session(id: 's$i')],
@@ -859,6 +866,7 @@ void main() {
     testWidgets('uses current Project name and stable id for grouped paging', (
       tester,
     ) async {
+      await _useGroupedLayout();
       String? requestedProject;
       const workspace = SessionWorkspaceInfo(
         kind: 'project',
@@ -911,6 +919,7 @@ void main() {
     testWidgets(
       'shows expanded project sessions after display limit increases',
       (tester) async {
+        await _useGroupedLayout();
         await tester.pumpWidget(
           _buildHomeContent(
             recentSessions: [for (var i = 1; i <= 6; i++) _session(id: 's$i')],
@@ -936,6 +945,7 @@ void main() {
     testWidgets('ungrouped toggle reveals loaded sessions and persists', (
       tester,
     ) async {
+      await _useGroupedLayout();
       await tester.pumpWidget(
         _buildHomeContent(
           recentSessions: [for (var i = 1; i <= 6; i++) _session(id: 's$i')],
@@ -1315,6 +1325,7 @@ void main() {
     testWidgets('keeps an empty favorite project group in grouped mode', (
       tester,
     ) async {
+      await _useGroupedLayout();
       String? requested;
       await tester.pumpWidget(
         _buildHomeContent(

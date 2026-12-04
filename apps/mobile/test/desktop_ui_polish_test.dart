@@ -296,7 +296,9 @@ void main() {
     late SupportBannerService supportBannerService;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'session_list_group_recent_sessions': true,
+      });
       final prefs = await SharedPreferences.getInstance();
       draftService = DraftService(prefs);
       revenueCatService = RevenueCatService(

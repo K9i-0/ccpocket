@@ -104,7 +104,7 @@ abstract class SettingsState with _$SettingsState {
     @Default(false) bool gitDiffFocusAutoLandscape,
 
     /// Whether to show a subtle badge when the current branch can push/pull.
-    @Default(false) bool showRemoteGitStatusBadge,
+    @Default(true) bool showRemoteGitStatusBadge,
 
     /// Whether to show the connected Bridge name in the session list.
     @Default(true) bool showBridgeNameInSessionList,
