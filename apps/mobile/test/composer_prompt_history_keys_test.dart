@@ -268,6 +268,9 @@ void main() {
       chat.requestPromptHistory();
       await tester.pumpAndSettle();
       expect(find.byType(PromptHistorySheet), findsOneWidget);
+      // Desktop shows it as a floating palette, not a bottom sheet.
+      expect(find.byKey(const ValueKey('desktop_palette')), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
 
       chat.requestPromptHistory();
       await tester.pumpAndSettle();
@@ -292,6 +295,9 @@ void main() {
         await tester.pumpAndSettle();
         tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
         await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('desktop_palette')), findsNothing);
+        expect(find.byType(BottomSheet), findsOneWidget);
 
         const keyboardTop = 844.0 - 336.0;
         final sheet = tester.getRect(find.byType(PromptHistorySheet));

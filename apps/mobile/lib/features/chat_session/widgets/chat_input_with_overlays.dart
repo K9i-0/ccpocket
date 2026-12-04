@@ -32,12 +32,12 @@ import '../../../utils/diff_parser.dart';
 import '../../../widgets/chat_input_bar.dart';
 import '../../../widgets/file_mention_overlay.dart';
 import '../../../widgets/slash_command_overlay.dart';
-import '../../../widgets/workspace_pane_chrome.dart';
 import '../../settings/state/settings_cubit.dart';
 import '../../../services/clipboard_image_service.dart';
 import '../../../services/desktop_image_drop_service.dart';
 import '../../../services/draft_service.dart';
 import '../../../services/ios_clipboard_image_availability.dart';
+import '../../../widgets/desktop_palette.dart';
 import '../../prompt_history/prompt_history_recall.dart';
 import '../../../utils/keyboard_shortcut_matchers.dart';
 import '../../prompt_history/widgets/prompt_history_sheet.dart';
@@ -1267,30 +1267,37 @@ class ChatInputWithOverlays extends HookWidget {
       final bridge = context.read<BridgeService>();
       final projectPath = context.read<ChatSessionCubit>().state.projectPath;
       historySheetOpen.value = true;
-      final macConstraints = macOSModalBottomSheetConstraints(context);
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: macConstraints ?? const BoxConstraints(),
-        builder: (sheetContext) => _PromptHistorySheetFrame(
-          limitHeight: macConstraints == null,
-          child: PromptHistorySheet(
-            service: service,
-            bridgeService: bridge,
-            currentProjectPath: projectPath,
-            currentProjectId: workspace?.projectId,
-            currentBridgeId:
-                bridge.promptHistoryBridgeId ??
-                service.bridgeIdForUrl(bridge.lastUrl),
-            onSelect: (text) {
-              inputController.text = text;
-              inputController.selection = TextSelection.fromPosition(
-                TextPosition(offset: text.length),
-              );
-            },
-          ),
-        ),
-      ).whenComplete(() => historySheetOpen.value = false);
+      Widget history({required bool palette}) => PromptHistorySheet(
+        service: service,
+        bridgeService: bridge,
+        palette: palette,
+        currentProjectPath: projectPath,
+        currentProjectId: workspace?.projectId,
+        currentBridgeId:
+            bridge.promptHistoryBridgeId ??
+            service.bridgeIdForUrl(bridge.lastUrl),
+        onSelect: (text) {
+          inputController.text = text;
+          inputController.selection = TextSelection.fromPosition(
+            TextPosition(offset: text.length),
+          );
+        },
+      );
+      // Desktop: a floating palette driven from the keyboard. Elsewhere: a
+      // bottom sheet within thumb reach.
+      final closed = isDesktopPlatform
+          ? showDesktopPalette<void>(
+              context: context,
+              builder: (_) => history(palette: true),
+            )
+          : showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              constraints: const BoxConstraints(),
+              builder: (_) =>
+                  _PromptHistorySheetFrame(child: history(palette: false)),
+            );
+      closed.whenComplete(() => historySheetOpen.value = false);
     }
 
     showPromptHistoryRef.value = showPromptHistory;
@@ -1907,13 +1914,8 @@ class _TextOffsetEdit {
 /// The sheet is at most 70% of the screen, plus the keyboard's height while
 /// it is up, so the rows stay visible during a search.
 class _PromptHistorySheetFrame extends StatelessWidget {
-  const _PromptHistorySheetFrame({
-    required this.limitHeight,
-    required this.child,
-  });
+  const _PromptHistorySheetFrame({required this.child});
 
-  /// False on macOS, where the route's own constraints size the sheet.
-  final bool limitHeight;
   final Widget child;
 
   @override
@@ -1924,7 +1926,6 @@ class _PromptHistorySheetFrame extends StatelessWidget {
       padding: EdgeInsets.only(bottom: inset),
       child: child,
     );
-    if (!limitHeight) return padded;
     final screen = media.size.height;
     final wanted = screen * 0.7 + inset;
     final available = screen - media.viewPadding.top - 16;

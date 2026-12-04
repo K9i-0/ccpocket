@@ -27,9 +27,14 @@ class PromptHistorySheet extends StatelessWidget {
   final String? currentBridgeId;
   final void Function(String text) onSelect;
 
+  /// Lays the content out for the desktop palette instead of a bottom sheet:
+  /// the search field leads, and there is no drag handle or title.
+  final bool palette;
+
   const PromptHistorySheet({
     super.key,
     required this.service,
+    this.palette = false,
     this.bridgeService,
     this.currentProjectPath,
     this.currentProjectId,
@@ -63,6 +68,7 @@ class PromptHistorySheet extends StatelessWidget {
       child: _PromptHistorySheetBody(
         currentProjectPath: currentProjectPath,
         onSelect: onSelect,
+        palette: palette,
       ),
     );
   }
@@ -71,10 +77,12 @@ class PromptHistorySheet extends StatelessWidget {
 class _PromptHistorySheetBody extends StatefulWidget {
   final String? currentProjectPath;
   final void Function(String text) onSelect;
+  final bool palette;
 
   const _PromptHistorySheetBody({
     this.currentProjectPath,
     required this.onSelect,
+    this.palette = false,
   });
 
   @override
@@ -231,17 +239,20 @@ class _PromptHistorySheetBodyState extends State<_PromptHistorySheetBody> {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Drag handle
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: appColors.subtleText.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+              if (widget.palette)
+                const SizedBox(height: 10)
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: appColors.subtleText.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
 
               // Header with sort/filter controls
               Padding(
@@ -257,16 +268,27 @@ class _PromptHistorySheetBodyState extends State<_PromptHistorySheetBody> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                l.promptHistory,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              child: widget.palette
+                                  ? _PromptHistorySearchField(
+                                      controller: _searchController,
+                                      focusNode: _searchFocusNode,
+                                      autofocus: _keyboardFirst,
+                                      palette: widget.palette,
+                                      onChanged: context
+                                          .read<PromptHistoryCubit>()
+                                          .setQuery,
+                                    )
+                                  : Text(
+                                      l.promptHistory,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
+                            if (widget.palette) const SizedBox(width: 8),
                             _HeaderIconButton(
                               key: const ValueKey(
                                 'prompt_history_filter_button',
@@ -282,15 +304,18 @@ class _PromptHistorySheetBodyState extends State<_PromptHistorySheetBody> {
                             _SortCycleButton(sortOrder: state.sortOrder),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        _PromptHistorySearchField(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          autofocus: _keyboardFirst,
-                          onChanged: context
-                              .read<PromptHistoryCubit>()
-                              .setQuery,
-                        ),
+                        if (!widget.palette) ...[
+                          const SizedBox(height: 8),
+                          _PromptHistorySearchField(
+                            controller: _searchController,
+                            focusNode: _searchFocusNode,
+                            autofocus: _keyboardFirst,
+                            palette: false,
+                            onChanged: context
+                                .read<PromptHistoryCubit>()
+                                .setQuery,
+                          ),
+                        ],
                         AnimatedSize(
                           duration: const Duration(milliseconds: 180),
                           curve: Curves.easeOutCubic,
@@ -434,12 +459,16 @@ class _PromptHistorySearchField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.autofocus,
+    required this.palette,
     required this.onChanged,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool autofocus;
+
+  /// In the palette the field is the headline: larger text, no fill.
+  final bool palette;
   final ValueChanged<String> onChanged;
 
   @override
@@ -453,7 +482,7 @@ class _PromptHistorySearchField extends StatelessWidget {
       autofocus: autofocus,
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
-      style: const TextStyle(fontSize: 14),
+      style: TextStyle(fontSize: palette ? 16 : 14),
       decoration: InputDecoration(
         isDense: true,
         hintText: l.promptHistorySearchHint,
@@ -462,7 +491,7 @@ class _PromptHistorySearchField extends StatelessWidget {
           minWidth: 36,
           minHeight: 36,
         ),
-        filled: true,
+        filled: !palette,
         fillColor: cs.surfaceContainerHigh,
         contentPadding: const EdgeInsets.symmetric(vertical: 8),
         border: OutlineInputBorder(
