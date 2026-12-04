@@ -1,8 +1,10 @@
-• Session cards: a more compact layout fits more sessions on screen, with provider icons, shorter model and effort labels, and a one-line preview of the latest message for Claude, Codex and Antigravity alike.
-• Unnamed sessions show a "No Name" label in the title row. Tap it to rename the session.
-• Usage: the session list shows a compact usage bar with provider icons, and a new filter in Settings lets you choose which tools and quota groups appear.
-• Local Bridge: when an update is available, a "Restart to update" action in Settings and on the local Bridge screen applies it after you confirm.
-• Composer: @session mentions are highlighted in the message box, like file mentions and commands.
-• File downloads: the permission error now describes the allowed folders correctly.
-• The loading spinner in the update check dialog no longer stretches.
-• Antigravity recent-session previews need Bridge v1.127.0 or later.
+• Git: a history button on the Git screen lists the project's commits, newest first. Select a commit to see its message and diff.
+• Files: you can edit text files from the file preview. If the file changed after you opened it, you choose between reloading it and overwriting it.
+• Settings: "AI settings files" lists the global settings of Claude Code and Codex (CLAUDE.md, settings.json, config.toml, AGENTS.md, skills and more) and opens them in the editor.
+• Usage: "Session list usage items" lets you choose which limits each tool shows in the session list header.
+• Session list: the left edge of a running session card is lit in the color of its status. A new setting moves pinned sessions to the top of the running list.
+• Chat: the tool's mark now sits next to the model name, and the composer's skill button is available for Claude and Antigravity too.
+• Session messaging: when an agent reads another session's messages or postpones its reply, the chat shows it as one line.
+• Recent sessions now default to the list layout, with the remote Git badge on.
+• Fixed a new Antigravity session showing "Default" with no model while it starts, and long Claude model ids on session cards.
+• Git history, file editing and AI settings files need Bridge 1.128.0 or later; session messaging lines need 1.129.0 or later.

@@ -1,0 +1,8 @@
+• Git: browse the project's commit history and each commit's diff.
+• Files: edit text files from the file preview.
+• Settings: open the global settings files of Claude Code and Codex in the editor.
+• Choose which usage limits each tool shows in the session list.
+• Running session cards are lit in their status color.
+• Skill button in the composer for Claude and Antigravity.
+• Fixes for new Antigravity sessions and long Claude model names.
+• Some features need Bridge 1.129.0 or later.
