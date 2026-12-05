@@ -59,7 +59,7 @@ class SessionListSliverAppBar extends StatelessWidget {
       title: showActions
           ? GestureDetector(
               onTap: onTitleTap,
-              child: _SessionListTitle(
+              child: SessionListTitle(
                 label: bridgeLabel,
                 statusLabel: statusLabel,
                 reconnecting: reconnecting,
@@ -70,7 +70,7 @@ class SessionListSliverAppBar extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: onTitleTap,
-                  child: _SessionListTitle(logoStyle: logoStyle),
+                  child: SessionListTitle(logoStyle: logoStyle),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
@@ -204,7 +204,7 @@ class SessionListPaneHeader extends StatelessWidget {
                   if (showLogo) ...[
                     GestureDetector(
                       onTap: onTitleTap,
-                      child: _SessionListTitle(
+                      child: SessionListTitle(
                         key: const ValueKey('session_list_pane_title'),
                         logoStyle: logoStyle,
                       ),
@@ -224,7 +224,7 @@ class SessionListPaneHeader extends StatelessWidget {
                   Expanded(
                     child: GestureDetector(
                       onTap: onTitleTap,
-                      child: _SessionListTitle(
+                      child: SessionListTitle(
                         key: const ValueKey('session_list_pane_title'),
                         label: bridgeLabel,
                         statusLabel: statusLabel,
@@ -282,13 +282,13 @@ class SessionListPaneHeader extends StatelessWidget {
 
 /// The logo, followed by the Bridge name and the connection status when
 /// there is one to show.
-class _SessionListTitle extends StatelessWidget {
+class SessionListTitle extends StatelessWidget {
   final String? label;
   final String? statusLabel;
   final bool reconnecting;
   final LogoStyle logoStyle;
 
-  const _SessionListTitle({
+  const SessionListTitle({
     super.key,
     this.label,
     this.statusLabel,

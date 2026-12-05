@@ -32,8 +32,10 @@ import '../features/session_list/state/session_list_state.dart';
 import '../features/session_list/widgets/home_content.dart';
 import '../features/session_list/widgets/session_list_app_bar.dart';
 import '../features/settings/state/settings_cubit.dart';
+import '../l10n/app_localizations.dart';
 import '../mock/mock_scenarios.dart';
 import '../mock/store_screenshot_data.dart';
+import '../models/logo_style.dart';
 import '../models/messages.dart';
 import '../providers/bridge_cubits.dart';
 import '../services/bridge_service.dart';
@@ -48,6 +50,9 @@ import '../widgets/sozoro_logo.dart';
 ///
 /// These are set during app initialization in [main.dart] and consumed
 /// by the extension callbacks which run outside the widget tree.
+/// Name of the Mac the store screenshots pretend to be connected to.
+const _storeBridgeLabel = 'MacBook Pro';
+
 class StoreScreenshotState {
   StoreScreenshotState._();
 
@@ -512,20 +517,17 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: SessionListBridgeMenuButton(
-                      bridgeLabel: 'MacBook Pro',
+                      bridgeLabel: _storeBridgeLabel,
                       onOpenSettings: () {},
                       onDisconnect: () {},
                     ),
                   ),
                 ],
               )
-            : const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SozoroLogo(),
-                  SizedBox(width: 10),
-                  Text('MacBook Pro'),
-                ],
+            : SessionListTitle(
+                label: _storeBridgeLabel,
+                statusLabel: AppLocalizations.of(context).bridgeStatusTailscale,
+                logoStyle: LogoStyle.standard,
               ),
         actions: [
           if (!duoStrip) ...[
@@ -1109,7 +1111,11 @@ class _StoreNewSessionRouteState extends State<_StoreNewSessionRoute> {
     Widget body = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Sozoro'),
+        title: SessionListTitle(
+          label: _storeBridgeLabel,
+          statusLabel: AppLocalizations.of(context).bridgeStatusTailscale,
+          logoStyle: LogoStyle.standard,
+        ),
         actions: [
           IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
           IconButton(icon: const Icon(Icons.collections), onPressed: () {}),
@@ -1520,7 +1526,8 @@ class _StoreWorkspaceListPane extends StatelessWidget {
               onTitleTap: () {},
               onOpenSettings: () {},
               onDisconnect: () {},
-              bridgeLabel: 'MacBook Pro',
+              bridgeLabel: _storeBridgeLabel,
+              statusLabel: AppLocalizations.of(context).bridgeStatusTailscale,
             ),
             Expanded(
               child: HomeContent(
