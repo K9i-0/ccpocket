@@ -66,7 +66,7 @@ dependencies:
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   # 10.2.3 includes RevenueCat iOS 5.78.0, which fixes Xcode 27 compilation.
-  purchases_flutter: ^11.0.4
+  purchases_flutter: ^12.0.0
   package_info_plus: ^10.2.2
   auto_route: ^11.2.0
   collection: ^1.19.1
