@@ -2,6 +2,13 @@
 
 All notable changes to `sozoro-bridge` (formerly `@ccpocket/bridge`) will be documented in this file.
 
+## [1.130.0] - 2026-12-05
+
+### Changed
+
+- Claude: a session the user has not named is shown under the title Claude Code gives it. The title appears a few seconds after the first prompt, in the session list and on the running session, for every Claude session. A name the user gives still wins, and clearing it goes back to Claude's title.
+- Claude: the Bridge no longer runs `claude -p` after the first turn to generate a session name. `autoRename` in `start` is accepted and ignored for Claude sessions. Codex auto rename is unchanged.
+
 ## [1.129.0] - 2026-12-04
 
 ### Added
