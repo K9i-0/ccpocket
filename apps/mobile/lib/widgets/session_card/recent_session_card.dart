@@ -29,6 +29,10 @@ class RecentSessionCard extends StatelessWidget {
   /// [RecentSession.searchMatch] fields the card does not otherwise show.
   final String? highlightQuery;
 
+  /// Show only the time (HH:mm) at the bottom right. Set this when the card
+  /// sits under a date header, which already tells the day.
+  final bool timeOnly;
+
   const RecentSessionCard({
     super.key,
     required this.session,
@@ -45,6 +49,7 @@ class RecentSessionCard extends StatelessWidget {
     this.onTogglePinned,
     this.onRename,
     this.highlightQuery,
+    this.timeOnly = false,
   });
 
   @override
@@ -381,7 +386,7 @@ class RecentSessionCard extends StatelessWidget {
       final today = DateTime(now.year, now.month, now.day);
       final dtDate = DateTime(dt.year, dt.month, dt.day);
 
-      if (dtDate == today) {
+      if (timeOnly || dtDate == today) {
         return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
       }
       if (dt.year != now.year) {

@@ -1300,6 +1300,43 @@ void main() {
       expect(find.text('Today'), findsOneWidget);
     });
 
+    testWidgets('list mode shows only the time under a date header and '
+        'keeps the date on pinned cards', (tester) async {
+      await useListLayout();
+      // Local times in a past year, so the date label is always y/M/d.
+      final dated = DateTime(2020, 3, 4, 9, 5);
+      final pinned = DateTime(2020, 5, 6, 7, 8);
+      await tester.pumpWidget(
+        _buildHomeContent(
+          recentSessions: [
+            _session(id: 'pinned', modified: pinned.toIso8601String()),
+            _session(id: 'dated', modified: dated.toIso8601String()),
+          ],
+          pinnedSessionKeys: {
+            sessionPinKey(
+              provider: 'claude',
+              projectPath: '/repo',
+              sessionId: 'pinned',
+            ),
+          },
+          cubit: cubit,
+          draftService: draftService,
+          revenueCatService: revenueCatService,
+          supportBannerService: supportBannerService,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('recent_date_header_2020-3-4')),
+        findsOne,
+      );
+      expect(find.text('09:05'), findsOneWidget);
+      expect(find.text('2020/3/4'), findsNothing);
+      expect(find.text('2020/5/6'), findsOneWidget);
+      expect(find.text('07:08'), findsNothing);
+    });
+
     testWidgets('list mode keeps load more on an empty page that has more', (
       tester,
     ) async {

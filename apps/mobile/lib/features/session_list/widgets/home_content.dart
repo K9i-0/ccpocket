@@ -1162,6 +1162,7 @@ class HomeContentState extends State<HomeContent> {
                   projectNameOverride:
                       currentProjectNames[session.workspaceGroupKey],
                   isPinned: false,
+                  underDateHeader: true,
                   displayMode: _displayMode,
                   highlightQuery: highlightQuery,
                   archivingSessionIds: widget.archivingSessionIds,
@@ -1275,6 +1276,9 @@ class _RecentSessionSlidable extends StatelessWidget {
   final RecentSession session;
   final String? projectNameOverride;
   final bool isPinned;
+
+  /// The card sits under a date header, so it shows only the time.
+  final bool underDateHeader;
   final SessionDisplayMode displayMode;
   final String? highlightQuery;
   final Set<String> archivingSessionIds;
@@ -1289,6 +1293,7 @@ class _RecentSessionSlidable extends StatelessWidget {
     required this.session,
     this.projectNameOverride,
     required this.isPinned,
+    this.underDateHeader = false,
     required this.displayMode,
     this.highlightQuery,
     required this.archivingSessionIds,
@@ -1331,6 +1336,7 @@ class _RecentSessionSlidable extends StatelessWidget {
         session: session,
         projectNameOverride: projectNameOverride,
         isPinned: isPinned,
+        timeOnly: underDateHeader,
         displayMode: displayMode,
         highlightQuery: highlightQuery,
         isSelected: false,

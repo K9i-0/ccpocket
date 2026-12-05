@@ -81,6 +81,35 @@ void main() {
     });
   }
 
+  testWidgets('recent card shows the date unless timeOnly is set', (
+    tester,
+  ) async {
+    // Local time in a past year, so the default label is always y/M/d.
+    final modified = DateTime(2020, 3, 4, 9, 5);
+    final session = RecentSession.fromJson({
+      'sessionId': 'old-session',
+      'provider': 'claude',
+      'projectPath': '/tmp/project',
+      'firstPrompt': 'Old session',
+      'created': modified.toIso8601String(),
+      'modified': modified.toIso8601String(),
+      'gitBranch': 'main',
+      'isSidechain': false,
+    });
+
+    await tester.pumpWidget(
+      _wrap(RecentSessionCard(session: session, onTap: () {})),
+    );
+    expect(find.text('2020/3/4'), findsOneWidget);
+    expect(find.text('09:05'), findsNothing);
+
+    await tester.pumpWidget(
+      _wrap(RecentSessionCard(session: session, timeOnly: true, onTap: () {})),
+    );
+    expect(find.text('09:05'), findsOneWidget);
+    expect(find.text('2020/3/4'), findsNothing);
+  });
+
   group('SessionInfo.fromJson', () {
     test('parses gitBranch, lastMessage', () {
       final json = {
