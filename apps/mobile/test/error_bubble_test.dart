@@ -108,7 +108,7 @@ void main() {
       expect(find.text('Authentication Error'), findsOneWidget);
       expect(find.text(message.message), findsOneWidget);
       expect(
-        find.text('Set ANTHROPIC_API_KEY on the Bridge machine'),
+        find.text('Set ANTHROPIC_API_KEY on your Mac or PC'),
         findsOneWidget,
       );
       expect(find.text('手順を見る'), findsNothing);
@@ -178,9 +178,7 @@ void main() {
 
       expect(find.text('Codex CLI Not Installed'), findsOneWidget);
       expect(
-        find.text(
-          'Install Codex CLI on the Bridge machine, then restart Bridge',
-        ),
+        find.text('Install Codex CLI on your Mac or PC, then restart Bridge'),
         findsOneWidget,
       );
     });

@@ -45,6 +45,7 @@ _Machine _$MachineFromJson(Map<String, dynamic> json) => _Machine(
   lastConnected: json['lastConnected'] == null
       ? null
       : DateTime.parse(json['lastConnected'] as String),
+  lastKnownPlatform: json['lastKnownPlatform'] as String?,
   isFavorite: json['isFavorite'] as bool? ?? false,
   sshEnabled: json['sshEnabled'] as bool? ?? false,
   sshUsername: json['sshUsername'] as String?,
@@ -72,6 +73,7 @@ Map<String, dynamic> _$MachineToJson(_Machine instance) => <String, dynamic>{
   'hasResolvedTransport': instance.hasResolvedTransport,
   'hasApiKey': instance.hasApiKey,
   'lastConnected': instance.lastConnected?.toIso8601String(),
+  'lastKnownPlatform': instance.lastKnownPlatform,
   'isFavorite': instance.isFavorite,
   'sshEnabled': instance.sshEnabled,
   'sshUsername': instance.sshUsername,

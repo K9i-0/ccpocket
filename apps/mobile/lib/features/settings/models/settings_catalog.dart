@@ -181,7 +181,7 @@ final List<SettingsEntry> settingsEntries = [
     id: SettingsEntryIds.bridgeMachine,
     category: SettingsCategory.connection,
     title: (l) => l.settingsBridgeMachine,
-    keywords: 'machine host server マシン ホスト サーバー',
+    keywords: 'machine host server mac pc computer マシン ホスト サーバー パソコン',
     visibleWhen: _activeMachine,
   ),
   SettingsEntry(
@@ -443,7 +443,7 @@ final List<SettingsEntry> settingsEntries = [
     id: SettingsEntryIds.showBridgeName,
     category: SettingsCategory.agents,
     title: (l) => l.showBridgeNameInSessionList,
-    keywords: 'bridge name session list マシン名',
+    keywords: 'bridge name session list mac pc マシン名 接続先',
   ),
   SettingsEntry(
     id: SettingsEntryIds.prioritizePinnedRunningSessions,

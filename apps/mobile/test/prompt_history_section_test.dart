@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Synced Bridges: 1'), findsOneWidget);
+    expect(find.text('Synced Macs and PCs: 1'), findsOneWidget);
     expect(find.text('mini / 127.0.0.1:8765'), findsOneWidget);
     expect(find.textContaining('Bridge ID: cfbddf14...1121'), findsOneWidget);
     expect(

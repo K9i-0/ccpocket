@@ -2691,7 +2691,7 @@ final _authErrorScenario = MockScenario(
         message:
             'Claude Code authentication failed\n\n'
             'OAuth token refresh failed: invalid_grant\n\n'
-            'Run "claude auth login" on the Bridge machine to re-authenticate.',
+            'Run "claude auth login" on your Mac or PC to re-authenticate.',
         errorCode: 'auth_login_required',
       ),
     ),

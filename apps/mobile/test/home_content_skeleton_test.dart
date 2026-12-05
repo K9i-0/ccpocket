@@ -1177,7 +1177,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Loading session history'), findsOneWidget);
-      expect(find.text('Processing on Bridge'), findsOneWidget);
+      expect(find.text('Processing on your Mac or PC'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('pending_session_cancel_button')),
         findsNothing,

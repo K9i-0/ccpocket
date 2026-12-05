@@ -63,7 +63,7 @@ void main() {
 
       expect($('Claude login required'), findsOneWidget);
       expect(
-        $('Claude needs to sign in again on the Bridge machine.'),
+        $('Claude needs to sign in again on your Mac or PC.'),
         findsOneWidget,
       );
       expect($('claude'), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
 
       expect($('Claude login required'), findsOneWidget);
       expect(
-        $('Claude needs to sign in again on the Bridge machine.'),
+        $('Claude needs to sign in again on your Mac or PC.'),
         findsOneWidget,
       );
     });
@@ -117,7 +117,7 @@ void main() {
 
         expect($('Claude login required'), findsOneWidget);
         expect(
-          $('Claude needs to sign in again on the Bridge machine.'),
+          $('Claude needs to sign in again on your Mac or PC.'),
           findsOneWidget,
         );
       },

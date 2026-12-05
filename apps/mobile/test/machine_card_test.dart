@@ -67,6 +67,37 @@ Future<void> _pumpCard(
 }
 
 void main() {
+  test('maps the reported OS to a device icon', () {
+    expect(machinePlatformIcon('darwin'), Icons.laptop_mac);
+    expect(machinePlatformIcon('win32'), Icons.laptop_windows);
+    expect(machinePlatformIcon('linux'), Icons.dns_outlined);
+    expect(machinePlatformIcon(null), Icons.computer);
+    expect(machinePlatformIcon('freebsd'), Icons.computer);
+  });
+
+  testWidgets('shows the last known OS while offline', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        MachineCard(
+          machineWithStatus: MachineWithStatus(
+            machine: _machine().copyWith(lastKnownPlatform: 'darwin'),
+            status: MachineStatus.offline,
+          ),
+          onConnect: () {},
+          onStart: () {},
+          onEdit: () {},
+          onDelete: () {},
+          onUpdate: () {},
+        ),
+      ),
+    );
+
+    final icon = tester.widget<Icon>(
+      find.byKey(const ValueKey('machine_platform_icon')),
+    );
+    expect(icon.icon, Icons.laptop_mac);
+  });
+
   testWidgets('shows friendly text for connection mode errors', (tester) async {
     await _pumpCard(
       tester,

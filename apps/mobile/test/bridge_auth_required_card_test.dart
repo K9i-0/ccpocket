@@ -38,7 +38,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Bridge authentication required'), findsOneWidget);
+      expect(find.text('An API key is required to connect'), findsOneWidget);
       expect(find.textContaining('192.168.1.20:8765'), findsOneWidget);
       expect(find.text(bridgeStableMajorQrCommand), findsOneWidget);
 

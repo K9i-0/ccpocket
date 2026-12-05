@@ -144,6 +144,10 @@ abstract class Machine with _$Machine {
     /// Last successful connection time
     DateTime? lastConnected,
 
+    /// OS that the Bridge last reported (`darwin`, `win32`, `linux`); kept so
+    /// the list can show it while the machine is offline.
+    String? lastKnownPlatform,
+
     /// Whether this machine is pinned/favorited (shows at top)
     @Default(false) bool isFavorite,
 

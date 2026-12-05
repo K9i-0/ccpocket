@@ -123,11 +123,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get protocolUpdateAppBody => '请从原安装来源更新 Sozoro，然后重新连接。';
 
   @override
-  String get bridgeAuthRequiredTitle => 'Bridge 需要身份验证';
+  String get bridgeAuthRequiredTitle => '连接需要 API 密钥';
 
   @override
   String bridgeAuthRequiredBody(String host) {
-    return '$host 上的 Bridge 需要 API 密钥。请在运行 Bridge 的电脑上执行下面的命令，然后扫描显示的二维码或输入 API 密钥。';
+    return '连接 $host 需要 API 密钥。请在要连接的 Mac 或 PC 上执行下面的命令，然后扫描显示的二维码或输入 API 密钥。';
   }
 
   @override
@@ -427,13 +427,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverUnreachable => '无法连接服务器';
 
   @override
-  String get serverUnreachableBody => '无法访问以下 Bridge 服务器：';
+  String get serverUnreachableBody => '无法访问 Mac 或 PC：';
 
   @override
   String get setupSteps => '设置步骤：';
 
   @override
-  String get setupStep1Title => '启动 Bridge 服务器';
+  String get setupStep1Title => '在 Mac / PC 上启动 Bridge';
 
   @override
   String get setupStep1Command => 'npx --yes sozoro-bridge@latest';
@@ -478,10 +478,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeServerUpdated => 'Bridge 服务已更新';
 
   @override
-  String get bridgeUpdateStarted => '正在更新 Bridge。将关闭此连接并返回机器列表。';
+  String get bridgeUpdateStarted => '正在更新 Bridge。将关闭此连接并返回 Mac / PC 列表。';
 
   @override
-  String get bridgeUpdateReconnectHint => 'Bridge 服务已更新。请从机器列表重新连接。';
+  String get bridgeUpdateReconnectHint => 'Bridge 已更新。请从 Mac / PC 列表重新连接。';
 
   @override
   String get failedToUpdateServer => '更新服务器失败';
@@ -510,10 +510,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
-  String get machineEditAddTitle => '添加机器';
+  String get machineEditAddTitle => '添加 Mac / PC';
 
   @override
-  String get machineEditEditTitle => '编辑机器';
+  String get machineEditEditTitle => '编辑 Mac / PC';
 
   @override
   String get machineEditDismissKeyboardTooltip => '收起键盘';
@@ -582,7 +582,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get machineErrorBridgeNotFound =>
-      '找不到 Bridge。请确认它正在运行，且此设备已连接到同一网络或 VPN。';
+      '找不到 Mac 或 PC。请确认 Bridge 正在运行，且此设备已连接到同一网络或 VPN。';
 
   @override
   String get machineErrorSecureConnectionUnavailable =>
@@ -593,7 +593,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get machineAutomaticWsApiKeyWarningBody =>
-      '此 Bridge 通过未加密的 WS 找到。API 密钥将在没有传输加密的情况下发送。请仅在可信的本地网络或 VPN 中继续。';
+      '此 Mac 或 PC 通过未加密的 WS 找到。API 密钥将在没有传输加密的情况下发送。请仅在可信的本地网络或 VPN 中继续。';
 
   @override
   String get machineAutomaticWsApiKeyWarningConnect => '使用 WS 连接';
@@ -697,7 +697,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get machineEditAddAndConnect => '添加并连接';
 
   @override
-  String get deleteMachine => '删除机器';
+  String get deleteMachine => '删除 Mac / PC';
 
   @override
   String deleteMachineConfirm(String displayName) {
@@ -742,7 +742,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workspaceLandingDisconnectedMessage =>
-      'Bridge 尚未连接。请从左侧面板进行连接，或打开设置指南来配置机器。';
+      '尚未连接 Mac 或 PC。请从左侧面板进行连接，或打开设置指南进行配置。';
 
   @override
   String get running => '进行中';
@@ -775,7 +775,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get named => '已命名';
 
   @override
-  String get machines => '机器';
+  String get machines => 'Mac / PC';
 
   @override
   String get refreshStatus => '刷新状态';
@@ -785,7 +785,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noSavedMachinesDescription =>
-      '还没有已保存的机器。\n添加后即可快速连接或远程启动 Bridge Server。';
+      '还没有已保存的 Mac / PC。\n添加后即可快速连接或远程启动 Bridge。';
 
   @override
   String get readyToStart => '准备就绪';
@@ -862,13 +862,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bridgeUpdateSetupDescription =>
-      '要从应用更新 Bridge，需要为这台机器启用 SSH 连接并完成 Bridge 自动启动设置。';
+      '要在这台 Mac 或 PC 上使用 Bridge 更新功能，需要启用 SSH 连接并完成 Bridge 自动启动设置。';
 
   @override
   String get bridgeUpdateSetupEnableSsh => '在 Bridge 连接设置中启用 SSH。';
 
   @override
-  String get bridgeUpdateSetupRunCommand => '在目标机器上运行设置命令。';
+  String get bridgeUpdateSetupRunCommand => '在目标 Mac 或 PC 上运行设置命令。';
 
   @override
   String get bridgeUpdateSetupCommand => 'npx sozoro-bridge@1 setup';
@@ -1211,7 +1211,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showAntigravityTabSubtitle =>
-      '仅当 Bridge 机器上装有 Antigravity CLI（agy）时显示';
+      '仅当已连接的 Mac 或 PC 上装有 Antigravity CLI（agy）时显示';
 
   @override
   String get permissionAcceptEditsDescription => '自动批准文件编辑';
@@ -1446,13 +1446,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipCancelQueuedMessage => '取消排队消息';
 
   @override
-  String get reconnecting => 'Bridge 连接暂时中断。正在自动重新连接...';
+  String get reconnecting => '与 Mac 或 PC 的连接暂时中断。正在自动重新连接...';
 
   @override
-  String get reconnectingQueuedMessages => 'Bridge 连接暂时中断。正在自动重新连接；排队消息已安全保留。';
+  String get reconnectingQueuedMessages =>
+      '与 Mac 或 PC 的连接暂时中断。正在自动重新连接；排队消息已保留。';
 
   @override
-  String get disconnectedMessagesQueued => 'Bridge 当前不可用。操作会保存在此设备上，并在重连后发送。';
+  String get disconnectedMessagesQueued => '无法连接到 Mac 或 PC。操作会保存在此设备上，并在重连后发送。';
 
   @override
   String get sessionQueuedForReconnect => '会话已加入重连队列';
@@ -1464,10 +1465,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resumeQueuedForReconnect => '恢复已加入重连队列';
 
   @override
-  String get pendingActionWillCreateOnReconnect => 'Bridge 重连后将创建';
+  String get pendingActionWillCreateOnReconnect => '重连后将创建';
 
   @override
-  String get pendingActionWillResumeOnReconnect => 'Bridge 重连后将恢复';
+  String get pendingActionWillResumeOnReconnect => '重连后将恢复';
 
   @override
   String get pendingActionStatus => '等待中';
@@ -1479,7 +1480,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pendingActionProcessingStartStatus => '准备中';
 
   @override
-  String get pendingActionProcessingStartDescription => 'Bridge 正在准备会话';
+  String get pendingActionProcessingStartDescription => '正在 Mac 或 PC 上准备会话';
 
   @override
   String get pendingActionProcessingResumeDescription => '包含大量图片的会话可能需要更长时间';
@@ -1497,7 +1498,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get queuedLocally => '已在本地排队';
 
   @override
-  String get processingOnBridge => 'Bridge 正在处理';
+  String get processingOnBridge => '正在 Mac / PC 上处理';
 
   @override
   String get offlinePendingNewSessionTitle => '新会话等待中';
@@ -1739,13 +1740,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideAboutDiagramCaption =>
-      '你的代码和配置始终留在自己的机器上，Bridge 负责连接应用与本地代理。';
+      '你的代码和配置始终留在自己的 Mac 或 PC 上，Bridge 负责连接应用与本地代理。';
 
   @override
-  String get guideBridgeTitle => '启动 Bridge 服务';
+  String get guideBridgeTitle => '在 Mac / PC 上\n启动 Bridge';
 
   @override
-  String get guideBridgeDescription => '在终端中启动 Bridge 服务，即可从本应用或手机连接。';
+  String get guideBridgeDescription => '在 Mac 或 PC 的终端中启动 Bridge，即可从本应用或手机连接。';
 
   @override
   String get guideBridgePrerequisites => '前置条件';
@@ -1827,7 +1828,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideLaunchdDescription =>
-      '如果每次手动启动 Bridge 服务太麻烦，你可以将它配置为设备开机时自动启动。';
+      '如果每次手动启动 Bridge 太麻烦，你可以将它配置为 Mac 或 PC 开机时自动启动。';
 
   @override
   String get guideLaunchdCommand => '设置命令';
@@ -1873,7 +1874,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sessionUnavailableDescription =>
-      '当前 Bridge 上没有此会话。请从最近的会话中选择其他会话。';
+      '已连接的 Mac 或 PC 上没有此会话。请从最近的会话中打开。';
 
   @override
   String get openRecentSessions => '打开最近的会话';
@@ -1933,7 +1934,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get promptHistoryFilterThisProject => '当前打开的项目';
 
   @override
-  String get promptHistoryFilterThisBridge => '已连接的 Bridge';
+  String get promptHistoryFilterThisBridge => '已连接的 Mac / PC';
 
   @override
   String get promptHistoryFilterFavorites => '收藏';
@@ -1960,7 +1961,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String promptHistorySyncedBridges(int count) {
-    return '已同步 $count 个 Bridge';
+    return '已同步 $count 台 Mac / PC';
   }
 
   @override
@@ -2043,7 +2044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTitle => '设置';
 
   @override
-  String get settingsCategoryConnection => '连接与 Bridge';
+  String get settingsCategoryConnection => '连接';
 
   @override
   String get settingsCategoryAppearance => '外观';
@@ -2106,7 +2107,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEnabledAgents => '启用的智能体';
 
   @override
-  String get settingsBridgeMachine => 'Bridge 机器';
+  String get settingsBridgeMachine => '已连接的 Mac / PC';
 
   @override
   String get settingsNotConnected => '未连接';
@@ -2121,10 +2122,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsStatusChecking => '检查中';
 
   @override
-  String get settingsStatusDisconnectedTitle => '未连接 Bridge';
+  String get settingsStatusDisconnectedTitle => '未连接 Mac / PC';
 
   @override
-  String get settingsStatusDisconnectedBody => '连接到机器后，此处会显示 Bridge 状态和用量。';
+  String get settingsStatusDisconnectedBody => '连接到 Mac 或 PC 后，此处会显示状态和用量。';
 
   @override
   String get settingsSearchHint => '搜索设置';
@@ -2331,7 +2332,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pushNotifications => '推送通知';
 
   @override
-  String get pushNotificationsSubtitle => '通过 Bridge 接收会话通知';
+  String get pushNotificationsSubtitle => '接收 Mac 或 PC 上运行的会话的通知';
 
   @override
   String get pushNotificationsUnavailable => '完成 Firebase 设置后可用';
@@ -2373,19 +2374,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fcmTokenFailed => '获取 FCM Token 失败';
 
   @override
-  String get fcmRegistrationFailed => '向 Bridge 注册通知失败';
+  String get fcmRegistrationFailed => '注册通知失败';
 
   @override
   String get fcmEnabled => '通知已启用';
 
   @override
-  String get fcmEnabledPending => 'Bridge 重新连接后将自动注册';
+  String get fcmEnabledPending => '重新连接后将注册通知';
 
   @override
   String get fcmDisabled => '通知已禁用';
 
   @override
-  String get fcmDisabledPending => 'Bridge 重新连接后将自动取消注册';
+  String get fcmDisabledPending => '重新连接后将取消注册通知';
 
   @override
   String get pushPrivacyMode => '隐私模式';
@@ -2406,7 +2407,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageAttached => '图片已附加';
 
   @override
-  String get usageConnectToView => '连接到 Bridge 后查看用量';
+  String get usageConnectToView => '连接到 Mac 或 PC 后查看用量';
 
   @override
   String get usageFetchFailed => '获取失败';
@@ -2540,10 +2541,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeStatusReconnecting => '正在重新连接…';
 
   @override
-  String get showBridgeNameInSessionList => '显示 Bridge 名称';
+  String get showBridgeNameInSessionList => '显示 Mac / PC 名称';
 
   @override
-  String get showBridgeNameInSessionListSubtitle => '在会话列表顶部显示当前连接的 Bridge 名称。';
+  String get showBridgeNameInSessionListSubtitle =>
+      '在会话列表顶部显示当前连接的 Mac 或 PC 的名称。';
 
   @override
   String get prioritizePinnedRunningSessions => '置顶的运行中会话优先显示';
@@ -2800,7 +2802,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorTitle => '需要重新登录 Claude';
 
   @override
-  String get authErrorBody => 'Bridge 机器上的 Claude 需要重新登录。';
+  String get authErrorBody => '请在已连接的 Mac 或 PC 上重新登录 Claude。';
 
   @override
   String get authErrorPrimaryCommandLabel => '步骤 1';
@@ -2820,7 +2822,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get claudeOAuthOptInHint =>
-      '请阅读详情，在 Bridge 机器上设置该选项并重启。若要避免政策不确定性，请改用 API 密钥：';
+      '请阅读详情，在已连接的 Mac 或 PC 上完成设置并重启。若要避免不确定性，可以改用 API 密钥：';
 
   @override
   String get authHelpTitle => '认证故障排查';
@@ -2868,7 +2870,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalSshUser => 'SSH 用户';
 
   @override
-  String get terminalSshUserHint => '默认使用机器的 SSH 用户';
+  String get terminalSshUserHint => '留空时使用 Mac / PC 的 SSH 用户';
 
   @override
   String get openInTerminal => '在终端中打开';
@@ -3489,10 +3491,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get demoDiffSummary => '示例差异 · 新增 1 行，删除 1 行';
 
   @override
-  String get demoFinish => '连接自己的 Bridge 后，即可使用真实项目和 AI 智能体开展工作。';
+  String get demoFinish => '连接自己的 Mac 或 PC 后，即可使用真实项目和 AI 智能体开展工作。';
 
   @override
-  String get demoConnect => '设置我的 Bridge';
+  String get demoConnect => '设置我的 Mac / PC';
 
   @override
   String liteModeDurationSeconds(int seconds) {
@@ -3980,13 +3982,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get githubErrorGhMissingBody =>
-      '请在运行 Bridge 的机器上安装 GitHub CLI（gh），然后重试。';
+      '请在已连接的 Mac 或 PC 上安装 GitHub CLI（gh），然后重试。';
 
   @override
   String get githubErrorUnauthenticatedTitle => 'GitHub CLI 未登录';
 
   @override
-  String get githubErrorUnauthenticatedBody => '请在运行 Bridge 的机器上执行以下命令，然后重试。';
+  String get githubErrorUnauthenticatedBody => '请在已连接的 Mac 或 PC 上执行以下命令，然后重试。';
 
   @override
   String get githubErrorNotGithubTitle => '不是 GitHub 仓库';
@@ -3998,7 +4000,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubErrorFailedTitle => '无法从 GitHub 加载';
 
   @override
-  String get githubErrorTimeoutBody => 'Bridge 没有响应。请检查连接后重试。';
+  String get githubErrorTimeoutBody => 'Mac 或 PC 没有响应。请检查连接后重试。';
 
   @override
   String get githubErrorUnsupportedTitle => '需要更新 Bridge';
@@ -4038,7 +4040,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEnabledModelsLoading => '正在加载模型列表…';
 
   @override
-  String get settingsEnabledModelsUnavailable => '连接到 Bridge 后可加载可用模型列表';
+  String get settingsEnabledModelsUnavailable => '连接到 Mac 或 PC 后可加载可用模型列表';
 
   @override
   String get settingsModelPickerStyle => '模型选择方式';
@@ -4794,13 +4796,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideAboutDesktopDescription =>
-      '通过本桌面应用或手机控制运行在你机器上的 Codex、Claude 和 Antigravity。';
+      '通过本应用或手机控制运行在你自己的 Mac 或 PC 上的 Codex、Claude 和 Antigravity。';
 
   @override
   String get guideAboutDiagramDesktop => 'Mac 与手机';
 
   @override
-  String get guideAboutHighlightLocal => '代码与凭证始终保留在本地机器';
+  String get guideAboutHighlightLocal => '代码与凭证始终保留在自己的 Mac / PC 上';
 
   @override
   String get guideAboutHighlightMac => 'Mac 用户只需安装 macOS 应用，无需终端配置';
@@ -4816,7 +4818,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guideHostSetupDescription =>
-      '选择你的主机环境。如果你使用 Mac，安装 macOS 应用是最省心的方式。';
+      '选择你的使用环境。如果你使用 Mac，安装 macOS 应用是最省心的方式。';
 
   @override
   String get guideHostTabMac => 'Mac（推荐）';
@@ -4923,7 +4925,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCategoryShortcutsSummary => '导航、会话与视图快捷键';
 
   @override
-  String get settingsConnectedBridgeSectionTitle => '已连接的 Bridge';
+  String get settingsConnectedBridgeSectionTitle => '已连接的 Mac / PC';
 
   @override
   String get settingsEditBridgeMachine => '编辑连接设置';
@@ -4935,7 +4937,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCopyBridgeUrl => '复制 URL';
 
   @override
-  String get settingsSwitchBridge => '切换 Bridge';
+  String get settingsSwitchBridge => '切换 Mac / PC';
 
   @override
   String get settingsBridgeDiagnosticsTitle => '已连接的 Bridge 信息';
@@ -4965,10 +4967,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBridgeAllowedDirsAll => '无限制 (*)';
 
   @override
-  String get settingsConnectedBridgeToolsTitle => '已连接主机的工具';
+  String get settingsConnectedBridgeToolsTitle => '已连接的 Mac / PC 的工具';
 
   @override
-  String get settingsConnectedBridgeToolsError => '无法从已连接的主机获取工具状态';
+  String get settingsConnectedBridgeToolsError => '无法从已连接的 Mac 或 PC 获取工具状态';
 
   @override
   String get settingsCheckForUpdates => '检查更新…';
@@ -5230,7 +5232,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCategoryGallerySummary => '已保存的图片和截图';
 
   @override
-  String get addMachine => '添加设备';
+  String get addMachine => '添加 Mac / PC';
 
   @override
   String get openMacDownloadPage => '打开 Mac 下载页面';
@@ -5256,10 +5258,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingOpenSetupGuide => '查看设置指南';
 
   @override
-  String get onboardingAlreadyReadyLabel => '已经启动 Bridge 了吗？';
+  String get onboardingAlreadyReadyLabel => 'Mac / PC 已经准备好了吗？';
 
   @override
-  String get onboardingAddMachineManually => '手动添加主机（IP / SSH）';
+  String get onboardingAddMachineManually => '手动添加（IP / SSH）';
 
   @override
   String get onboardingMacWelcomeSubtitle =>
@@ -5348,7 +5350,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileEditorErrorNotTextBody => '只能编辑 UTF-8 文本文件。';
 
   @override
-  String get fileEditorErrorReadOnlyBody => '此文件在 Bridge 所在的机器上是只读的。';
+  String get fileEditorErrorReadOnlyBody => '此文件在已连接的 Mac 或 PC 上是只读的。';
 
   @override
   String get aiSettingsFilesTitle => 'AI 设置文件';
@@ -5357,7 +5359,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiSettingsFilesSubtitle => '编辑 Claude Code 和 Codex 的全局设置与技能';
 
   @override
-  String get aiSettingsFilesHostNote => '这些文件位于运行 Bridge 的机器上。';
+  String get aiSettingsFilesHostNote => '这些文件位于已连接的 Mac 或 PC 上。';
 
   @override
   String get aiSettingsFilesEmpty => '未找到设置文件。';
@@ -5373,13 +5375,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '此 Bridge 尚不支持编辑 AI 设置。请将 Bridge 更新到最新版本后重试。';
 
   @override
-  String get aiSettingsFilesDisconnectedBody => '请连接 Bridge 以编辑其 AI 设置。';
+  String get aiSettingsFilesDisconnectedBody => '请连接 Mac 或 PC 以编辑 AI 设置。';
 
   @override
-  String get quickConnectTitle => '连接到主机';
+  String get quickConnectTitle => '连接到 Mac / PC';
 
   @override
-  String get quickConnectDescription => '输入要连接的 Bridge 的连接链接、URL 或地址。';
+  String get quickConnectDescription => '输入要连接的 Mac 或 PC 的连接链接、URL 或地址。';
 
   @override
   String get quickConnectFieldLabel => '连接链接或地址';
@@ -5398,11 +5400,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String quickConnectUnreachable(String target) {
-    return '无法连接到 $target 的 Bridge。请确认 Bridge 已启动且地址正确。';
+    return '无法连接到 $target。请确认 Bridge 已启动且地址正确。';
   }
 
   @override
-  String get quickConnectKeyRequired => '此 Bridge 需要 API 密钥。请输入密钥后重新连接。';
+  String get quickConnectKeyRequired => '此 Mac 或 PC 需要 API 密钥。请输入密钥后重新连接。';
 
   @override
   String get quickConnectLinkHint =>

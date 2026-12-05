@@ -327,13 +327,13 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeAuthRequiredTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge の認証が必要です'**
+  /// **'接続に API キーが必要です'**
   String get bridgeAuthRequiredTitle;
 
   /// No description provided for @bridgeAuthRequiredBody.
   ///
   /// In ja, this message translates to:
-  /// **'{host} の Bridge が API キーを必要としています。Bridge を動かしている PC で次のコマンドを実行し、表示された QR コードを読み取るか、API キーを入力してください。'**
+  /// **'{host} に接続するには API キーが必要です。接続先の Mac / PC で次のコマンドを実行し、表示された QR コードを読み取るか、API キーを入力してください。'**
   String bridgeAuthRequiredBody(String host);
 
   /// No description provided for @machineApiKeyRequired.
@@ -902,7 +902,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverUnreachableBody.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge サーバーに到達できません:'**
+  /// **'Mac / PC に到達できません:'**
   String get serverUnreachableBody;
 
   /// No description provided for @setupSteps.
@@ -914,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStep1Title.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge Server を起動'**
+  /// **'Mac / PC で Bridge を起動'**
   String get setupStep1Title;
 
   /// No description provided for @setupStep1Command.
@@ -1004,13 +1004,13 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateStarted.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge を更新しています。接続を閉じてマシン一覧に戻ります。'**
+  /// **'Bridge を更新しています。接続を閉じて Mac / PC の一覧に戻ります。'**
   String get bridgeUpdateStarted;
 
   /// No description provided for @bridgeUpdateReconnectHint.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge Server を更新しました。マシン一覧から再接続してください。'**
+  /// **'Bridge を更新しました。Mac / PC の一覧から再接続してください。'**
   String get bridgeUpdateReconnectHint;
 
   /// No description provided for @failedToUpdateServer.
@@ -1064,13 +1064,13 @@ abstract class AppLocalizations {
   /// No description provided for @machineEditAddTitle.
   ///
   /// In ja, this message translates to:
-  /// **'マシンを追加'**
+  /// **'Mac / PC を追加'**
   String get machineEditAddTitle;
 
   /// No description provided for @machineEditEditTitle.
   ///
   /// In ja, this message translates to:
-  /// **'マシンを編集'**
+  /// **'Mac / PC を編集'**
   String get machineEditEditTitle;
 
   /// No description provided for @machineEditDismissKeyboardTooltip.
@@ -1196,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineErrorBridgeNotFound.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeが見つかりません。起動状態と同じネットワークまたはVPNへの接続を確認してください'**
+  /// **'Mac / PC が見つかりません。Bridge が起動しているか、同じネットワークまたは VPN に接続しているか確認してください'**
   String get machineErrorBridgeNotFound;
 
   /// No description provided for @machineErrorSecureConnectionUnavailable.
@@ -1214,7 +1214,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineAutomaticWsApiKeyWarningBody.
   ///
   /// In ja, this message translates to:
-  /// **'このBridgeは暗号化されていないWSで見つかりました。APIキーは通信の暗号化なしで送信されます。信頼できるローカルネットワークまたはVPN内の場合のみ続けてください。'**
+  /// **'この接続先は暗号化されていない WS で見つかりました。API キーは通信の暗号化なしで送信されます。信頼できるローカルネットワークまたは VPN 内の場合のみ続けてください。'**
   String get machineAutomaticWsApiKeyWarningBody;
 
   /// No description provided for @machineAutomaticWsApiKeyWarningConnect.
@@ -1412,7 +1412,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteMachine.
   ///
   /// In ja, this message translates to:
-  /// **'マシンを削除'**
+  /// **'Mac / PC を削除'**
   String get deleteMachine;
 
   /// No description provided for @deleteMachineConfirm.
@@ -1496,7 +1496,7 @@ abstract class AppLocalizations {
   /// No description provided for @workspaceLandingDisconnectedMessage.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge に接続されていません。左ペインから接続するか、セットアップガイドを開いてマシンを設定してください。'**
+  /// **'Mac / PC に接続されていません。左ペインから接続するか、セットアップガイドを開いて設定してください。'**
   String get workspaceLandingDisconnectedMessage;
 
   /// No description provided for @running.
@@ -1562,7 +1562,7 @@ abstract class AppLocalizations {
   /// No description provided for @machines.
   ///
   /// In ja, this message translates to:
-  /// **'マシン'**
+  /// **'Mac / PC'**
   String get machines;
 
   /// No description provided for @refreshStatus.
@@ -1580,7 +1580,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSavedMachinesDescription.
   ///
   /// In ja, this message translates to:
-  /// **'保存済みのマシンはありません。\n追加すると、すばやく接続したり Bridge Server をリモート起動したりできます。'**
+  /// **'保存済みの Mac / PC はありません。\n追加すると、すばやく接続したり Bridge をリモート起動したりできます。'**
   String get noSavedMachinesDescription;
 
   /// No description provided for @readyToStart.
@@ -1712,7 +1712,7 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateSetupDescription.
   ///
   /// In ja, this message translates to:
-  /// **'このマシンで Bridge の更新機能を使うには、SSH 接続と Bridge の自動起動セットアップが必要です。'**
+  /// **'この Mac / PC で Bridge の更新機能を使うには、SSH 接続と Bridge の自動起動セットアップが必要です。'**
   String get bridgeUpdateSetupDescription;
 
   /// No description provided for @bridgeUpdateSetupEnableSsh.
@@ -1724,7 +1724,7 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeUpdateSetupRunCommand.
   ///
   /// In ja, this message translates to:
-  /// **'接続先マシンでセットアップコマンドを実行しておきます。'**
+  /// **'接続先の Mac / PC でセットアップコマンドを実行しておきます。'**
   String get bridgeUpdateSetupRunCommand;
 
   /// No description provided for @bridgeUpdateSetupCommand.
@@ -2366,7 +2366,7 @@ abstract class AppLocalizations {
   /// No description provided for @showAntigravityTabSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge のマシンに Antigravity CLI（agy）があるときだけ表示されます'**
+  /// **'接続先の Mac / PC に Antigravity CLI（agy）があるときだけ表示されます'**
   String get showAntigravityTabSubtitle;
 
   /// No description provided for @permissionAcceptEditsDescription.
@@ -2798,19 +2798,19 @@ abstract class AppLocalizations {
   /// No description provided for @reconnecting.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge との接続が一時的に切れました。自動で再接続しています...'**
+  /// **'Mac / PC との接続が一時的に切れました。自動で再接続しています...'**
   String get reconnecting;
 
   /// No description provided for @reconnectingQueuedMessages.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge との接続が一時的に切れました。自動で再接続しています。待機中のメッセージは保持されています。'**
+  /// **'Mac / PC との接続が一時的に切れました。自動で再接続しています。待機中のメッセージは保持されています。'**
   String get reconnectingQueuedMessages;
 
   /// No description provided for @disconnectedMessagesQueued.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge に接続できません。操作は端末に保存され、再接続後に送信されます。'**
+  /// **'Mac / PC に接続できません。操作はこの端末に保存され、再接続後に送信されます。'**
   String get disconnectedMessagesQueued;
 
   /// No description provided for @sessionQueuedForReconnect.
@@ -2834,13 +2834,13 @@ abstract class AppLocalizations {
   /// No description provided for @pendingActionWillCreateOnReconnect.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge 再接続後に作成します'**
+  /// **'再接続後に作成します'**
   String get pendingActionWillCreateOnReconnect;
 
   /// No description provided for @pendingActionWillResumeOnReconnect.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge 再接続後に再開します'**
+  /// **'再接続後に再開します'**
   String get pendingActionWillResumeOnReconnect;
 
   /// No description provided for @pendingActionStatus.
@@ -2864,7 +2864,7 @@ abstract class AppLocalizations {
   /// No description provided for @pendingActionProcessingStartDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge でセッションを準備しています'**
+  /// **'Mac / PC でセッションを準備しています'**
   String get pendingActionProcessingStartDescription;
 
   /// No description provided for @pendingActionProcessingResumeDescription.
@@ -2900,7 +2900,7 @@ abstract class AppLocalizations {
   /// No description provided for @processingOnBridge.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge で処理中'**
+  /// **'Mac / PC で処理中'**
   String get processingOnBridge;
 
   /// No description provided for @offlinePendingNewSessionTitle.
@@ -3344,13 +3344,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideBridgeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge Server を\n起動する'**
+  /// **'Mac / PC で\nBridge を起動する'**
   String get guideBridgeTitle;
 
   /// No description provided for @guideBridgeDescription.
   ///
   /// In ja, this message translates to:
-  /// **'ターミナルで Bridge Server を起動して、このアプリやスマホから接続します。'**
+  /// **'Mac や PC のターミナルで Bridge を起動して、このアプリやスマホから接続します。'**
   String get guideBridgeDescription;
 
   /// No description provided for @guideBridgePrerequisites.
@@ -3500,7 +3500,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideLaunchdDescription.
   ///
   /// In ja, this message translates to:
-  /// **'毎回手動で Bridge Server を起動するのが面倒な場合、マシンの起動時に自動で立ち上がるよう設定できます。'**
+  /// **'毎回手動で Bridge を起動するのが面倒な場合、Mac / PC の起動時に自動で立ち上がるよう設定できます。'**
   String get guideLaunchdDescription;
 
   /// No description provided for @guideLaunchdCommand.
@@ -3584,7 +3584,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionUnavailableDescription.
   ///
   /// In ja, this message translates to:
-  /// **'このセッションは現在の Bridge では利用できません。最近のセッションから開いてください。'**
+  /// **'このセッションは接続中の Mac / PC では利用できません。最近のセッションから開いてください。'**
   String get sessionUnavailableDescription;
 
   /// No description provided for @openRecentSessions.
@@ -3704,7 +3704,7 @@ abstract class AppLocalizations {
   /// No description provided for @promptHistoryFilterThisBridge.
   ///
   /// In ja, this message translates to:
-  /// **'接続中のBridge'**
+  /// **'接続中の Mac / PC'**
   String get promptHistoryFilterThisBridge;
 
   /// No description provided for @promptHistoryFilterFavorites.
@@ -3752,7 +3752,7 @@ abstract class AppLocalizations {
   /// No description provided for @promptHistorySyncedBridges.
   ///
   /// In ja, this message translates to:
-  /// **'{count}件のBridgeを同期済み'**
+  /// **'{count}台の Mac / PC を同期済み'**
   String promptHistorySyncedBridges(int count);
 
   /// No description provided for @promptHistorySyncSummaryWithFailures.
@@ -3896,7 +3896,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCategoryConnection.
   ///
   /// In ja, this message translates to:
-  /// **'接続とBridge'**
+  /// **'接続'**
   String get settingsCategoryConnection;
 
   /// No description provided for @settingsCategoryAppearance.
@@ -4022,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBridgeMachine.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeマシン'**
+  /// **'接続先の Mac / PC'**
   String get settingsBridgeMachine;
 
   /// No description provided for @settingsNotConnected.
@@ -4052,13 +4052,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsStatusDisconnectedTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeに未接続'**
+  /// **'Mac / PC に未接続'**
   String get settingsStatusDisconnectedTitle;
 
   /// No description provided for @settingsStatusDisconnectedBody.
   ///
   /// In ja, this message translates to:
-  /// **'マシンに接続すると、Bridgeの状態や利用状況がここに表示されます。'**
+  /// **'Mac / PC に接続すると、状態や利用状況がここに表示されます。'**
   String get settingsStatusDisconnectedBody;
 
   /// No description provided for @settingsSearchHint.
@@ -4436,7 +4436,7 @@ abstract class AppLocalizations {
   /// No description provided for @pushNotificationsSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge 経由でセッション通知を受け取ります'**
+  /// **'Mac / PC で動くセッションの通知を受け取ります'**
   String get pushNotificationsSubtitle;
 
   /// No description provided for @pushNotificationsUnavailable.
@@ -4520,7 +4520,7 @@ abstract class AppLocalizations {
   /// No description provided for @fcmRegistrationFailed.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge への通知登録に失敗しました'**
+  /// **'通知の登録に失敗しました'**
   String get fcmRegistrationFailed;
 
   /// No description provided for @fcmEnabled.
@@ -4532,7 +4532,7 @@ abstract class AppLocalizations {
   /// No description provided for @fcmEnabledPending.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge 再接続後に通知登録します'**
+  /// **'再接続後に通知登録します'**
   String get fcmEnabledPending;
 
   /// No description provided for @fcmDisabled.
@@ -4544,7 +4544,7 @@ abstract class AppLocalizations {
   /// No description provided for @fcmDisabledPending.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge 再接続後に通知解除します'**
+  /// **'再接続後に通知解除します'**
   String get fcmDisabledPending;
 
   /// No description provided for @pushPrivacyMode.
@@ -4586,7 +4586,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageConnectToView.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge に接続すると利用量を表示できます'**
+  /// **'Mac / PC に接続すると利用量を表示できます'**
   String get usageConnectToView;
 
   /// No description provided for @usageFetchFailed.
@@ -4838,13 +4838,13 @@ abstract class AppLocalizations {
   /// No description provided for @showBridgeNameInSessionList.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge名を表示'**
+  /// **'接続先の名前を表示'**
   String get showBridgeNameInSessionList;
 
   /// No description provided for @showBridgeNameInSessionListSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'接続中の Bridge 名をセッション一覧のヘッダーに表示します。'**
+  /// **'接続中の Mac / PC の名前をセッション一覧のヘッダーに表示します。'**
   String get showBridgeNameInSessionListSubtitle;
 
   /// No description provided for @prioritizePinnedRunningSessions.
@@ -5318,7 +5318,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorBody.
   ///
   /// In ja, this message translates to:
-  /// **'BridgeマシンでClaudeに再ログインしてください。'**
+  /// **'接続先の Mac / PC で Claude に再ログインしてください。'**
   String get authErrorBody;
 
   /// No description provided for @authErrorPrimaryCommandLabel.
@@ -5354,7 +5354,7 @@ abstract class AppLocalizations {
   /// No description provided for @claudeOAuthOptInHint.
   ///
   /// In ja, this message translates to:
-  /// **'詳細を確認し、Bridgeマシンで設定して再起動してください。不確実性を避ける場合はAPIキーを利用できます:'**
+  /// **'詳細を確認し、接続先の Mac / PC で設定して再起動してください。不確実性を避ける場合はAPIキーを利用できます:'**
   String get claudeOAuthOptInHint;
 
   /// No description provided for @authHelpTitle.
@@ -5450,7 +5450,7 @@ abstract class AppLocalizations {
   /// No description provided for @terminalSshUserHint.
   ///
   /// In ja, this message translates to:
-  /// **'未入力時はマシンの SSH ユーザーを使用'**
+  /// **'未入力時は接続先の SSH ユーザーを使用'**
   String get terminalSshUserHint;
 
   /// No description provided for @openInTerminal.
@@ -6620,13 +6620,13 @@ abstract class AppLocalizations {
   /// No description provided for @demoFinish.
   ///
   /// In ja, this message translates to:
-  /// **'自分のBridgeに接続すると、実際のプロジェクトとAIエージェントで作業できます。'**
+  /// **'自分の Mac / PC に接続すると、実際のプロジェクトとAIエージェントで作業できます。'**
   String get demoFinish;
 
   /// No description provided for @demoConnect.
   ///
   /// In ja, this message translates to:
-  /// **'自分のBridgeを設定する'**
+  /// **'自分の Mac / PC を設定する'**
   String get demoConnect;
 
   /// No description provided for @liteModeDurationSeconds.
@@ -7532,7 +7532,7 @@ abstract class AppLocalizations {
   /// No description provided for @githubErrorGhMissingBody.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeを動かしているマシンにGitHub CLI（gh）をインストールしてから、再度お試しください。'**
+  /// **'接続先の Mac / PC に GitHub CLI（gh）をインストールしてから、再度お試しください。'**
   String get githubErrorGhMissingBody;
 
   /// No description provided for @githubErrorUnauthenticatedTitle.
@@ -7544,7 +7544,7 @@ abstract class AppLocalizations {
   /// No description provided for @githubErrorUnauthenticatedBody.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeを動かしているマシンで次のコマンドを実行してから、再度お試しください。'**
+  /// **'接続先の Mac / PC で次のコマンドを実行してから、再度お試しください。'**
   String get githubErrorUnauthenticatedBody;
 
   /// No description provided for @githubErrorNotGithubTitle.
@@ -7568,7 +7568,7 @@ abstract class AppLocalizations {
   /// No description provided for @githubErrorTimeoutBody.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeから応答がありません。接続を確認して再度お試しください。'**
+  /// **'接続先から応答がありません。接続を確認して再度お試しください。'**
   String get githubErrorTimeoutBody;
 
   /// No description provided for @githubErrorUnsupportedTitle.
@@ -7646,7 +7646,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEnabledModelsUnavailable.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeに接続すると利用可能なモデル一覧を取得できます'**
+  /// **'Mac / PC に接続すると利用可能なモデル一覧を取得できます'**
   String get settingsEnabledModelsUnavailable;
 
   /// No description provided for @settingsModelPickerStyle.
@@ -8981,7 +8981,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideAboutDesktopDescription.
   ///
   /// In ja, this message translates to:
-  /// **'自分のマシンで動く Codex・Claude・Antigravity を、このアプリやスマホから操作できます。'**
+  /// **'自分の Mac や PC で動く Codex・Claude・Antigravity を、このアプリやスマホから操作できます。'**
   String get guideAboutDesktopDescription;
 
   /// No description provided for @guideAboutDiagramDesktop.
@@ -8993,7 +8993,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideAboutHighlightLocal.
   ///
   /// In ja, this message translates to:
-  /// **'コードも認証情報も自分のマシン内で完結'**
+  /// **'コードも認証情報も自分の Mac / PC 内で完結'**
   String get guideAboutHighlightLocal;
 
   /// No description provided for @guideAboutHighlightMac.
@@ -9221,7 +9221,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConnectedBridgeSectionTitle.
   ///
   /// In ja, this message translates to:
-  /// **'接続中のBridge'**
+  /// **'接続中の Mac / PC'**
   String get settingsConnectedBridgeSectionTitle;
 
   /// No description provided for @settingsEditBridgeMachine.
@@ -9245,7 +9245,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSwitchBridge.
   ///
   /// In ja, this message translates to:
-  /// **'Bridgeを切り替え'**
+  /// **'接続先を切り替え'**
   String get settingsSwitchBridge;
 
   /// No description provided for @settingsBridgeDiagnosticsTitle.
@@ -9305,13 +9305,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConnectedBridgeToolsTitle.
   ///
   /// In ja, this message translates to:
-  /// **'接続先ホストのツール'**
+  /// **'接続先の Mac / PC のツール'**
   String get settingsConnectedBridgeToolsTitle;
 
   /// No description provided for @settingsConnectedBridgeToolsError.
   ///
   /// In ja, this message translates to:
-  /// **'接続先ホストのツール状態を取得できませんでした'**
+  /// **'接続先の Mac / PC のツール状態を取得できませんでした'**
   String get settingsConnectedBridgeToolsError;
 
   /// No description provided for @settingsCheckForUpdates.
@@ -9827,7 +9827,7 @@ abstract class AppLocalizations {
   /// No description provided for @addMachine.
   ///
   /// In ja, this message translates to:
-  /// **'マシンを追加'**
+  /// **'Mac / PC を追加'**
   String get addMachine;
 
   /// No description provided for @openMacDownloadPage.
@@ -9875,13 +9875,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAlreadyReadyLabel.
   ///
   /// In ja, this message translates to:
-  /// **'すでに Bridge が起動していますか？'**
+  /// **'Mac / PC の準備はもう済んでいますか？'**
   String get onboardingAlreadyReadyLabel;
 
   /// No description provided for @onboardingAddMachineManually.
   ///
   /// In ja, this message translates to:
-  /// **'手動でマシンを追加（IP / SSH）'**
+  /// **'手動で追加（IP / SSH）'**
   String get onboardingAddMachineManually;
 
   /// No description provided for @onboardingMacWelcomeSubtitle.
@@ -10049,7 +10049,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileEditorErrorReadOnlyBody.
   ///
   /// In ja, this message translates to:
-  /// **'このファイルは Bridge のマシン上で読み取り専用です。'**
+  /// **'このファイルは接続先の Mac / PC 上で読み取り専用です。'**
   String get fileEditorErrorReadOnlyBody;
 
   /// No description provided for @aiSettingsFilesTitle.
@@ -10067,7 +10067,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingsFilesHostNote.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge が動いているマシン上のファイルです。'**
+  /// **'接続先の Mac / PC 上のファイルです。'**
   String get aiSettingsFilesHostNote;
 
   /// No description provided for @aiSettingsFilesEmpty.
@@ -10097,19 +10097,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingsFilesDisconnectedBody.
   ///
   /// In ja, this message translates to:
-  /// **'AI 設定を編集するには Bridge に接続してください。'**
+  /// **'AI 設定を編集するには Mac / PC に接続してください。'**
   String get aiSettingsFilesDisconnectedBody;
 
   /// No description provided for @quickConnectTitle.
   ///
   /// In ja, this message translates to:
-  /// **'マシンに接続'**
+  /// **'Mac / PC に接続'**
   String get quickConnectTitle;
 
   /// No description provided for @quickConnectDescription.
   ///
   /// In ja, this message translates to:
-  /// **'接続先の Bridge の接続リンク、URL、またはアドレスを入力します。'**
+  /// **'接続先の接続リンク、URL、またはアドレスを入力します。'**
   String get quickConnectDescription;
 
   /// No description provided for @quickConnectFieldLabel.
@@ -10145,13 +10145,13 @@ abstract class AppLocalizations {
   /// No description provided for @quickConnectUnreachable.
   ///
   /// In ja, this message translates to:
-  /// **'{target} の Bridge に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。'**
+  /// **'{target} に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。'**
   String quickConnectUnreachable(String target);
 
   /// No description provided for @quickConnectKeyRequired.
   ///
   /// In ja, this message translates to:
-  /// **'この Bridge は API キーが必要です。キーを入力して、もう一度接続してください。'**
+  /// **'この接続先は API キーが必要です。キーを入力して、もう一度接続してください。'**
   String get quickConnectKeyRequired;
 
   /// No description provided for @quickConnectLinkHint.

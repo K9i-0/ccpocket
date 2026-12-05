@@ -123,11 +123,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get protocolUpdateAppBody => 'Sozoro をインストール元から更新してから、もう一度接続してください。';
 
   @override
-  String get bridgeAuthRequiredTitle => 'Bridge の認証が必要です';
+  String get bridgeAuthRequiredTitle => '接続に API キーが必要です';
 
   @override
   String bridgeAuthRequiredBody(String host) {
-    return '$host の Bridge が API キーを必要としています。Bridge を動かしている PC で次のコマンドを実行し、表示された QR コードを読み取るか、API キーを入力してください。';
+    return '$host に接続するには API キーが必要です。接続先の Mac / PC で次のコマンドを実行し、表示された QR コードを読み取るか、API キーを入力してください。';
   }
 
   @override
@@ -431,13 +431,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get serverUnreachable => 'サーバーに接続できません';
 
   @override
-  String get serverUnreachableBody => 'Bridge サーバーに到達できません:';
+  String get serverUnreachableBody => 'Mac / PC に到達できません:';
 
   @override
   String get setupSteps => 'セットアップ手順:';
 
   @override
-  String get setupStep1Title => 'Bridge Server を起動';
+  String get setupStep1Title => 'Mac / PC で Bridge を起動';
 
   @override
   String get setupStep1Command => 'npx --yes sozoro-bridge@latest';
@@ -483,11 +483,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bridgeServerUpdated => 'Bridge Server を更新しました';
 
   @override
-  String get bridgeUpdateStarted => 'Bridge を更新しています。接続を閉じてマシン一覧に戻ります。';
+  String get bridgeUpdateStarted => 'Bridge を更新しています。接続を閉じて Mac / PC の一覧に戻ります。';
 
   @override
   String get bridgeUpdateReconnectHint =>
-      'Bridge Server を更新しました。マシン一覧から再接続してください。';
+      'Bridge を更新しました。Mac / PC の一覧から再接続してください。';
 
   @override
   String get failedToUpdateServer => 'サーバーの更新に失敗しました';
@@ -516,10 +516,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get password => 'パスワード';
 
   @override
-  String get machineEditAddTitle => 'マシンを追加';
+  String get machineEditAddTitle => 'Mac / PC を追加';
 
   @override
-  String get machineEditEditTitle => 'マシンを編集';
+  String get machineEditEditTitle => 'Mac / PC を編集';
 
   @override
   String get machineEditDismissKeyboardTooltip => 'キーボードを閉じる';
@@ -588,7 +588,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get machineErrorBridgeNotFound =>
-      'Bridgeが見つかりません。起動状態と同じネットワークまたはVPNへの接続を確認してください';
+      'Mac / PC が見つかりません。Bridge が起動しているか、同じネットワークまたは VPN に接続しているか確認してください';
 
   @override
   String get machineErrorSecureConnectionUnavailable =>
@@ -599,7 +599,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get machineAutomaticWsApiKeyWarningBody =>
-      'このBridgeは暗号化されていないWSで見つかりました。APIキーは通信の暗号化なしで送信されます。信頼できるローカルネットワークまたはVPN内の場合のみ続けてください。';
+      'この接続先は暗号化されていない WS で見つかりました。API キーは通信の暗号化なしで送信されます。信頼できるローカルネットワークまたは VPN 内の場合のみ続けてください。';
 
   @override
   String get machineAutomaticWsApiKeyWarningConnect => 'WSで接続';
@@ -704,7 +704,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get machineEditAddAndConnect => '追加して接続';
 
   @override
-  String get deleteMachine => 'マシンを削除';
+  String get deleteMachine => 'Mac / PC を削除';
 
   @override
   String deleteMachineConfirm(String displayName) {
@@ -750,7 +750,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get workspaceLandingDisconnectedMessage =>
-      'Bridge に接続されていません。左ペインから接続するか、セットアップガイドを開いてマシンを設定してください。';
+      'Mac / PC に接続されていません。左ペインから接続するか、セットアップガイドを開いて設定してください。';
 
   @override
   String get running => '実行中';
@@ -783,7 +783,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get named => '名前付き';
 
   @override
-  String get machines => 'マシン';
+  String get machines => 'Mac / PC';
 
   @override
   String get refreshStatus => '状態を更新';
@@ -793,7 +793,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noSavedMachinesDescription =>
-      '保存済みのマシンはありません。\n追加すると、すばやく接続したり Bridge Server をリモート起動したりできます。';
+      '保存済みの Mac / PC はありません。\n追加すると、すばやく接続したり Bridge をリモート起動したりできます。';
 
   @override
   String get readyToStart => '準備完了';
@@ -871,13 +871,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bridgeUpdateSetupDescription =>
-      'このマシンで Bridge の更新機能を使うには、SSH 接続と Bridge の自動起動セットアップが必要です。';
+      'この Mac / PC で Bridge の更新機能を使うには、SSH 接続と Bridge の自動起動セットアップが必要です。';
 
   @override
   String get bridgeUpdateSetupEnableSsh => 'Bridge 接続設定で SSH を有効にします。';
 
   @override
-  String get bridgeUpdateSetupRunCommand => '接続先マシンでセットアップコマンドを実行しておきます。';
+  String get bridgeUpdateSetupRunCommand =>
+      '接続先の Mac / PC でセットアップコマンドを実行しておきます。';
 
   @override
   String get bridgeUpdateSetupCommand => 'npx sozoro-bridge@1 setup';
@@ -1222,7 +1223,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get showAntigravityTabSubtitle =>
-      'Bridge のマシンに Antigravity CLI（agy）があるときだけ表示されます';
+      '接続先の Mac / PC に Antigravity CLI（agy）があるときだけ表示されます';
 
   @override
   String get permissionAcceptEditsDescription => 'ファイル編集を自動で承認します';
@@ -1463,15 +1464,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tooltipCancelQueuedMessage => 'キュー中のメッセージをキャンセル';
 
   @override
-  String get reconnecting => 'Bridge との接続が一時的に切れました。自動で再接続しています...';
+  String get reconnecting => 'Mac / PC との接続が一時的に切れました。自動で再接続しています...';
 
   @override
   String get reconnectingQueuedMessages =>
-      'Bridge との接続が一時的に切れました。自動で再接続しています。待機中のメッセージは保持されています。';
+      'Mac / PC との接続が一時的に切れました。自動で再接続しています。待機中のメッセージは保持されています。';
 
   @override
   String get disconnectedMessagesQueued =>
-      'Bridge に接続できません。操作は端末に保存され、再接続後に送信されます。';
+      'Mac / PC に接続できません。操作はこの端末に保存され、再接続後に送信されます。';
 
   @override
   String get sessionQueuedForReconnect => 'セッションを再接続待ちキューに追加しました';
@@ -1483,10 +1484,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resumeQueuedForReconnect => '再開を再接続待ちキューに追加しました';
 
   @override
-  String get pendingActionWillCreateOnReconnect => 'Bridge 再接続後に作成します';
+  String get pendingActionWillCreateOnReconnect => '再接続後に作成します';
 
   @override
-  String get pendingActionWillResumeOnReconnect => 'Bridge 再接続後に再開します';
+  String get pendingActionWillResumeOnReconnect => '再接続後に再開します';
 
   @override
   String get pendingActionStatus => '待機中';
@@ -1498,7 +1499,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pendingActionProcessingStartStatus => '準備中';
 
   @override
-  String get pendingActionProcessingStartDescription => 'Bridge でセッションを準備しています';
+  String get pendingActionProcessingStartDescription =>
+      'Mac / PC でセッションを準備しています';
 
   @override
   String get pendingActionProcessingResumeDescription =>
@@ -1517,7 +1519,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get queuedLocally => 'ローカルでキュー中';
 
   @override
-  String get processingOnBridge => 'Bridge で処理中';
+  String get processingOnBridge => 'Mac / PC で処理中';
 
   @override
   String get offlinePendingNewSessionTitle => '新規セッション待機中';
@@ -1763,11 +1765,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'コードや設定はあなたの Mac / PC の中にとどまります。Bridge がアプリと各エージェントをつなぎます。';
 
   @override
-  String get guideBridgeTitle => 'Bridge Server を\n起動する';
+  String get guideBridgeTitle => 'Mac / PC で\nBridge を起動する';
 
   @override
   String get guideBridgeDescription =>
-      'ターミナルで Bridge Server を起動して、このアプリやスマホから接続します。';
+      'Mac や PC のターミナルで Bridge を起動して、このアプリやスマホから接続します。';
 
   @override
   String get guideBridgePrerequisites => '必要なもの';
@@ -1850,7 +1852,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideLaunchdDescription =>
-      '毎回手動で Bridge Server を起動するのが面倒な場合、マシンの起動時に自動で立ち上がるよう設定できます。';
+      '毎回手動で Bridge を起動するのが面倒な場合、Mac / PC の起動時に自動で立ち上がるよう設定できます。';
 
   @override
   String get guideLaunchdCommand => 'セットアップコマンド';
@@ -1897,7 +1899,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sessionUnavailableDescription =>
-      'このセッションは現在の Bridge では利用できません。最近のセッションから開いてください。';
+      'このセッションは接続中の Mac / PC では利用できません。最近のセッションから開いてください。';
 
   @override
   String get openRecentSessions => '最近のセッションを開く';
@@ -1957,7 +1959,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get promptHistoryFilterThisProject => '開いているプロジェクト';
 
   @override
-  String get promptHistoryFilterThisBridge => '接続中のBridge';
+  String get promptHistoryFilterThisBridge => '接続中の Mac / PC';
 
   @override
   String get promptHistoryFilterFavorites => 'お気に入り';
@@ -1985,7 +1987,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String promptHistorySyncedBridges(int count) {
-    return '$count件のBridgeを同期済み';
+    return '$count台の Mac / PC を同期済み';
   }
 
   @override
@@ -2068,7 +2070,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
-  String get settingsCategoryConnection => '接続とBridge';
+  String get settingsCategoryConnection => '接続';
 
   @override
   String get settingsCategoryAppearance => '外観';
@@ -2131,7 +2133,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsEnabledAgents => '使うエージェント';
 
   @override
-  String get settingsBridgeMachine => 'Bridgeマシン';
+  String get settingsBridgeMachine => '接続先の Mac / PC';
 
   @override
   String get settingsNotConnected => '未接続';
@@ -2146,11 +2148,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsStatusChecking => '確認中';
 
   @override
-  String get settingsStatusDisconnectedTitle => 'Bridgeに未接続';
+  String get settingsStatusDisconnectedTitle => 'Mac / PC に未接続';
 
   @override
   String get settingsStatusDisconnectedBody =>
-      'マシンに接続すると、Bridgeの状態や利用状況がここに表示されます。';
+      'Mac / PC に接続すると、状態や利用状況がここに表示されます。';
 
   @override
   String get settingsSearchHint => '設定を検索';
@@ -2358,7 +2360,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pushNotifications => 'プッシュ通知';
 
   @override
-  String get pushNotificationsSubtitle => 'Bridge 経由でセッション通知を受け取ります';
+  String get pushNotificationsSubtitle => 'Mac / PC で動くセッションの通知を受け取ります';
 
   @override
   String get pushNotificationsUnavailable => 'Firebase 設定後に利用できます';
@@ -2400,19 +2402,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fcmTokenFailed => 'FCM token を取得できませんでした';
 
   @override
-  String get fcmRegistrationFailed => 'Bridge への通知登録に失敗しました';
+  String get fcmRegistrationFailed => '通知の登録に失敗しました';
 
   @override
   String get fcmEnabled => '通知を有効化しました';
 
   @override
-  String get fcmEnabledPending => 'Bridge 再接続後に通知登録します';
+  String get fcmEnabledPending => '再接続後に通知登録します';
 
   @override
   String get fcmDisabled => '通知を無効化しました';
 
   @override
-  String get fcmDisabledPending => 'Bridge 再接続後に通知解除します';
+  String get fcmDisabledPending => '再接続後に通知解除します';
 
   @override
   String get pushPrivacyMode => 'プライバシーモード';
@@ -2433,7 +2435,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imageAttached => '画像添付';
 
   @override
-  String get usageConnectToView => 'Bridge に接続すると利用量を表示できます';
+  String get usageConnectToView => 'Mac / PC に接続すると利用量を表示できます';
 
   @override
   String get usageFetchFailed => '取得に失敗しました';
@@ -2570,11 +2572,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bridgeStatusReconnecting => '再接続中…';
 
   @override
-  String get showBridgeNameInSessionList => 'Bridge名を表示';
+  String get showBridgeNameInSessionList => '接続先の名前を表示';
 
   @override
   String get showBridgeNameInSessionListSubtitle =>
-      '接続中の Bridge 名をセッション一覧のヘッダーに表示します。';
+      '接続中の Mac / PC の名前をセッション一覧のヘッダーに表示します。';
 
   @override
   String get prioritizePinnedRunningSessions => 'ピン留めした実行中セッションを上に表示';
@@ -2835,7 +2837,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorTitle => 'Claudeの再ログインが必要です';
 
   @override
-  String get authErrorBody => 'BridgeマシンでClaudeに再ログインしてください。';
+  String get authErrorBody => '接続先の Mac / PC で Claude に再ログインしてください。';
 
   @override
   String get authErrorPrimaryCommandLabel => '手順1';
@@ -2855,7 +2857,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get claudeOAuthOptInHint =>
-      '詳細を確認し、Bridgeマシンで設定して再起動してください。不確実性を避ける場合はAPIキーを利用できます:';
+      '詳細を確認し、接続先の Mac / PC で設定して再起動してください。不確実性を避ける場合はAPIキーを利用できます:';
 
   @override
   String get authHelpTitle => '認証トラブルシューティング';
@@ -2903,7 +2905,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get terminalSshUser => 'SSH ユーザー';
 
   @override
-  String get terminalSshUserHint => '未入力時はマシンの SSH ユーザーを使用';
+  String get terminalSshUserHint => '未入力時は接続先の SSH ユーザーを使用';
 
   @override
   String get openInTerminal => 'ターミナルで開く';
@@ -3533,10 +3535,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get demoDiffSummary => 'サンプル差分 · 1行追加、1行削除';
 
   @override
-  String get demoFinish => '自分のBridgeに接続すると、実際のプロジェクトとAIエージェントで作業できます。';
+  String get demoFinish => '自分の Mac / PC に接続すると、実際のプロジェクトとAIエージェントで作業できます。';
 
   @override
-  String get demoConnect => '自分のBridgeを設定する';
+  String get demoConnect => '自分の Mac / PC を設定する';
 
   @override
   String liteModeDurationSeconds(int seconds) {
@@ -4025,14 +4027,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get githubErrorGhMissingBody =>
-      'Bridgeを動かしているマシンにGitHub CLI（gh）をインストールしてから、再度お試しください。';
+      '接続先の Mac / PC に GitHub CLI（gh）をインストールしてから、再度お試しください。';
 
   @override
   String get githubErrorUnauthenticatedTitle => 'GitHub CLIがログインしていません';
 
   @override
   String get githubErrorUnauthenticatedBody =>
-      'Bridgeを動かしているマシンで次のコマンドを実行してから、再度お試しください。';
+      '接続先の Mac / PC で次のコマンドを実行してから、再度お試しください。';
 
   @override
   String get githubErrorNotGithubTitle => 'GitHubリポジトリではありません';
@@ -4044,7 +4046,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get githubErrorFailedTitle => 'GitHubから読み込めませんでした';
 
   @override
-  String get githubErrorTimeoutBody => 'Bridgeから応答がありません。接続を確認して再度お試しください。';
+  String get githubErrorTimeoutBody => '接続先から応答がありません。接続を確認して再度お試しください。';
 
   @override
   String get githubErrorUnsupportedTitle => 'Bridgeの更新が必要です';
@@ -4086,7 +4088,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsEnabledModelsUnavailable =>
-      'Bridgeに接続すると利用可能なモデル一覧を取得できます';
+      'Mac / PC に接続すると利用可能なモデル一覧を取得できます';
 
   @override
   String get settingsModelPickerStyle => 'モデルの選択方法';
@@ -4852,13 +4854,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideAboutDesktopDescription =>
-      '自分のマシンで動く Codex・Claude・Antigravity を、このアプリやスマホから操作できます。';
+      '自分の Mac や PC で動く Codex・Claude・Antigravity を、このアプリやスマホから操作できます。';
 
   @override
   String get guideAboutDiagramDesktop => 'Mac / スマホ';
 
   @override
-  String get guideAboutHighlightLocal => 'コードも認証情報も自分のマシン内で完結';
+  String get guideAboutHighlightLocal => 'コードも認証情報も自分の Mac / PC 内で完結';
 
   @override
   String get guideAboutHighlightMac => 'Mac なら専用アプリを入れるだけ（コマンド不要）';
@@ -4982,7 +4984,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCategoryShortcutsSummary => 'ナビゲーション・セッション・表示のショートカット';
 
   @override
-  String get settingsConnectedBridgeSectionTitle => '接続中のBridge';
+  String get settingsConnectedBridgeSectionTitle => '接続中の Mac / PC';
 
   @override
   String get settingsEditBridgeMachine => '接続設定を編集';
@@ -4994,7 +4996,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCopyBridgeUrl => 'URLをコピー';
 
   @override
-  String get settingsSwitchBridge => 'Bridgeを切り替え';
+  String get settingsSwitchBridge => '接続先を切り替え';
 
   @override
   String get settingsBridgeDiagnosticsTitle => '接続中のBridge情報';
@@ -5024,10 +5026,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsBridgeAllowedDirsAll => '制限なし (*)';
 
   @override
-  String get settingsConnectedBridgeToolsTitle => '接続先ホストのツール';
+  String get settingsConnectedBridgeToolsTitle => '接続先の Mac / PC のツール';
 
   @override
-  String get settingsConnectedBridgeToolsError => '接続先ホストのツール状態を取得できませんでした';
+  String get settingsConnectedBridgeToolsError =>
+      '接続先の Mac / PC のツール状態を取得できませんでした';
 
   @override
   String get settingsCheckForUpdates => 'アップデートを確認…';
@@ -5291,7 +5294,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCategoryGallerySummary => '保存された画像とスクリーンショット';
 
   @override
-  String get addMachine => 'マシンを追加';
+  String get addMachine => 'Mac / PC を追加';
 
   @override
   String get openMacDownloadPage => 'Mac ダウンロードページを開く';
@@ -5317,10 +5320,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingOpenSetupGuide => 'セットアップガイドを見る';
 
   @override
-  String get onboardingAlreadyReadyLabel => 'すでに Bridge が起動していますか？';
+  String get onboardingAlreadyReadyLabel => 'Mac / PC の準備はもう済んでいますか？';
 
   @override
-  String get onboardingAddMachineManually => '手動でマシンを追加（IP / SSH）';
+  String get onboardingAddMachineManually => '手動で追加（IP / SSH）';
 
   @override
   String get onboardingMacWelcomeSubtitle =>
@@ -5413,7 +5416,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileEditorErrorNotTextBody => '編集できるのは UTF-8 のテキストファイルだけです。';
 
   @override
-  String get fileEditorErrorReadOnlyBody => 'このファイルは Bridge のマシン上で読み取り専用です。';
+  String get fileEditorErrorReadOnlyBody => 'このファイルは接続先の Mac / PC 上で読み取り専用です。';
 
   @override
   String get aiSettingsFilesTitle => 'AI 設定ファイル';
@@ -5422,7 +5425,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiSettingsFilesSubtitle => 'Claude Code・Codex のグローバル設定とスキルを編集';
 
   @override
-  String get aiSettingsFilesHostNote => 'Bridge が動いているマシン上のファイルです。';
+  String get aiSettingsFilesHostNote => '接続先の Mac / PC 上のファイルです。';
 
   @override
   String get aiSettingsFilesEmpty => '設定ファイルが見つかりません。';
@@ -5439,13 +5442,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiSettingsFilesDisconnectedBody =>
-      'AI 設定を編集するには Bridge に接続してください。';
+      'AI 設定を編集するには Mac / PC に接続してください。';
 
   @override
-  String get quickConnectTitle => 'マシンに接続';
+  String get quickConnectTitle => 'Mac / PC に接続';
 
   @override
-  String get quickConnectDescription => '接続先の Bridge の接続リンク、URL、またはアドレスを入力します。';
+  String get quickConnectDescription => '接続先の接続リンク、URL、またはアドレスを入力します。';
 
   @override
   String get quickConnectFieldLabel => '接続リンクまたはアドレス';
@@ -5465,12 +5468,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String quickConnectUnreachable(String target) {
-    return '$target の Bridge に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。';
+    return '$target に接続できませんでした。Bridge が起動しているか、アドレスが正しいか確認してください。';
   }
 
   @override
   String get quickConnectKeyRequired =>
-      'この Bridge は API キーが必要です。キーを入力して、もう一度接続してください。';
+      'この接続先は API キーが必要です。キーを入力して、もう一度接続してください。';
 
   @override
   String get quickConnectLinkHint =>

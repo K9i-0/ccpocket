@@ -173,7 +173,7 @@ void main() {
         }) async {},
       );
 
-      expect(find.text('Add Machine'), findsOneWidget);
+      expect(find.text('Add a Mac or PC'), findsOneWidget);
       expect(find.text('Add & Connect'), findsOneWidget);
     });
 
@@ -707,7 +707,7 @@ void main() {
         }) async {},
       );
 
-      expect(find.text('マシンを編集'), findsOneWidget);
+      expect(find.text('Mac / PC を編集'), findsOneWidget);
       expect(find.text('saved-private-key'), findsNothing);
       expect(find.text('saved-jump-private-key'), findsNothing);
       expect(find.text('Private Key は保存済みです。新しく入力すると置き換えます。'), findsOneWidget);

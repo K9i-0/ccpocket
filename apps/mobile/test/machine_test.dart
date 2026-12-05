@@ -42,6 +42,20 @@ void main() {
   });
 
   group('Machine JSON', () {
+    test('stored data without a platform loads and round-trips with one', () {
+      final machine = Machine.fromJson({
+        'id': 'm3',
+        'host': 'bridge.example.com',
+        'port': 8765,
+      });
+      expect(machine.lastKnownPlatform, isNull);
+
+      final restored = Machine.fromJson(
+        machine.copyWith(lastKnownPlatform: 'darwin').toJson(),
+      );
+      expect(restored.lastKnownPlatform, 'darwin');
+    });
+
     test('useSsl defaults to false when missing from stored data', () {
       final machine = Machine.fromJson({
         'id': 'm3',

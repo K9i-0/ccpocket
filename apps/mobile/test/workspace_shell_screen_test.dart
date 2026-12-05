@@ -1327,7 +1327,7 @@ void main() {
 
     expect(
       find.text(
-        'Bridge is not connected. Connect from the left pane, or open Setup Guide to configure a machine.',
+        'Not connected to a Mac or PC. Connect from the left pane, or open the setup guide to set one up.',
       ),
       findsOneWidget,
     );
@@ -1420,7 +1420,7 @@ void main() {
     );
     expect(
       find.text(
-        'Bridge is not connected. Connect from the left pane, or open Setup Guide to configure a machine.',
+        'Not connected to a Mac or PC. Connect from the left pane, or open the setup guide to set one up.',
       ),
       findsOneWidget,
     );
@@ -1677,7 +1677,7 @@ void main() {
         find.byKey(const ValueKey('embedded_settings_back_button')),
         findsNothing,
       );
-      expect(find.text('Machines'), findsOneWidget);
+      expect(find.text('Macs & PCs'), findsOneWidget);
 
       machineManagerService.replaceStatuses([
         MachineWithStatus(
@@ -3263,7 +3263,7 @@ void main() {
       await _pumpUi(tester);
       expect(
         find.text(
-          'Bridge is not connected. Connect from the left pane, or open Setup Guide to configure a machine.',
+          'Not connected to a Mac or PC. Connect from the left pane, or open the setup guide to set one up.',
         ),
         findsOneWidget,
       );

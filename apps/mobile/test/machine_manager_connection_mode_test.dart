@@ -189,6 +189,45 @@ void main() {
     );
   });
 
+  test('remembers the OS a Bridge reports for the offline list', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final manager = MachineManagerService(
+      prefs,
+      const FlutterSecureStorage(),
+      endpointProbe: _StaticProbe(
+        const BridgeEndpointProbeResult.unreachable(),
+      ),
+      versionHttpGet: (url) async =>
+          http.Response('{"version":"1.0.0","platform":"win32"}', 200),
+    );
+    addTearDown(manager.dispose);
+    await manager.addMachine(
+      const Machine(id: 'm', host: 'bridge.example.com', port: 8765),
+    );
+
+    manager.markConnected('bridge.example.com', 8765);
+    await pumpEventQueue();
+
+    expect(
+      manager.machinesWithStatus.single.machine.lastKnownPlatform,
+      'win32',
+    );
+    final reloaded = MachineManagerService(
+      prefs,
+      const FlutterSecureStorage(),
+      endpointProbe: _StaticProbe(
+        const BridgeEndpointProbeResult.unreachable(),
+      ),
+      versionHttpGet: (url) async => http.Response('', 503),
+    );
+    addTearDown(reloaded.dispose);
+    await reloaded.init();
+    expect(
+      reloaded.machinesWithStatus.single.machine.lastKnownPlatform,
+      'win32',
+    );
+  });
+
   test('markConnected reads the version of a restarted Bridge again', () async {
     final prefs = await SharedPreferences.getInstance();
     var version = '1.0.0';

@@ -621,6 +621,15 @@ class MachineManagerService {
     await checkHealth(storedMachine.id);
   }
 
+  /// Saves the OS a Bridge reported, so the list can show it while offline.
+  Future<void> _rememberPlatform(String machineId, String? platform) async {
+    if (platform == null || platform.isEmpty) return;
+    final index = _machines.indexWhere((m) => m.id == machineId);
+    if (index == -1 || _machines[index].lastKnownPlatform == platform) return;
+    _machines[index] = _machines[index].copyWith(lastKnownPlatform: platform);
+    await _saveToPrefs();
+  }
+
   /// Update an existing machine
   Future<void> updateMachine(
     Machine machine, {
@@ -945,7 +954,9 @@ class MachineManagerService {
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
-        _versionCache[machine.id] = BridgeVersionInfo.fromJson(json);
+        final info = BridgeVersionInfo.fromJson(json);
+        _versionCache[machine.id] = info;
+        await _rememberPlatform(machine.id, info.platform);
       }
     } catch (e) {
       // Version endpoint is optional, don't treat as error

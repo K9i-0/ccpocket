@@ -89,6 +89,16 @@ class MachineCard extends StatelessWidget {
                   children: [
                     _StatusDot(status: status),
                     const SizedBox(width: 12),
+                    Icon(
+                      key: const ValueKey('machine_platform_icon'),
+                      machinePlatformIcon(
+                        machineWithStatus.versionInfo?.platform ??
+                            machine.lastKnownPlatform,
+                      ),
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         machine.displayName,
@@ -114,7 +124,7 @@ class MachineCard extends StatelessWidget {
                 // Row 2: Metadata line + Menu
                 Row(
                   children: [
-                    // Align with name (status dot width + spacing)
+                    // Align with the platform icon (status dot width + spacing)
                     const SizedBox(width: 24),
                     Expanded(
                       child: _MetadataLine(
@@ -256,6 +266,14 @@ class MachineCard extends StatelessWidget {
     }
   }
 }
+
+/// Device glyph for the OS a Bridge reports (Node's `process.platform`).
+IconData machinePlatformIcon(String? platform) => switch (platform) {
+  'darwin' => Icons.laptop_mac,
+  'win32' => Icons.laptop_windows,
+  'linux' => Icons.dns_outlined,
+  _ => Icons.computer,
+};
 
 /// Small status dot (12x12)
 class _StatusDot extends StatelessWidget {

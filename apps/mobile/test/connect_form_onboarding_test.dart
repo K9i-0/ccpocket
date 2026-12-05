@@ -261,10 +261,10 @@ void main() {
 
   group('MachineList localization', () {
     final expectedLabels = <String, String>{
-      'en': 'Add Machine',
-      'ja': 'マシンを追加',
-      'zh': '添加设备',
-      'ko': '컴퓨터 추가',
+      'en': 'Add a Mac or PC',
+      'ja': 'Mac / PC を追加',
+      'zh': '添加 Mac / PC',
+      'ko': 'Mac / PC 추가',
     };
 
     for (final entry in expectedLabels.entries) {

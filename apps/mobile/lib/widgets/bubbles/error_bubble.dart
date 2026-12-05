@@ -46,15 +46,15 @@ String? _errorHint(
 ) {
   return switch (errorCode) {
     'auth_login_required' ||
-    'auth_token_expired' => 'Run "claude auth login" on the Bridge machine',
-    'auth_api_error' => 'Set ANTHROPIC_API_KEY on the Bridge machine',
+    'auth_token_expired' => 'Run "claude auth login" on your Mac or PC',
+    'auth_api_error' => 'Set ANTHROPIC_API_KEY on your Mac or PC',
     'claude_oauth_opt_in_required' =>
       'Set BRIDGE_ALLOW_CLAUDE_OAUTH=1 and restart Bridge',
-    'codex_auth_required' => 'Check OPENAI_API_KEY on the Bridge machine',
+    'codex_auth_required' => 'Check OPENAI_API_KEY on your Mac or PC',
     'codex_cli_not_found' =>
-      'Install Codex CLI on the Bridge machine, then restart Bridge',
-    'antigravity_auth_required' => 'Run "agy" on the Bridge machine and sign in, or set SOZORO_ANTIGRAVITY_API_KEY (CCPOCKET_ANTIGRAVITY_API_KEY for Bridge 1.125.0 and older)',
-    'antigravity_cli_not_found' => 'Install the Antigravity CLI (agy) on the Bridge machine, then start the session again',
+      'Install Codex CLI on your Mac or PC, then restart Bridge',
+    'antigravity_auth_required' => 'Run "agy" on your Mac or PC and sign in, or set SOZORO_ANTIGRAVITY_API_KEY (CCPOCKET_ANTIGRAVITY_API_KEY for Bridge 1.125.0 and older)',
+    'antigravity_cli_not_found' => 'Install the Antigravity CLI (agy) on your Mac or PC, then start the session again',
     'path_not_allowed' => 'Update BRIDGE_ALLOWED_DIRS on the Bridge server',
     'git_not_available' => l.gitUnavailableHint,
     'bridge_update_required' => 'npm install -g sozoro-bridge@latest (or @ccpocket/bridge@latest if you installed it under that name)',
