@@ -368,13 +368,13 @@ class _MobileFirstRunConnectView extends StatelessWidget {
                 const SizedBox(height: 10),
                 _ClipboardConnectButton(onPressed: onConnectFromClipboard!),
               ],
-              if (_showDemoEntry) ...[
-                const SizedBox(height: 10),
-                const _DemoTryButton(fullWidth: true),
-              ],
               if (onAddMachine != null) ...[
                 const SizedBox(height: 12),
                 _ManualAddMachineButton(onPressed: onAddMachine!),
+              ],
+              if (_showDemoEntry) ...[
+                const SizedBox(height: 24),
+                const Center(child: _DemoTryButton()),
               ],
             ],
           ),
@@ -683,10 +683,6 @@ class _ReturningConnectView extends StatelessWidget {
               label: Text(l.localBridgeTitle),
             ),
           ],
-          if (_showDemoEntry) ...[
-            const SizedBox(height: 16),
-            const _DemoTryButton(fullWidth: false),
-          ],
           const SizedBox(height: 24),
           statusCards,
           // Machines section (favorites + recent)
@@ -718,6 +714,10 @@ class _ReturningConnectView extends StatelessWidget {
           ],
           if (onViewSetupGuide != null)
             _SetupGuideTextButton(onPressed: onViewSetupGuide!),
+          if (_showDemoEntry) ...[
+            const SizedBox(height: 16),
+            const _DemoTryButton(),
+          ],
         ],
       ),
     );
@@ -806,33 +806,26 @@ class _ClipboardConnectButton extends StatelessWidget {
 bool get _showDemoEntry =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
+/// Sits at the very bottom as plain small text: regular users should connect
+/// to their own Mac or PC instead of opening the demo.
 class _DemoTryButton extends StatelessWidget {
-  const _DemoTryButton({required this.fullWidth});
-
-  final bool fullWidth;
+  const _DemoTryButton();
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final button = OutlinedButton.icon(
+    final theme = Theme.of(context);
+    return TextButton(
       key: const ValueKey('demo_try_button'),
-      style: fullWidth
-          ? OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            )
-          : null,
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurfaceVariant,
+        textStyle: theme.textTheme.bodySmall,
+        visualDensity: VisualDensity.compact,
+      ),
       onPressed: () => Navigator.of(context)
           .push<void>(MaterialPageRoute(builder: (_) => const DemoScreen())),
-      icon: const Icon(Icons.play_circle_outline),
-      label: Text(l.demoTry),
+      child: Text(l.demoTry),
     );
-
-    if (!fullWidth) return button;
-    return SizedBox(width: double.infinity, child: button);
   }
 }
 
