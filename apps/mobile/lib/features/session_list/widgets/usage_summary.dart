@@ -224,16 +224,25 @@ class _UsageMetric extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          '$label ${percentage.toStringAsFixed(0)}%',
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '$label '),
+              TextSpan(
+                text: '${percentage.toStringAsFixed(0)}%',
+                // A window running low shows its number in the color of its
+                // bar, which is too short to show on its own when little is
+                // left.
+                style: level == UsageLevel.normal
+                    ? null
+                    : TextStyle(color: color),
+              ),
+            ],
+          ),
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w600,
-            // A window running low stands out in the color of its bar, which
-            // is too short to show on its own when little is left.
-            color: level == UsageLevel.normal
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : color,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(width: 4),

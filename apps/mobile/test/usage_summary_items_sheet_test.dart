@@ -100,17 +100,32 @@ void main() {
       );
       expect(_inPreview(find.text('実行中')), findsOneWidget);
       // Default: 5h of each tool, one Antigravity group.
-      expect(_inPreview(find.text('5h 97%')), findsOneWidget);
-      expect(_inPreview(find.text('5h 99%')), findsOneWidget);
-      expect(_inPreview(find.text('Fable 72%')), findsNothing);
+      expect(
+        _inPreview(find.text('5h 97%', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(
+        _inPreview(find.text('5h 99%', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(
+        _inPreview(find.text('Fable 72%', findRichText: true)),
+        findsNothing,
+      );
 
       await tester.tap(_chip('claude', '1w'));
       await tester.tap(_chip('claude', 'model:Fable'));
       await tester.tap(_chip('antigravity:Claude and GPT models', '5h'));
       await tester.pump();
 
-      expect(_inPreview(find.text('1w 92%')), findsOneWidget);
-      expect(_inPreview(find.text('Fable 72%')), findsOneWidget);
+      expect(
+        _inPreview(find.text('1w 92%', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(
+        _inPreview(find.text('Fable 72%', findRichText: true)),
+        findsOneWidget,
+      );
       // Two Antigravity groups: each is named, and nothing throws on the
       // repeated provider.
       expect(_inPreview(find.text('Gemini')), findsOneWidget);
@@ -155,15 +170,21 @@ void main() {
       await tester.pumpWidget(
         _buildSheet(onSaved: (_) {}, providers: const [exhausted]),
       );
-      expect(_inPreview(find.text('1w 0%')), findsOneWidget);
-      expect(_inPreview(find.text('5h 97%')), findsNothing);
+      expect(
+        _inPreview(find.text('1w 0%', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(_inPreview(find.text('5h 97%', findRichText: true)), findsNothing);
 
       await tester.tap(
         find.byKey(const ValueKey('usage_summary_smart_toggle')),
       );
       await tester.pump();
-      expect(_inPreview(find.text('5h 97%')), findsOneWidget);
-      expect(_inPreview(find.text('1w 0%')), findsNothing);
+      expect(
+        _inPreview(find.text('5h 97%', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(_inPreview(find.text('1w 0%', findRichText: true)), findsNothing);
     });
 
     testWidgets('saves the picked windows in display order', (tester) async {
@@ -255,7 +276,10 @@ void main() {
         tester.widget<FilterChip>(_chip('claude', '1w')).selected,
         isFalse,
       );
-      expect(_inPreview(find.text('1w 92%')), findsOneWidget);
+      expect(
+        _inPreview(find.text('1w 92%', findRichText: true)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('keeps a saved window the Bridge no longer reports', (

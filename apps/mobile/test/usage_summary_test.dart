@@ -104,9 +104,9 @@ void main() {
       expect(find.text('残量'), findsNothing);
       expect(find.text('Codex 残量'), findsNothing);
       expect(find.text('Codex'), findsNothing);
-      expect(find.text('5h 68%'), findsOneWidget);
+      expect(find.text('5h 68%', findRichText: true), findsOneWidget);
       // The weekly window is left to the settings card when 5h exists.
-      expect(find.text('1w 42%'), findsNothing);
+      expect(find.text('1w 42%', findRichText: true), findsNothing);
       expect(
         find.byKey(const ValueKey('usage_summary_icon_codex')),
         findsOneWidget,
@@ -135,8 +135,8 @@ void main() {
         find.byKey(const ValueKey('usage_summary_icon_codex')),
         findsOneWidget,
       );
-      expect(find.text('5h 32%'), findsOneWidget);
-      expect(find.text('1w 58%'), findsNothing);
+      expect(find.text('5h 32%', findRichText: true), findsOneWidget);
+      expect(find.text('1w 58%', findRichText: true), findsNothing);
       expect(_indicator(tester, 'codex_usage_5h_indicator').value, 0.32);
     });
 
@@ -263,8 +263,8 @@ void main() {
         );
       }
       expect(find.text('Claude'), findsNothing);
-      expect(find.text('5h 99%'), findsOneWidget);
-      expect(find.text('5h 60%'), findsNothing);
+      expect(find.text('5h 99%', findRichText: true), findsOneWidget);
+      expect(find.text('5h 60%', findRichText: true), findsNothing);
     });
 
     testWidgets('falls back to the weekly window without 5h', (tester) async {
@@ -283,7 +283,7 @@ void main() {
 
       expect(_indicator(tester, 'claude_usage_5h_indicator').value, 0.8);
       expect(_indicator(tester, 'codex_usage_1w_indicator').value, 0.42);
-      expect(find.text('1w 42%'), findsOneWidget);
+      expect(find.text('1w 42%', findRichText: true), findsOneWidget);
     });
 
     testWidgets('applies the used setting to both providers', (tester) async {
@@ -361,8 +361,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('5h 60%'), findsOneWidget);
-      expect(find.text('5h 99%'), findsNothing);
+      expect(find.text('5h 60%', findRichText: true), findsOneWidget);
+      expect(find.text('5h 99%', findRichText: true), findsNothing);
 
       // Hide all tools -> renders nothing.
       await tester.pumpWidget(
@@ -389,24 +389,29 @@ void main() {
         ),
       );
 
-      expect(find.text('1w 0%'), findsOneWidget);
-      expect(find.text('5h 100%'), findsNothing);
+      expect(find.text('1w 0%', findRichText: true), findsOneWidget);
+      expect(find.text('5h 100%', findRichText: true), findsNothing);
       expect(
         find.byKey(const ValueKey('codex_usage_5h_indicator')),
         findsNothing,
       );
       final indicator = _indicator(tester, 'codex_usage_1w_indicator');
       expect(indicator.value, 0);
-      final context = tester.element(find.text('1w 0%'));
+      final context = tester.element(find.text('1w 0%', findRichText: true));
       expect(
         (indicator.valueColor! as AlwaysStoppedAnimation<Color?>).value,
         Theme.of(context).colorScheme.error,
       );
-      // The bar is empty, so the number carries the color.
-      expect(
-        tester.widget<Text>(find.text('1w 0%')).style!.color,
-        Theme.of(context).colorScheme.error,
+      // The bar is empty, so the number carries the color; the window name
+      // stays plain.
+      // Text.rich wraps the span it is given in one that carries its style.
+      final richText = tester.widget<RichText>(
+        find.text('1w 0%', findRichText: true),
       );
+      final usageSpans =
+          ((richText.text as TextSpan).children!.single as TextSpan).children!;
+      expect(usageSpans.last.style!.color, Theme.of(context).colorScheme.error);
+      expect(usageSpans.first.style, isNull);
       // Screen readers still hear both windows.
       expect(
         tester.getSemantics(find.byKey(const ValueKey('usage_summary'))),
