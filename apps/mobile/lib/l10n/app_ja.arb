@@ -257,7 +257,7 @@
     }
   },
 
-  "connectToBridgeServer": "Bridge Server に接続",
+  "connectToBridgeServer": "Mac や PC に接続",
   "orConnectManually": "または手動で接続",
   "serverUrl": "サーバー URL",
   "serverUrlHint": "ws://<host-ip>:8765",

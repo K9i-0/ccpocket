@@ -235,7 +235,7 @@
   "machineEditAddAndConnect": "추가하고 연결",
   "deleteMachine": "컴퓨터 삭제",
   "deleteMachineConfirm": "\"{displayName}\"을 삭제할까요? 저장된 인증 정보가 모두 제거됩니다.",
-  "connectToBridgeServer": "Bridge 서버에 연결",
+  "connectToBridgeServer": "Mac 또는 PC에 연결",
   "orConnectManually": "또는 수동으로 연결",
   "serverUrl": "서버 URL",
   "serverUrlHint": "ws://<host-ip>:8765",

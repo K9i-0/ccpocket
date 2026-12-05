@@ -103,7 +103,7 @@ class ConnectForm extends StatelessWidget {
       key: const ValueKey('connect_hero_logo'),
       behavior: HitTestBehavior.opaque,
       onTap: onLogoTap,
-      child: SozoroLogo(size: 72, style: logoStyle),
+      child: _LaptopLogo(style: logoStyle),
     );
     final statusCards = _ConnectStatusCards(
       authRejection: authRejection,
@@ -159,6 +159,48 @@ class ConnectForm extends StatelessWidget {
       onScanQrCode: onScanQrCode,
       onConnectFromClipboard: onConnectFromClipboard,
       onViewSetupGuide: onViewSetupGuide,
+    );
+  }
+}
+
+/// A laptop with the logo on its screen: the computer the app connects to.
+class _LaptopLogo extends StatelessWidget {
+  const _LaptopLogo({required this.style});
+
+  final LogoStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 124,
+          height: 82,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: color, width: 3),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(10),
+              bottom: Radius.circular(3),
+            ),
+          ),
+          child: SozoroLogo(size: 46, style: style),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 156,
+          height: 7,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(2),
+              bottom: Radius.circular(7),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

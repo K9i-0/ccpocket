@@ -1424,7 +1424,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectToBridgeServer.
   ///
   /// In ja, this message translates to:
-  /// **'Bridge Server に接続'**
+  /// **'Mac や PC に接続'**
   String get connectToBridgeServer;
 
   /// No description provided for @orConnectManually.

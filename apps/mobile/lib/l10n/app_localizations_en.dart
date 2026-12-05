@@ -733,7 +733,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connectToBridgeServer => 'Connect to Bridge Server';
+  String get connectToBridgeServer => 'Connect to your Mac or PC';
 
   @override
   String get orConnectManually => 'or connect manually';

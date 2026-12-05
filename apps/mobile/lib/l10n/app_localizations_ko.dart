@@ -712,7 +712,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get connectToBridgeServer => 'Bridge 서버에 연결';
+  String get connectToBridgeServer => 'Mac 또는 PC에 연결';
 
   @override
   String get orConnectManually => '또는 수동으로 연결';

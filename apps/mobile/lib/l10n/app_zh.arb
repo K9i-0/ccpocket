@@ -241,7 +241,7 @@
   "deleteMachine": "删除机器",
   "deleteMachineConfirm": "要删除“{displayName}”吗？这会移除所有已保存的凭据。",
 
-  "connectToBridgeServer": "连接到 Bridge 服务",
+  "connectToBridgeServer": "连接到 Mac 或 PC",
   "orConnectManually": "或手动连接",
   "serverUrl": "服务器 URL",
   "serverUrlHint": "ws://<host-ip>:8765",

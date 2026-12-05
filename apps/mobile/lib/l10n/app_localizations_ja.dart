@@ -712,7 +712,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get connectToBridgeServer => 'Bridge Server に接続';
+  String get connectToBridgeServer => 'Mac や PC に接続';
 
   @override
   String get orConnectManually => 'または手動で接続';

@@ -705,7 +705,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get connectToBridgeServer => '连接到 Bridge 服务';
+  String get connectToBridgeServer => '连接到 Mac 或 PC';
 
   @override
   String get orConnectManually => '或手动连接';

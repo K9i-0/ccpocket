@@ -265,7 +265,7 @@
   "deleteMachine": "Delete Machine",
   "deleteMachineConfirm": "Delete \"{displayName}\"? This will remove all saved credentials.",
 
-  "connectToBridgeServer": "Connect to Bridge Server",
+  "connectToBridgeServer": "Connect to your Mac or PC",
   "orConnectManually": "or connect manually",
   "serverUrl": "Server URL",
   "serverUrlHint": "ws://<host-ip>:8765",
