@@ -126,6 +126,11 @@ further updates.
 4. App released on every platform, store listing uploaded.
 5. New app icon (three rings, "stepping stones") from 1.196.1, rendered by
    `scripts/app-icon/render.sh` from `apps/mobile/assets/icon_source/`. The
-   former CC icon becomes a supporter icon in a later release. The Homebrew
+   former CC icons are gone: the Supporter icons are four flat versions of
+   the rings (light and dark, in theme colors or one color), rendered by
+   `scripts/app-icon/render-supporter.sh`. The two that replaced the CC
+   icons keep the old iOS alternate icon and Android activity-alias names
+   (`SupporterLightOutline`, `SupporterProCopperEmerald`), so an installed
+   app that has one selected keeps a launcher icon. The Homebrew
    cask (`cc-pocket`) was added by a user and is not an official channel; it
    is left as it is.

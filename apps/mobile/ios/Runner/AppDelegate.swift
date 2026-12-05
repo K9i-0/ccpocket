@@ -152,12 +152,19 @@ import Photos
     }
   }
 
+  // "SupporterLightOutline" and "SupporterProCopperEmerald" now hold the theme
+  // color icons. They keep the names of the icons they replaced, because an
+  // installed app may have one of them selected.
   private func currentIconId() -> String? {
     switch UIApplication.shared.alternateIconName {
     case "SupporterLightOutline":
       return "light_outline"
     case "SupporterProCopperEmerald":
       return "pro_copper_emerald"
+    case "SupporterLightMono":
+      return "light_mono"
+    case "SupporterDarkMono":
+      return "dark_mono"
     default:
       return nil
     }
@@ -177,6 +184,10 @@ import Photos
       iconName = "SupporterLightOutline"
     case "pro_copper_emerald":
       iconName = "SupporterProCopperEmerald"
+    case "light_mono":
+      iconName = "SupporterLightMono"
+    case "dark_mono":
+      iconName = "SupporterDarkMono"
     default:
       result(FlutterError(code: "invalid_icon", message: "Unknown app icon \(icon ?? "nil")", details: nil))
       return

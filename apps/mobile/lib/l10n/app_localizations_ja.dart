@@ -2331,22 +2331,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appIconPickerSubtitle => 'ホーム画面に表示するアイコンを選べます。';
 
   @override
-  String get appIconOptionDefaultTitle => 'ダーク';
+  String get appIconOptionDefaultTitle => 'ダーク・グロー';
 
   @override
-  String get appIconOptionDefaultSubtitle => '通常の Sozoro アイコンです。';
+  String get appIconOptionLightThemeTitle => 'ライト・テーマ色';
 
   @override
-  String get appIconOptionLightOutlineTitle => 'ライト';
+  String get appIconOptionDarkThemeTitle => 'ダーク・テーマ色';
 
   @override
-  String get appIconOptionLightOutlineSubtitle => '軽やかなラインが映える明るめのバリエーション。';
+  String get appIconOptionLightMonoTitle => 'ライト・単色';
 
   @override
-  String get appIconOptionCopperEmeraldTitle => 'メタリック';
-
-  @override
-  String get appIconOptionCopperEmeraldSubtitle => '光沢感のある特別版。';
+  String get appIconOptionDarkMonoTitle => 'ダーク・単色';
 
   @override
   String get language => '言語';

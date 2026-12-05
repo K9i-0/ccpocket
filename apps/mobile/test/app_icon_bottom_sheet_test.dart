@@ -48,14 +48,17 @@ void main() {
       await tester.pumpAndSettle();
       final l = AppLocalizations.of(tester.element(find.byType(Scaffold).last));
 
-      expect(find.text('ダーク'), findsOneWidget);
+      expect(find.text('ダーク・グロー'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('app_icon_supporter_divider')),
         findsOneWidget,
       );
       expect(find.text(l.appIconSupporterSectionLabel), findsOneWidget);
-      expect(find.text('ライト'), findsOneWidget);
-      expect(find.text('メタリック'), findsOneWidget);
+      expect(find.text('ライト・テーマ色'), findsOneWidget);
+      expect(find.text('ダーク・テーマ色'), findsOneWidget);
+      expect(find.text('ライト・単色'), findsOneWidget);
+      expect(find.text('ダーク・単色'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsNWidgets(5));
     });
 
     testWidgets('non-supporter tap opens supporter flow for locked icons', (
@@ -75,7 +78,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(const ValueKey('app_icon_option_light_outline')),
+        find.byKey(const ValueKey('app_icon_option_light_theme')),
       );
       await tester.pumpAndSettle();
 
@@ -97,12 +100,10 @@ void main() {
 
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('app_icon_option_pro_copper_emerald')),
-      );
+      await tester.tap(find.byKey(const ValueKey('app_icon_option_dark_mono')));
       await tester.pumpAndSettle();
 
-      expect(selected, AppIconVariant.proCopperEmerald);
+      expect(selected, AppIconVariant.darkMono);
       expect(supporterRequired, 0);
     });
   });

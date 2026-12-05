@@ -68,11 +68,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <!-- The two aliases below keep the names of the icons they replaced
+             (the former CC icons). Whether an alias is enabled survives an
+             update, so removing or renaming one would leave the people who
+             selected it without a launcher icon. -->
         <activity-alias
             android:name=".MainActivitySupporterLightOutline"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_supporter_light_outline"
+            android:icon="@mipmap/ic_launcher_light_theme"
             android:label="Sozoro"
             android:theme="@style/LaunchTheme"
             android:targetActivity=".MainActivity">
@@ -85,7 +89,33 @@
             android:name=".MainActivitySupporterProCopperEmerald"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_supporter_pro_copper_emerald"
+            android:icon="@mipmap/ic_launcher_dark_theme"
+            android:label="Sozoro"
+            android:theme="@style/LaunchTheme"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivitySupporterLightMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_mono"
+            android:label="Sozoro"
+            android:theme="@style/LaunchTheme"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivitySupporterDarkMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_dark_mono"
             android:label="Sozoro"
             android:theme="@style/LaunchTheme"
             android:targetActivity=".MainActivity">

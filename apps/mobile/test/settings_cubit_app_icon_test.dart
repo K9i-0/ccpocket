@@ -61,6 +61,19 @@ void main() {
     await restored.close();
   });
 
+  test('ids of the former CC icons map to the icons that replaced them', () {
+    expect(appIconVariantFromId('light_outline'), AppIconVariant.lightTheme);
+    expect(
+      appIconVariantFromId('pro_copper_emerald'),
+      AppIconVariant.darkTheme,
+    );
+    for (final variant in AppIconVariant.values) {
+      expect(appIconVariantFromId(variant.id), variant);
+      expect(appIconVariantFromId(variant.platformIconId), variant);
+    }
+    expect(appIconVariantFromId('unknown'), AppIconVariant.defaultIcon);
+  });
+
   group('SettingsCubit app icon sync', () {
     test('does not auto-reset icon when supporter becomes inactive', () async {
       SharedPreferences.setMockInitialValues({
@@ -79,7 +92,7 @@ void main() {
       );
 
       await _flushAsync();
-      expect(cubit.state.selectedAppIcon, AppIconVariant.lightOutline);
+      expect(cubit.state.selectedAppIcon, AppIconVariant.lightTheme);
       expect(appIconGateway.appliedIcons, isEmpty);
 
       revenueCat.setSupporterState(const SupporterState.active());
@@ -137,9 +150,14 @@ void main() {
       );
 
       await _flushAsync();
-      await cubit.setSelectedAppIcon(AppIconVariant.proCopperEmerald);
+      await cubit.setSelectedAppIcon(AppIconVariant.darkMono);
+      expect(appIconGateway.appliedIcons.last, 'dark_mono');
+      expect(prefs.getString('settings_selected_app_icon'), 'dark_mono');
 
-      expect(cubit.state.selectedAppIcon, AppIconVariant.proCopperEmerald);
+      await cubit.setSelectedAppIcon(AppIconVariant.darkTheme);
+
+      expect(cubit.state.selectedAppIcon, AppIconVariant.darkTheme);
+      expect(prefs.getString('settings_selected_app_icon'), 'dark_theme');
       expect(appIconGateway.appliedIcons.last, 'pro_copper_emerald');
 
       await cubit.close();

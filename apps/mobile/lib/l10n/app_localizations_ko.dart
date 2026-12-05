@@ -2347,22 +2347,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appIconPickerSubtitle => '홈 화면에 표시할 아이콘을 선택하세요.';
 
   @override
-  String get appIconOptionDefaultTitle => '다크';
+  String get appIconOptionDefaultTitle => '다크 · 글로우';
 
   @override
-  String get appIconOptionDefaultSubtitle => '표준 Sozoro 아이콘입니다.';
+  String get appIconOptionLightThemeTitle => '라이트 · 테마 색';
 
   @override
-  String get appIconOptionLightOutlineTitle => '라이트';
+  String get appIconOptionDarkThemeTitle => '다크 · 테마 색';
 
   @override
-  String get appIconOptionLightOutlineSubtitle => '밝은 외곽선이 있는 더 밝은 변형입니다.';
+  String get appIconOptionLightMonoTitle => '라이트 · 단색';
 
   @override
-  String get appIconOptionCopperEmeraldTitle => '메탈릭';
-
-  @override
-  String get appIconOptionCopperEmeraldSubtitle => '광택 마감의 특별 에디션입니다.';
+  String get appIconOptionDarkMonoTitle => '다크 · 단색';
 
   @override
   String get language => '언어';

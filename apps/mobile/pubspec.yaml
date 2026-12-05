@@ -179,8 +179,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
-    - assets/icon_light_outline.png
-    - assets/icon_pro_copper_emerald.png
+    - assets/icon_light_theme.png
+    - assets/icon_dark_theme.png
+    - assets/icon_light_mono.png
+    - assets/icon_dark_mono.png
     - assets/icons/
     - assets/docs/
     - assets/store/

@@ -4382,38 +4382,32 @@ abstract class AppLocalizations {
   /// No description provided for @appIconOptionDefaultTitle.
   ///
   /// In ja, this message translates to:
-  /// **'ダーク'**
+  /// **'ダーク・グロー'**
   String get appIconOptionDefaultTitle;
 
-  /// No description provided for @appIconOptionDefaultSubtitle.
+  /// No description provided for @appIconOptionLightThemeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'通常の Sozoro アイコンです。'**
-  String get appIconOptionDefaultSubtitle;
+  /// **'ライト・テーマ色'**
+  String get appIconOptionLightThemeTitle;
 
-  /// No description provided for @appIconOptionLightOutlineTitle.
+  /// No description provided for @appIconOptionDarkThemeTitle.
   ///
   /// In ja, this message translates to:
-  /// **'ライト'**
-  String get appIconOptionLightOutlineTitle;
+  /// **'ダーク・テーマ色'**
+  String get appIconOptionDarkThemeTitle;
 
-  /// No description provided for @appIconOptionLightOutlineSubtitle.
+  /// No description provided for @appIconOptionLightMonoTitle.
   ///
   /// In ja, this message translates to:
-  /// **'軽やかなラインが映える明るめのバリエーション。'**
-  String get appIconOptionLightOutlineSubtitle;
+  /// **'ライト・単色'**
+  String get appIconOptionLightMonoTitle;
 
-  /// No description provided for @appIconOptionCopperEmeraldTitle.
+  /// No description provided for @appIconOptionDarkMonoTitle.
   ///
   /// In ja, this message translates to:
-  /// **'メタリック'**
-  String get appIconOptionCopperEmeraldTitle;
-
-  /// No description provided for @appIconOptionCopperEmeraldSubtitle.
-  ///
-  /// In ja, this message translates to:
-  /// **'光沢感のある特別版。'**
-  String get appIconOptionCopperEmeraldSubtitle;
+  /// **'ダーク・単色'**
+  String get appIconOptionDarkMonoTitle;
 
   /// No description provided for @language.
   ///

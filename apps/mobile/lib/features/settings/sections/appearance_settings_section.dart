@@ -181,11 +181,7 @@ class AppearanceSettingsSection extends StatelessWidget {
     required String deviceName,
   }) {
     if (!isSupporter) return l.appIconSettingsSubtitle(deviceName);
-    return switch (selectedIcon) {
-      AppIconVariant.defaultIcon => l.appIconOptionDefaultTitle,
-      AppIconVariant.lightOutline => l.appIconOptionLightOutlineTitle,
-      AppIconVariant.proCopperEmerald => l.appIconOptionCopperEmeraldTitle,
-    };
+    return appIconLabel(l, selectedIcon);
   }
 }
 

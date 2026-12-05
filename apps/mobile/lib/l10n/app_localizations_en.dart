@@ -2422,24 +2422,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick the icon shown on your home screen.';
 
   @override
-  String get appIconOptionDefaultTitle => 'Dark';
+  String get appIconOptionDefaultTitle => 'Dark · Glow';
 
   @override
-  String get appIconOptionDefaultSubtitle => 'The standard Sozoro icon.';
+  String get appIconOptionLightThemeTitle => 'Light · Theme colors';
 
   @override
-  String get appIconOptionLightOutlineTitle => 'Light';
+  String get appIconOptionDarkThemeTitle => 'Dark · Theme colors';
 
   @override
-  String get appIconOptionLightOutlineSubtitle =>
-      'A brighter variation with a lighter outline.';
+  String get appIconOptionLightMonoTitle => 'Light · Single color';
 
   @override
-  String get appIconOptionCopperEmeraldTitle => 'Metallic';
-
-  @override
-  String get appIconOptionCopperEmeraldSubtitle =>
-      'A special edition with a glossy finish.';
+  String get appIconOptionDarkMonoTitle => 'Dark · Single color';
 
   @override
   String get language => 'Language';

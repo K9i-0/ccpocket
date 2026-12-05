@@ -2304,22 +2304,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appIconPickerSubtitle => '可以选择主屏幕上显示的图标。';
 
   @override
-  String get appIconOptionDefaultTitle => '深色';
+  String get appIconOptionDefaultTitle => '深色 · 发光';
 
   @override
-  String get appIconOptionDefaultSubtitle => '标准的 Sozoro 图标。';
+  String get appIconOptionLightThemeTitle => '浅色 · 主题色';
 
   @override
-  String get appIconOptionLightOutlineTitle => '浅色';
+  String get appIconOptionDarkThemeTitle => '深色 · 主题色';
 
   @override
-  String get appIconOptionLightOutlineSubtitle => '线条更轻盈、更明亮的版本。';
+  String get appIconOptionLightMonoTitle => '浅色 · 单色';
 
   @override
-  String get appIconOptionCopperEmeraldTitle => '金属感';
-
-  @override
-  String get appIconOptionCopperEmeraldSubtitle => '带有光泽感的特别版。';
+  String get appIconOptionDarkMonoTitle => '深色 · 单色';
 
   @override
   String get language => '语言';

@@ -240,10 +240,14 @@ class MainActivity : AudioServiceActivity() {
         return null
     }
 
+    // "light_outline" and "pro_copper_emerald" are the names of the icons
+    // that the theme color icons replaced; see the note in AndroidManifest.xml.
     private fun getCurrentIcon(): String? {
         val aliases = mapOf(
             "$packageName.MainActivitySupporterLightOutline" to "light_outline",
             "$packageName.MainActivitySupporterProCopperEmerald" to "pro_copper_emerald",
+            "$packageName.MainActivitySupporterLightMono" to "light_mono",
+            "$packageName.MainActivitySupporterDarkMono" to "dark_mono",
         )
 
         for ((alias, iconId) in aliases) {
@@ -262,12 +266,16 @@ class MainActivity : AudioServiceActivity() {
             null, "default" -> "$packageName.MainActivityDefault"
             "light_outline" -> "$packageName.MainActivitySupporterLightOutline"
             "pro_copper_emerald" -> "$packageName.MainActivitySupporterProCopperEmerald"
+            "light_mono" -> "$packageName.MainActivitySupporterLightMono"
+            "dark_mono" -> "$packageName.MainActivitySupporterDarkMono"
             else -> throw IllegalArgumentException("Unknown app icon: $icon")
         }
         val aliases = listOf(
             "$packageName.MainActivityDefault",
             "$packageName.MainActivitySupporterLightOutline",
             "$packageName.MainActivitySupporterProCopperEmerald",
+            "$packageName.MainActivitySupporterLightMono",
+            "$packageName.MainActivitySupporterDarkMono",
         )
 
         for (alias in aliases) {
