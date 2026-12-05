@@ -1,0 +1,3 @@
+• Session list: in the history sorted by date, a card under a date header shows the time of its last update instead of repeating the date.
+• Claude sessions are named by the title Claude gives them, a few seconds after the first prompt. A name you give a session still wins. This needs Bridge 1.130.0 or later.
+• Removed the "Auto Rename (Claude)" setting. On a Bridge older than 1.130.0, Claude sessions are no longer named automatically.

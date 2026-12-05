@@ -1,10 +1,9 @@
-• Git: a history button on the Git screen lists the project's commits, newest first. Select a commit to see its message and diff.
-• Files: you can edit text files from the file preview. If the file changed after you opened it, you choose between reloading it and overwriting it.
-• Settings: "AI settings files" lists the global settings of Claude Code and Codex (CLAUDE.md, settings.json, config.toml, AGENTS.md, skills and more) and opens them in the editor.
-• Usage: "Session list usage items" lets you choose which limits each tool shows in the session list header.
-• Session list: the left edge of a running session card is lit in the color of its status. A new setting moves pinned sessions to the top of the running list.
-• Chat: the session title shows the project name under the session name. The mode bar is now one button: it shows the tool's mark, the model and the effort in the tool's color, with permission, sandbox and plan mode as icons, and opens one sheet where all of them are changed. The composer's skill button is available for Claude and Antigravity too.
-• Session messaging: when an agent reads another session's messages or postpones its reply, the chat shows it as one line.
-• Recent sessions now default to the list layout, with the remote Git badge on.
-• Fixed a new Antigravity session showing "Default" with no model while it starts, and long Claude model ids on session cards.
-• Git history, file editing and AI settings files need Bridge 1.128.0 or later; session messaging lines need 1.129.0 or later.
+• Logo: the Sozoro logo (three double rings) replaces the "Sozoro" text in the session list header. Choose its style in Settings > Appearance: Standard, Theme colors or Single color.
+• Session list: the header shows the name of the connected Mac or PC with the connection status below it, such as "Connected over Tailscale". While reconnecting, the status takes the place of the reconnect banner.
+• Session list: in the history sorted by date, a card under a date header shows the time of its last update instead of repeating the date.
+• Connections: choose a laptop, desktop or server icon for each saved Mac or PC.
+• The app now says "Mac or PC" instead of "Bridge" or "machine" for the connection target. The connect screen shows the logo on a laptop, and "Try without connecting" moved to the bottom of it.
+• App icon: Supporters choose from four new icons of the rings. A previously selected Supporter icon moves to its closest new one.
+• Claude sessions are named by the title Claude gives them, a few seconds after the first prompt. A name you give a session still wins. This needs Bridge 1.130.0 or later.
+• Removed the "Auto Rename (Claude)" setting. On a Bridge older than 1.130.0, Claude sessions are no longer named automatically; update the Bridge to get the titles.
+• Fixed a crash when the app shuts down.
