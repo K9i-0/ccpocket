@@ -40,7 +40,8 @@ Rules that follow from "Claude's title is not a name the user gave":
 
 - It is never written back as a `custom-title`. `session_end` skips a name
   marked `nameIsClaudeTitle`.
-- The "named only" filter counts only `custom-title`.
+- The "named only" filter of past-session lists counts only `custom-title`.
+  A running session carries the title in `name`, as Antigravity sessions do.
 - Clearing a name (`custom-title` `""`) shows Claude's title again.
 
 `getSessionInfo()` is not used for this because its `customTitle` does not
