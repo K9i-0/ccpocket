@@ -15,7 +15,7 @@ them would need data migration on user machines for no visible gain.
 | `ccpocket://` (deep link) | `sozoro://` | The app accepts both forever. See "QR codes" below |
 | `CCPOCKET_*` env vars read by the Bridge | `SOZORO_*` | The Bridge reads `SOZORO_X` first and falls back to `CCPOCKET_X` (`packages/bridge/src/env.ts`) |
 | macOS app bundle `CC Pocket.app`, DMG `CC-Pocket-macos-v*.dmg` | `Sozoro.app`, `Sozoro-macos-v*.dmg` | |
-| Homebrew cask `cc-pocket` | `sozoro` | Rename PR to homebrew-cask after the first Sozoro macOS release |
+| Homebrew cask `cc-pocket` | `sozoro` | Renamed in homebrew-cask by its contributors. `cask_renames.json` maps the old name, so `brew install --cask cc-pocket` and existing installs keep working |
 | GitHub repository `K9i-0/ccpocket` | `K9i-0/sozoro` | Done as a separate step; see "Repository rename" |
 
 ## What stays (do not rename)
@@ -132,5 +132,6 @@ further updates.
    icons keep the old iOS alternate icon and Android activity-alias names
    (`SupporterLightOutline`, `SupporterProCopperEmerald`), so an installed
    app that has one selected keeps a launcher icon. The Homebrew
-   cask (`cc-pocket`) was added by a user and is not an official channel; it
-   is left as it is.
+   cask was added by a user and is not an official channel. It was renamed
+   to `sozoro` in homebrew-cask without a PR from this project, and the
+   install commands here follow that name.

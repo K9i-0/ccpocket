@@ -37,7 +37,7 @@ npx sozoro-bridge@latest
 |------------------|--------------|
 | **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="App Storeからダウンロード" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play で手に入れよう" src="docs/images/google-play-badge-ja.svg" /></a> |
-| **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ja) から最新の `.dmg` を直接ダウンロードできます（Homebrew Cask: `brew install --cask cc-pocket` にも対応）。全リリースは [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) にもあります。Apple シリコン専用です（Intel Mac は 1.179.0 が最後の対応バージョンです）。 |
+| **macOS** | [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac?lang=ja) から最新の `.dmg` を直接ダウンロードできます（Homebrew Cask: `brew install --cask sozoro` にも対応）。全リリースは [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) にもあります。Apple シリコン専用です（Intel Mac は 1.179.0 が最後の対応バージョンです）。 |
 | **Linux（実験的）** | 最新の `.tar.gz` は [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) からダウンロードできます。`linux/v*` タグのリリースを探してください。Arch Linux をお使いの場合は、コミュニティ管理の [AUR パッケージ](https://aur.archlinux.org/packages/sozoro-bin)を `yay -S sozoro-bin` でインストールすることもできます。 |
 | **Windows（実験的）** | 最新の `.zip` は [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=windows) からダウンロードできます。`windows/v*` タグのリリースを探してください。 |
 

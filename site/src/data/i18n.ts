@@ -14,7 +14,7 @@ export const APP_LINKS = {
   windowsReleases: 'https://github.com/K9i-0/sozoro/releases?q=windows',
   privacy: 'https://github.com/K9i-0/sozoro/blob/main/PRIVACY_POLICY.md',
   aur: 'https://aur.archlinux.org/packages/sozoro-bin',
-  // Cask name: src/data/install.json (still `cc-pocket` until the cask is renamed).
+  // Cask name: src/data/install.json.
   brewCommand: `brew install --cask ${install.homebrewCask}`,
   npxCommand: 'npx sozoro-bridge@latest',
   setupCommand: 'npx sozoro-bridge@1 setup',

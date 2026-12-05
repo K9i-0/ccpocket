@@ -58,7 +58,7 @@ class AppConstants {
       'https://github.com/K9i-0/sozoro/releases?q=macos';
 
   /// Homebrew Cask install command for Sozoro for macOS
-  static const String macOSHomebrewCommand = 'brew install --cask cc-pocket';
+  static const String macOSHomebrewCommand = 'brew install --cask sozoro';
 
   /// Tailscale official website
   static const String tailscaleUrl = 'https://tailscale.com/';
