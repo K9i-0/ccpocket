@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.209.0] - 2026-12-05
+
+### Changed
+
+- Session list: the usage summary no longer shows the "Remaining" / "Used" label, which leaves more room for the windows. A window with 30% or less remaining shows its percentage in orange, and in red at 10% or less.
+- Settings: the usage card uses the same colors as the session list summary: green, then orange and red as the remaining amount runs low.
+
 ## [1.208.0] - 2026-12-05
 
 ### Changed
