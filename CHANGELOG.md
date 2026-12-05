@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.206.1] - 2026-12-05
+
+### Fixed
+
+- Updated Flutter to 3.50.2, which fixes a crash on Windows while images load during animations, slow rendering and freezes on Linux, and a crash on iOS when the app shuts down.
+
 ## [1.206.0] - 2026-12-05
 
 ### Added
