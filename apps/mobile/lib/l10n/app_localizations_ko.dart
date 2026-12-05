@@ -2309,6 +2309,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeDark => '다크';
 
   @override
+  String get logoStyleTitle => '로고';
+
+  @override
+  String get logoStyleDescription => '목록 화면 왼쪽 위에 표시되는 로고의 스타일입니다.';
+
+  @override
+  String get logoStyleStandard => '기본';
+
+  @override
+  String get logoStyleThemeColor => '테마 색';
+
+  @override
+  String get logoStyleMono => '단색';
+
+  @override
   String get appIconTitle => '앱 아이콘';
 
   @override

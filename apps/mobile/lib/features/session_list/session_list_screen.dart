@@ -62,7 +62,9 @@ export 'services/session_resume_coordinator.dart'
     show CodexRecentResumeSettings, factualCodexResumeSettings;
 
 import 'services/session_resume_coordinator.dart';
+import '../../models/logo_style.dart';
 import '../../widgets/app_toast.dart';
+import '../../widgets/sozoro_logo.dart';
 
 // ---- Testable helpers (top-level) ----
 
@@ -2424,6 +2426,9 @@ class _SessionListScreenState extends State<SessionListScreen>
     required MachineManagerCubit? machineManagerCubit,
     required String? connectedBridgeLabel,
   }) {
+    final logoStyle = context.select<SettingsCubit, LogoStyle>(
+      (cubit) => cubit.state.logoStyle,
+    );
     final canDisconnect =
         showConnectedUI ||
         _isAutoConnecting ||
@@ -2524,6 +2529,7 @@ class _SessionListScreenState extends State<SessionListScreen>
                         ? shell.toggleSidebar
                         : null,
                     bridgeLabel: connectedBridgeLabel,
+                    logoStyle: logoStyle,
                     showActions: !hasStrip,
                   ),
                 ),
@@ -2535,7 +2541,7 @@ class _SessionListScreenState extends State<SessionListScreen>
                   toolbarHeight: chrome.toolbarHeight,
                   title: GestureDetector(
                     onTap: _onTitleTap,
-                    child: Text(l.appTitle),
+                    child: SozoroLogo(style: logoStyle),
                   ),
                   actions: [
                     ShortcutTooltip(
@@ -2809,6 +2815,7 @@ class _SessionListScreenState extends State<SessionListScreen>
                       ? DuoSlimHeader.height + 8
                       : chrome.toolbarHeight,
                   bridgeLabel: connectedBridgeLabel,
+                  logoStyle: settingsState.logoStyle,
                   showActions: !DuoStripScope.hasStrip(context),
                 ),
               ],

@@ -2266,6 +2266,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeDark => '深色';
 
   @override
+  String get logoStyleTitle => '标志';
+
+  @override
+  String get logoStyleDescription => '列表页左上角标志的显示样式。';
+
+  @override
+  String get logoStyleStandard => '标准';
+
+  @override
+  String get logoStyleThemeColor => '主题色';
+
+  @override
+  String get logoStyleMono => '单色';
+
+  @override
   String get appIconTitle => '应用图标';
 
   @override

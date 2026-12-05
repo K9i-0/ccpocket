@@ -12,6 +12,7 @@ import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
 import '../widgets/app_icon_bottom_sheet.dart';
 import '../widgets/app_locale_bottom_sheet.dart';
+import '../widgets/logo_style_tile.dart';
 import '../widgets/settings_tiles.dart';
 import '../widgets/settings_visibility_builder.dart';
 import '../widgets/multi_pane_breakpoint_tile.dart';
@@ -72,6 +73,13 @@ class AppearanceSettingsSection extends StatelessWidget {
                   current: state.appLocaleId,
                   onChanged: cubit.setAppLocaleId,
                 ),
+              ),
+            ),
+            SettingsItem(
+              id: SettingsEntryIds.logoStyle,
+              child: LogoStyleTile(
+                value: state.logoStyle,
+                onChanged: cubit.setLogoStyle,
               ),
             ),
             if (visibility.appIconSupported)

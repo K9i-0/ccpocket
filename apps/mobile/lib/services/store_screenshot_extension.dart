@@ -42,6 +42,7 @@ import '../services/mock_bridge_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/duo/duo_control_strip.dart';
 import '../widgets/new_session_sheet.dart';
+import '../widgets/sozoro_logo.dart';
 
 /// Static holder for app-level references needed by extension callbacks.
 ///
@@ -507,7 +508,7 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
         title: duoStrip
             ? Row(
                 children: [
-                  const Text('Sozoro'),
+                  const SozoroLogo(),
                   const SizedBox(width: 8),
                   Flexible(
                     child: SessionListBridgeMenuButton(
@@ -518,7 +519,14 @@ class _StoreSessionListRouteState extends State<_StoreSessionListRoute> {
                   ),
                 ],
               )
-            : const Text('Sozoro'),
+            : const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SozoroLogo(),
+                  SizedBox(width: 10),
+                  Text('MacBook Pro'),
+                ],
+              ),
         actions: [
           if (!duoStrip) ...[
             IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
@@ -1512,6 +1520,7 @@ class _StoreWorkspaceListPane extends StatelessWidget {
               onTitleTap: () {},
               onOpenSettings: () {},
               onDisconnect: () {},
+              bridgeLabel: 'MacBook Pro',
             ),
             Expanded(
               child: HomeContent(

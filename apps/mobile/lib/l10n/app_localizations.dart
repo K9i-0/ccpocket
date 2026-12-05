@@ -4307,6 +4307,36 @@ abstract class AppLocalizations {
   /// **'ダーク'**
   String get themeDark;
 
+  /// No description provided for @logoStyleTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ロゴ'**
+  String get logoStyleTitle;
+
+  /// No description provided for @logoStyleDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'一覧画面の左上に出るロゴの描き方です。'**
+  String get logoStyleDescription;
+
+  /// No description provided for @logoStyleStandard.
+  ///
+  /// In ja, this message translates to:
+  /// **'標準'**
+  String get logoStyleStandard;
+
+  /// No description provided for @logoStyleThemeColor.
+  ///
+  /// In ja, this message translates to:
+  /// **'テーマ色'**
+  String get logoStyleThemeColor;
+
+  /// No description provided for @logoStyleMono.
+  ///
+  /// In ja, this message translates to:
+  /// **'単色'**
+  String get logoStyleMono;
+
   /// No description provided for @appIconTitle.
   ///
   /// In ja, this message translates to:

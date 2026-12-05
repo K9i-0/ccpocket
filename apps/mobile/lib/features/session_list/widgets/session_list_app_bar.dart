@@ -4,8 +4,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../models/logo_style.dart';
 import '../../../router/app_router.dart';
 import '../../../services/app_update_service.dart';
+import '../../../widgets/sozoro_logo.dart';
 import '../../../widgets/workspace_pane_chrome.dart';
 
 /// Floating SliverAppBar for the session list screen.
@@ -19,6 +21,7 @@ class SessionListSliverAppBar extends StatelessWidget {
   final bool forceElevated;
   final double? toolbarHeight;
   final String? bridgeLabel;
+  final LogoStyle logoStyle;
 
   /// False when the actions live in the iPhone Duo control strip instead.
   final bool showActions;
@@ -31,6 +34,7 @@ class SessionListSliverAppBar extends StatelessWidget {
     this.forceElevated = false,
     this.toolbarHeight,
     this.bridgeLabel,
+    this.logoStyle = LogoStyle.standard,
     this.showActions = true,
   });
 
@@ -47,15 +51,15 @@ class SessionListSliverAppBar extends StatelessWidget {
           ? GestureDetector(
               onTap: onTitleTap,
               child: _SessionListTitle(
-                title: l.appTitle,
-                subtitle: bridgeLabel,
+                label: bridgeLabel,
+                logoStyle: logoStyle,
               ),
             )
           : Row(
               children: [
                 GestureDetector(
                   onTap: onTitleTap,
-                  child: _SessionListTitle(title: l.appTitle),
+                  child: _SessionListTitle(logoStyle: logoStyle),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
@@ -114,6 +118,7 @@ class SessionListPaneHeader extends StatelessWidget {
   final VoidCallback? onDisconnect;
   final VoidCallback? onToggleSidebar;
   final String? bridgeLabel;
+  final LogoStyle logoStyle;
 
   /// False when the actions live in the iPhone Duo control strip instead.
   final bool showActions;
@@ -125,6 +130,7 @@ class SessionListPaneHeader extends StatelessWidget {
     this.onDisconnect,
     this.onToggleSidebar,
     this.bridgeLabel,
+    this.logoStyle = LogoStyle.standard,
     this.showActions = true,
   });
 
@@ -139,8 +145,6 @@ class SessionListPaneHeader extends StatelessWidget {
       isLeftPaneVisible: true,
       slot: WorkspacePaneSlot.left,
     );
-    final titleStyle = Theme.of(context).textTheme.titleLarge
-        ?.copyWith(fontWeight: FontWeight.w700);
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 300;
@@ -178,8 +182,7 @@ class SessionListPaneHeader extends StatelessWidget {
                     onTap: onTitleTap,
                     child: _SessionListTitle(
                       key: const ValueKey('session_list_pane_title'),
-                      title: l.appTitle,
-                      titleStyle: titleStyle,
+                      logoStyle: logoStyle,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -196,9 +199,8 @@ class SessionListPaneHeader extends StatelessWidget {
                       onTap: onTitleTap,
                       child: _SessionListTitle(
                         key: const ValueKey('session_list_pane_title'),
-                        title: l.appTitle,
-                        subtitle: bridgeLabel,
-                        titleStyle: titleStyle,
+                        label: bridgeLabel,
+                        logoStyle: logoStyle,
                       ),
                     ),
                   )
@@ -249,51 +251,30 @@ class SessionListPaneHeader extends StatelessWidget {
   }
 }
 
+/// The logo, followed by the Bridge name when there is one to show.
 class _SessionListTitle extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final TextStyle? titleStyle;
+  final String? label;
+  final LogoStyle logoStyle;
 
-  const _SessionListTitle({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.titleStyle,
-  });
+  const _SessionListTitle({super.key, this.label, required this.logoStyle});
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = this.subtitle;
-    final theme = Theme.of(context);
-    final defaultTitleStyle = theme.textTheme.titleLarge?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
-    if (subtitle == null || subtitle.isEmpty) {
-      return Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: titleStyle ?? defaultTitleStyle,
-      );
-    }
-    return Column(
+    final label = this.label;
+    final logo = SozoroLogo(style: logoStyle);
+    if (label == null || label.isEmpty) return logo;
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: titleStyle ?? defaultTitleStyle,
-        ),
-        const SizedBox(height: 1),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontSize: 11,
+        logo,
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
       ],

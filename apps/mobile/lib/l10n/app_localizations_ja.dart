@@ -2293,6 +2293,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeDark => 'ダーク';
 
   @override
+  String get logoStyleTitle => 'ロゴ';
+
+  @override
+  String get logoStyleDescription => '一覧画面の左上に出るロゴの描き方です。';
+
+  @override
+  String get logoStyleStandard => '標準';
+
+  @override
+  String get logoStyleThemeColor => 'テーマ色';
+
+  @override
+  String get logoStyleMono => '単色';
+
+  @override
   String get appIconTitle => 'アプリアイコン';
 
   @override

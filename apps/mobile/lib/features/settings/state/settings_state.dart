@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../models/app_icon.dart';
+import '../../../models/logo_style.dart';
 import '../../../models/chat_display_filter.dart';
 import '../../../models/code_font_family.dart';
 import '../../../models/git_diff_interaction_mode.dart';
@@ -113,6 +114,9 @@ abstract class SettingsState with _$SettingsState {
     /// top of the running sessions list. Off keeps the Bridge's order, so
     /// pinning never reorders running sessions. Recent sessions are unaffected.
     @Default(false) bool prioritizePinnedRunningSessions,
+
+    /// How the Sozoro logo in the list headers is drawn.
+    @Default(LogoStyle.standard) LogoStyle logoStyle,
 
     /// Selected app icon preference for monthly Supporter perks.
     @Default(AppIconVariant.defaultIcon) AppIconVariant selectedAppIcon,

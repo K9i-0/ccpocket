@@ -1,5 +1,6 @@
 import 'package:ccpocket/features/settings/state/settings_cubit.dart';
 import 'package:ccpocket/models/app_icon.dart';
+import 'package:ccpocket/models/logo_style.dart';
 import 'package:ccpocket/services/app_icon_service.dart';
 import 'package:ccpocket/services/revenuecat_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +45,21 @@ Future<void> _flushAsync() async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('logo style is saved and restored', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final cubit = SettingsCubit(prefs);
+    expect(cubit.state.logoStyle, LogoStyle.standard);
+
+    cubit.setLogoStyle(LogoStyle.mono);
+    expect(cubit.state.logoStyle, LogoStyle.mono);
+    await cubit.close();
+
+    final restored = SettingsCubit(prefs);
+    expect(restored.state.logoStyle, LogoStyle.mono);
+    await restored.close();
+  });
 
   group('SettingsCubit app icon sync', () {
     test('does not auto-reset icon when supporter becomes inactive', () async {

@@ -2472,6 +2472,7 @@ void main() {
         'gallery',
         'theme',
         'language',
+        'logo_style',
         'app_icon',
         'text_density',
         'multi_pane_breakpoint',

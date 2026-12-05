@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/logger.dart';
 import '../../../models/app_icon.dart';
+import '../../../models/logo_style.dart';
 import '../../../models/chat_display_filter.dart';
 import '../../../models/local_url_settings.dart';
 import '../../../models/code_font_family.dart';
@@ -68,6 +69,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyPrioritizePinnedRunningSessions =
       'settings_prioritize_pinned_running_sessions';
   static const _keySelectedAppIcon = 'settings_selected_app_icon';
+  static const _keyLogoStyle = 'settings_logo_style';
   static const _keyTerminalApp = 'settings_terminal_app';
   static const _keyNewSessionTabs = 'settings_new_session_tabs';
   static const _keyShowHiddenDirectories = 'settings_show_hidden_directories';
@@ -258,6 +260,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     final selectedAppIcon = appIconVariantFromId(
       prefs.getString(_keySelectedAppIcon),
     );
+    final logoStyle = logoStyleFromId(prefs.getString(_keyLogoStyle));
     final usageDisplayMode = _usageDisplayModeFromRaw(
       prefs.getString(_keyUsageDisplayMode),
     );
@@ -359,6 +362,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       showBridgeNameInSessionList: showBridgeNameInSessionList,
       prioritizePinnedRunningSessions: prioritizePinnedRunningSessions,
       selectedAppIcon: selectedAppIcon,
+      logoStyle: logoStyle,
       terminalApp: terminalApp,
       newSessionTabs: newSessionTabs,
       showHiddenDirectories: showHiddenDirectories,
@@ -615,6 +619,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   void setPrioritizePinnedRunningSessions(bool prioritize) {
     _prefs.setBool(_keyPrioritizePinnedRunningSessions, prioritize);
     emit(state.copyWith(prioritizePinnedRunningSessions: prioritize));
+  }
+
+  void setLogoStyle(LogoStyle style) {
+    _prefs.setString(_keyLogoStyle, style.id);
+    emit(state.copyWith(logoStyle: style));
   }
 
   Future<void> setSelectedAppIcon(AppIconVariant icon) async {

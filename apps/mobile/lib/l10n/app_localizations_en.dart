@@ -2382,6 +2382,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String get logoStyleTitle => 'Logo';
+
+  @override
+  String get logoStyleDescription =>
+      'How the logo in the list headers is drawn.';
+
+  @override
+  String get logoStyleStandard => 'Standard';
+
+  @override
+  String get logoStyleThemeColor => 'Theme colors';
+
+  @override
+  String get logoStyleMono => 'Single color';
+
+  @override
   String get appIconTitle => 'App Icon';
 
   @override

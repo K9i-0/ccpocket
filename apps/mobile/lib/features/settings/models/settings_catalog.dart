@@ -122,6 +122,7 @@ abstract final class SettingsEntryIds {
   static const promptHistory = 'prompt_history';
   static const theme = 'theme';
   static const language = 'language';
+  static const logoStyle = 'logo_style';
   static const appIcon = 'app_icon';
   static const textDensity = 'text_density';
   static const multiPaneBreakpoint = 'multi_pane_breakpoint';
@@ -294,6 +295,12 @@ final List<SettingsEntry> settingsEntries = [
     category: SettingsCategory.appearance,
     title: (l) => l.language,
     keywords: 'language locale 言語 english 日本語',
+  ),
+  SettingsEntry(
+    id: SettingsEntryIds.logoStyle,
+    category: SettingsCategory.appearance,
+    title: (l) => l.logoStyleTitle,
+    keywords: 'logo header mark glow mono ロゴ ヘッダー 単色',
   ),
   SettingsEntry(
     id: SettingsEntryIds.appIcon,
