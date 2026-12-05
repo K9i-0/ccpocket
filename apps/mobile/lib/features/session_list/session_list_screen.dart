@@ -139,10 +139,10 @@ String shortenPath(String path) {
 bool autoRenameForProvider(SettingsState settings, Provider provider) {
   return switch (provider) {
     Provider.codex => settings.autoRenameCodexSessions,
-    Provider.claude => settings.autoRenameClaudeSessions,
-    // Antigravity titles its own sessions. Auto rename would also have the
-    // Bridge send a prompt the user did not write.
-    Provider.antigravity => false,
+    // Claude and Antigravity title their own sessions, and the Bridge shows
+    // that title. Auto rename would also have the Bridge send a prompt the
+    // user did not write.
+    Provider.claude || Provider.antigravity => false,
   };
 }
 

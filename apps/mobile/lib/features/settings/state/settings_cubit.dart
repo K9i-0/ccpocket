@@ -81,7 +81,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyShowAntigravityTab = 'settings_show_antigravity_tab';
   static const _keyShowExtendedCodexEfforts =
       'settings_show_extended_codex_efforts';
-  static const _keyAutoRenameClaudeSessions = 'autoRenameClaudeSessions';
   static const _keyDefaultInputDelivery = 'settings_default_input_delivery';
   static const _keySkillTriggerStyle = 'settings_skill_trigger_style';
   static const _keyModelPickerStyle = 'settings_model_picker_style';
@@ -273,8 +272,6 @@ class SettingsCubit extends Cubit<SettingsState> {
         prefs.getBool(_keyAutoRenameCodexSessions) ?? true;
     final showExtendedCodexEfforts =
         prefs.getBool(_keyShowExtendedCodexEfforts) ?? false;
-    final autoRenameClaudeSessions =
-        prefs.getBool(_keyAutoRenameClaudeSessions) ?? false;
     final defaultInputDelivery =
         InputDelivery.fromValue(prefs.getString(_keyDefaultInputDelivery)) ??
         InputDelivery.queue;
@@ -377,7 +374,6 @@ class SettingsCubit extends Cubit<SettingsState> {
       showAntigravityTab:
           prefs.getBool(_keyShowAntigravityTab) ??
           newSessionTabs.where(configurableNewSessionTabs.contains).length != 1,
-      autoRenameClaudeSessions: autoRenameClaudeSessions,
       defaultInputDelivery: defaultInputDelivery,
       skillTriggerStyle: skillTriggerStyle,
       modelPickerStyle: modelPickerStyle,
@@ -737,26 +733,20 @@ class SettingsCubit extends Cubit<SettingsState> {
     SharedStateSync.instance?.set(SharedStateKeys.autoRenameCodex, enabled);
   }
 
-  /// The auto-rename switches are shared through the Bridge
-  /// (docs/shared-state.md). Only a switch the user has set is offered.
+  /// The Codex auto-rename switch is shared through the Bridge
+  /// (docs/shared-state.md). It is offered only once the user has set it.
   late final SharedStateAdapter sharedStateAdapter = _AutoRenameAdapter(this);
 
   Map<String, Object> _sharedAutoRename() => {
-    if (_prefs.containsKey(_keyAutoRenameClaudeSessions))
-      SharedStateKeys.autoRenameClaude: state.autoRenameClaudeSessions,
     if (_prefs.containsKey(_keyAutoRenameCodexSessions))
       SharedStateKeys.autoRenameCodex: state.autoRenameCodexSessions,
   };
 
   Future<void> _applySharedAutoRename(String key, Object? value) async {
     if (value is! bool || isClosed) return;
-    if (key == SharedStateKeys.autoRenameClaude) {
-      await _prefs.setBool(_keyAutoRenameClaudeSessions, value);
-      emit(state.copyWith(autoRenameClaudeSessions: value));
-    } else if (key == SharedStateKeys.autoRenameCodex) {
-      await _prefs.setBool(_keyAutoRenameCodexSessions, value);
-      emit(state.copyWith(autoRenameCodexSessions: value));
-    }
+    if (key != SharedStateKeys.autoRenameCodex) return;
+    await _prefs.setBool(_keyAutoRenameCodexSessions, value);
+    emit(state.copyWith(autoRenameCodexSessions: value));
   }
 
   void setDefaultInputDelivery(InputDelivery delivery) {
@@ -822,12 +812,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   void setShowExtendedCodexEfforts(bool enabled) {
     _prefs.setBool(_keyShowExtendedCodexEfforts, enabled);
     emit(state.copyWith(showExtendedCodexEfforts: enabled));
-  }
-
-  void setAutoRenameClaudeSessions(bool enabled) {
-    _prefs.setBool(_keyAutoRenameClaudeSessions, enabled);
-    emit(state.copyWith(autoRenameClaudeSessions: enabled));
-    SharedStateSync.instance?.set(SharedStateKeys.autoRenameClaude, enabled);
   }
 
   void toggleUsageDisplayMode() {
@@ -1051,9 +1035,7 @@ class _AutoRenameAdapter extends SharedStateAdapter {
   _AutoRenameAdapter(this._cubit);
 
   @override
-  bool owns(String key) =>
-      key == SharedStateKeys.autoRenameClaude ||
-      key == SharedStateKeys.autoRenameCodex;
+  bool owns(String key) => key == SharedStateKeys.autoRenameCodex;
 
   @override
   Future<Map<String, Object>> readLocal() async => _cubit._sharedAutoRename();

@@ -386,14 +386,20 @@ void main() {
   });
 
   group('session start defaults', () {
-    test('selects provider-specific auto rename settings', () {
-      const settings = SettingsState(
-        autoRenameCodexSessions: true,
-        autoRenameClaudeSessions: false,
-      );
+    test('asks for a generated name only for Codex', () {
+      const settings = SettingsState(autoRenameCodexSessions: true);
 
       expect(autoRenameForProvider(settings, Provider.codex), isTrue);
+      // Claude and Antigravity title their own sessions.
       expect(autoRenameForProvider(settings, Provider.claude), isFalse);
+      expect(autoRenameForProvider(settings, Provider.antigravity), isFalse);
+      expect(
+        autoRenameForProvider(
+          const SettingsState(autoRenameCodexSessions: false),
+          Provider.codex,
+        ),
+        isFalse,
+      );
 
       final codexJson = jsonDecode(
         ClientMessage.start(

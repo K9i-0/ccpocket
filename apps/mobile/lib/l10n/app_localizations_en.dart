@@ -2707,13 +2707,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show Max and Ultra on the slider when supported by the selected Codex model';
 
   @override
-  String get autoRenameClaudeSessions => 'Auto Rename (Claude)';
-
-  @override
-  String get autoRenameClaudeSessionsSubtitle =>
-      'Name Claude sessions automatically after the first agent response. Uses an additional Claude request when API key billing is active.';
-
-  @override
   String get newSessionTabCodex => 'Codex';
 
   @override

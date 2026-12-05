@@ -2627,13 +2627,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '선택한 Codex 모델이 지원하는 경우 슬라이더에 Max와 Ultra를 추가합니다';
 
   @override
-  String get autoRenameClaudeSessions => '자동 Rename (Claude)';
-
-  @override
-  String get autoRenameClaudeSessionsSubtitle =>
-      '첫 에이전트 응답 후 Claude 세션 이름을 자동으로 지정합니다. API Key 결제 사용 시 추가 종량 요금이 발생합니다.';
-
-  @override
   String get newSessionTabCodex => 'Codex';
 
   @override

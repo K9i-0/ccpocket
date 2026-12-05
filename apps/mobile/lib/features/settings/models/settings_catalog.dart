@@ -142,7 +142,6 @@ abstract final class SettingsEntryIds {
   static const aiSettingsFiles = 'ai_settings_files';
   static const autoRenameCodex = 'auto_rename_codex';
   static const extendedCodexEfforts = 'extended_codex_efforts';
-  static const autoRenameClaude = 'auto_rename_claude';
   static const showHiddenDirectories = 'show_hidden_directories';
   static const showBridgeName = 'show_bridge_name';
   static const prioritizePinnedRunningSessions =
@@ -425,13 +424,6 @@ final List<SettingsEntry> settingsEntries = [
     title: (l) => l.showExtendedCodexEfforts,
     keywords: 'codex effort reasoning 推論',
     visibleWhen: (v) => v.codexEnabled,
-  ),
-  SettingsEntry(
-    id: SettingsEntryIds.autoRenameClaude,
-    category: SettingsCategory.agents,
-    title: (l) => l.autoRenameClaudeSessions,
-    keywords: 'claude rename title 名前',
-    visibleWhen: (v) => v.claudeEnabled,
   ),
   SettingsEntry(
     id: SettingsEntryIds.showHiddenDirectories,

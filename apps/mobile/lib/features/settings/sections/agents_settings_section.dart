@@ -42,8 +42,7 @@ class AgentsSettingsSection extends StatelessWidget {
       state.newSessionTabs,
       antigravity: state.showAntigravityTab,
     );
-    final hasSessionOptions =
-        visibility.codexEnabled || visibility.claudeEnabled;
+    final hasSessionOptions = visibility.codexEnabled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -190,17 +189,6 @@ class AgentsSettingsSection extends StatelessWidget {
                   ),
                 ),
               ],
-              if (visibility.claudeEnabled)
-                SettingsItem(
-                  id: SettingsEntryIds.autoRenameClaude,
-                  child: SettingsSwitchTile(
-                    icon: Icons.drive_file_rename_outline_rounded,
-                    title: l.autoRenameClaudeSessions,
-                    subtitle: l.autoRenameClaudeSessionsSubtitle,
-                    value: state.autoRenameClaudeSessions,
-                    onChanged: cubit.setAutoRenameClaudeSessions,
-                  ),
-                ),
             ],
           ),
         SettingsGroup(

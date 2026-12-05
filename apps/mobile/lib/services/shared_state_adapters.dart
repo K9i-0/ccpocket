@@ -17,7 +17,6 @@ abstract final class SharedStateKeys {
   static const sessionStartDefaultsPrefix = 'session_start_defaults.';
   static const sessionStartLastProvider =
       'session_start_defaults.last_provider';
-  static const autoRenameClaude = 'auto_rename.claude';
   static const autoRenameCodex = 'auto_rename.codex';
 
   static String claudeSessionSettings(String sessionId) =>

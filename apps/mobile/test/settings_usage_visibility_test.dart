@@ -1061,7 +1061,6 @@ void main() {
       );
       expect(find.text(l.autoRenameCodexSessions), findsOneWidget);
       expect(find.text(l.showExtendedCodexEfforts), findsOneWidget);
-      expect(find.text(l.autoRenameClaudeSessions), findsOneWidget);
 
       await settingsCubit.close();
       await machineManagerCubit.close();
@@ -1181,7 +1180,6 @@ void main() {
       expect(find.text(l.autoRenameCodexSessions), findsOneWidget);
       expect(find.text(l.showExtendedCodexEfforts), findsOneWidget);
       expect(find.text(l.settingsNewSessionTabs), findsNothing);
-      expect(find.text(l.autoRenameClaudeSessions), findsNothing);
 
       await settingsCubit.close();
       await machineManagerCubit.close();
@@ -2492,7 +2490,6 @@ void main() {
         'ai_settings_files',
         'auto_rename_codex',
         'extended_codex_efforts',
-        'auto_rename_claude',
         'show_hidden_directories',
         'show_bridge_name',
         'prioritize_pinned_running_sessions',

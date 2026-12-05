@@ -157,9 +157,6 @@ abstract class SettingsState with _$SettingsState {
     /// Offer Antigravity in the new-session sheet when the Bridge has it.
     @Default(true) bool showAntigravityTab,
 
-    /// Whether new Claude sessions should be automatically named after the first turn.
-    @Default(false) bool autoRenameClaudeSessions,
-
     /// Default delivery for messages sent while the agent is working.
     /// Long-pressing the send button uses the other delivery.
     @Default(InputDelivery.queue) InputDelivery defaultInputDelivery,

@@ -1006,8 +1006,6 @@
   "autoRenameCodexSessionsSubtitle": "Name Codex sessions automatically after the first agent response",
   "showExtendedCodexEfforts": "Max / Ultra in Effort slider",
   "showExtendedCodexEffortsSubtitle": "Show Max and Ultra on the slider when supported by the selected Codex model",
-  "autoRenameClaudeSessions": "Auto Rename (Claude)",
-  "autoRenameClaudeSessionsSubtitle": "Name Claude sessions automatically after the first agent response. Uses an additional Claude request when API key billing is active.",
   "newSessionTabCodex": "Codex",
   "newSessionTabClaudeCode": "Claude",
   "usageResetAt": "Reset: {time}",

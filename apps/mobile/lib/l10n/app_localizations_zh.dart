@@ -2580,13 +2580,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '当所选 Codex 模型支持时，在滑块中添加 Max 和 Ultra';
 
   @override
-  String get autoRenameClaudeSessions => '自动 Rename (Claude)';
-
-  @override
-  String get autoRenameClaudeSessionsSubtitle =>
-      '在首次智能体回复后自动为 Claude 会话命名。使用 API Key 计费时会产生额外按量费用。';
-
-  @override
   String get newSessionTabCodex => 'Codex';
 
   @override
