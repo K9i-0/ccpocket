@@ -24,7 +24,7 @@ Session traffic travels directly between your phone and your own Mac or PC and n
 Bridge Server on your Mac or PC  --HTTPS-->  Sozoro push relay (Cloud Functions)  -->  Firebase Cloud Messaging / APNs  -->  your phone
 ```
 
-Notifications are off by default. This path is used only after you turn them on in the app's settings, per Mac or PC.
+Notifications are off by default. Notifications are sent along this path only after you turn them on in the app's settings, per Mac or PC. Bridge Server does get an anonymous ID from Firebase when it starts, even with notifications off; that exchange contains no session content.
 
 ### What a notification contains
 
@@ -39,9 +39,9 @@ File contents, diffs, full conversations, API keys, and credentials are never se
 ### How the relay handles data
 
 - **No account**: Bridge gets an ID through Firebase Anonymous Authentication. It is not tied to a name or email address.
-- **Only the destination is stored**: the relay stores the device's push token, its OS type, the notification language, and registration timestamps. Notification titles and bodies are neither stored nor logged. Logs contain the Bridge's anonymous ID, the notification type, and delivery counts.
+- **Notification text is not stored**: the relay stores the device's push token, its OS type, the notification language, registration timestamps, and the recent send times used for rate limiting (these expire shortly). Notification titles and bodies are not stored, and the relay's code logs only the Bridge's anonymous ID, the notification type, and delivery counts. Separately, Google Cloud keeps access records such as the source IP address.
 - **No sending to another Bridge**: destinations are limited to the devices registered under the authenticated anonymous ID; an ID supplied in the request is ignored.
-- **Turning it off removes the token**: disabling notifications deletes that device's token from the relay. Tokens that have become invalid are deleted automatically on send.
+- **Turning it off removes the token**: disabling notifications while connected to that Mac or PC deletes the device's token from the relay. Tokens that have become invalid are deleted automatically on send, and Bridge only sends to devices whose registration it has confirmed since it started.
 - **Rate limit**: one Bridge can send up to 30 notifications per minute.
 
 The connection from Bridge to the relay is encrypted with HTTPS. From there Firebase Cloud Messaging and APNs deliver the notification, so its content passes through Google's and Apple's delivery infrastructure (it is not end-to-end encrypted). If you do not want any content to leave, use privacy mode or keep notifications off. The relay's code is public at [functions/src/index.ts](https://github.com/K9i-0/sozoro/blob/main/functions/src/index.ts).
