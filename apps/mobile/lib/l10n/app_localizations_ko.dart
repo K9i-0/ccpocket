@@ -515,6 +515,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get password => '비밀번호';
 
   @override
+  String get machineDeviceKindLabel => '아이콘';
+
+  @override
+  String get machineDeviceKindLaptop => '노트북';
+
+  @override
+  String get machineDeviceKindDesktop => '데스크톱';
+
+  @override
+  String get machineDeviceKindServer => '서버';
+
+  @override
   String get machineEditAddTitle => 'Mac / PC 추가';
 
   @override

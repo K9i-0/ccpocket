@@ -90,11 +90,8 @@ class MachineCard extends StatelessWidget {
                     _StatusDot(status: status),
                     const SizedBox(width: 12),
                     Icon(
-                      key: const ValueKey('machine_platform_icon'),
-                      machinePlatformIcon(
-                        machineWithStatus.versionInfo?.platform ??
-                            machine.lastKnownPlatform,
-                      ),
+                      key: const ValueKey('machine_device_icon'),
+                      machineDeviceKindIcon(machine.deviceKind),
                       size: 20,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -267,12 +264,11 @@ class MachineCard extends StatelessWidget {
   }
 }
 
-/// Device glyph for the OS a Bridge reports (Node's `process.platform`).
-IconData machinePlatformIcon(String? platform) => switch (platform) {
-  'darwin' => Icons.laptop_mac,
-  'win32' => Icons.laptop_windows,
-  'linux' => Icons.dns_outlined,
-  _ => Icons.computer,
+/// Icon of a saved Mac or PC. The glyphs are generic shapes, not OS logos.
+IconData machineDeviceKindIcon(MachineDeviceKind kind) => switch (kind) {
+  MachineDeviceKind.laptop => Icons.laptop,
+  MachineDeviceKind.desktop => Icons.desktop_windows_outlined,
+  MachineDeviceKind.server => Icons.dns_outlined,
 };
 
 /// Small status dot (12x12)

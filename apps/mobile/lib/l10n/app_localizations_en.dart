@@ -535,6 +535,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get machineDeviceKindLabel => 'Icon';
+
+  @override
+  String get machineDeviceKindLaptop => 'Laptop';
+
+  @override
+  String get machineDeviceKindDesktop => 'Desktop';
+
+  @override
+  String get machineDeviceKindServer => 'Server';
+
+  @override
   String get machineEditAddTitle => 'Add a Mac or PC';
 
   @override

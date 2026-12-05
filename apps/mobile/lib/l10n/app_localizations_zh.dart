@@ -510,6 +510,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
+  String get machineDeviceKindLabel => '图标';
+
+  @override
+  String get machineDeviceKindLaptop => '笔记本';
+
+  @override
+  String get machineDeviceKindDesktop => '台式机';
+
+  @override
+  String get machineDeviceKindServer => '服务器';
+
+  @override
   String get machineEditAddTitle => '添加 Mac / PC';
 
   @override

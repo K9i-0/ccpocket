@@ -42,18 +42,20 @@ void main() {
   });
 
   group('Machine JSON', () {
-    test('stored data without a platform loads and round-trips with one', () {
-      final machine = Machine.fromJson({
-        'id': 'm3',
-        'host': 'bridge.example.com',
-        'port': 8765,
-      });
-      expect(machine.lastKnownPlatform, isNull);
+    test('device kind defaults to laptop and survives unknown values', () {
+      final stored = {'id': 'm3', 'host': 'bridge.example.com', 'port': 8765};
+      expect(Machine.fromJson(stored).deviceKind, MachineDeviceKind.laptop);
+      expect(
+        Machine.fromJson({...stored, 'deviceKind': 'tablet'}).deviceKind,
+        MachineDeviceKind.laptop,
+      );
 
       final restored = Machine.fromJson(
-        machine.copyWith(lastKnownPlatform: 'darwin').toJson(),
+        Machine.fromJson(stored)
+            .copyWith(deviceKind: MachineDeviceKind.desktop)
+            .toJson(),
       );
-      expect(restored.lastKnownPlatform, 'darwin');
+      expect(restored.deviceKind, MachineDeviceKind.desktop);
     });
 
     test('useSsl defaults to false when missing from stored data', () {

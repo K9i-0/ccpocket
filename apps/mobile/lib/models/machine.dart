@@ -62,6 +62,9 @@ enum BridgeConnectionMode {
 }
 
 /// SSH authentication type
+/// What kind of computer a saved Mac or PC is; picks its icon in the list.
+enum MachineDeviceKind { laptop, desktop, server }
+
 enum SshAuthType {
   /// Password authentication
   password,
@@ -144,9 +147,10 @@ abstract class Machine with _$Machine {
     /// Last successful connection time
     DateTime? lastConnected,
 
-    /// OS that the Bridge last reported (`darwin`, `win32`, `linux`); kept so
-    /// the list can show it while the machine is offline.
-    String? lastKnownPlatform,
+    /// Shape of the icon in the list, chosen by the user.
+    @JsonKey(unknownEnumValue: MachineDeviceKind.laptop)
+    @Default(MachineDeviceKind.laptop)
+    MachineDeviceKind deviceKind,
 
     /// Whether this machine is pinned/favorited (shows at top)
     @Default(false) bool isFavorite,

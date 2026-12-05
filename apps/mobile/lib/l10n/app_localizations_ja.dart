@@ -516,6 +516,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get password => 'パスワード';
 
   @override
+  String get machineDeviceKindLabel => 'アイコン';
+
+  @override
+  String get machineDeviceKindLaptop => 'ノート';
+
+  @override
+  String get machineDeviceKindDesktop => 'デスクトップ';
+
+  @override
+  String get machineDeviceKindServer => 'サーバー';
+
+  @override
   String get machineEditAddTitle => 'Mac / PC を追加';
 
   @override

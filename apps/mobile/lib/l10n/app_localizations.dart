@@ -1061,6 +1061,30 @@ abstract class AppLocalizations {
   /// **'パスワード'**
   String get password;
 
+  /// No description provided for @machineDeviceKindLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン'**
+  String get machineDeviceKindLabel;
+
+  /// No description provided for @machineDeviceKindLaptop.
+  ///
+  /// In ja, this message translates to:
+  /// **'ノート'**
+  String get machineDeviceKindLaptop;
+
+  /// No description provided for @machineDeviceKindDesktop.
+  ///
+  /// In ja, this message translates to:
+  /// **'デスクトップ'**
+  String get machineDeviceKindDesktop;
+
+  /// No description provided for @machineDeviceKindServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバー'**
+  String get machineDeviceKindServer;
+
   /// No description provided for @machineEditAddTitle.
   ///
   /// In ja, this message translates to:

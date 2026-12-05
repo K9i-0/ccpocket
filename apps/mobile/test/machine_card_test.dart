@@ -67,35 +67,33 @@ Future<void> _pumpCard(
 }
 
 void main() {
-  test('maps the reported OS to a device icon', () {
-    expect(machinePlatformIcon('darwin'), Icons.laptop_mac);
-    expect(machinePlatformIcon('win32'), Icons.laptop_windows);
-    expect(machinePlatformIcon('linux'), Icons.dns_outlined);
-    expect(machinePlatformIcon(null), Icons.computer);
-    expect(machinePlatformIcon('freebsd'), Icons.computer);
-  });
-
-  testWidgets('shows the last known OS while offline', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        MachineCard(
-          machineWithStatus: MachineWithStatus(
-            machine: _machine().copyWith(lastKnownPlatform: 'darwin'),
-            status: MachineStatus.offline,
+  testWidgets('shows the icon of the chosen device kind', (tester) async {
+    Future<IconData?> iconFor(MachineDeviceKind? kind) async {
+      await tester.pumpWidget(
+        _wrap(
+          MachineCard(
+            machineWithStatus: MachineWithStatus(
+              machine: kind == null
+                  ? _machine()
+                  : _machine().copyWith(deviceKind: kind),
+              status: MachineStatus.offline,
+            ),
+            onConnect: () {},
+            onStart: () {},
+            onEdit: () {},
+            onDelete: () {},
+            onUpdate: () {},
           ),
-          onConnect: () {},
-          onStart: () {},
-          onEdit: () {},
-          onDelete: () {},
-          onUpdate: () {},
         ),
-      ),
-    );
+      );
+      return tester
+          .widget<Icon>(find.byKey(const ValueKey('machine_device_icon')))
+          .icon;
+    }
 
-    final icon = tester.widget<Icon>(
-      find.byKey(const ValueKey('machine_platform_icon')),
-    );
-    expect(icon.icon, Icons.laptop_mac);
+    expect(await iconFor(null), Icons.laptop);
+    expect(await iconFor(MachineDeviceKind.desktop), isNot(Icons.laptop));
+    expect(await iconFor(MachineDeviceKind.server), Icons.dns_outlined);
   });
 
   testWidgets('shows friendly text for connection mode errors', (tester) async {

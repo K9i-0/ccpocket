@@ -190,6 +190,10 @@
     }
   },
   "password": "パスワード",
+  "machineDeviceKindLabel": "アイコン",
+  "machineDeviceKindLaptop": "ノート",
+  "machineDeviceKindDesktop": "デスクトップ",
+  "machineDeviceKindServer": "サーバー",
   "machineEditAddTitle": "Mac / PC を追加",
   "machineEditEditTitle": "Mac / PC を編集",
   "machineEditDismissKeyboardTooltip": "キーボードを閉じる",

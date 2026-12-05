@@ -268,6 +268,35 @@ void main() {
       expect(dropdown.initialValue, BridgeConnectionMode.secureOnly);
     });
 
+    testWidgets('saves the chosen device icon', (tester) async {
+      Machine? savedMachine;
+
+      await pumpSheet(
+        tester,
+        machine: const Machine(id: 'm2', host: 'bridge.example.com'),
+        onSave:
+            ({
+              required machine,
+              apiKey,
+              sshPassword,
+              sshPrivateKey,
+              sshJumpPassword,
+              sshJumpPrivateKey,
+            }) async {
+              savedMachine = machine;
+            },
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey('machine_device_kind_desktop')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(savedMachine!.deviceKind, MachineDeviceKind.desktop);
+    });
+
     testWidgets('saves WSS when secure-only is selected', (tester) async {
       Machine? savedMachine;
 

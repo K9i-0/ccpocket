@@ -5,6 +5,7 @@ import '../../../models/machine.dart';
 import '../../../services/ssh_startup_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/network_endpoint.dart';
+import 'machine_card.dart';
 
 /// Bottom sheet for adding or editing a remote machine configuration.
 class MachineEditSheet extends StatefulWidget {
@@ -83,6 +84,7 @@ class _MachineEditSheetState extends State<MachineEditSheet> {
   static const _focusedFieldClearance = 160.0;
 
   late final TextEditingController _nameController;
+  late MachineDeviceKind _deviceKind;
   late final TextEditingController _hostController;
   late final TextEditingController _portController;
   late final TextEditingController _apiKeyController;
@@ -138,6 +140,7 @@ class _MachineEditSheetState extends State<MachineEditSheet> {
     final m = widget.machine;
 
     _nameController = TextEditingController(text: m?.name ?? '');
+    _deviceKind = m?.deviceKind ?? MachineDeviceKind.laptop;
     _hostController = TextEditingController(text: m?.host ?? '')
       ..addListener(() => setState(() {}));
     _portController = TextEditingController(text: (m?.port ?? 8765).toString());
@@ -318,6 +321,7 @@ class _MachineEditSheetState extends State<MachineEditSheet> {
         hasApiKey: existing?.hasApiKey ?? false,
         lastConnected: existing?.lastConnected,
         isFavorite: existing?.isFavorite ?? false,
+        deviceKind: _deviceKind,
         sshEnabled: _sshEnabled,
         sshUsername: _sshEnabled ? _sshUsernameController.text.trim() : null,
         sshPort: int.tryParse(_sshPortController.text) ?? 22,
@@ -494,6 +498,45 @@ class _MachineEditSheetState extends State<MachineEditSheet> {
                           prefixIcon: const Icon(Icons.label),
                           border: OutlineInputBorder(),
                         ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l.machineDeviceKindLabel,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                          SegmentedButton<MachineDeviceKind>(
+                            key: const ValueKey('machine_device_kind_picker'),
+                            showSelectedIcon: false,
+                            segments: [
+                              for (final kind in MachineDeviceKind.values)
+                                ButtonSegment(
+                                  value: kind,
+                                  icon: Icon(
+                                    machineDeviceKindIcon(kind),
+                                    key: ValueKey(
+                                      'machine_device_kind_${kind.name}',
+                                    ),
+                                  ),
+                                  tooltip: switch (kind) {
+                                    MachineDeviceKind.laptop =>
+                                      l.machineDeviceKindLaptop,
+                                    MachineDeviceKind.desktop =>
+                                      l.machineDeviceKindDesktop,
+                                    MachineDeviceKind.server =>
+                                      l.machineDeviceKindServer,
+                                  },
+                                ),
+                            ],
+                            selected: {_deviceKind},
+                            onSelectionChanged: (selection) =>
+                                setState(() => _deviceKind = selection.single),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
 
