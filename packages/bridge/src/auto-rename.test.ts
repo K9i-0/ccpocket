@@ -183,37 +183,18 @@ describe("auto rename", () => {
     expect(sanitizeAutoRenameName("```text\n\n")).toBeNull();
   });
 
-  it("uses the Claude CLI for Claude sessions", async () => {
-    mockExecFileResult("`依存関係更新`\n");
-
+  it("generates no name for Claude sessions", async () => {
+    // Claude titles its own sessions; see getClaudeSessionAiTitle.
     const name = await generateAutoRenameName({
       provider: "claude",
       projectPath: "/tmp/project",
-      model: "claude-haiku-4-6",
       transcript: {
         userText: "依存関係を更新して",
       },
     });
 
-    expect(name).toBe("依存関係更新");
-    expect(execFileMock).toHaveBeenCalledWith(
-      "claude",
-      [
-        "-p",
-        "--model",
-        "claude-haiku-4-6",
-        expect.stringContaining("Use only the USER text"),
-      ],
-      expect.objectContaining({
-        cwd: resolve("/tmp/project"),
-        encoding: "utf-8",
-        maxBuffer: 1024 * 1024,
-        timeout: AUTO_RENAME_TIMEOUT_MS,
-      }),
-      expect.any(Function),
-    );
-    // stdin must be closed so `claude -p` does not wait for more input.
-    expect(stdinEndMock).toHaveBeenCalledWith("");
+    expect(name).toBeNull();
+    expect(execFileMock).not.toHaveBeenCalled();
     expect(readFileSyncMock).not.toHaveBeenCalled();
   });
 
@@ -223,7 +204,6 @@ describe("auto rename", () => {
     const name = await generateAutoRenameName({
       provider: "codex",
       projectPath: "/tmp/project",
-      model: "gpt-5.5",
       transcript: {
         userText: "Claude Agent SDKを更新して",
       },
@@ -298,8 +278,10 @@ describe("auto rename", () => {
       },
     );
 
+    readFileSyncMock.mockReturnValue("Login fix\n");
+
     const pending = generateAutoRenameName({
-      provider: "claude",
+      provider: "codex",
       projectPath: "/tmp/project",
       transcript: { userText: "Fix login" },
     });
@@ -314,7 +296,7 @@ describe("auto rename", () => {
     );
     expect(timerFired).toBe(true);
 
-    finish?.(null, "Login fix\n", "");
+    finish?.(null, "", "");
     await expect(pending).resolves.toBe("Login fix");
   });
 

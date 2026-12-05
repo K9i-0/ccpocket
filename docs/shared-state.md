@@ -17,9 +17,13 @@ they are sets changed one member at a time.
 | `new_project_parent` | path | `new_project_parent_<bridgeUrl>` |
 | `session_start_defaults.<provider>` | object | `session_start_defaults_<provider>_v1` |
 | `session_start_defaults.last_provider` | provider | `session_start_defaults_last_provider_v1` |
-| `auto_rename.claude` / `auto_rename.codex` | bool | `autoRenameClaudeSessions` / `autoRenameCodexSessions` |
+| `auto_rename.codex` | bool | `autoRenameCodexSessions` |
 
-New-session defaults and the auto-rename switches are fully shared: there is
+`auto_rename.claude` was shared until the Claude switch was removed
+([session-titles.md](session-titles.md)). Older apps still write it; nothing
+reads it.
+
+New-session defaults and the auto-rename switch are fully shared: there is
 no per-device override. Everything else in the app's settings stays on the
 device (appearance, list display, connection data, notifications).
 
@@ -116,7 +120,7 @@ after writing the local copy.
 - **Session settings.** `ClaudeSessionSettingsStore.save` writes and shares
   only when the merged settings differ from the stored ones, because every
   device saves what a running session reports.
-- **Auto-rename.** Only a switch the user has changed is offered as a seed,
+- **Auto-rename.** The switch is offered as a seed only once the user has changed it,
   so a device on the default does not override another device's choice.
 - **Codex profile.** Clearing a profile stores `""` instead of deleting the
   key, so an older copy on another device is not offered again.

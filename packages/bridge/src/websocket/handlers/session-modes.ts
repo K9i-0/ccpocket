@@ -212,6 +212,7 @@ export async function handleSetPermissionMode(
     const worktreePath = session.worktreePath;
     const worktreeBranch = session.worktreeBranch;
     const sessionName = session.name;
+    const nameIsClaudeTitle = session.nameIsClaudeTitle;
     const workspace = workspaceForRuntimeSession(server, session);
 
     server.destroySession(oldSessionId);
@@ -264,7 +265,10 @@ export async function handleSetPermissionMode(
       );
       attachWorkspaceToRuntimeSession(server, newId, workspace);
       const newSession = server.sessionManager.get(newId);
-      if (newSession && sessionName) newSession.name = sessionName;
+      if (newSession && sessionName) {
+        newSession.name = sessionName;
+        newSession.nameIsClaudeTitle = nameIsClaudeTitle;
+      }
       server.broadcast(
         server.buildSessionCreatedMessage({
           sessionId: newId,
@@ -360,6 +364,7 @@ export async function handleSetPermissionMode(
         const newSession = server.sessionManager.get(newId);
         if (newSession && sessionName) {
           newSession.name = sessionName;
+          newSession.nameIsClaudeTitle = nameIsClaudeTitle;
         }
 
         void loadAndSetSessionName(
@@ -505,6 +510,7 @@ export async function handleSetSandboxMode(
     const worktreePath = session.worktreePath;
     const worktreeBranch = session.worktreeBranch;
     const sessionName = session.name;
+    const nameIsClaudeTitle = session.nameIsClaudeTitle;
     const permissionMode = (session.process as SdkProcess).permissionMode;
     // Use the user's selected settings (alias, effort, fast mode) rather
     // than the resolved runtime model id, matching fork behavior.
@@ -537,7 +543,10 @@ export async function handleSetSandboxMode(
     attachWorkspaceToRuntimeSession(server, newId, workspace);
 
     const newSession = server.sessionManager.get(newId);
-    if (newSession && sessionName) newSession.name = sessionName;
+    if (newSession && sessionName) {
+      newSession.name = sessionName;
+      newSession.nameIsClaudeTitle = nameIsClaudeTitle;
+    }
 
     void loadAndSetSessionName(
       newSession,
@@ -590,6 +599,7 @@ export async function handleSetSandboxMode(
   const worktreePath = session.worktreePath;
   const worktreeBranch = session.worktreeBranch;
   const sessionName = session.name;
+  const nameIsClaudeTitle = session.nameIsClaudeTitle;
   const collaborationMode = (session.process as CodexProcess)
     .collaborationMode;
   const workspace = workspaceForRuntimeSession(server, session);
@@ -665,7 +675,10 @@ export async function handleSetSandboxMode(
     );
     attachWorkspaceToRuntimeSession(server, newId, workspace);
     const newSession = server.sessionManager.get(newId);
-    if (newSession && sessionName) newSession.name = sessionName;
+    if (newSession && sessionName) {
+      newSession.name = sessionName;
+      newSession.nameIsClaudeTitle = nameIsClaudeTitle;
+    }
     server.broadcast(
       server.buildSessionCreatedMessage({
         sessionId: newId,
@@ -760,6 +773,7 @@ export async function handleSetSandboxMode(
       const newSession = server.sessionManager.get(newId);
       if (newSession && sessionName) {
         newSession.name = sessionName;
+        newSession.nameIsClaudeTitle = nameIsClaudeTitle;
       }
 
       void loadAndSetSessionName(

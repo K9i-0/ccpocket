@@ -5,6 +5,7 @@ import { CodexProcess } from "../codex-process.js";
 import { AntigravityProcess } from "../antigravity-process.js";
 import type { Provider, ServerMessage } from "../parser.js";
 import {
+  getClaudeSessionAiTitle,
   getClaudeSessionName,
   loadCodexSessionNames,
 } from "../sessions-index.js";
@@ -235,7 +236,17 @@ export async function loadAndSetSessionName(
   try {
     if (provider === "claude") {
       const name = await getClaudeSessionName(projectPath, cliSessionId);
-      if (name) session.name = name;
+      if (name) {
+        session.name = name;
+        session.nameIsClaudeTitle = false;
+        return;
+      }
+      // A session the user has not named is shown under Claude's own title.
+      const title = await getClaudeSessionAiTitle(projectPath, cliSessionId);
+      if (title && !session.name) {
+        session.name = title;
+        session.nameIsClaudeTitle = true;
+      }
     } else if (provider === "codex") {
       const names = await loadCodexSessionNames();
       const name = names.get(cliSessionId);

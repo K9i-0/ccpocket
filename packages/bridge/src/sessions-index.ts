@@ -3,7 +3,15 @@ import {
   normalizeClaudeCompactMetadata,
   type SessionHistoryCompaction,
 } from "./context-compaction.js";
-import { readdir, readFile, writeFile, appendFile, stat, open } from "node:fs/promises";
+import {
+  readdir,
+  readFile,
+  writeFile,
+  appendFile,
+  stat,
+  open,
+  type FileHandle,
+} from "node:fs/promises";
 import { createReadStream, type Dirent } from "node:fs";
 import { createInterface } from "node:readline";
 import { basename, extname, join } from "node:path";
@@ -441,6 +449,8 @@ const RE_IS_SIDECHAIN = /"isSidechain"\s*:\s*true/;
 const RE_PERMISSION_MODE = /"permissionMode"\s*:\s*"([^"]+)"/;
 const RE_TYPE_CUSTOM_TITLE = /"type"\s*:\s*"custom-title"/;
 const RE_CUSTOM_TITLE = /"customTitle"\s*:\s*"([^"]*)"/;
+const RE_TYPE_AI_TITLE = /"type"\s*:\s*"ai-title"/;
+const RE_AI_TITLE = /"aiTitle"\s*:\s*("(?:\\.|[^"\\])*")/;
 const RE_CODEX_PARTIAL_TIMESTAMP = /"timestamp"\s*:\s*"([^"]+)"/;
 const RE_CODEX_PARTIAL_USER_MESSAGE =
   /"type"\s*:\s*"event_msg"[\s\S]*"payload"\s*:\s*\{[\s\S]*"type"\s*:\s*"user_message"[\s\S]*"message"\s*:\s*"((?:\\.|[^"\\])*)/;
@@ -580,6 +590,8 @@ interface ParsedClaudeChunks {
    * transcript has no custom-title line; "" = the title was cleared.
    */
   customTitle: string | undefined;
+  /** Claude's own title for the session, when the head or tail holds one. */
+  aiTitle: string | undefined;
 }
 
 function parseFromChunks(
@@ -602,6 +614,10 @@ function parseFromChunks(
   let headFoundProjectPath = false;
   let headFoundGitBranch = false;
   let isInternalAutoRename = false;
+  // Claude repeats its title through the transcript; the newest one wins.
+  const aiTitle =
+    (tail ? extractClaudeAiTitleFromText(tail) : undefined) ??
+    extractClaudeAiTitleFromText(head);
 
   // --- Scan head lines ---
   const headLines = head.split("\n");
@@ -677,6 +693,7 @@ function parseFromChunks(
       headFoundProjectPath,
       headFoundGitBranch,
       customTitle,
+      aiTitle,
     };
   }
 
@@ -776,6 +793,7 @@ function parseFromChunks(
       headFoundProjectPath,
       headFoundGitBranch,
       customTitle,
+      aiTitle,
     };
   }
 
@@ -786,6 +804,7 @@ function parseFromChunks(
       headFoundProjectPath,
       headFoundGitBranch,
       customTitle,
+      aiTitle,
     };
   }
 
@@ -795,7 +814,7 @@ function parseFromChunks(
       provider: "claude",
       firstPrompt,
       ...(lastPrompt && lastPrompt !== firstPrompt ? { lastPrompt } : {}),
-      ...(customTitle ? { name: customTitle } : {}),
+      ...(customTitle || aiTitle ? { name: customTitle || aiTitle } : {}),
       created,
       modified,
       gitBranch,
@@ -808,6 +827,7 @@ function parseFromChunks(
     headFoundProjectPath,
     headFoundGitBranch,
     customTitle,
+    aiTitle,
   };
 }
 
@@ -828,9 +848,10 @@ async function parseClaudeJsonlChunksFast(
   }
 
   let parsedChunks: ParsedClaudeChunks;
+  let fileSize = 0;
   try {
     const fileStat = await fh.stat();
-    const fileSize = fileStat.size;
+    fileSize = fileStat.size;
     if (fileSize === 0) return null;
 
     // Small files: read entirely (no benefit from partial reads)
@@ -853,6 +874,15 @@ async function parseClaudeJsonlChunksFast(
     const cleanTail = firstNewline >= 0 ? tailRaw.slice(firstNewline + 1) : "";
 
     parsedChunks = parseFromChunks(sessionId, headStr, cleanTail);
+    // Claude's title is usually further from the end than TAIL_BYTES. Look
+    // for it only when the session has no name yet.
+    if (parsedChunks.entry && !parsedChunks.entry.name) {
+      const aiTitle = await findClaudeAiTitleInTail(fh, fileSize, TAIL_BYTES * 2);
+      if (aiTitle) {
+        parsedChunks.aiTitle = aiTitle;
+        parsedChunks.entry.name = aiTitle;
+      }
+    }
   } finally {
     await fh.close();
   }
@@ -950,7 +980,11 @@ async function hydrateClaudeIndexedEntry(
   // the absent case may fall back to the index customTitle, so a cleared title
   // does not resurrect a stale index name.
   const jsonlTitle = parsedChunks.customTitle;
-  const resolvedName = jsonlTitle === undefined ? base.name : jsonlTitle || undefined;
+  // A session the user has not named, or whose name they cleared, shows
+  // Claude's own title.
+  const resolvedName =
+    (jsonlTitle === undefined ? base.name : jsonlTitle || undefined) ||
+    parsedChunks.aiTitle;
 
   const hydrated: SessionIndexEntry = {
     ...base,
@@ -2041,6 +2075,66 @@ function extractClaudeCustomTitleFromText(text: string): string | undefined {
   return customTitle;
 }
 
+/**
+ * Return the last title Claude gave the session in [text], or undefined when
+ * [text] has no `ai-title` line. Claude Code writes these lines itself, for
+ * every session, a few seconds after the first prompt.
+ */
+function extractClaudeAiTitleFromText(text: string): string | undefined {
+  if (!text.includes('"ai-title"')) return undefined;
+  let aiTitle: string | undefined;
+  for (const line of text.split("\n")) {
+    if (!RE_TYPE_AI_TITLE.test(line)) continue;
+    const match = line.match(RE_AI_TITLE);
+    if (!match) continue;
+    try {
+      const title = (JSON.parse(match[1]) as string).trim();
+      if (title) aiTitle = title;
+    } catch { /* skip */ }
+  }
+  return aiTitle;
+}
+
+/** Largest tail read when looking for Claude's own title. */
+const AI_TITLE_MAX_TAIL = 131072; // 128KB
+
+/**
+ * Find Claude's own title near the end of a transcript. Claude repeats the
+ * title after each turn, so the tail holds it; the read grows from
+ * [startBytes] up to AI_TITLE_MAX_TAIL because large tool results can push it
+ * back.
+ */
+async function findClaudeAiTitleInTail(
+  fh: FileHandle,
+  fileSize: number,
+  startBytes = TAIL_BYTES,
+): Promise<string | undefined> {
+  for (let bytes = startBytes; ; bytes *= 2) {
+    const readSize = Math.min(bytes, fileSize, AI_TITLE_MAX_TAIL);
+    const buf = Buffer.alloc(readSize);
+    await fh.read(buf, 0, readSize, fileSize - readSize);
+    const title = extractClaudeAiTitleFromText(buf.toString("utf-8"));
+    if (title) return title;
+    if (readSize >= fileSize || readSize >= AI_TITLE_MAX_TAIL) return undefined;
+  }
+}
+
+async function getClaudeJsonlAiTitle(filePath: string): Promise<string | undefined> {
+  let fh;
+  try {
+    fh = await open(filePath, "r");
+  } catch {
+    return undefined;
+  }
+  try {
+    const { size } = await fh.stat();
+    if (size === 0) return undefined;
+    return await findClaudeAiTitleInTail(fh, size);
+  } finally {
+    await fh.close();
+  }
+}
+
 async function getClaudeJsonlCustomTitle(filePath: string): Promise<string | undefined> {
   let fh;
   try {
@@ -2112,6 +2206,26 @@ export async function getClaudeSessionName(
     return jsonlTitle || undefined;
   }
   return entry?.customTitle || undefined;
+}
+
+/**
+ * Look up the title Claude itself gave a session. Claude Code writes it to
+ * the transcript a few seconds after the first prompt; a session the user has
+ * not named is shown under it.
+ */
+export async function getClaudeSessionAiTitle(
+  projectPath: string,
+  claudeSessionId: string,
+): Promise<string | undefined> {
+  return getClaudeJsonlAiTitle(
+    join(
+      homedir(),
+      ".claude",
+      "projects",
+      pathToSlug(projectPath),
+      `${claudeSessionId}.jsonl`,
+    ),
+  );
 }
 
 /**

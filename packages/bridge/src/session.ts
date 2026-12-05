@@ -9,6 +9,7 @@ import {
   claudeAbandonedBranchUuids,
   codexUserTurnUuid,
   isCodexUserTurnUuid,
+  getClaudeSessionAiTitle,
   renameClaudeSession,
   renameCodexSession,
   saveCodexSessionAdditionalWritableRoots,
@@ -174,6 +175,13 @@ export interface SessionInfo {
   autoRename?: boolean;
   /** Prevents automatic rename from running more than once. */
   autoRenameAttempted?: boolean;
+  /**
+   * `name` is the title Claude gave the session, not a name the user chose.
+   * Such a name is shown but never saved as the session's custom title.
+   */
+  nameIsClaudeTitle?: boolean;
+  /** A pending look-up of Claude's own title. */
+  claudeTitleTimer?: ReturnType<typeof setTimeout>;
 }
 
 export interface HistoryEntry {
@@ -709,9 +717,10 @@ export class SessionManager {
       gitBranch,
       worktreePath: wtPath,
       worktreeBranch: wtBranch,
-      // Antigravity titles its own sessions; the Bridge never prompts for one.
+      // Claude and Antigravity title their own sessions; the Bridge prompts
+      // for a name only for Codex.
       autoRename:
-        effectiveProvider !== "antigravity" &&
+        effectiveProvider === "codex" &&
         options?.autoRename === true &&
         !options.sessionId &&
         !options.continueMode &&
@@ -1089,6 +1098,11 @@ export class SessionManager {
         if (msg.type === "result") {
           this.backfillUserUuidsFromDisk(session);
           this.scheduleAutoRename(session);
+          this.scheduleClaudeTitleLookup(session, [0, 5_000]);
+        } else if (msg.type === "assistant") {
+          // Claude writes its title a few seconds after the first prompt,
+          // without announcing it.
+          this.scheduleClaudeTitleLookup(session, [1_000, 4_000, 15_000]);
         }
       } catch (err) {
         console.error(
@@ -1238,7 +1252,7 @@ export class SessionManager {
     // or JSONL file was available.
     if (proc instanceof SdkProcess) {
       proc.on("session_end", async () => {
-        if (!session.name) return;
+        if (!session.name || session.nameIsClaudeTitle) return;
         try {
           if (session.provider === "claude" && session.claudeSessionId) {
             await renameClaudeSession(
@@ -2245,6 +2259,45 @@ export class SessionManager {
       session.historyEntries[0]?.seq ?? session.historyRevision + 1;
   }
 
+  /**
+   * Show a Claude session under the title Claude gave it, while the user has
+   * given it no name. Each entry of `delaysMs` is one look-up, tried in turn
+   * until the title is found.
+   */
+  private scheduleClaudeTitleLookup(
+    session: SessionInfo,
+    delaysMs: readonly number[],
+  ): void {
+    if (session.provider !== "claude" || session.name) return;
+    if (session.claudeTitleTimer || delaysMs.length === 0) return;
+    const [delayMs, ...rest] = delaysMs;
+    session.claudeTitleTimer = setTimeout(() => {
+      void this.adoptClaudeTitle(session).then((settled) => {
+        session.claudeTitleTimer = undefined;
+        if (!settled) this.scheduleClaudeTitleLookup(session, rest);
+      });
+    }, delayMs);
+    session.claudeTitleTimer.unref?.();
+  }
+
+  /** Returns false when Claude has not written a title yet. */
+  private async adoptClaudeTitle(session: SessionInfo): Promise<boolean> {
+    const stale = () =>
+      this.sessions.get(session.id) !== session || Boolean(session.name);
+    if (stale()) return true;
+    if (!session.claudeSessionId) return false;
+    const title = await getClaudeSessionAiTitle(
+      session.worktreePath ?? session.projectPath,
+      session.claudeSessionId,
+    ).catch(() => undefined);
+    if (stale()) return true;
+    if (!title) return false;
+    session.name = title;
+    session.nameIsClaudeTitle = true;
+    this.onSessionUpdated?.(session.id);
+    return true;
+  }
+
   private scheduleAutoRename(session: SessionInfo): void {
     if (!this.shouldAutoRename(session)) return;
     session.autoRenameAttempted = true;
@@ -2285,12 +2338,6 @@ export class SessionManager {
     const name = await generateAutoRenameName({
       provider: session.provider,
       projectPath: session.worktreePath ?? session.projectPath,
-      model:
-        session.provider === "claude"
-          ? session.process instanceof SdkProcess
-            ? session.process.model
-            : undefined
-          : session.codexSettings?.model,
       transcript,
     });
     if (!name || session.name) return;
@@ -2307,15 +2354,6 @@ export class SessionManager {
     session: SessionInfo,
     name: string,
   ): Promise<boolean> {
-    if (session.provider === "claude" && session.claudeSessionId) {
-      await renameClaudeSession(
-        session.worktreePath ?? session.projectPath,
-        session.claudeSessionId,
-        name,
-      );
-      return true;
-    }
-
     if (session.provider !== "codex") return false;
     if (session.process instanceof CodexProcess) {
       try {
@@ -2414,6 +2452,7 @@ export class SessionManager {
     }
     session.queuedInput = undefined;
     clearTimeout(session.usageLimitTimer);
+    clearTimeout(session.claudeTitleTimer);
     session.usageLimitTimer = undefined;
     session.lastActivityAt = new Date();
     this.broadcastQueue(session);
@@ -2539,6 +2578,7 @@ export class SessionManager {
 
   private scheduleUsageLimitQueue(session: SessionInfo): void {
     clearTimeout(session.usageLimitTimer);
+    clearTimeout(session.claudeTitleTimer);
     session.usageLimitTimer = undefined;
     if (!session.queuedInput || !this.isUsageLimited(session.id)) return;
     const retryAt = session.usageLimitUntil!;
@@ -2627,6 +2667,7 @@ export class SessionManager {
     }
 
     clearTimeout(session.usageLimitTimer);
+    clearTimeout(session.claudeTitleTimer);
     session.usageLimitTimer = undefined;
     session.queuedInput = undefined;
     this.broadcastQueue(session);
@@ -3165,7 +3206,10 @@ export class SessionManager {
     const session = this.sessions.get(id);
     if (!session) return false;
     session.name = name ?? undefined;
+    session.nameIsClaudeTitle = false;
     session.autoRenameAttempted = true;
+    // A session whose name was cleared goes back to Claude's own title.
+    if (!session.name) this.scheduleClaudeTitleLookup(session, [0]);
     return true;
   }
 
@@ -3183,6 +3227,7 @@ export class SessionManager {
     this.messenger?.onSessionGone(sessionPeer(session));
     this.revokeSessionToolToken(id);
     clearTimeout(session.usageLimitTimer);
+    clearTimeout(session.claudeTitleTimer);
     session.process.stop();
     session.process.removeAllListeners();
     this.processMessageDelivery.delete(id);

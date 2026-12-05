@@ -35,6 +35,17 @@ const { codexInstances, sdkInstances, fakeDirs, fakeFiles } = vi.hoisted(
   }),
 );
 
+const { claudeAiTitleMock, renameClaudeSessionMock } = vi.hoisted(() => ({
+  claudeAiTitleMock: vi.fn(async (): Promise<string | undefined> => undefined),
+  renameClaudeSessionMock: vi.fn(async () => true),
+}));
+
+vi.mock("./sessions-index.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./sessions-index.js")>()),
+  getClaudeSessionAiTitle: claudeAiTitleMock,
+  renameClaudeSession: renameClaudeSessionMock,
+}));
+
 vi.mock("node:fs", () => {
   const normalize = (value: unknown): string =>
     String(value).replaceAll("\\", "/");
@@ -2979,5 +2990,98 @@ describe("SessionManager claude UUID backfill", () => {
     if (!result || result.type !== "tool_result") return;
     expect(result.images).toHaveLength(1);
     expect("skipGallery" in result).toBe(false);
+  });
+});
+
+describe("SessionManager Claude session title", () => {
+  beforeEach(() => {
+    sdkInstances.length = 0;
+    claudeAiTitleMock.mockReset();
+    claudeAiTitleMock.mockResolvedValue(undefined);
+    renameClaudeSessionMock.mockClear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const assistantMessage = {
+    type: "assistant",
+    message: {
+      id: "msg_1",
+      role: "assistant",
+      model: "claude-test",
+      content: [{ type: "text", text: "Working on it" }],
+    },
+  };
+
+  function startClaudeSession() {
+    const onSessionUpdated = vi.fn();
+    const manager = new SessionManager(
+      () => {},
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      onSessionUpdated,
+    );
+    // Old clients still ask for a generated name; Claude ignores it.
+    const sessionId = manager.create("/tmp/project-title", { autoRename: true });
+    sdkInstances[0].emit("message", {
+      type: "system",
+      subtype: "init",
+      sessionId: "claude-title-1",
+    });
+    return { manager, sessionId, onSessionUpdated };
+  }
+
+  it("shows Claude's own title before the first turn ends", async () => {
+    const { manager, sessionId } = startClaudeSession();
+
+    sdkInstances[0].emit("message", assistantMessage);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(claudeAiTitleMock).toHaveBeenCalledWith(
+      "/tmp/project-title",
+      "claude-title-1",
+    );
+    expect(manager.summary(sessionId)?.name).toBeUndefined();
+
+    // Claude had not written the title yet; the next look-up finds it.
+    claudeAiTitleMock.mockResolvedValue("Login form fix");
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(manager.summary(sessionId)?.name).toBe("Login form fix");
+
+    // Once shown, the transcript is not read again.
+    const lookups = claudeAiTitleMock.mock.calls.length;
+    sdkInstances[0].emit("message", assistantMessage);
+    sdkInstances[0].emit("message", { type: "result", subtype: "success" });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(claudeAiTitleMock).toHaveBeenCalledTimes(lookups);
+  });
+
+  it("never saves Claude's title as the user's name", async () => {
+    const { manager, sessionId } = startClaudeSession();
+    claudeAiTitleMock.mockResolvedValue("Login form fix");
+    sdkInstances[0].emit("message", { type: "result", subtype: "success" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(manager.summary(sessionId)?.name).toBe("Login form fix");
+
+    sdkInstances[0].emit("session_end");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(renameClaudeSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the user's name and returns to Claude's title when it is cleared", async () => {
+    const { manager, sessionId } = startClaudeSession();
+    claudeAiTitleMock.mockResolvedValue("Login form fix");
+    manager.renameSession(sessionId, "My name");
+
+    sdkInstances[0].emit("message", assistantMessage);
+    sdkInstances[0].emit("message", { type: "result", subtype: "success" });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(claudeAiTitleMock).not.toHaveBeenCalled();
+    expect(manager.summary(sessionId)?.name).toBe("My name");
+
+    manager.renameSession(sessionId, null);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(manager.summary(sessionId)?.name).toBe("Login form fix");
   });
 });

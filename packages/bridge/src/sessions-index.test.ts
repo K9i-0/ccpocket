@@ -26,6 +26,7 @@ import {
   extractMessageImages,
   codexThreadToSessionHistory,
   getSessionHistory,
+  getClaudeSessionAiTitle,
   getClaudeSessionName,
 } from "./sessions-index.js";
 import { buildAutoRenamePrompt } from "./auto-rename.js";
@@ -2989,6 +2990,113 @@ describe("claude namedOnly optimization", () => {
     ).resolves.toBeUndefined();
   });
 
+  function claudeAiTitleLine(sessionId: string, aiTitle: string): string {
+    return JSON.stringify({ type: "ai-title", aiTitle, sessionId });
+  }
+
+  function claudeFiller(lines: number): string[] {
+    return Array.from({ length: lines }, (_, i) =>
+      JSON.stringify({
+        type: "assistant",
+        message: { role: "assistant", content: [{ type: "text", text: "x".repeat(1024) }] },
+        timestamp: `2026-02-13T12:${String(i % 60).padStart(2, "0")}:00.000Z`,
+      }),
+    );
+  }
+
+  it("shows an unnamed Claude session under Claude's own title", async () => {
+    const projectDir = join(tempHome, ".claude", "projects", pathToSlug("/tmp/project-a"));
+    mkdirSync(projectDir, { recursive: true });
+    writeFileSync(
+      join(projectDir, "titled.jsonl"),
+      [
+        claudeUserLine("fix the login form", "2026-02-13T12:00:00.000Z"),
+        claudeAiTitleLine("titled", "Old \"login\" title"),
+        claudeAiTitleLine("titled", "Login form \"fix\""),
+      ].join("\n") + "\n",
+    );
+    // The user's name wins, wherever Claude's title sits in the transcript.
+    writeFileSync(
+      join(projectDir, "user-named.jsonl"),
+      [
+        claudeUserLine("update dependencies", "2026-02-13T12:10:00.000Z"),
+        claudeTitleLine("user-named", "My name"),
+        claudeAiTitleLine("user-named", "Dependency update"),
+      ].join("\n") + "\n",
+    );
+    // Clearing the name goes back to Claude's title.
+    writeFileSync(
+      join(projectDir, "cleared.jsonl"),
+      [
+        claudeUserLine("write the docs", "2026-02-13T12:20:00.000Z"),
+        claudeAiTitleLine("cleared", "Docs"),
+        claudeTitleLine("cleared", "My docs"),
+        claudeTitleLine("cleared", ""),
+      ].join("\n") + "\n",
+    );
+
+    const result = await getAllRecentSessions({ provider: "claude", limit: 200 });
+    expect(
+      result.sessions.map((s) => [s.sessionId, s.name]).sort(),
+    ).toEqual([
+      ["cleared", "Docs"],
+      ["titled", 'Login form "fix"'],
+      ["user-named", "My name"],
+    ]);
+
+    // Claude's title is not a name the user gave.
+    const named = await getAllRecentSessions({
+      provider: "claude",
+      namedOnly: true,
+      limit: 200,
+    });
+    expect(named.sessions.map((s) => s.sessionId)).toEqual(["user-named"]);
+    await expect(
+      getClaudeSessionName("/tmp/project-a", "titled"),
+    ).resolves.toBeUndefined();
+    await expect(
+      getClaudeSessionAiTitle("/tmp/project-a", "titled"),
+    ).resolves.toBe('Login form "fix"');
+    await expect(
+      getClaudeSessionAiTitle("/tmp/project-a", "missing"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("finds Claude's title beyond the regular tail of a large transcript", async () => {
+    const projectDir = join(tempHome, ".claude", "projects", pathToSlug("/tmp/project-a"));
+    mkdirSync(projectDir, { recursive: true });
+    // The title sits about 40KB from both ends: outside the 16KB head and
+    // the 8KB tail.
+    writeFileSync(
+      join(projectDir, "deep-title.jsonl"),
+      [
+        claudeUserLine("large session", "2026-02-13T11:59:00.000Z"),
+        ...claudeFiller(40),
+        claudeAiTitleLine("deep-title", "Deep title"),
+        ...claudeFiller(40),
+      ].join("\n") + "\n",
+    );
+    // No title within reach: the session stays unnamed.
+    writeFileSync(
+      join(projectDir, "no-title.jsonl"),
+      [
+        claudeUserLine("untitled session", "2026-02-13T11:58:00.000Z"),
+        ...claudeFiller(40),
+      ].join("\n") + "\n",
+    );
+
+    const result = await getAllRecentSessions({ provider: "claude", limit: 200 });
+    expect(
+      result.sessions.map((s) => [s.sessionId, s.name]).sort(),
+    ).toEqual([
+      ["deep-title", "Deep title"],
+      ["no-title", undefined],
+    ]);
+    await expect(
+      getClaudeSessionAiTitle("/tmp/project-a", "deep-title"),
+    ).resolves.toBe("Deep title");
+  });
+
   it("excludes unnamed jsonl-only Claude sessions when namedOnly=true", async () => {
     const projectDir = join(tempHome, ".claude", "projects", "-tmp-project-a");
     mkdirSync(projectDir, { recursive: true });
@@ -3077,6 +3185,74 @@ describe("claude namedOnly optimization", () => {
     expect(result.sessions[0].projectPath).toBe("/Users/test/big-image-project");
     expect(result.sessions[0].gitBranch).toBe("main");
     expect(result.sessions[0].firstPrompt).toBe("Please inspect this screenshot.");
+  });
+
+  it("shows indexed Claude sessions under Claude's own title", async () => {
+    const projectDir = join(tempHome, ".claude", "projects", "-tmp-project-a");
+    mkdirSync(projectDir, { recursive: true });
+
+    const userLine = JSON.stringify({
+      type: "user",
+      message: { role: "user", content: "hello" },
+      cwd: "/tmp/project-a",
+      gitBranch: "main",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      uuid: "user-1",
+    });
+    const indexEntry = (sessionId: string, customTitle?: string) => ({
+      sessionId,
+      fullPath: join(projectDir, `${sessionId}.jsonl`),
+      fileMtime: Date.now(),
+      firstPrompt: "hello",
+      messageCount: 1,
+      created: "2026-01-01T00:00:00.000Z",
+      modified: "2026-01-01T00:00:00.000Z",
+      gitBranch: "main",
+      projectPath: "/tmp/project-a",
+      isSidechain: false,
+      ...(customTitle ? { customTitle } : {}),
+    });
+    const aiTitle = (sessionId: string) =>
+      JSON.stringify({ type: "ai-title", aiTitle: "Claude title", sessionId });
+    writeFileSync(
+      join(projectDir, "indexed-ai.jsonl"),
+      [userLine, aiTitle("indexed-ai")].join("\n"),
+    );
+    // A name in the index is the user's and wins.
+    writeFileSync(
+      join(projectDir, "indexed-named.jsonl"),
+      [userLine, aiTitle("indexed-named")].join("\n"),
+    );
+    writeFileSync(
+      join(projectDir, "sessions-index.json"),
+      JSON.stringify({
+        version: 1,
+        entries: [
+          indexEntry("indexed-ai"),
+          indexEntry("indexed-named", "Index name"),
+        ],
+      }),
+    );
+
+    const result = await getAllRecentSessions({
+      provider: "claude",
+      projectPath: "/tmp/project-a",
+      limit: 200,
+    });
+    expect(
+      result.sessions.map((s) => [s.sessionId, s.name]).sort(),
+    ).toEqual([
+      ["indexed-ai", "Claude title"],
+      ["indexed-named", "Index name"],
+    ]);
+
+    const named = await getAllRecentSessions({
+      provider: "claude",
+      projectPath: "/tmp/project-a",
+      namedOnly: true,
+      limit: 200,
+    });
+    expect(named.sessions.map((s) => s.sessionId)).toEqual(["indexed-named"]);
   });
 
   it("hydrates indexed Claude session names from JSONL custom-title entries", async () => {

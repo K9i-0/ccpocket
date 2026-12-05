@@ -40,7 +40,6 @@ export interface AutoRenameTranscript {
 export interface AutoRenameOptions {
   provider: Provider;
   projectPath: string;
-  model?: string;
   transcript: AutoRenameTranscript;
 }
 
@@ -149,20 +148,17 @@ export function sanitizeAutoRenameName(output: string): string | null {
 /** Upper bound for a single auto-rename CLI invocation. */
 export const AUTO_RENAME_TIMEOUT_MS = 45_000;
 
+/**
+ * Ask Codex for a session name. Claude and Antigravity title their own
+ * sessions, so no name is generated for them.
+ */
 export async function generateAutoRenameName(
   options: AutoRenameOptions,
 ): Promise<string | null> {
+  if (options.provider !== "codex") return null;
   const cwd = resolve(options.projectPath);
   const prompt = buildAutoRenamePrompt(options.transcript);
-  const output =
-    options.provider === "codex"
-      ? await runCodexAutoRename(cwd, prompt)
-      : await runCli(
-          "claude",
-          ["-p", ...(options.model ? ["--model", options.model] : []), prompt],
-          cwd,
-        );
-  return sanitizeAutoRenameName(output);
+  return sanitizeAutoRenameName(await runCodexAutoRename(cwd, prompt));
 }
 
 /**
