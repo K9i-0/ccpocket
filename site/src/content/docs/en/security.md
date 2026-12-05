@@ -1,19 +1,50 @@
 ---
 title: Security & macOS Permissions
-description: How self-hosted Bridge works, API key auth, allowed directories, and why macOS asks for permissions.
+description: How self-hosted Bridge works, how push notifications are handled, API key auth, allowed directories, and why macOS asks for permissions.
 ---
 
-Sozoro is a **self-hosted, mobile-first ADE (Agentic Development Environment)** built around a local-first architecture.
+Sozoro is a **self-hosted, mobile-first ADE (Agentic Development Environment)** for driving the Codex, Claude, and Antigravity that run on your own Mac or PC from your phone. Your phone connects straight to your computer; session traffic never passes through a Sozoro server.
 
 ## Local-first architecture
 
 ```text
-Sozoro App  <-- LAN / Tailscale -->  Bridge Server on your computer  <-->  Codex / Claude / Antigravity
+Sozoro App  <-- LAN / Tailscale -->  Bridge Server on your Mac or PC  <-->  Codex / Claude / Antigravity
 ```
 
-- Source code, Git repositories, and agent credentials **stay on your own machine**.
-- Nothing is uploaded to a hosted Sozoro cloud IDE.
-- AI requests go directly from your host machine's official agent runtime (Codex / Claude Agent SDK / `agy`) to your configured provider.
+- Git repositories, config files, and agent credentials **stay on your own Mac or PC**. Nothing is handed to a Sozoro server for hosting.
+- Everything you do from the phone (prompts, approvals, diffs, files) goes directly to Bridge Server over your LAN or Tailscale. Sozoro does not run a relay server for sessions.
+- AI requests go directly from the official agent runtime on your Mac or PC (Codex / Claude Agent SDK / `agy`) to your configured provider.
+- Push notifications are the exception: only when you turn them on, a short notification text goes through Firebase (next section).
+
+## Push notifications are the one exception
+
+Session traffic travels directly between your phone and your own Mac or PC and never passes through a Sozoro server. Push notifications are the exception: reaching a phone whose app is closed requires Apple's and Google's delivery networks, so notifications go through Firebase.
+
+```text
+Bridge Server on your Mac or PC  --HTTPS-->  Sozoro push relay (Cloud Functions)  -->  Firebase Cloud Messaging / APNs  -->  your phone
+```
+
+Notifications are off by default. This path is used only after you turn them on in the app's settings, per Mac or PC.
+
+### What a notification contains
+
+| | Standard | Privacy mode |
+|---|---|---|
+| Title | A fixed phrase such as "Approval needed", the session name, and the project folder name | Fixed phrase only |
+| Body | The name of the tool waiting for approval; the first 120 characters of the agent's question; on completion or failure, the first 120 characters of the result or error plus duration and cost | Fixed phrase only (duration and cost on completion) |
+| Hidden data | Session ID, agent type, tool name, tool call ID | Same |
+
+File contents, diffs, full conversations, API keys, and credentials are never sent in either mode. In standard mode, the first 120 characters of a question or result may include a code fragment or file name. To avoid that, turn on **Privacy mode** ("Hide project names and content from notifications") in settings. If any device registered to a Bridge has it on, every notification from that Bridge is sent in privacy mode.
+
+### How the relay handles data
+
+- **No account**: Bridge gets an ID through Firebase Anonymous Authentication. It is not tied to a name or email address.
+- **Only the destination is stored**: the relay stores the device's push token, its OS type, the notification language, and registration timestamps. Notification titles and bodies are neither stored nor logged. Logs contain the Bridge's anonymous ID, the notification type, and delivery counts.
+- **No sending to another Bridge**: destinations are limited to the devices registered under the authenticated anonymous ID; an ID supplied in the request is ignored.
+- **Turning it off removes the token**: disabling notifications deletes that device's token from the relay. Tokens that have become invalid are deleted automatically on send.
+- **Rate limit**: one Bridge can send up to 30 notifications per minute.
+
+The connection from Bridge to the relay is encrypted with HTTPS. From there Firebase Cloud Messaging and APNs deliver the notification, so its content passes through Google's and Apple's delivery infrastructure (it is not end-to-end encrypted). If you do not want any content to leave, use privacy mode or keep notifications off. The relay's code is public at [functions/src/index.ts](https://github.com/K9i-0/sozoro/blob/main/functions/src/index.ts).
 
 ## Authentication & access control
 
