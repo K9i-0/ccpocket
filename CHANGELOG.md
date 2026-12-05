@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.206.0] - 2026-12-05
+
+### Added
+
+- Logo: the Sozoro logo (three double rings) replaces the "Sozoro" text in the session list header. Its style is chosen in Settings > Appearance: Standard, Theme color or Mono.
+- Session list: the header shows the name of the connected Mac or PC with the connection status below it, such as "Connected over LAN" or "Connected over Tailscale". While reconnecting, the status takes the place of the reconnect banner.
+- Connections: each saved Mac or PC has an icon you choose when editing it: laptop, desktop or server.
+- App icon: Supporters choose from four new icons of the rings (light or dark, theme color or mono). A previously selected Supporter icon moves to its closest new one.
+
+### Changed
+
+- The app says "Mac or PC" where it used to say "Bridge" or "machine" for the connection target. The connect screen is titled "Connect to your Mac or PC" and shows the logo on a laptop.
+- iOS: "Try without connecting" moved to the bottom of the connect screen as small text.
+
 ## [1.205.0] - 2026-12-04
 
 ### Added
