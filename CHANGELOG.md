@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.208.0] - 2026-12-05
+
+### Changed
+
+- Session list: in the history list sorted by date, a card under a date header shows the time of its last update instead of repeating the date. Pinned cards and the view grouped by project still show the date.
+
 ## [1.207.0] - 2026-12-05
 
 ### Changed
