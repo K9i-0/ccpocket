@@ -4799,6 +4799,42 @@ abstract class AppLocalizations {
   /// **'新規セッションのフォルダ選択に「.」で始まるフォルダを表示します。'**
   String get showHiddenDirectoriesSubtitle;
 
+  /// No description provided for @bridgeStatusLocal.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末に接続中'**
+  String get bridgeStatusLocal;
+
+  /// No description provided for @bridgeStatusLan.
+  ///
+  /// In ja, this message translates to:
+  /// **'LAN で接続中'**
+  String get bridgeStatusLan;
+
+  /// No description provided for @bridgeStatusTailscale.
+  ///
+  /// In ja, this message translates to:
+  /// **'Tailscale で接続中'**
+  String get bridgeStatusTailscale;
+
+  /// No description provided for @bridgeStatusSsh.
+  ///
+  /// In ja, this message translates to:
+  /// **'SSH で接続中'**
+  String get bridgeStatusSsh;
+
+  /// No description provided for @bridgeStatusConnected.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続中'**
+  String get bridgeStatusConnected;
+
+  /// No description provided for @bridgeStatusReconnecting.
+  ///
+  /// In ja, this message translates to:
+  /// **'再接続中…'**
+  String get bridgeStatusReconnecting;
+
   /// No description provided for @showBridgeNameInSessionList.
   ///
   /// In ja, this message translates to:
@@ -4808,7 +4844,7 @@ abstract class AppLocalizations {
   /// No description provided for @showBridgeNameInSessionListSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'複数のBridgeが登録されているとき、接続中のBridge名をセッション一覧に表示します。'**
+  /// **'接続中の Bridge 名をセッション一覧のヘッダーに表示します。'**
   String get showBridgeNameInSessionListSubtitle;
 
   /// No description provided for @prioritizePinnedRunningSessions.

@@ -2522,11 +2522,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showHiddenDirectoriesSubtitle => '在新建会话的文件夹浏览器中显示以 . 开头的文件夹。';
 
   @override
+  String get bridgeStatusLocal => '已连接到本机';
+
+  @override
+  String get bridgeStatusLan => '通过局域网连接';
+
+  @override
+  String get bridgeStatusTailscale => '通过 Tailscale 连接';
+
+  @override
+  String get bridgeStatusSsh => '通过 SSH 连接';
+
+  @override
+  String get bridgeStatusConnected => '已连接';
+
+  @override
+  String get bridgeStatusReconnecting => '正在重新连接…';
+
+  @override
   String get showBridgeNameInSessionList => '显示 Bridge 名称';
 
   @override
-  String get showBridgeNameInSessionListSubtitle =>
-      '注册多个 Bridge 时，在会话列表中显示当前连接的 Bridge 名称。';
+  String get showBridgeNameInSessionListSubtitle => '在会话列表顶部显示当前连接的 Bridge 名称。';
 
   @override
   String get prioritizePinnedRunningSessions => '置顶的运行中会话优先显示';

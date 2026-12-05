@@ -2648,11 +2648,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Include folders beginning with . when choosing a folder for a new session.';
 
   @override
+  String get bridgeStatusLocal => 'Connected on this device';
+
+  @override
+  String get bridgeStatusLan => 'Connected over LAN';
+
+  @override
+  String get bridgeStatusTailscale => 'Connected over Tailscale';
+
+  @override
+  String get bridgeStatusSsh => 'Connected over SSH';
+
+  @override
+  String get bridgeStatusConnected => 'Connected';
+
+  @override
+  String get bridgeStatusReconnecting => 'Reconnecting…';
+
+  @override
   String get showBridgeNameInSessionList => 'Show Bridge name';
 
   @override
   String get showBridgeNameInSessionListSubtitle =>
-      'Show the connected Bridge name in the session list when multiple Bridges are registered.';
+      'Show the connected Bridge name in the session list header.';
 
   @override
   String get prioritizePinnedRunningSessions => 'Pinned running sessions first';

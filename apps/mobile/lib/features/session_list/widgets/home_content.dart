@@ -96,6 +96,9 @@ List<_ProjectSessionGroup> _groupSessionsByProject({
 
 class HomeContent extends StatefulWidget {
   final BridgeConnectionState connectionState;
+
+  /// False when the header above already says that the app is reconnecting.
+  final bool showReconnectBanner;
   final String? bridgeVersion;
   final String? latestBridgeVersion;
   final List<SessionInfo> sessions;
@@ -196,6 +199,7 @@ class HomeContent extends StatefulWidget {
   const HomeContent({
     super.key,
     required this.connectionState,
+    this.showReconnectBanner = true,
     this.bridgeVersion,
     this.latestBridgeVersion,
     required this.sessions,
@@ -614,6 +618,7 @@ class HomeContentState extends State<HomeContent> {
         widget.accumulatedProjectPaths.isNotEmpty ||
         widget.workspaceProjects.isNotEmpty;
     final isReconnecting =
+        widget.showReconnectBanner &&
         widget.connectionState == BridgeConnectionState.reconnecting;
     final updateBanner = _buildUpdateBanner();
     final supportBannerService = context.read<SupportBannerService>();

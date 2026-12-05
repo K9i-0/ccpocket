@@ -2569,11 +2569,29 @@ class AppLocalizationsKo extends AppLocalizations {
       '새 세션의 폴더 선택 화면에 .으로 시작하는 폴더를 표시합니다.';
 
   @override
+  String get bridgeStatusLocal => '이 기기에 연결됨';
+
+  @override
+  String get bridgeStatusLan => 'LAN으로 연결됨';
+
+  @override
+  String get bridgeStatusTailscale => 'Tailscale로 연결됨';
+
+  @override
+  String get bridgeStatusSsh => 'SSH로 연결됨';
+
+  @override
+  String get bridgeStatusConnected => '연결됨';
+
+  @override
+  String get bridgeStatusReconnecting => '다시 연결하는 중…';
+
+  @override
   String get showBridgeNameInSessionList => 'Bridge 이름 표시';
 
   @override
   String get showBridgeNameInSessionListSubtitle =>
-      '여러 Bridge가 등록되어 있을 때 세션 목록에 연결된 Bridge 이름을 표시합니다.';
+      '연결된 Bridge 이름을 세션 목록 헤더에 표시합니다.';
 
   @override
   String get prioritizePinnedRunningSessions => '고정한 실행 중 세션을 위에 표시';

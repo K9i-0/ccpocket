@@ -2552,11 +2552,29 @@ class AppLocalizationsJa extends AppLocalizations {
       '新規セッションのフォルダ選択に「.」で始まるフォルダを表示します。';
 
   @override
+  String get bridgeStatusLocal => 'この端末に接続中';
+
+  @override
+  String get bridgeStatusLan => 'LAN で接続中';
+
+  @override
+  String get bridgeStatusTailscale => 'Tailscale で接続中';
+
+  @override
+  String get bridgeStatusSsh => 'SSH で接続中';
+
+  @override
+  String get bridgeStatusConnected => '接続中';
+
+  @override
+  String get bridgeStatusReconnecting => '再接続中…';
+
+  @override
   String get showBridgeNameInSessionList => 'Bridge名を表示';
 
   @override
   String get showBridgeNameInSessionListSubtitle =>
-      '複数のBridgeが登録されているとき、接続中のBridge名をセッション一覧に表示します。';
+      '接続中の Bridge 名をセッション一覧のヘッダーに表示します。';
 
   @override
   String get prioritizePinnedRunningSessions => 'ピン留めした実行中セッションを上に表示';

@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/logo_style.dart';
 import '../../../router/app_router.dart';
 import '../../../services/app_update_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/sozoro_logo.dart';
 import '../../../widgets/workspace_pane_chrome.dart';
 
@@ -21,6 +22,12 @@ class SessionListSliverAppBar extends StatelessWidget {
   final bool forceElevated;
   final double? toolbarHeight;
   final String? bridgeLabel;
+
+  /// Connection status under the Bridge name, such as "Connected over LAN".
+  final String? statusLabel;
+
+  /// Shows [statusLabel] as work in progress (while reconnecting).
+  final bool reconnecting;
   final LogoStyle logoStyle;
 
   /// False when the actions live in the iPhone Duo control strip instead.
@@ -34,6 +41,8 @@ class SessionListSliverAppBar extends StatelessWidget {
     this.forceElevated = false,
     this.toolbarHeight,
     this.bridgeLabel,
+    this.statusLabel,
+    this.reconnecting = false,
     this.logoStyle = LogoStyle.standard,
     this.showActions = true,
   });
@@ -52,6 +61,8 @@ class SessionListSliverAppBar extends StatelessWidget {
               onTap: onTitleTap,
               child: _SessionListTitle(
                 label: bridgeLabel,
+                statusLabel: statusLabel,
+                reconnecting: reconnecting,
                 logoStyle: logoStyle,
               ),
             )
@@ -118,6 +129,12 @@ class SessionListPaneHeader extends StatelessWidget {
   final VoidCallback? onDisconnect;
   final VoidCallback? onToggleSidebar;
   final String? bridgeLabel;
+
+  /// Connection status under the Bridge name, such as "Connected over LAN".
+  final String? statusLabel;
+
+  /// Shows [statusLabel] as work in progress (while reconnecting).
+  final bool reconnecting;
   final LogoStyle logoStyle;
 
   /// False while disconnected: the connect screen shows the logo itself.
@@ -133,6 +150,8 @@ class SessionListPaneHeader extends StatelessWidget {
     this.onDisconnect,
     this.onToggleSidebar,
     this.bridgeLabel,
+    this.statusLabel,
+    this.reconnecting = false,
     this.logoStyle = LogoStyle.standard,
     this.showLogo = true,
     this.showActions = true,
@@ -208,6 +227,8 @@ class SessionListPaneHeader extends StatelessWidget {
                       child: _SessionListTitle(
                         key: const ValueKey('session_list_pane_title'),
                         label: bridgeLabel,
+                        statusLabel: statusLabel,
+                        reconnecting: reconnecting,
                         logoStyle: logoStyle,
                       ),
                     ),
@@ -259,30 +280,88 @@ class SessionListPaneHeader extends StatelessWidget {
   }
 }
 
-/// The logo, followed by the Bridge name when there is one to show.
+/// The logo, followed by the Bridge name and the connection status when
+/// there is one to show.
 class _SessionListTitle extends StatelessWidget {
   final String? label;
+  final String? statusLabel;
+  final bool reconnecting;
   final LogoStyle logoStyle;
 
-  const _SessionListTitle({super.key, this.label, required this.logoStyle});
+  const _SessionListTitle({
+    super.key,
+    this.label,
+    this.statusLabel,
+    this.reconnecting = false,
+    required this.logoStyle,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final label = this.label;
+    final statusLabel = this.statusLabel;
+    final hasLabel = label != null && label.isNotEmpty;
+    final hasStatus = statusLabel != null && statusLabel.isNotEmpty;
     final logo = SozoroLogo(style: logoStyle);
-    if (label == null || label.isEmpty) return logo;
+    if (!hasLabel && !hasStatus) return logo;
+
+    final statusColor = reconnecting
+        ? theme.extension<AppColors>()?.statusApproval ??
+              theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         logo,
         const SizedBox(width: 10),
         Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasLabel)
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+              if (hasStatus)
+                Row(
+                  key: const ValueKey('session_list_connection_status'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (reconnecting) ...[
+                      SizedBox(
+                        width: 10,
+                        height: 10,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.5,
+                          color: statusColor,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 12,
+                          height: 1.3,
+                          color: statusColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
         ),
       ],

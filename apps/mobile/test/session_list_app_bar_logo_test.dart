@@ -69,6 +69,50 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('shows the connection status under the Bridge name', (
+    tester,
+  ) async {
+    Widget header({required bool reconnecting}) => _wrap(
+      _sliver(
+        SessionListSliverAppBar(
+          onTitleTap: () {},
+          onDisconnect: () {},
+          bridgeLabel: 'MacBook Pro',
+          statusLabel: reconnecting ? 'Reconnecting' : 'Connected over LAN',
+          reconnecting: reconnecting,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(header(reconnecting: false));
+    expect(find.text('MacBook Pro'), findsOneWidget);
+    expect(find.text('Connected over LAN'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.pumpWidget(header(reconnecting: true));
+    expect(find.text('Reconnecting'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('shows the status alone when the Bridge name is hidden', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        _sliver(
+          SessionListSliverAppBar(
+            onTitleTap: () {},
+            onDisconnect: () {},
+            statusLabel: 'Connected over LAN',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SozoroLogo), findsOneWidget);
+    expect(find.text('Connected over LAN'), findsOneWidget);
+  });
+
   testWidgets('does not repeat the Bridge name beside the Bridge menu', (
     tester,
   ) async {

@@ -63,6 +63,7 @@ export 'services/session_resume_coordinator.dart'
 
 import 'services/session_resume_coordinator.dart';
 import '../../models/logo_style.dart';
+import '../../utils/bridge_link_kind.dart';
 import '../../widgets/app_toast.dart';
 
 // ---- Testable helpers (top-level) ----
@@ -2246,7 +2247,6 @@ class _SessionListScreenState extends State<SessionListScreen>
     if (!settingsState.showBridgeNameInSessionList) return null;
 
     final machines = machineState?.machines ?? const <MachineWithStatus>[];
-    if (machines.length < 2) return null;
 
     final activeMachineId = settingsState.activeMachineId;
     if (activeMachineId != null) {
@@ -2261,6 +2261,47 @@ class _SessionListScreenState extends State<SessionListScreen>
     final machine = _machineForBridgeUrl(machines, url);
     if (machine != null) return machine.displayName;
     return _bridgeLabelFromUrl(url);
+  }
+
+  /// Status line under the Bridge name: how the app reaches the Bridge, or
+  /// that it is reconnecting.
+  String _connectionStatusLabel(
+    AppLocalizations l,
+    BridgeConnectionState connectionState,
+    MachineManagerState? machineState,
+  ) {
+    if (connectionState == BridgeConnectionState.reconnecting) {
+      return l.bridgeStatusReconnecting;
+    }
+    final url = context.read<BridgeService>().lastUrl;
+    final machine = _machineForBridgeUrl(
+      machineState?.machines ?? const <MachineWithStatus>[],
+      url,
+    );
+    return switch (bridgeLinkKindOf(
+      url,
+      sshEnabled: machine?.sshEnabled ?? false,
+    )) {
+      BridgeLinkKind.local => l.bridgeStatusLocal,
+      BridgeLinkKind.lan => l.bridgeStatusLan,
+      BridgeLinkKind.tailscale => l.bridgeStatusTailscale,
+      BridgeLinkKind.ssh => l.bridgeStatusSsh,
+      BridgeLinkKind.other => l.bridgeStatusConnected,
+    };
+  }
+
+  /// Whether the list header has room for the connection status. The iPhone
+  /// Duo strip header and the macOS pane header have no title line, so there
+  /// the reconnect banner stays.
+  bool _headerShowsStatus(BuildContext context) {
+    if (DuoStripScope.hasStrip(context)) return false;
+    if (!widget.embedded) return true;
+    return !resolveWorkspacePaneChrome(
+      platform: Theme.of(context).platform,
+      isAdaptiveWorkspace: true,
+      isLeftPaneVisible: true,
+      slot: WorkspacePaneSlot.left,
+    ).useMacOSAdaptiveChrome;
   }
 
   Machine? _machineForBridgeUrl(List<MachineWithStatus> machines, String? url) {
@@ -2528,6 +2569,15 @@ class _SessionListScreenState extends State<SessionListScreen>
                         ? shell.toggleSidebar
                         : null,
                     bridgeLabel: connectedBridgeLabel,
+                    statusLabel: showConnectedUI
+                        ? _connectionStatusLabel(
+                            l,
+                            connectionState,
+                            machineState,
+                          )
+                        : null,
+                    reconnecting:
+                        connectionState == BridgeConnectionState.reconnecting,
                     logoStyle: logoStyle,
                     showLogo: showConnectedUI,
                     showActions: !hasStrip,
@@ -2638,6 +2688,7 @@ class _SessionListScreenState extends State<SessionListScreen>
             child: HomeContent(
               key: _homeContentKey,
               connectionState: connectionState,
+              showReconnectBanner: !_headerShowsStatus(context),
               bridgeVersion: bridge.bridgeVersion,
               latestBridgeVersion: machineState?.latestBridgeVersion,
               sessions: sessions,
@@ -2811,6 +2862,13 @@ class _SessionListScreenState extends State<SessionListScreen>
                       ? DuoSlimHeader.height + 8
                       : chrome.toolbarHeight,
                   bridgeLabel: connectedBridgeLabel,
+                  statusLabel: _connectionStatusLabel(
+                    AppLocalizations.of(context),
+                    connectionState,
+                    machineState,
+                  ),
+                  reconnecting:
+                      connectionState == BridgeConnectionState.reconnecting,
                   logoStyle: settingsState.logoStyle,
                   showActions: !DuoStripScope.hasStrip(context),
                 ),
