@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../models/logo_style.dart';
 import '../../../models/machine.dart';
 import '../../../models/messages.dart';
 import '../../../models/protocol_version.dart';
@@ -12,6 +13,7 @@ import '../../local_bridge/local_bridge_screen.dart';
 import 'bridge_auth_required_card.dart';
 import 'machine_list.dart';
 import 'protocol_incompatibility_card.dart';
+import '../../../widgets/sozoro_logo.dart';
 
 class ConnectForm extends StatelessWidget {
   final VoidCallback onScanQrCode;
@@ -41,6 +43,12 @@ class ConnectForm extends StatelessWidget {
   /// defaults to the platform (tests override it).
   final bool? showLocalBridge;
 
+  /// Style of the logo above the title.
+  final LogoStyle logoStyle;
+
+  /// Tap on the logo (the hidden way into the debug screen).
+  final VoidCallback? onLogoTap;
+
   const ConnectForm({
     super.key,
     required this.onScanQrCode,
@@ -63,6 +71,8 @@ class ConnectForm extends StatelessWidget {
     this.protocolCompatibility,
     this.authRejection,
     this.showLocalBridge,
+    this.logoStyle = LogoStyle.standard,
+    this.onLogoTap,
   });
 
   /// The saved machine the rejected connection belongs to, if any.
@@ -89,6 +99,12 @@ class ConnectForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final logo = GestureDetector(
+      key: const ValueKey('connect_hero_logo'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onLogoTap,
+      child: SozoroLogo(size: 72, style: logoStyle),
+    );
     final statusCards = _ConnectStatusCards(
       authRejection: authRejection,
       rejectedMachine: authRejection == null
@@ -103,6 +119,7 @@ class ConnectForm extends StatelessWidget {
 
     if (machines.isEmpty && _isMobile) {
       return _MobileFirstRunConnectView(
+        logo: logo,
         statusCards: statusCards,
         onScanQrCode: onScanQrCode,
         onConnectFromClipboard: onConnectFromClipboard,
@@ -113,6 +130,7 @@ class ConnectForm extends StatelessWidget {
 
     if (machines.isEmpty && _showLocalBridge) {
       return _MacFirstRunConnectView(
+        logo: logo,
         statusCards: statusCards,
         onViewSetupGuide: onViewSetupGuide,
         onAddMachine: onAddMachine,
@@ -120,6 +138,7 @@ class ConnectForm extends StatelessWidget {
     }
 
     return _ReturningConnectView(
+      logo: logo,
       statusCards: statusCards,
       isMobile: _isMobile,
       showLocalBridge: _showLocalBridge,
@@ -145,8 +164,13 @@ class ConnectForm extends StatelessWidget {
 }
 
 class _ConnectHeroHeader extends StatelessWidget {
-  const _ConnectHeroHeader({required this.title, this.subtitle});
+  const _ConnectHeroHeader({
+    required this.logo,
+    required this.title,
+    this.subtitle,
+  });
 
+  final Widget logo;
   final String title;
   final String? subtitle;
 
@@ -157,28 +181,7 @@ class _ConnectHeroHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                cs.primary.withValues(alpha: 0.16),
-                cs.primary.withValues(alpha: 0.05),
-              ],
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: cs.primary.withValues(alpha: 0.10),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Icon(Icons.terminal, size: 42, color: cs.primary),
-        ),
+        logo,
         const SizedBox(height: 18),
         Text(
           title,
@@ -269,6 +272,7 @@ class _ConnectStatusCards extends StatelessWidget {
 
 class _MobileFirstRunConnectView extends StatelessWidget {
   const _MobileFirstRunConnectView({
+    required this.logo,
     required this.statusCards,
     required this.onScanQrCode,
     required this.onConnectFromClipboard,
@@ -276,6 +280,7 @@ class _MobileFirstRunConnectView extends StatelessWidget {
     required this.onAddMachine,
   });
 
+  final Widget logo;
   final Widget statusCards;
   final VoidCallback onScanQrCode;
   final VoidCallback? onConnectFromClipboard;
@@ -297,6 +302,7 @@ class _MobileFirstRunConnectView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ConnectHeroHeader(
+                logo: logo,
                 title: l.onboardingWelcomeTitle,
                 subtitle: l.onboardingWelcomeSubtitle,
               ),
@@ -437,11 +443,13 @@ class _MobileSetupHostCard extends StatelessWidget {
 
 class _MacFirstRunConnectView extends StatelessWidget {
   const _MacFirstRunConnectView({
+    required this.logo,
     required this.statusCards,
     required this.onViewSetupGuide,
     required this.onAddMachine,
   });
 
+  final Widget logo;
   final Widget statusCards;
   final VoidCallback? onViewSetupGuide;
   final VoidCallback? onAddMachine;
@@ -459,6 +467,7 @@ class _MacFirstRunConnectView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ConnectHeroHeader(
+                logo: logo,
                 title: l.onboardingWelcomeTitle,
                 subtitle: l.onboardingMacWelcomeSubtitle,
               ),
@@ -568,6 +577,7 @@ class _MacFirstRunHeroCard extends StatelessWidget {
 
 class _ReturningConnectView extends StatelessWidget {
   const _ReturningConnectView({
+    required this.logo,
     required this.statusCards,
     required this.isMobile,
     required this.showLocalBridge,
@@ -590,6 +600,7 @@ class _ReturningConnectView extends StatelessWidget {
     required this.onViewSetupGuide,
   });
 
+  final Widget logo;
   final Widget statusCards;
   final bool isMobile;
   final bool showLocalBridge;
@@ -620,7 +631,7 @@ class _ReturningConnectView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _ConnectHeroHeader(title: l.connectToBridgeServer),
+          _ConnectHeroHeader(logo: logo, title: l.connectToBridgeServer),
           if (showLocalBridge) ...[
             const SizedBox(height: 16),
             FilledButton.icon(

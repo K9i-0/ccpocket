@@ -1,3 +1,4 @@
+import 'package:ccpocket/features/session_list/widgets/connect_form.dart';
 import 'package:ccpocket/features/session_list/widgets/session_list_app_bar.dart';
 import 'package:ccpocket/features/settings/widgets/logo_style_tile.dart';
 import 'package:ccpocket/l10n/app_localizations.dart';
@@ -103,6 +104,44 @@ void main() {
 
     expect(find.byType(SozoroLogo), findsOneWidget);
     expect(find.text('MacBook Pro'), findsOneWidget);
+  });
+
+  testWidgets('pane header hides the logo while disconnected', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: SessionListPaneHeader(
+            onTitleTap: () {},
+            onOpenSettings: () {},
+            showLogo: false,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SozoroLogo), findsNothing);
+    expect(find.byKey(const ValueKey('settings_button')), findsOneWidget);
+  });
+
+  testWidgets('connect screen shows the logo above the title', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: ConnectForm(
+            onScanQrCode: () {},
+            logoStyle: LogoStyle.mono,
+            onLogoTap: () => taps++,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SozoroLogo), findsOneWidget);
+    expect(_lookOf(tester), SozoroLogoLook.mono);
+    expect(find.byIcon(Icons.terminal), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('connect_hero_logo')));
+    expect(taps, 1);
   });
 
   group('logo style', () {

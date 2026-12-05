@@ -64,7 +64,6 @@ export 'services/session_resume_coordinator.dart'
 import 'services/session_resume_coordinator.dart';
 import '../../models/logo_style.dart';
 import '../../widgets/app_toast.dart';
-import '../../widgets/sozoro_logo.dart';
 
 // ---- Testable helpers (top-level) ----
 
@@ -2530,6 +2529,7 @@ class _SessionListScreenState extends State<SessionListScreen>
                         : null,
                     bridgeLabel: connectedBridgeLabel,
                     logoStyle: logoStyle,
+                    showLogo: showConnectedUI,
                     showActions: !hasStrip,
                   ),
                 ),
@@ -2539,10 +2539,6 @@ class _SessionListScreenState extends State<SessionListScreen>
             : chrome.wrapAppBar(
                 AppBar(
                   toolbarHeight: chrome.toolbarHeight,
-                  title: GestureDetector(
-                    onTap: _onTitleTap,
-                    child: SozoroLogo(style: logoStyle),
-                  ),
                   actions: [
                     ShortcutTooltip(
                       message: l.settings,
@@ -2829,6 +2825,10 @@ class _SessionListScreenState extends State<SessionListScreen>
     }
 
     return _ConnectFormWidget(
+      logoStyle: context.select<SettingsCubit, LogoStyle>(
+        (cubit) => cubit.state.logoStyle,
+      ),
+      onLogoTap: _onTitleTap,
       protocolCompatibility: context
           .read<BridgeService>()
           .protocolCompatibility,
@@ -3395,7 +3395,12 @@ class _ConnectFormWidget extends StatelessWidget {
   final VoidCallback onAddMachine;
   final VoidCallback? onRefreshMachines;
 
+  final LogoStyle logoStyle;
+  final VoidCallback onLogoTap;
+
   const _ConnectFormWidget({
+    required this.logoStyle,
+    required this.onLogoTap,
     this.protocolCompatibility,
     this.authRejection,
     required this.machines,
@@ -3419,6 +3424,8 @@ class _ConnectFormWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConnectForm(
+      logoStyle: logoStyle,
+      onLogoTap: onLogoTap,
       protocolCompatibility: protocolCompatibility,
       authRejection: authRejection,
       onScanQrCode: onScanQrCode,

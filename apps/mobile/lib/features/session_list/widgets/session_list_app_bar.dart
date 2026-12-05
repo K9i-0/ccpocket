@@ -120,6 +120,9 @@ class SessionListPaneHeader extends StatelessWidget {
   final String? bridgeLabel;
   final LogoStyle logoStyle;
 
+  /// False while disconnected: the connect screen shows the logo itself.
+  final bool showLogo;
+
   /// False when the actions live in the iPhone Duo control strip instead.
   final bool showActions;
 
@@ -131,6 +134,7 @@ class SessionListPaneHeader extends StatelessWidget {
     this.onToggleSidebar,
     this.bridgeLabel,
     this.logoStyle = LogoStyle.standard,
+    this.showLogo = true,
     this.showActions = true,
   });
 
@@ -178,14 +182,16 @@ class SessionListPaneHeader extends StatelessWidget {
                     tight: tightMacOS,
                   ),
                 if (!showActions) ...[
-                  GestureDetector(
-                    onTap: onTitleTap,
-                    child: _SessionListTitle(
-                      key: const ValueKey('session_list_pane_title'),
-                      logoStyle: logoStyle,
+                  if (showLogo) ...[
+                    GestureDetector(
+                      onTap: onTitleTap,
+                      child: _SessionListTitle(
+                        key: const ValueKey('session_list_pane_title'),
+                        logoStyle: logoStyle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
+                  ],
                   Flexible(
                     child: SessionListBridgeMenuButton(
                       bridgeLabel: bridgeLabel,
@@ -193,7 +199,9 @@ class SessionListPaneHeader extends StatelessWidget {
                       onDisconnect: onDisconnect,
                     ),
                   ),
-                ] else if (!chrome.useMacOSAdaptiveChrome)
+                ] else if (!showLogo && !chrome.useMacOSAdaptiveChrome)
+                  const Spacer()
+                else if (!chrome.useMacOSAdaptiveChrome)
                   Expanded(
                     child: GestureDetector(
                       onTap: onTitleTap,
@@ -273,8 +281,8 @@ class _SessionListTitle extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
       ],
