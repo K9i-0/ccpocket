@@ -63,6 +63,15 @@ Bridge Serverの停止→再起動とFlutterアプリの起動を一括で行う
 Flutterアプリ終了時にBridge Serverも自動停止する。
 スクリプト本体: `scripts/dev-restart.sh`
 
+### GitHub Actions の費用集計
+
+```bash
+node scripts/gha-cost.mjs                     # 前回以降の実行だけ取得して集計
+node scripts/gha-cost.mjs --no-sync --since 2026-11-01
+```
+
+非公開リポジトリだった場合の定価に換算した金額を、合計・月別・ワークフロー別・日別で出す（公開リポジトリなので実際の請求は $0）。取得済みの実行は `~/.cache/sozoro/gha-cost/` に残る。単価と換算の前提は `scripts/gha-cost.mjs` の冒頭にある。
+
 ## 技術スタック
 
 - **Bridge Server**: TypeScript, WebSocket (ws), Node.js
