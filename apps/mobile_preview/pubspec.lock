@@ -135,7 +135,7 @@ packages:
       path: "../mobile"
       relative: true
     source: path
-    version: "1.199.0+365"
+    version: "1.205.0+374"
   characters:
     dependency: transitive
     description:
@@ -1228,18 +1228,10 @@ packages:
     dependency: transitive
     description:
       name: qr
-      sha256: "2c0189dca64a3ab08dda7acd7911c89af2374f08eb4eaded3e8ef4609f3b9c8b"
+      sha256: f9461594b257c2ec882159fb8100db28408f6aacdba5b21f109708bce2e482b6
       url: "https://pub.dev"
     source: hosted
-    version: "3.0.3"
-  qr_flutter:
-    dependency: transitive
-    description:
-      name: qr_flutter
-      sha256: "5095f0fc6e3f71d08adef8feccc8cea4f12eec18a2e31c2e8d82cb6019f4b097"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.1.0"
+    version: "4.0.1"
   re_highlight:
     dependency: transitive
     description:

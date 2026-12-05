@@ -1,1 +1,1 @@
-Self-hosted, mobile-first ADE for Codex, Claude & Antigravity on your Mac or PC.
+Self-hosted, mobile-first ADE for Codex, Claude & Antigravity on your Mac or PC
