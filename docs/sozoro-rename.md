@@ -48,7 +48,7 @@ them would need data migration on user machines for no visible gain.
   therefore still says "CC Pocket Bridge". Rename it only together with a
   tested migration.
 - Release archive names that packagers rely on: `CC-Pocket-linux-x64-v*.tar.gz`
-  (AUR `cc-pocket-bin`) and `CC-Pocket-windows-x64-v*.zip`.
+  (AUR `sozoro-bin`, formerly `cc-pocket-bin`) and `CC-Pocket-windows-x64-v*.zip`.
 - Names stored in other tools' data or passed to them: the Codex / ACP client
   info (`ccpocket_bridge`, `ccpocket-bridge`), the `~/.gemini` profile
   `antigravity-cli-ccpocket-apikey`, `~/.codex/ccpocket-session-*.json`, the
