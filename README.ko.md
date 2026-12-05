@@ -4,8 +4,9 @@
 
 > Sozoro의 이전 이름은 **CC Pocket**입니다. 기존 npm 패키지 `@ccpocket/bridge`와 `ccpocket://` 링크는 계속 사용할 수 있습니다.
 
-Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 **ADE(Agentic Development Environment)**.
-에이전트는 내 컴퓨터에서 실행하고, 휴대폰에서 작업 지시·승인·Git diff 검토까지 끝내세요. 태블릿이나 Mac에서도 같은 세션을 그대로 이어갈 수 있습니다.
+내 Mac / PC에서 실행되는 Codex, Claude, Antigravity를 휴대폰으로 다루는 **ADE(Agentic Development Environment)**.
+데스크톱 앱의 보조 화면이 아니라, 작업 지시·승인·Git diff 검토까지 휴대폰에서 끝낼 수 있도록 처음부터 설계했습니다.
+휴대폰과 Mac / PC는 직접 연결되며, 세션 통신은 Sozoro 서버를 거치지 않습니다.
 
 [Sozoro 둘러보기](https://sozoro.k9i.app/?lang=ko) · [Mac용 다운로드](https://sozoro.k9i.app/mac?lang=ko) · 셀프 호스팅 · 무료 오픈 소스
 
@@ -51,18 +52,22 @@ Sozoro는 무료로 사용할 수 있습니다. 개발 워크플로에 도움이
 - **연결이 끊겨도 입력은 유지.** 오프라인 메시지를 보관했다가 재연결 후 자동 전송하고, 놓친 응답도 복구합니다. 새 요청을 실행하려면 연결이 필요합니다.
 - **만들고, 보고, 재생.** Codex Imagegen으로 이미지를 만들고 채팅에서 확인하세요. 동영상과 오디오 파일도 앱 안에서 재생할 수 있습니다.
 - **검토부터 반영까지.** 파일 탐색, 코드·이미지 diff, stage, commit, push, revert를 지원합니다. 병렬 작업은 git worktree로 분리할 수 있습니다.
-- **내 컴퓨터에서 셀프 호스팅.** Mac, Linux, Windows의 Bridge Server로 에이전트를 로컬 실행합니다. QR 코드, 저장된 호스트, Tailscale로 연결하고 SSH로 Bridge를 관리하세요.
+- **내 Mac / PC에서 셀프 호스팅.** Mac, Linux, Windows의 Bridge Server로 에이전트를 로컬 실행합니다. QR 코드, 저장된 호스트, Tailscale로 연결하고 SSH로 Bridge를 관리하세요.
 
 ## 작동 방식
 
 Sozoro는 두 부분으로 구성됩니다.
 
 ```text
-Sozoro app  <->  사용자의 머신에서 실행되는 Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro app  <->  내 Mac / PC에서 실행되는 Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 앱은 조작 화면입니다. Bridge Server는 프로젝트, shell, git 저장소, 에이전트 CLI에 접근할 수 있는
-사용자의 머신에서 실행됩니다. 코드와 인증 정보는 호스팅 클라우드 IDE로 옮기지 않고 내 컴퓨터에서 셀프 호스팅으로 유지됩니다.
+내 Mac / PC에서 실행됩니다. 코드와 인증 정보는 호스팅 클라우드 IDE로 옮기지 않고 내 Mac / PC에서 셀프 호스팅으로 유지됩니다.
+
+앱과 Bridge Server는 직접 연결되며, 세션 통신은 Sozoro 서버를 거치지 않습니다. 유일한 예외는 푸시 알림으로,
+알림을 켠 경우에만 짧은 알림 문구가 Firebase를 거칩니다. 전송되는 내용과 프라이버시 모드는
+[보안 안내](https://sozoro.k9i.app/docs/security/)에 정리되어 있습니다.
 
 ## 원격 접속
 

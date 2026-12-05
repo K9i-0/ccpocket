@@ -1,1 +1,1 @@
-Codex・Claude・Antigravityを束ねるセルフホスト＆モバイルファーストADE。ライブ進捗、ワンタップ承認、Git差分レビュー、GitHub Issue/PR連携、メディア再生まで自分のマシン完結で。
+自分のMac / PCで動くCodex・Claude・Antigravityをスマホから動かす、セルフホスト＆モバイルファーストADE。ライブ進捗、ワンタップ承認、Git差分レビュー、GitHub Issue/PR連携、メディア再生まで。

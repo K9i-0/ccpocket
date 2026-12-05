@@ -84,8 +84,8 @@ export const translations = {
     homeHeroTitle1: 'The self-hosted,',
     homeHeroTitle2: 'mobile-first ADE.',
     homeHeroDesc:
-      'One Agentic Development Environment for Codex, Claude, and Antigravity—running on your own machine. Start tasks, approve actions in a tap, review diffs, and keep moving across iPhone, Android, iPad, and Mac.',
-    homeTrustLocal: 'Code stays on your machine',
+      'An Agentic Development Environment for the Codex, Claude, and Antigravity running on your own Mac or PC, designed for the phone from the start. Start tasks, approve in a tap, and review diffs. Your phone connects straight to your computer, and session traffic never passes through a Sozoro server.',
+    homeTrustLocal: 'Connects straight to your Mac or PC',
     homeTrustNotarized: 'One-click Bridge on Mac',
     homeTrustMit: 'Free & MIT open source',
     homePlatformsNote: 'Available on iOS, iPadOS, Android, macOS, Linux & Windows',
@@ -413,8 +413,8 @@ export const translations = {
     homeHeroTitle1: 'セルフホストで動く、',
     homeHeroTitle2: 'モバイルファースト ADE。',
     homeHeroDesc:
-      'Codex・Claude・Antigravity を束ねる、自分のマシン完結の Agentic Development Environment（ADE）。指示・ワンタップ承認・Git 差分レビューをスマホから完結し、iPad や Mac でもそのまま続きを開けます。',
-    homeTrustLocal: 'コードは自分のマシンから出ない',
+      '自分の Mac / PC で動く Codex・Claude・Antigravity を、スマホから動かす Agentic Development Environment（ADE）。指示・ワンタップ承認・Git 差分レビューまで、最初からスマホ向けに設計しています。スマホと Mac / PC は直接つながり、セッションの通信は Sozoro のサーバーを通りません。',
+    homeTrustLocal: 'スマホと Mac / PC を直接接続',
     homeTrustNotarized: 'Mac アプリからワンクリック起動',
     homeTrustMit: '無料・MIT オープンソース',
     homePlatformsNote: 'iOS / iPadOS / Android / macOS / Linux / Windows 対応',
@@ -729,8 +729,8 @@ export const translations = {
     homeHeroTitle1: '自托管的',
     homeHeroTitle2: '移动优先 ADE。',
     homeHeroDesc:
-      '将 Codex、Claude 与 Antigravity 统一到运行在你自己电脑上的 Agentic Development Environment（ADE）。在手机上发起任务、一键审批、审查 Git 差异，并在 iPad 与 Mac 上无缝续接。',
-    homeTrustLocal: '代码始终留在本地电脑',
+      '用手机操控运行在你自己 Mac / PC 上的 Codex、Claude 与 Antigravity 的 Agentic Development Environment（ADE）。发起任务、一键审批、审查 Git 差异，从一开始就为手机而设计。手机与 Mac / PC 直接连接，会话通信不经过 Sozoro 的服务器。',
+    homeTrustLocal: '手机与 Mac / PC 直连',
     homeTrustNotarized: 'Mac 应用一键启动 Bridge',
     homeTrustMit: '免费 · MIT 开源',
     homePlatformsNote: '支持 iOS / iPadOS / Android / macOS / Linux / Windows',
@@ -999,8 +999,8 @@ export const translations = {
     homeHeroTitle1: '셀프 호스팅,',
     homeHeroTitle2: '모바일 퍼스트 ADE.',
     homeHeroDesc:
-      'Codex, Claude, Antigravity를 내 컴퓨터에서 직접 운영하는 Agentic Development Environment(ADE). 휴대폰에서 작업 지시, 원탭 승인, Git diff 검토를 끝내고 iPad와 Mac에서 그대로 이어가세요.',
-    homeTrustLocal: '코드는 내 컴퓨터 밖으로 나가지 않음',
+      '내 Mac / PC에서 실행되는 Codex, Claude, Antigravity를 휴대폰으로 다루는 Agentic Development Environment(ADE). 작업 지시, 원탭 승인, Git diff 검토까지 처음부터 휴대폰에 맞춰 설계했습니다. 휴대폰과 Mac / PC는 직접 연결되며, 세션 통신은 Sozoro 서버를 거치지 않습니다.',
+    homeTrustLocal: '휴대폰과 Mac / PC를 직접 연결',
     homeTrustNotarized: 'Mac 앱에서 원클릭 Bridge 실행',
     homeTrustMit: '무료 · MIT 오픈 소스',
     homePlatformsNote: 'iOS / iPadOS / Android / macOS / Linux / Windows 지원',

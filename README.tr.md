@@ -4,7 +4,7 @@
 
 > Sozoro'nun eski adı **CC Pocket**'tir. Eski npm paketi `@ccpocket/bridge` ve `ccpocket://` bağlantıları çalışmaya devam eder.
 
-Codex, Claude ve Antigravity için kendi makinenizde barındırılan (self-hosted), mobil öncelikli bir **ADE (Agentic Development Environment)**. Ajanlarınızı kendi bilgisayarınızda çalıştırın; telefonunuzdan görev başlatın, adımları onaylayın, Git farklarını inceleyin ve aynı oturuma tabletinizde veya Mac'inizde devam edin.
+Kendi Mac veya PC'nizde çalışan Codex, Claude ve Antigravity'yi telefonunuzdan yönetmeniz için bir **ADE (Agentic Development Environment)**. Bir masaüstü uygulamasının yardımcı ekranı değil; görev başlatma, adımları onaylama ve Git farklarını inceleme baştan telefon için tasarlandı. Telefonunuz Mac veya PC'nize doğrudan bağlanır; oturum trafiği Sozoro'ya ait bir sunucudan geçmez.
 
 [Sozoro'yu keşfedin](https://sozoro.k9i.app/) · [Mac için indir](https://sozoro.k9i.app/mac) · Self-hosted · Ücretsiz ve açık kaynak
 
@@ -71,10 +71,12 @@ Daha derin bir uygulama özeti için [teknik yığın sayfasına](https://sozoro
 Sozoro iki parçadan oluşur:
 
 ```text
-Sozoro uygulaması  <->  Makinenizdeki Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro uygulaması  <->  Mac veya PC'nizdeki Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 Uygulama sizin kullandığınız arayüzdür. Bridge Server projelerinize, kabuğa, git deposuna ve ajan CLI'ına erişimi olan makinede yerel olarak çalışır. Kodunuz ve kimlik bilgileriniz barındırılan bir bulut IDE'sine taşınmak yerine kendi makinenizde self-hosted olarak kalır.
+
+Uygulama ile Bridge Server doğrudan bağlanır; oturum trafiği Sozoro'ya ait bir sunucudan geçmez. Tek istisna anlık bildirimlerdir: yalnızca siz açtığınızda kısa bir bildirim metni Firebase üzerinden geçer. Gönderilen içerik ve gizlilik modu [güvenlik kılavuzunda](https://sozoro.k9i.app/docs/security/) açıklanır.
 
 ## Uzaktan Erişim
 

@@ -4,9 +4,10 @@
 
 > Sozoro was formerly called **CC Pocket**. The old npm package `@ccpocket/bridge` and `ccpocket://` links keep working.
 
-A self-hosted **Agentic Development Environment (ADE)** built mobile-first for Codex, Claude, and
-Antigravity. Run your agent harnesses on your own machine, steer tasks and approve actions from your
-phone, review Git diffs, and pick up the same session on your tablet or Mac.
+An **Agentic Development Environment (ADE)** for driving the Codex, Claude, and Antigravity that run
+on your own Mac or PC from your phone. It is designed for the phone from the start, not as a companion
+to a desktop app: start tasks, approve actions, and review Git diffs without sitting down at a computer.
+Your phone connects straight to your Mac or PC, and session traffic never passes through a Sozoro server.
 
 [Explore Sozoro](https://sozoro.k9i.app/) · [Download for Mac](https://sozoro.k9i.app/mac) · Self-hosted · Free & open source
 
@@ -54,7 +55,7 @@ New to mobile coding agents? See [How to run Codex from iPhone or Android](https
 - **Keep your place on weak networks.** Outgoing messages wait while you are offline and resend after reconnecting. Missed streaming updates are recovered. New agent requests need a connection.
 - **Create and preview media.** Generate images with Codex Imagegen, open results in chat, and play video or audio files in the app.
 - **Review and ship.** Browse files, inspect code and image diffs, stage changes, commit, push, or revert. Use git worktrees to separate parallel tasks.
-- **Self-hosted on your own machines.** Agents run locally on your Mac, Linux, or Windows host through the Bridge Server. Connect by QR code, saved host, or Tailscale; manage the Bridge over SSH.
+- **Self-hosted on your own Mac or PC.** Agents run locally on your Mac, Linux, or Windows host through the Bridge Server, with no relay server in between. Connect by QR code, saved host, or Tailscale; manage the Bridge over SSH.
 
 ## Why Fork Sozoro?
 
@@ -81,12 +82,17 @@ For a deeper implementation overview, see the
 Sozoro has two parts:
 
 ```text
-Sozoro app  <->  Bridge Server on your machine  <->  Codex / Claude / Antigravity
+Sozoro app  <->  Bridge Server on your Mac or PC  <->  Codex / Claude / Antigravity
 ```
 
 The app is the interface you use. The Bridge Server runs locally on the machine that
 has access to your projects, shell, git repository, and agent CLI. Your code and
 credentials stay self-hosted on your own machine instead of moving into a hosted cloud IDE.
+
+The app and the Bridge Server connect directly, so session traffic never passes through a Sozoro
+server. Push notifications are the one exception: only when you turn them on, a short notification
+text goes through Firebase. What is sent, and the privacy mode that strips it down, are described in
+the [security guide](https://sozoro.k9i.app/docs/security/).
 
 ## Remote Access
 

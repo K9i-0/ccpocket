@@ -1,6 +1,6 @@
 셀프 호스팅, 모바일 퍼스트 ADE.
 
-Sozoro(구 CC Pocket)는 Codex, Claude, Antigravity를 하나로 묶는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment)입니다. 에이전트는 내 컴퓨터의 Bridge Server에서 로컬로 실행되므로 클라우드 IDE로 코드를 올릴 필요 없이 휴대폰·태블릿·Mac 어디서든 작업 지시, 승인, diff 검토, 커밋과 푸시까지 이어갈 수 있습니다.
+Sozoro(구 CC Pocket)는 내 Mac / PC에서 실행되는 Codex, Claude, Antigravity를 휴대폰으로 다루는 셀프 호스팅 모바일 퍼스트 ADE(Agentic Development Environment)입니다. 데스크톱 앱의 보조 화면이 아니라, 작업 지시, 승인, diff 검토, 커밋과 푸시까지 휴대폰에서 끝낼 수 있도록 처음부터 설계했습니다. 휴대폰은 Mac / PC의 Bridge Server와 직접 연결되므로 세션 통신이 Sozoro 서버를 거치지 않고, 클라우드 IDE로 코드를 올릴 필요도 없습니다.
 
 세 에이전트를 하나의 ADE에서
 Codex, Claude, Antigravity 세션을 나란히 시작하고 이어가세요. 세션마다 모델, 사고 수준, 승인 모드를 전환하고 5시간·주간 플랜 사용량과 컨텍스트 사용률을 한눈에 확인하며, 사용하는 에이전트만 설정에서 켜고 끌 수 있습니다.
@@ -23,8 +23,8 @@ diff 검토, Git 작업, GitHub Issue/PR 연동
 미디어 생성과 앱 내 재생
 Codex Imagegen과 Antigravity로 이미지를 생성해 채팅과 갤러리에서 바로 확인하세요. 동영상(MP4/MOV)과 오디오(WAV/MP3) 파일도 앱을 벗어나지 않고 재생할 수 있습니다.
 
-내 컴퓨터에서 셀프 호스팅
-소스 코드, Git 저장소, 인증 정보는 모두 내 Mac, Linux, Windows 호스트에 유지됩니다. QR 코드나 저장된 호스트로 연결하고 외부에서는 Tailscale로 안전하게 접속하며, SSH로 Bridge를 원격 관리할 수도 있습니다.
+내 Mac / PC에서 셀프 호스팅
+Git 저장소와 인증 정보는 내 Mac, Linux, Windows에 그대로 둡니다. 앱은 Bridge Server와 직접 통신하며 중계 서버를 두지 않습니다. QR 코드나 저장된 연결 대상으로 연결하고 외부에서는 Tailscale로 안전하게 접속하며, SSH로 Bridge를 원격 관리할 수도 있습니다. 푸시 알림은 선택 사항이며 Firebase를 거치는 것은 이 알림뿐입니다. 프라이버시 모드를 켜면 알림에 프로젝트 이름과 내용이 포함되지 않습니다.
 
 시작하기
 Mac 사용자 (추천 · 터미널 명령 불필요):

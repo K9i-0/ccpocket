@@ -4,8 +4,9 @@
 
 > Sozoro 原名 **CC Pocket**。旧的 npm 包 `@ccpocket/bridge` 和 `ccpocket://` 链接仍可继续使用。
 
-面向 Codex、Claude 和 Antigravity 的自托管、移动优先 **ADE（Agentic Development Environment）**。
-代理运行在你自己的机器上，用手机即可下达指令、一键审批、审查 Git 差异；换到平板或 Mac，也能无缝继续同一会话。
+用手机操控运行在你自己 Mac / PC 上的 Codex、Claude 和 Antigravity 的 **ADE（Agentic Development Environment）**。
+它不是桌面应用的附属界面，而是从一开始就为手机设计：下达指令、一键审批、审查 Git 差异都能在手机上完成。
+手机与 Mac / PC 直接连接，会话通信不经过 Sozoro 的服务器。
 
 [了解 Sozoro](https://sozoro.k9i.app/?lang=zh) · [下载 Mac 版](https://sozoro.k9i.app/mac?lang=zh) · 自托管 · 免费开源
 
@@ -58,11 +59,15 @@ Sozoro 可以免费使用。如果它对你的开发流程有帮助，欢迎在�
 Sozoro 由两部分组成：
 
 ```text
-Sozoro app  <->  你自己机器上的 Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro app  <->  你自己 Mac / PC 上的 Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 App 是操作界面。Bridge Server 在能够访问你的项目、shell、git 仓库和代理 CLI
-的主机上运行。你的代码与凭证留在自己的机器上自托管运行，无需迁移到托管云端 IDE。
+的主机上运行。你的代码与凭证留在自己的 Mac / PC 上自托管运行，无需迁移到托管云端 IDE。
+
+App 与 Bridge Server 直接连接，会话通信不经过 Sozoro 的服务器。唯一的例外是推送通知：
+仅在你开启后，简短的通知文本会经过 Firebase。发送的内容以及隐私模式见
+[安全说明](https://sozoro.k9i.app/docs/security/)。
 
 ## 远程访问
 

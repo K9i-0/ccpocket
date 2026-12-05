@@ -4,8 +4,9 @@
 
 > Sozoro は以前 **CC Pocket** という名前でした。旧 npm パッケージ `@ccpocket/bridge` と `ccpocket://` リンクは引き続き使えます。
 
-Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルファーストの **ADE（Agentic Development Environment）**。
-エージェントは自分のマシンで動かし、スマホから指示・承認・Git 差分レビューまで完結。タブレットや Mac でも、同じ作業の続きを開けます。
+自分の Mac / PC で動く Codex・Claude・Antigravity を、スマホから動かすための **ADE（Agentic Development Environment）**。
+デスクトップアプリの補助画面ではなく、指示・承認・Git 差分レビューまでスマホで終えられるように最初から設計しています。
+スマホと Mac / PC は直接つながり、セッションの通信が Sozoro のサーバーを通ることはありません。
 
 [Sozoroを見る](https://sozoro.k9i.app/?lang=ja) · [Mac版をダウンロード](https://sozoro.k9i.app/mac?lang=ja) · セルフホスト · 無料・オープンソース
 
@@ -17,10 +18,10 @@ Codex、Claude、Antigravity を束ねる、セルフホスト＆モバイルフ
 
 ## インストール
 
-1. セッションを実行するマシンに、少なくとも1つのエージェント CLI を入れます:
+1. セッションを実行する Mac / PC に、少なくとも1つのエージェント CLI を入れます:
    [Codex](https://github.com/openai/codex)、[Claude](https://docs.anthropic.com/en/docs/claude-code)、
    [Antigravity](https://antigravity.google/product/antigravity-cli) のいずれか。
-2. 同じマシンに [Node.js](https://nodejs.org/) 22.19.0 以上を入れます。
+2. 同じ Mac / PC に [Node.js](https://nodejs.org/) 22.19.0 以上を入れます。
 3. Sozoro Bridge Server を起動します。
    - **Apple Silicon Mac（おすすめ）:** [Sozoro for Mac](https://sozoro.k9i.app/mac?lang=ja) を入れて「Bridge を起動」をクリックするだけ（ターミナル不要）。
    - **Linux / Windows / CLI:**
@@ -51,7 +52,7 @@ Sozoro は無料で利用できます。もし開発ワークフローに役立�
 - **通信が途切れても、入力を保持。** オフライン中のメッセージは再接続後に自動送信。取りこぼした応答も復元します。新しい依頼の実行には接続が必要です。
 - **つくる、見る、再生する。** CodexのImagegenで画像を生成し、チャットで確認。動画や音声ファイルもアプリ内で再生できます。
 - **確認から反映まで。** ファイル閲覧、コード・画像の差分、stage、commit、push、revertに対応。並列の作業はgit worktreeで分けられます。
-- **自分のマシンでセルフホスト。** Mac・Linux・Windows上のBridge Serverでエージェントをローカル実行。QRコード、保存済みホスト、Tailscaleで接続し、SSHからBridgeを管理できます。
+- **自分の Mac / PC でセルフホスト。** Mac・Linux・Windows上のBridge Serverでエージェントをローカル実行。中継サーバーは使いません。QRコード、保存済みホスト、Tailscaleで接続し、SSHからBridgeを管理できます。
 
 ## Why fork Sozoro?
 
@@ -72,12 +73,16 @@ Sozoro は MIT ライセンスです。完成済みアプリとして使うだ�
 Sozoro は2つの部分で動きます。
 
 ```text
-Sozoro app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude / Antigravity
+Sozoro app  <->  自分の Mac / PC 上の Bridge Server  <->  Codex / Claude / Antigravity
 ```
 
 アプリは操作画面です。Bridge Server は、プロジェクト、シェル、git リポジトリ、
-エージェント CLI にアクセスできる自分のマシン上で動きます。コードや認証情報はホスト型
-クラウド IDE へ移さず、自分のマシンでセルフホストしたまま使えます。
+エージェント CLI にアクセスできる自分の Mac / PC 上で動きます。コードや認証情報はホスト型
+クラウド IDE へ移さず、自分の Mac / PC でセルフホストしたまま使えます。
+
+アプリと Bridge Server は直接つながり、セッションの通信は Sozoro のサーバーを通りません。
+例外はプッシュ通知で、オンにした場合に限り短い通知文が Firebase を通ります。送られる内容と
+プライバシーモードは[セキュリティの説明](https://sozoro.k9i.app/ja/docs/security/)にまとめています。
 
 ## リモートアクセス
 
@@ -86,7 +91,7 @@ Sozoro app  <->  自分のマシン上の Bridge Server  <->  Codex / Claude / A
 
 自宅やオフィスの外から使う場合は、Tailscale がおすすめです。
 
-1. ホストマシンとスマホに [Tailscale](https://tailscale.com/) を入れる
+1. Mac / PC とスマホに [Tailscale](https://tailscale.com/) を入れる
 2. 同じ tailnet に参加する
 3. Sozoro から `ws://<host-tailscale-ip>:8765` に接続する
 
@@ -112,7 +117,7 @@ macOS では Mac がスリープしている間 Bridge はオフラインにな�
   Bridge 側の明示的な有効化が必要です。
   詳細は [Claude 認証トラブルシューティング](docs/auth-troubleshooting.ja.md) を参照してください。
 - Antigravity セッションは既定で `agy` CLI の Google ログインを使います。Bridge を動かす
-  マシンで `agy` を一度実行してサインインしてください。Sozoro は改変していない CLI を
+  Mac / PC で `agy` を一度実行してサインインしてください。Sozoro は改変していない CLI を
   起動し、プロンプトはすべてあなた自身が書きます。Gemini の APIキーも使えます。
   巻き戻し、フォーク、メッセージ編集、費用の表示は `agy` 側に手段がないため未対応です。
   詳細は [Bridge の注意事項](https://github.com/K9i-0/sozoro/blob/main/packages/bridge/README.md#antigravity) を参照してください。

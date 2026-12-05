@@ -1,6 +1,6 @@
 自托管的移动优先 ADE。
 
-Sozoro（原 CC Pocket）是面向 Codex、Claude 和 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。代理通过你电脑上的 Bridge Server 本地运行，无需将代码上传至托管云端 IDE，即可在手机、平板或 Mac 上随时发起任务、审批操作、审查代码差异并提交变更。
+Sozoro（原 CC Pocket）是用手机操控运行在你自己 Mac / PC 上的 Codex、Claude 和 Antigravity 的自托管、移动优先 ADE（Agentic Development Environment）。它不是桌面应用的附属界面，而是从一开始就为手机设计：发起任务、审批操作、审查代码差异并提交变更，都能在手机上完成。手机直接连接 Mac / PC 上的 Bridge Server，会话通信不经过 Sozoro 的服务器，也无需将代码上传至托管云端 IDE。
 
 三大代理，合一 ADE
 在同一界面中并排启动和恢复 Codex、Claude 和 Antigravity 会话。自由切换模型、思考级别和审批模式，一目了然地查看 5 小时/每周套餐用量与上下文占用，并可在设置中按需开启或关闭每个代理。
@@ -23,8 +23,8 @@ Sozoro（原 CC Pocket）是面向 Codex、Claude 和 Antigravity 的自托管�
 生成与预览媒体
 使用 Codex Imagegen 或 Antigravity 生成图片，直接在聊天和图库中查看。无需切换应用即可播放视频（MP4/MOV）和音频（WAV/MP3）。
 
-在自己的主机上自托管
-代码、Git 仓库与代理凭证全部保留在你自己的 Mac、Linux 或 Windows 主机上。通过二维码或已保存主机快速连接，外出时使用 Tailscale 安全访问，也可通过 SSH 远程管理 Bridge。
+在自己的 Mac / PC 上自托管
+Git 仓库与代理凭证保留在你自己的 Mac、Linux 或 Windows 电脑上。App 直接与 Bridge Server 通信，中间没有中继服务器。通过二维码或已保存的连接快速连接，外出时使用 Tailscale 安全访问，也可通过 SSH 远程管理 Bridge。推送通知为可选功能，也是唯一经过 Firebase 的部分；开启隐私模式后，通知中不包含项目名称和内容。
 
 开始使用
 Mac 用户（推荐，无需终端命令）：

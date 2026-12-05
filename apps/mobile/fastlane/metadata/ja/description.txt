@@ -1,6 +1,6 @@
 セルフホストで動く、モバイルファースト ADE。
 
-Sozoro（旧 CC Pocket）は、Codex・Claude・Antigravity を束ねるセルフホスト＆モバイルファーストの ADE（Agentic Development Environment）です。エージェントは自分の PC 上の Bridge Server でローカル実行され、クラウド IDE へコードを預けることなく、スマホ・タブレット・Mac からいつでも指示・承認・差分レビュー・反映まで完結できます。
+Sozoro（旧 CC Pocket）は、自分の Mac / PC で動く Codex・Claude・Antigravity をスマホから動かすための、セルフホストのモバイルファースト ADE（Agentic Development Environment）です。デスクトップアプリの補助画面ではなく、指示・承認・差分レビュー・反映までスマホで終えられるように最初から設計しています。スマホは Mac / PC 上の Bridge Server と直接つながるため、セッションの通信が Sozoro のサーバーを通ることはなく、クラウド IDE へコードを預ける必要もありません。
 
 3つのエージェントを、ひとつの ADE に
 Codex、Claude、Antigravityのセッションを並べて開始・再開。モデル、思考レベル、承認モードを切り替え、5時間・週間のプラン使用量やコンテキスト残量もひと目で確認できます。使うエージェントだけを設定でオン・オフすることも可能です。
@@ -23,8 +23,8 @@ Codex、Claude、Antigravityのセッションを並べて開始・再開。モ�
 つくる、見る、聴く
 Codex ImagegenやAntigravityで生成した画像をチャットやギャラリーで確認。動画（MP4/MOV）や音声（WAV/MP3）もアプリを切り替えずに再生できます。
 
-自分のマシンでセルフホスト
-ソースコード、Git リポジトリ、認証情報はすべて自分の Mac・Linux・Windows 上にとどまります。QR コードや保存済みホストで接続し、外出先からは Tailscale で安全にアクセス。SSH から Bridge を管理することもできます。
+自分の Mac / PC でセルフホスト
+Git リポジトリや認証情報は、自分の Mac・Linux・Windows に置いたまま使います。アプリは Bridge Server と直接やり取りし、中継サーバーを挟みません。QR コードや保存済みの接続先で接続し、外出先からは Tailscale で安全にアクセス。SSH から Bridge を管理することもできます。プッシュ通知は任意で、Firebase を通るのはこの通知だけです。プライバシーモードにすると、通知にプロジェクト名や内容を含めません。
 
 はじめかた
 Mac の場合（おすすめ・コマンド不要）：

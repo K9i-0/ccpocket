@@ -1,6 +1,6 @@
 The self-hosted, mobile-first ADE.
 
-Sozoro (formerly CC Pocket) is a self-hosted, mobile-first Agentic Development Environment (ADE) for Codex, Claude, and Antigravity. Your agent harnesses run locally on your own machine through a lightweight Bridge Server—no hosted cloud IDE, no code uploads—while you steer tasks, approve actions, review diffs, and ship changes from Android, iPhone, iPad, or Mac.
+Sozoro (formerly CC Pocket) is a self-hosted, mobile-first Agentic Development Environment (ADE) for driving the Codex, Claude, and Antigravity that run on your own Mac or PC. It is designed for the phone from the start, not as a companion to a desktop app: steer tasks, approve actions, review diffs, and ship changes from Android, iPhone, iPad, or Mac. Your phone connects straight to a lightweight Bridge Server on your computer, so session traffic never passes through a Sozoro server and no code is uploaded to a hosted cloud IDE.
 
 THREE AGENTS, ONE ADE
 Start and resume Codex, Claude, and Antigravity sessions side by side. Switch models, thinking levels, and approval modes per session, check 5-hour/weekly plan usage and context usage at a glance, and enable only the agents you use.
@@ -23,8 +23,8 @@ Designed mobile-first, yet scales seamlessly into a 3-pane ADE on tablets and ma
 GENERATE & PREVIEW MEDIA
 Generate images with Codex Imagegen or Antigravity and inspect them right in chat and your gallery. Preview video (MP4/MOV) and audio (WAV/MP3) files without leaving the app.
 
-SELF-HOSTED ON YOUR MACHINES
-Your code, Git repositories, and agent credentials stay on your own Mac, Linux, or Windows host via the Bridge Server. Connect by QR code or saved host, access securely away from home over Tailscale, and manage your Bridge remotely via SSH.
+SELF-HOSTED ON YOUR MAC OR PC
+Your Git repositories and agent credentials stay on your own Mac, Linux, or Windows computer. The app talks to it directly through the Bridge Server, with no relay server in between. Connect by QR code or a saved connection, access securely away from home over Tailscale, and manage your Bridge remotely via SSH. Push notifications are optional and are the only part delivered through Firebase; privacy mode keeps project names and content out of them.
 
 GET STARTED
 On Mac (recommended — no terminal needed):
