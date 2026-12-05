@@ -36,7 +36,7 @@ npx sozoro-bridge@latest
 | **iOS / iPadOS** | <a href="https://apps.apple.com/app/id6759188790"><img height="40" alt="App Store'dan indirin" src="docs/images/app-store-badge.svg" /></a> |
 | **Android** | <a href="https://play.google.com/store/apps/details?id=com.k9i.ccpocket"><img height="40" alt="Google Play'den edinin" src="docs/images/google-play-badge-en.svg" /></a> |
 | **macOS** | En son `.dmg` dosyasını doğrudan [sozoro.k9i.app/mac](https://sozoro.k9i.app/mac) üzerinden indirin (veya Homebrew Cask ile `brew install --cask cc-pocket` kullanın). Tüm sürümler [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=macos) üzerinde de bulunur. Yalnızca Apple Silicon desteklenir (Intel Mac'ler için son desteklenen sürüm 1.179.0'dır). |
-| **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Alternatif olarak topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/cc-pocket-bin) `yay -S cc-pocket-bin` ile kurabilirsiniz. |
+| **Linux (deneysel)** | En son `.tar.gz` dosyasını [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=linux) üzerinden indirin (`linux/v*` etiketli sürümlere bakın). Arch Linux kullanıyorsanız, topluluk tarafından sürdürülen [AUR paketini](https://aur.archlinux.org/packages/sozoro-bin) `yay -S sozoro-bin` ile de kurabilirsiniz. |
 | **Windows (deneysel)** | En son `.zip` dosyasını [GitHub Releases](https://github.com/K9i-0/sozoro/releases?q=windows) üzerinden indirin (`windows/v*` etiketli sürümlere bakın). |
 
 ## Ücretsiz Kullanım
