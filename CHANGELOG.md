@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.207.0] - 2026-12-05
+
+### Changed
+
+- Claude sessions are named by the title Claude gives them. With Bridge 1.130.0 or later the title appears a few seconds after the first prompt, for every Claude session, and a name you give a session still wins.
+- Removed the "Auto Rename (Claude)" setting. It had the Bridge generate a name with an extra Claude request after the first turn, which is no longer needed. On a Bridge older than 1.130.0, Claude sessions are no longer named automatically; update the Bridge to get the titles.
+
 ## [1.206.1] - 2026-12-05
 
 ### Fixed
