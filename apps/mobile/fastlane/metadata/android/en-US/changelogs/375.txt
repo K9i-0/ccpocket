@@ -1,0 +1,5 @@
+• The Sozoro logo replaces the "Sozoro" text in the session list. Choose its style in Settings > Appearance.
+• The session list header shows the connected Mac or PC and the connection status, such as "Connected over Tailscale".
+• Choose a laptop, desktop or server icon for each saved Mac or PC.
+• The app now says "Mac or PC" instead of "Bridge" or "machine" for the connection target.
+• Supporters get four new app icons.
