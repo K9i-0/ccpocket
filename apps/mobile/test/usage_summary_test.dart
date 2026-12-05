@@ -101,7 +101,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_buildSummary(UsageDisplayMode.remaining));
 
-      expect(find.text('残量'), findsOneWidget);
+      expect(find.text('残量'), findsNothing);
       expect(find.text('Codex 残量'), findsNothing);
       expect(find.text('Codex'), findsNothing);
       expect(find.text('5h 68%'), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
     testWidgets('follows the used quota setting', (tester) async {
       await tester.pumpWidget(_buildSummary(UsageDisplayMode.used));
 
-      expect(find.text('使用量'), findsOneWidget);
+      expect(find.text('使用量'), findsNothing);
       expect(find.text('Codex 使用量'), findsNothing);
       expect(
         find.byKey(const ValueKey('usage_summary_icon_codex')),
@@ -190,7 +190,7 @@ void main() {
         ),
       );
 
-      expect(find.text('残量'), findsOneWidget);
+      expect(find.text('残量'), findsNothing);
       expect(find.text('Claude'), findsNothing);
       expect(find.text('Codex'), findsNothing);
       expect(find.text('Codex 残量'), findsNothing);
@@ -294,7 +294,7 @@ void main() {
         ),
       );
 
-      expect(find.text('使用量'), findsOneWidget);
+      expect(find.text('使用量'), findsNothing);
       expect(_indicator(tester, 'claude_usage_5h_indicator').value, 0.2);
       expect(_indicator(tester, 'codex_usage_5h_indicator').value, 0.32);
     });
@@ -310,7 +310,7 @@ void main() {
         ),
       );
 
-      expect(find.text('残量'), findsOneWidget);
+      expect(find.text('残量'), findsNothing);
       expect(
         find.byKey(const ValueKey('usage_summary_icon_claude')),
         findsOneWidget,
@@ -400,6 +400,11 @@ void main() {
       final context = tester.element(find.text('1w 0%'));
       expect(
         (indicator.valueColor! as AlwaysStoppedAnimation<Color?>).value,
+        Theme.of(context).colorScheme.error,
+      );
+      // The bar is empty, so the number carries the color.
+      expect(
+        tester.widget<Text>(find.text('1w 0%')).style!.color,
         Theme.of(context).colorScheme.error,
       );
       // Screen readers still hear both windows.

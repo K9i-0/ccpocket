@@ -4,8 +4,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/messages.dart';
 import '../../../models/usage_summary_items.dart';
 import '../../../services/bridge_service.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/provider_style.dart';
+import '../../../theme/usage_level_color.dart';
 import '../../settings/state/settings_state.dart';
 
 /// Compact plan usage for the Running header, fed by the Bridge usage stream.
@@ -47,11 +47,13 @@ class UsageStreamSummary extends StatelessWidget {
   }
 }
 
-/// Compact usage summary on a single line, sharing one mode label
-/// ("Remaining  [Claude] 5h 80% ▬ Fable 72% ▬  [Codex] 1w 42% ▬"). Which
-/// windows appear is resolved by [resolveUsageSummary] from the saved [items];
-/// tapping opens the settings card with every window. The line scales down
-/// when it does not fit. Renders nothing when no window is shown.
+/// Compact usage summary on a single line
+/// ("[Claude] 5h 80% ▬ Fable 72% ▬  [Codex] 1w 42% ▬"). Which windows appear
+/// is resolved by [resolveUsageSummary] from the saved [items]; tapping opens
+/// the settings card with every window. The mode (remaining or used) is not
+/// written out: the bars and the low-quota colors carry it, and screen readers
+/// still hear it. The line scales down when it does not fit. Renders nothing
+/// when no window is shown.
 class UsageSummary extends StatelessWidget {
   final List<UsageInfo> providers;
   final UsageDisplayMode displayMode;
@@ -89,12 +91,6 @@ class UsageSummary extends StatelessWidget {
       providerOrder: providerOrder,
     );
     if (entries.isEmpty) return const SizedBox.shrink();
-    final labelStyle = TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-
     final semanticsLabel = [
       modeLabel,
       for (final entry in entries)
@@ -105,9 +101,8 @@ class UsageSummary extends StatelessWidget {
       key: const ValueKey('usage_summary'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(modeLabel, style: labelStyle),
-        for (final entry in entries) ...[
-          const SizedBox(width: 8),
+        for (final (index, entry) in entries.indexed) ...[
+          if (index > 0) const SizedBox(width: 8),
           _ProviderUsageLine(
             key: ValueKey('usage_summary_${entry.info.usageKey}'),
             entry: entry,
@@ -201,10 +196,6 @@ class _ProviderUsageLine extends StatelessWidget {
   }
 }
 
-/// Remaining percentage at or below which a window is shown as a warning.
-const double _warningRemainingPercent = 30;
-const double _criticalRemainingPercent = 10;
-
 double _remainingPercent(UsageWindow window) =>
     100 - window.utilization.clamp(0, 100).toDouble();
 
@@ -227,7 +218,8 @@ class _UsageMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percentage = _displayPercentage(window, displayMode);
-    final color = _indicatorColor(context, percentage, displayMode);
+    final level = usageLevelFor(window.utilization.toDouble());
+    final color = usageLevelColor(context, level);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -237,7 +229,11 @@ class _UsageMetric extends StatelessWidget {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            // A window running low stands out in the color of its bar, which
+            // is too short to show on its own when little is left.
+            color: level == UsageLevel.normal
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : color,
           ),
         ),
         const SizedBox(width: 4),
@@ -293,28 +289,5 @@ double _displayPercentage(UsageWindow window, UsageDisplayMode displayMode) {
   return switch (displayMode) {
     UsageDisplayMode.remaining => remaining,
     UsageDisplayMode.used => 100 - remaining,
-  };
-}
-
-Color _indicatorColor(
-  BuildContext context,
-  double percentage,
-  UsageDisplayMode displayMode,
-) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final appColors = Theme.of(context).extension<AppColors>()!;
-  return switch (displayMode) {
-    UsageDisplayMode.used =>
-      percentage >= 100 - _criticalRemainingPercent
-          ? colorScheme.error
-          : percentage >= 100 - _warningRemainingPercent
-          ? Colors.orange
-          : appColors.statusOnline,
-    UsageDisplayMode.remaining =>
-      percentage <= _criticalRemainingPercent
-          ? colorScheme.error
-          : percentage <= _warningRemainingPercent
-          ? Colors.orange
-          : appColors.statusOnline,
   };
 }

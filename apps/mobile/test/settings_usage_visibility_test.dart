@@ -27,6 +27,7 @@ import 'package:ccpocket/services/machine_manager_service.dart';
 import 'package:ccpocket/services/revenuecat_service.dart';
 import 'package:ccpocket/services/ssh_startup_service.dart';
 import 'package:ccpocket/services/support_banner_service.dart';
+import 'package:ccpocket/theme/usage_level_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -1585,7 +1586,7 @@ void main() {
               modelWindows: [
                 UsageModelWindow(
                   label: 'Fable',
-                  utilization: 28,
+                  utilization: 75,
                   resetsAt: resetsAt,
                 ),
               ],
@@ -1646,9 +1647,15 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: fableRow, matching: find.text('72%')),
+        find.descendant(of: fableRow, matching: find.text('25%')),
         findsOneWidget,
       );
+      // Colors match the session list summary: green, then orange when low.
+      expect(
+        tester.widget<Text>(find.text('36%')).style!.color,
+        usageLevelColor(tester.element(claudeCard), UsageLevel.normal),
+      );
+      expect(tester.widget<Text>(find.text('25%')).style!.color, Colors.orange);
       expect(
         find.byKey(const ValueKey('claude_api_billing_tile')),
         findsNothing,

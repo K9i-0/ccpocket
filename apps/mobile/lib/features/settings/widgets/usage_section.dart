@@ -10,6 +10,7 @@ import '../../../models/usage_visibility.dart';
 import '../../../services/bridge_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/provider_style.dart';
+import '../../../theme/usage_level_color.dart';
 import '../models/usage_pace.dart';
 import '../state/settings_cubit.dart';
 import '../state/settings_state.dart';
@@ -705,7 +706,10 @@ class _UsageBarState extends State<_UsageBar>
       animation: _controller,
       builder: (context, _) {
         final pct = _currentPct;
-        final barColor = _barColor(cs, pct);
+        final barColor = usageLevelColor(
+          context,
+          usageLevelFor(widget.window.utilization.toDouble()),
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,23 +753,6 @@ class _UsageBarState extends State<_UsageBar>
         );
       },
     );
-  }
-
-  Color _barColor(ColorScheme cs, double pct) {
-    return switch (widget.displayMode) {
-      UsageDisplayMode.used =>
-        pct >= 90
-            ? cs.error
-            : pct >= 70
-            ? Colors.orange
-            : cs.primary,
-      UsageDisplayMode.remaining =>
-        pct <= 10
-            ? cs.error
-            : pct <= 30
-            ? Colors.orange
-            : cs.primary,
-    };
   }
 
   String? _formatResetTime(DateTime dt) {
@@ -1031,11 +1018,7 @@ class _CompactWindowRow extends StatelessWidget {
     final appColors = theme.extension<AppColors>();
     final used = window.utilization.clamp(0, 100).toDouble();
     final shown = displayMode == UsageDisplayMode.remaining ? 100 - used : used;
-    final barColor = used >= 90
-        ? cs.error
-        : used >= 70
-        ? Colors.orange
-        : cs.primary;
+    final barColor = usageLevelColor(context, usageLevelFor(used));
     final pace = UsagePace.calculate(
       window: window,
       windowDuration: windowDuration,
